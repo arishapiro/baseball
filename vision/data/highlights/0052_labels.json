@@ -260,12 +260,12 @@
     "stem": "GX030052",
     "pitch_t": 527.067,
     "start": 524.1,
-    "end": 535.1,
+    "end": 533.6,
     "kinds": [
-      "ball_in_play"
+      "steal"
     ],
-    "caption": "Ball in play",
-    "count": "2-0"
+    "caption": "Runner takes second",
+    "count": "2-1"
   },
   {
     "file": "GX030052.MP4",
@@ -277,7 +277,7 @@
       "walk"
     ],
     "caption": "Walk",
-    "count": "2-1"
+    "count": "4-2"
   },
   {
     "file": "GX030052.MP4",
@@ -289,7 +289,7 @@
       "ball_in_play"
     ],
     "caption": "Ball in play",
-    "count": "2-1"
+    "count": "0-0"
   },
   {
     "file": "GX030052.MP4",
@@ -569,7 +569,7 @@
       "ball_in_play"
     ],
     "caption": "Ball in play, batter runs to first",
-    "count": "0-2"
+    "count": "1-2"
   },
   {
     "file": "GX050052.MP4",
@@ -667,6 +667,6 @@
       "run"
     ],
     "caption": "Ball in play, batter runs to first; Run scores",
-    "count": "2-2"
+    "count": "1-2"
   }
 ]
