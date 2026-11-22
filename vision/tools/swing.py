@@ -65,6 +65,8 @@ def swing_features(path, game, shift, t, det, pose):
     frames = _frames(path, t, x0, y0, w, h)
     if not frames:
         return np.zeros(N_FEATURES, np.float32)
+    n = int(round((T1 - T0) * FPS))
+    frames += [frames[-1]] * (n - len(frames))           # pitch near the end of the file: hold the last frame
     pxl = px - x0
     dets = det.predict(frames, imgsz=640, conf=0.25, classes=[0, BAT], verbose=False)
     track, bats = [], []                      # batter box per frame, bat centre per frame

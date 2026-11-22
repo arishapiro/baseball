@@ -1,6 +1,24 @@
 [
   {
     "stem": "GX010052",
+    "pitch_t": 45.067,
+    "outcome": null,
+    "from": "home",
+    "to": "first",
+    "id": 201,
+    "ids": [
+      201,
+      272,
+      308
+    ],
+    "t_start": 44.20000076293945,
+    "t_end": 46.29999923706055,
+    "speed_fts": 12.0,
+    "kind": "batter_to_first",
+    "label_flags": null
+  },
+  {
+    "stem": "GX010052",
     "pitch_t": 165.533,
     "outcome": "ball_in_play",
     "from": "home",
@@ -161,6 +179,24 @@
   },
   {
     "stem": "GX020052",
+    "pitch_t": 632.667,
+    "outcome": null,
+    "from": "first",
+    "to": "second",
+    "id": 2733,
+    "ids": [
+      2733,
+      2958,
+      3036
+    ],
+    "t_start": 645.5,
+    "t_end": 647.0,
+    "speed_fts": 18.9,
+    "kind": "steal_or_advance",
+    "label_flags": null
+  },
+  {
+    "stem": "GX020052",
     "pitch_t": 643.133,
     "outcome": "swinging_strike",
     "from": "first",
@@ -230,6 +266,24 @@
       "wild_pitch": "0",
       "passed_ball": "0"
     }
+  },
+  {
+    "stem": "GX020052",
+    "pitch_t": 1158.333,
+    "outcome": null,
+    "from": "home",
+    "to": "first",
+    "id": 5037,
+    "ids": [
+      5037,
+      5320,
+      5340
+    ],
+    "t_start": 1170.5999755859375,
+    "t_end": 1172.5999755859375,
+    "speed_fts": 16.4,
+    "kind": "batter_to_first",
+    "label_flags": null
   },
   {
     "stem": "GX020052",
@@ -760,6 +814,60 @@
       "wild_pitch": "0",
       "passed_ball": "0"
     }
+  },
+  {
+    "stem": "GX030052",
+    "pitch_t": 982.733,
+    "outcome": null,
+    "from": "home",
+    "to": "first",
+    "id": 3610,
+    "ids": [
+      3610
+    ],
+    "t_start": 981.9000244140625,
+    "t_end": 983.5,
+    "speed_fts": 18.7,
+    "kind": "batter_to_first",
+    "label_flags": null
+  },
+  {
+    "stem": "GX030052",
+    "pitch_t": 982.733,
+    "outcome": null,
+    "from": "second",
+    "to": "third",
+    "id": 4601,
+    "ids": [
+      4601,
+      4642,
+      4643
+    ],
+    "t_start": 986.2000122070312,
+    "t_end": 988.5,
+    "speed_fts": 11.3,
+    "kind": "forced_by_walk",
+    "label_flags": null
+  },
+  {
+    "stem": "GX030052",
+    "pitch_t": 982.733,
+    "outcome": null,
+    "from": "third",
+    "to": "home",
+    "id": 4603,
+    "ids": [
+      4603,
+      4644,
+      4683,
+      4686,
+      4706
+    ],
+    "t_start": 986.5999755859375,
+    "t_end": 988.2000122070312,
+    "speed_fts": 16.1,
+    "kind": "run_scored",
+    "label_flags": null
   },
   {
     "stem": "GX030052",

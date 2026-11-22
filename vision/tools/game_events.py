@@ -38,7 +38,7 @@ WALK_SPEED_FTS = 4             # home -> first may be a walk (ball four)
 LINK_GAP_S = (-0.5, 2.0)       # track fragments are joined across gaps this long (a new id
                                # can appear just before the old one is dropped) ...
 LINK_FTS = 30                  # ... if the jump is no faster than this (plus 4 ft slack)
-MIN_PROB = 0.5
+MIN_PROB = 0.2                 # low: a missed pitch means its steal or run is missed too
 
 
 def pitches_for(stem):

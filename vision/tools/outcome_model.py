@@ -40,16 +40,26 @@ N_FRAMES, SIZE = 16, 224
 EMB = 768                      # MViT-v2-S embedding size per clip
 
 
+UNKNOWN = "unknown"
+DETECTION_PROB = 0.5           # chapters without labels: detected pitches at least this likely
+
+
 def labeled_pitches(game):
+    """Labeled pitches, plus the detector's pitches (outcome "unknown") in chapters
+    nobody labeled, so the model can predict them."""
     out = []
     for name in game["files"]:
         stem = os.path.splitext(name)[0]
         path = os.path.join(DATA, "labels", f"pitches_{stem}.csv")
-        if not os.path.exists(path):
-            continue
-        for r in csv.DictReader(open(path)):
-            if r["outcome"] in CLASSES or r["outcome"] in PARTIAL:
-                out.append((stem, name, float(r["timestamp_seconds"]), r["outcome"]))
+        det = os.path.join(DATA, "detections", stem + ".csv")
+        if os.path.exists(path):
+            for r in csv.DictReader(open(path)):
+                if r["outcome"] in CLASSES or r["outcome"] in PARTIAL:
+                    out.append((stem, name, float(r["timestamp_seconds"]), r["outcome"]))
+        elif os.path.exists(det) and not game.get("highlight_only"):
+            for r in csv.DictReader(open(det)):
+                if float(r["prob"]) >= DETECTION_PROB:
+                    out.append((stem, name, float(r["timestamp_seconds"]), UNKNOWN))
     return out
 
 
@@ -141,6 +151,8 @@ N_MELS = 40
 
 def _logmel(a, t0, t1, fb):
     x = a[int(max(t0, 0) * SR):int(max(t1, 0) * SR)]
+    if 0 < len(x) < int((t1 - t0) * SR) and t1 * SR > len(a):       # runs past the end of the file
+        x = np.pad(x, (0, int((t1 - t0) * SR) - len(x)))
     n = (len(x) - NFFT) // AHOP
     if n < 2:
         return None
@@ -326,26 +338,28 @@ def heldout(by="chapter", highlights="with", features="all"):
         available["swing"] = (sw["swing"], 3.0)
     blocks = [available[n] for n in FEATURE_SETS[features]]
     testable = ~hl & np.isin(y, CLASSES)
+    known = np.isin(y, CLASSES + list(PARTIAL))
+    target = testable | (~hl & (y == UNKNOWN))          # unlabeled pitches are predicted, never trained on
     pred = np.empty_like(y)
-    for s in np.unique(group[testable]):
-        test = testable & (group == s)
-        train = ~test & (group != s) & (~hl | use_hl)
+    for s in np.unique(group[target]):
+        test = target & (group == s)
+        train = known & (group != s) & (~hl | use_hl)
         scaled = [(StandardScaler().fit(b[train]), b, w) for b, w in blocks]
         xtr = np.hstack([sc.transform(b[train]) * w for sc, b, w in scaled])
         xte = np.hstack([sc.transform(b[test]) * w for sc, b, w in scaled])
         pred[test] = fit_partial(xtr, y[train])(xte)
-    return d, testable, pred, hl & use_hl
+    return d, testable, target, pred, hl & use_hl
 
 
 def heldout_predictions(by="game", features="all"):
-    """{(stem, release time): predicted outcome} for every raw-footage pitch."""
-    d, testable, pred, _ = heldout(by, "with", features)
-    return {(s, round(float(t), 3)): p for s, t, p in zip(d["stem"][testable], d["t"][testable], pred[testable])}
+    """{(stem, release time): predicted outcome} for every raw-footage pitch, labeled or not."""
+    d, _, target, pred, _ = heldout(by, "with", features)
+    return {(s, round(float(t), 3)): p for s, t, p in zip(d["stem"][target], d["t"][target], pred[target])}
 
 
 def evaluate(by="chapter", highlights="with", features="all"):
     from sklearn.metrics import confusion_matrix
-    d, testable, pred, used_hl = heldout(by, highlights, features)
+    d, testable, _, pred, used_hl = heldout(by, highlights, features)
     y = d["y"]
     use_hl = highlights == "with"
     yt, pt = y[testable], pred[testable]

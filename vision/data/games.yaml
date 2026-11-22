@@ -35,6 +35,7 @@ games:
     ref: {file: GX040057.MP4, time: 45.6}
     mound: [933, 620]
     plate: [968, 897]
+    bases: {home: [962, 940], first: [1420, 614], second: [928, 569], third: [435, 612]}
     pitcher_px: 56
     plate_px: 221
     base_ft: null

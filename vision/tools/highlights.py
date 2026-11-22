@@ -6,7 +6,8 @@ check each other: a batter sprinting to first means the ball was in play, and a
 "ball in play" with nobody running was most likely a foul. A ball-strike count kept
 through each at-bat turns pitches into strikeouts and walks. Covers both teams.
 
-Usage: python tools/highlights.py GAME_ID [labels|model]
+Usage: python tools/highlights.py GAME_ID [labels|model|mixed]
+  mixed: your labels where a chapter has them, the model elsewhere
   writes data/highlights/<game>_<source>.json and scores it against the highlight captions
 """
 import json
@@ -45,7 +46,7 @@ def fuse(outcome, runs):
 def pitches(game_id, source):
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
     model = None
-    if source == "model":
+    if source in ("model", "mixed"):
         from outcome_model import heldout_predictions
         model = heldout_predictions(by="game")
     fp = field_points(load_cal(game_id)["base_ft"])
@@ -58,8 +59,9 @@ def pitches(game_id, source):
             if truth == "other":
                 continue
             runs = game_events.runs_after(tracks, t, fp)
-            raw = truth if source == "labels" else model.get((stem, round(t, 3)))
-            outcome = fuse(raw, runs) if source == "model" else raw
+            use_model = source == "model" or (source == "mixed" and label is None)
+            raw = model.get((stem, round(t, 3))) if use_model else truth
+            outcome = fuse(raw, runs) if use_model else raw
             out.append({"file": name, "stem": stem, "t": t, "outcome": outcome, "model": raw, "truth": truth,
                         "runs": game_events.classify(runs, outcome)})
     return out
