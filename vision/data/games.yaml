@@ -2,15 +2,18 @@
 # camera drift during the game is tracked against that frame automatically.
 #   mound: pitcher's feet on the rubber    plate: home plate
 #   base_ft / pitch_ft: field dimensions (vary by division / league)
+#   bases: base positions in the reference frame, for field calibration (tools/calibrate.py)
 #   pitcher_px / plate_px: player heights at the mound / plate (tools/measure_scale.py);
 #     crops scale by these, since camera placement changes the two areas differently
 games:
   "0052":
     name: Grizzlies vs Space Cowboys 2026-10-25
+    highlight_id: "102526"
     files: [GX010052.MP4, GX020052.MP4, GX030052.MP4, GX040052.MP4, GX050052.MP4]
     ref: {file: GX050052.MP4, time: 4.0}
     mound: [952, 655]
     plate: [978, 820]
+    bases: {home: [1000, 900], first: [1438, 630], second: [943, 615], third: [447, 664]}
     pitcher_px: 53
     plate_px: 212
     base_ft: null      # TODO: confirm field dimensions for this game
@@ -26,7 +29,8 @@ games:
     base_ft: null
     pitch_ft: null
   "0057":
-    name: Game 0057 (TODO name, date)
+    name: Grizzlies vs Tin Caps 2026-11-15
+    highlight_id: "111526"
     files: [GX010057.MP4, GX020057.MP4, GX030057.MP4, GX040057.MP4, GX050057.MP4]
     ref: {file: GX040057.MP4, time: 45.6}
     mound: [933, 620]

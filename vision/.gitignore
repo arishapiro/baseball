@@ -9,3 +9,6 @@ data/features/
 data/review_clips/
 *.log
 data/outcome_*.npz
+data/tracks/
+data/replays/
+data/calibration/*_overlay.jpg

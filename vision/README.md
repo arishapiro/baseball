@@ -50,4 +50,18 @@ frame, plus `pitcher_px` / `plate_px` (player heights there, from
   (`tools/swing.py`: bat speed, running after the pitch, pose).
 - `tools/outcome_model.py eval game with all` scores it on held-out raw games.
 
+## Player tracking and base running
+- Mark `bases` (home, first, second, third; reference-frame pixels) in
+  `data/games.yaml`, plus `base_ft` (default 70). `tools/calibrate.py GAME RAW_DIR`
+  fits pixels -> field feet (home where the chalk foul lines meet; 1st/3rd snapped
+  onto the lines) and writes data/calibration/<game>.json plus an overlay to check.
+- `tools/track_players.py GAME RAW_DIR` tracks every person at 10 fps (YOLO +
+  ByteTrack) into data/tracks/<file>.npz: field position (ft) and jersey colour.
+  About 14 min per 25-min chapter.
+- `tools/game_events.py GAME` finds runners going base to base after each pitch
+  (steals, walks, batter to first, runs scored), joining broken track fragments,
+  and scores the result against your pitch-label flags and the highlight captions.
+- `tools/replay.py GAME RAW_DIR FILE START END OUT.mp4` renders video beside a
+  top-down field with every player as a dot.
+
 Raw video and cached audio are not committed (see `.gitignore`).

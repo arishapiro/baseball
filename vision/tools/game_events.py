@@ -1,0 +1,237 @@
+"""Base-running events from player tracks.
+
+After each pitch, look for people running a base path: starting near a base and
+covering most of the way to the next one. Track identities break when players
+bunch up at a bag, so each run is judged on its own short stretch of track
+rather than following anyone through the whole game.
+
+  base -> next base, no ball in play   stolen base (or advance on WP / PB)
+  third -> home                        run scored
+  home -> first                        batter reaches (or is thrown out at) first
+
+Pitches: reviewed labels (data/labels) plus confident detections (data/detections).
+
+Usage: python tools/game_events.py GAME_ID      prints events and scores them against
+                                                pitch-label flags and highlight captions
+"""
+import csv
+import json
+import os
+import sys
+
+import numpy as np
+import yaml
+
+from calibrate import field_points, load as load_cal
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "..", "data")
+BASES = ["home", "first", "second", "third"]
+PATH_WIDTH_FT = 16             # how far off the straight base path a runner may be: runners
+FAR_WIDTH_FT = 24              # round off the line, and 1st->2nd->3rd are far from the camera
+                               # (a pixel of error there is a couple of feet)
+START_FRAC, END_FRAC = 0.4, 0.75  # start within the first 40% of the path, reach 75%
+WINDOW = (-1.0, 12.0)          # seconds around release in which runs are looked for
+WALK_WINDOW = 16.0             # a walked batter can take this long to get going
+SPEED_FTS = (8, 35)            # running: youth runners ~15-25 ft/s
+WALK_SPEED_FTS = 4             # home -> first may be a walk (ball four)
+LINK_GAP_S = (-0.5, 2.0)       # track fragments are joined across gaps this long (a new id
+                               # can appear just before the old one is dropped) ...
+LINK_FTS = 30                  # ... if the jump is no faster than this (plus 4 ft slack)
+MIN_PROB = 0.5
+
+
+def pitches_for(stem):
+    out = {}
+    lab = os.path.join(DATA, "labels", f"pitches_{stem}.csv")
+    if os.path.exists(lab):
+        for r in csv.DictReader(open(lab)):
+            if r["outcome"] in ("false_detection", "warmup"):
+                continue
+            out[float(r["timestamp_seconds"])] = r
+    det = os.path.join(DATA, "detections", stem + ".csv")
+    if os.path.exists(det):
+        for r in csv.DictReader(open(det)):
+            t = float(r["timestamp_seconds"])
+            if float(r["prob"]) >= MIN_PROB and not any(abs(t - x) < 1.5 for x in out):
+                out[t] = None                     # detected, not labeled
+    return sorted(out.items())
+
+
+def path_progress(xy, a, b):
+    """Fraction along a->b and perpendicular distance, for points xy (N,2)."""
+    ab = b - a
+    s = ((xy - a) @ ab) / (ab @ ab)
+    d = np.abs((xy - a) @ np.array([-ab[1], ab[0]])) / np.linalg.norm(ab)
+    return s, d
+
+
+def chains(tracks, m):
+    """Join track fragments end-to-start (ByteTrack loses runners when they pass
+    fielders or the umpire): each fragment's end goes to the nearest fragment that
+    starts soon after, close enough to be the same person. Returns lists of ids."""
+    frag = {}
+    for i in np.unique(tracks["id"][m]):
+        k = np.nonzero(m & (tracks["id"] == i))[0]
+        frag[int(i)] = (tracks["t"][k[0]], tracks["xy"][k[0]], tracks["t"][k[-1]], tracks["xy"][k[-1]])
+    pairs = []
+    for a, (_, _, ta, xa) in frag.items():
+        for b, (tb, xb, _, _) in frag.items():
+            gap = tb - ta
+            if a != b and LINK_GAP_S[0] < gap <= LINK_GAP_S[1] and tb > frag[a][0]:
+                d = np.hypot(*(xb - xa))
+                if d < 4 + LINK_FTS * max(gap, 0):
+                    pairs.append((d, a, b))
+    nxt, has_prev = {}, set()
+    for d, a, b in sorted(pairs):
+        if a not in nxt and b not in has_prev:
+            nxt[a] = b
+            has_prev.add(b)
+    out = []
+    for a in frag:
+        if a in has_prev:
+            continue
+        c = [a]
+        while c[-1] in nxt:
+            c.append(nxt[c[-1]])
+        out.append(c)
+    return out
+
+
+def runs_after(tracks, t0, fp):
+    m = (tracks["t"] >= t0 + WINDOW[0]) & (tracks["t"] <= t0 + max(WINDOW[1], WALK_WINDOW))
+    found = []
+    for chain in chains(tracks, m):
+        k = m & np.isin(tracks["id"], chain)
+        ts, xy = tracks["t"][k], tracks["xy"][k]
+        if len(ts) < 5:
+            continue
+        for j in range(4):
+            walk = j == 0
+            if not walk and ts[0] > t0 + WINDOW[1]:
+                continue
+            a, b = np.array(fp[BASES[j]]), np.array(fp[BASES[(j + 1) % 4]])
+            s, d = path_progress(xy, a, b)
+            on = d < (FAR_WIDTH_FT if j in (1, 2) else PATH_WIDTH_FT)
+            if not on.any():
+                continue
+            starts = np.nonzero(on & (s < START_FRAC) & (ts <= t0 + (WALK_WINDOW if walk else WINDOW[1])))[0]
+            if not len(starts):
+                continue
+            i0 = starts[0]
+            later = np.nonzero(on[i0:] & (s[i0:] > END_FRAC))[0]
+            if not len(later):
+                continue
+            i1 = i0 + later[0]
+            # must actually travel (not two different people stitched by an id switch)
+            # (the last time it's near the start, so a runner holding a lead counts from the break)
+            i0 = i0 + np.nonzero(on[i0:i1] & (s[i0:i1] < START_FRAC))[0][-1]
+            speed = (s[i1] - s[i0]) * np.linalg.norm(b - a) / max(ts[i1] - ts[i0], 0.1)
+            # and stay: a runner who goes on the pitch and is sent back (foul ball) comes back down
+            # the path; one who isn't tracked afterwards gets the benefit of the doubt
+            after = on & (ts > ts[i1]) & (ts < ts[i1] + 3)
+            stays = not after.any() or np.median(s[after]) > 0.6
+            if stays and (WALK_SPEED_FTS if walk else SPEED_FTS[0]) < speed < SPEED_FTS[1]:
+                found.append({"from": BASES[j], "to": BASES[(j + 1) % 4], "id": chain[0], "ids": chain,
+                              "t_start": float(ts[i0]), "t_end": float(ts[i1]), "speed_fts": round(speed, 1)})
+    # one runner per base path per pitch (several fragments can cover the same run)
+    best = {}
+    for f in found:
+        key = (f["from"], f["to"])
+        if key not in best or f["t_start"] < best[key]["t_start"]:
+            best[key] = f
+    return list(best.values())
+
+
+def events_for_game(game_id):
+    game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
+    fp = field_points(load_cal(game_id)["base_ft"])
+    events = []
+    for name in game["files"]:
+        stem = os.path.splitext(name)[0]
+        tp = os.path.join(DATA, "tracks", stem + ".npz")
+        if not os.path.exists(tp):
+            continue
+        tracks = dict(np.load(tp))
+        for t, label in pitches_for(stem):
+            outcome = label["outcome"] if label else None
+            runs = runs_after(tracks, t, fp)
+            walked = outcome != "ball_in_play" and any(r["from"] == "home" for r in runs)
+            for r in runs:
+                kind = ("batter_to_first" if r["from"] == "home" else
+                        "run_scored" if r["to"] == "home" else
+                        "advance_on_batted_ball" if outcome == "ball_in_play" else
+                        "runner_going_on_foul" if outcome == "foul" else       # sent back
+                        "forced_by_walk" if walked else "steal_or_advance")
+                events.append({"stem": stem, "pitch_t": t, "outcome": outcome, "kind": kind, **r,
+                               "label_flags": {k: label[k] for k in ("stolen_base", "runner_advances",
+                                                                     "wild_pitch", "passed_ball")} if label else None})
+    return events
+
+
+def score(game_id, events):
+    """Compare with the user's pitch-label flags and the highlight captions."""
+    print("\n--- against your pitch labels (pitches without a ball in play) ---")
+    game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
+    tp = fp_ = fn = 0
+    missed, extra = [], []
+    bip = [0, 0]
+    for name in game["files"]:
+        stem = os.path.splitext(name)[0]
+        if not os.path.exists(os.path.join(DATA, "tracks", stem + ".npz")):
+            continue
+        for t, label in pitches_for(stem):
+            if label and label["outcome"] == "ball_in_play":
+                bip[0] += 1
+                bip[1] += any(e["stem"] == stem and e["pitch_t"] == t and e["kind"] == "batter_to_first"
+                              for e in events)
+            if not label or label["outcome"] == "ball_in_play":
+                continue
+            # wild_pitch / passed_ball alone don't mean anyone moved
+            truth = any(label[k] == "1" for k in ("stolen_base", "runner_advances"))
+            got = any(e["stem"] == stem and e["pitch_t"] == t and e["kind"] in ("steal_or_advance", "forced_by_walk")
+                      for e in events)
+            tp += truth and got
+            fp_ += got and not truth
+            fn += truth and not got
+            if truth and not got:
+                missed.append(f"{stem} {t:.0f}s")
+            if got and not truth:
+                extra.append(f"{stem} {t:.0f}s")
+    print(f"runner advances without a batted ball: found {tp} of {tp + fn} you flagged; "
+          f"{fp_} detections on pitches you didn't flag")
+    print(f"batter running to first after a ball in play: {bip[1]} of {bip[0]}")
+    print("  missed:", ", ".join(missed) or "-")
+    print("  extra: ", ", ".join(extra) or "-")
+    cap_path = os.path.join(DATA, f"events_{game.get('highlight_id', '')}.json")
+    if os.path.exists(cap_path):
+        print("\n--- against highlight captions ---")
+        for e in json.load(open(cap_path)):
+            if not e["located"]:
+                continue
+            want = [k for k, ev in (("steal_or_advance", "stolen_base"), ("run_scored", "run_scored"),
+                                    ("batter_to_first", "single"), ("batter_to_first", "walk"),
+                                    ("batter_to_first", "reached_on_play"))
+                    if ev in e["events"]]
+            if not want:
+                continue
+            stem = os.path.splitext(e["raw_file"])[0]
+            near = [x for x in events if x["stem"] == stem and e["raw_start"] - 3 <= x["t_start"] <= e["raw_end"] + 3]
+            hit = [w for w in set(want) if any(x["kind"] == w for x in near)]
+            print(f"{'OK  ' if len(hit) == len(set(want)) else 'MISS'} {stem} {e['raw_start']:6.0f}s  "
+                  f"want {sorted(set(want))}, found {sorted({x['kind'] for x in near}) or '-'}  | {e['text'][:55]}")
+
+
+def main(game_id):
+    events = events_for_game(game_id)
+    os.makedirs(os.path.join(DATA, "game_events"), exist_ok=True)
+    json.dump(events, open(os.path.join(DATA, "game_events", f"{game_id}.json"), "w"), indent=2)
+    counts = {}
+    for e in events:
+        counts[e["kind"]] = counts.get(e["kind"], 0) + 1
+    print(f"{len(events)} base-running events: {counts}")
+    score(game_id, events)
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

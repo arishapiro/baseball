@@ -16,3 +16,6 @@ dependencies:
       - torchaudio
       - opencv-python-headless
       - easyocr
+      - ultralytics
+      - lap             # ByteTrack (ultralytics tracker)
+      - scikit-learn
