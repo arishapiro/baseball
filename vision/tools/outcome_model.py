@@ -303,10 +303,10 @@ FEATURE_SETS = {
 }
 
 
-def evaluate(by="chapter", highlights="with", features="all"):
-    """Leave one chapter/game out. Only raw-footage pitches with exact labels are tested;
-    highlight-derived pitches (game marked highlight_only) are training data only."""
-    from sklearn.metrics import confusion_matrix
+def heldout(by="chapter", highlights="with", features="all"):
+    """Leave one chapter/game out: each raw-footage pitch is predicted by a model that
+    never saw its chapter/game. Highlight-derived pitches (game marked highlight_only)
+    are training data only. Returns (data, testable mask, predictions, highlight mask)."""
     from sklearn.preprocessing import StandardScaler
     d = np.load(os.path.join(DATA, "outcome_emb.npz"))
     e = np.load(os.path.join(DATA, "outcome_extra.npz"))
@@ -334,8 +334,22 @@ def evaluate(by="chapter", highlights="with", features="all"):
         xtr = np.hstack([sc.transform(b[train]) * w for sc, b, w in scaled])
         xte = np.hstack([sc.transform(b[test]) * w for sc, b, w in scaled])
         pred[test] = fit_partial(xtr, y[train])(xte)
+    return d, testable, pred, hl & use_hl
+
+
+def heldout_predictions(by="game", features="all"):
+    """{(stem, release time): predicted outcome} for every raw-footage pitch."""
+    d, testable, pred, _ = heldout(by, "with", features)
+    return {(s, round(float(t), 3)): p for s, t, p in zip(d["stem"][testable], d["t"][testable], pred[testable])}
+
+
+def evaluate(by="chapter", highlights="with", features="all"):
+    from sklearn.metrics import confusion_matrix
+    d, testable, pred, used_hl = heldout(by, highlights, features)
+    y = d["y"]
+    use_hl = highlights == "with"
     yt, pt = y[testable], pred[testable]
-    n_hl = (hl & use_hl).sum()
+    n_hl = used_hl.sum()
     print(f"leave-one-{by}-out accuracy: {(pt == yt).mean():.0%} on {len(yt)} raw-footage pitches, "
           f"{'with ' + str(n_hl) if use_hl else 'without'} highlight pitches, features: {features} "
           f"(always guessing 'ball' would score {(yt == 'ball').mean():.0%})")

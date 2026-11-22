@@ -64,4 +64,14 @@ frame, plus `pitcher_px` / `plate_px` (player heights there, from
 - `tools/replay.py GAME RAW_DIR FILE START END OUT.mp4` renders video beside a
   top-down field with every player as a dot.
 
+## Highlights
+- `tools/highlights.py GAME labels|model` picks the highlights of a tracked game
+  (both teams): strikeouts and walks from a ball-strike count kept through each
+  at-bat, balls in play, steals and runs from the player tracks. `labels` uses your
+  pitch labels for outcomes; `model` is fully automatic, with outcomes from a model
+  that never saw this game, corrected by the tracks (a batter sprinting to first
+  means the ball was in play; "in play" with nobody running was a foul). It scores
+  itself against your highlight video's captions.
+- `tools/reel.py GAME RAW_DIR labels|model OUT.mp4` cuts the captioned reel.
+
 Raw video and cached audio are not committed (see `.gitignore`).

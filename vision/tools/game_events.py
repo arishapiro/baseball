@@ -143,6 +143,18 @@ def runs_after(tracks, t0, fp):
     return list(best.values())
 
 
+def classify(runs, outcome):
+    """Name each run given the pitch outcome (None if unknown)."""
+    walked = outcome != "ball_in_play" and any(r["from"] == "home" for r in runs)
+    for r in runs:
+        r["kind"] = ("batter_to_first" if r["from"] == "home" else
+                     "run_scored" if r["to"] == "home" else
+                     "advance_on_batted_ball" if outcome == "ball_in_play" else
+                     "runner_going_on_foul" if outcome == "foul" else       # sent back
+                     "forced_by_walk" if walked else "steal_or_advance")
+    return runs
+
+
 def events_for_game(game_id):
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
     fp = field_points(load_cal(game_id)["base_ft"])
@@ -155,15 +167,8 @@ def events_for_game(game_id):
         tracks = dict(np.load(tp))
         for t, label in pitches_for(stem):
             outcome = label["outcome"] if label else None
-            runs = runs_after(tracks, t, fp)
-            walked = outcome != "ball_in_play" and any(r["from"] == "home" for r in runs)
-            for r in runs:
-                kind = ("batter_to_first" if r["from"] == "home" else
-                        "run_scored" if r["to"] == "home" else
-                        "advance_on_batted_ball" if outcome == "ball_in_play" else
-                        "runner_going_on_foul" if outcome == "foul" else       # sent back
-                        "forced_by_walk" if walked else "steal_or_advance")
-                events.append({"stem": stem, "pitch_t": t, "outcome": outcome, "kind": kind, **r,
+            for r in classify(runs_after(tracks, t, fp), outcome):
+                events.append({"stem": stem, "pitch_t": t, "outcome": outcome, **r,
                                "label_flags": {k: label[k] for k in ("stolen_base", "runner_advances",
                                                                      "wild_pitch", "passed_ball")} if label else None})
     return events
