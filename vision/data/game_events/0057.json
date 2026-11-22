@@ -641,22 +641,6 @@
   },
   {
     "stem": "GX030057",
-    "pitch_t": 648.267,
-    "outcome": null,
-    "from": "first",
-    "to": "second",
-    "id": 3230,
-    "ids": [
-      3230
-    ],
-    "t_start": 658.2000122070312,
-    "t_end": 660.7999877929688,
-    "speed_fts": 10.4,
-    "kind": "steal_or_advance",
-    "label_flags": null
-  },
-  {
-    "stem": "GX030057",
     "pitch_t": 844.0,
     "outcome": null,
     "from": "home",

@@ -9,7 +9,7 @@
       "strikeout"
     ],
     "caption": "Strikeout looking",
-    "count": "1-3"
+    "count": "2-3"
   },
   {
     "file": "GX010052.MP4",
@@ -178,7 +178,7 @@
       "ball_in_play"
     ],
     "caption": "Ball in play, batter runs to first",
-    "count": "1-2"
+    "count": "0-2"
   },
   {
     "file": "GX020052.MP4",
@@ -250,7 +250,7 @@
     "kinds": [
       "strikeout"
     ],
-    "caption": "Strikeout swinging",
+    "caption": "Strikeout looking",
     "count": "0-3"
   },
   {
@@ -500,18 +500,6 @@
   {
     "file": "GX040052.MP4",
     "stem": "GX040052",
-    "pitch_t": 768.267,
-    "start": 765.3,
-    "end": 782.8,
-    "kinds": [
-      "steal"
-    ],
-    "caption": "Runner takes second",
-    "count": "0-0"
-  },
-  {
-    "file": "GX040052.MP4",
-    "stem": "GX040052",
     "pitch_t": 987.125,
     "start": 984.1,
     "end": 995.1,
@@ -597,14 +585,14 @@
   {
     "file": "GX050052.MP4",
     "stem": "GX050052",
-    "pitch_t": 193.75,
-    "start": 190.8,
-    "end": 197.8,
+    "pitch_t": 208.875,
+    "start": 205.9,
+    "end": 216.9,
     "kinds": [
-      "strikeout"
+      "walk"
     ],
-    "caption": "Strikeout looking",
-    "count": "1-3"
+    "caption": "Walk",
+    "count": "4-2"
   },
   {
     "file": "GX050052.MP4",
@@ -616,7 +604,7 @@
       "ball_in_play"
     ],
     "caption": "Ball in play, batter runs to first",
-    "count": "1-1"
+    "count": "0-1"
   },
   {
     "file": "GX050052.MP4",
@@ -686,22 +674,10 @@
     "start": 865.2,
     "end": 877.2,
     "kinds": [
-      "ball_in_play"
-    ],
-    "caption": "Ball in play, batter runs to first",
-    "count": "3-2"
-  },
-  {
-    "file": "GX050052.MP4",
-    "stem": "GX050052",
-    "pitch_t": 947.75,
-    "start": 944.8,
-    "end": 951.8,
-    "kinds": [
       "strikeout"
     ],
     "caption": "Strikeout looking",
-    "count": "1-3"
+    "count": "3-3"
   },
   {
     "file": "GX050052.MP4",
@@ -714,6 +690,6 @@
       "run"
     ],
     "caption": "Ball in play, batter runs to first; Run scores",
-    "count": "0-1"
+    "count": "2-2"
   }
 ]

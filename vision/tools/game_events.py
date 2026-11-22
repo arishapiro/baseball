@@ -41,7 +41,17 @@ LINK_FTS = 30                  # ... if the jump is no faster than this (plus 4 
 MIN_PROB = 0.2                 # low: a missed pitch means its steal or run is missed too
 
 
-def pitches_for(stem):
+def batter_up(tracks, t):
+    """Someone in or near a batter's box around the release. Warm-up pitches between
+    innings have nobody there (on game 0052: every labeled pitch has, half the warm-ups don't)."""
+    k = (tracks["t"] > t - 1.5) & (tracks["t"] < t + 0.5)
+    x, y = tracks["xy"][k].T
+    return bool(((np.abs(x) > 1) & (np.abs(x) < 12) & (y > -6) & (y < 6)).any())
+
+
+def pitches_for(stem, tracks=None):
+    """Labeled pitches, plus detections nobody labeled (with tracks given: only those
+    with a batter up)."""
     out = {}
     lab = os.path.join(DATA, "labels", f"pitches_{stem}.csv")
     if os.path.exists(lab):
@@ -53,7 +63,8 @@ def pitches_for(stem):
     if os.path.exists(det):
         for r in csv.DictReader(open(det)):
             t = float(r["timestamp_seconds"])
-            if float(r["prob"]) >= MIN_PROB and not any(abs(t - x) < 1.5 for x in out):
+            if (float(r["prob"]) >= MIN_PROB and not any(abs(t - x) < 1.5 for x in out)
+                    and (tracks is None or batter_up(tracks, t))):
                 out[t] = None                     # detected, not labeled
     return sorted(out.items())
 
@@ -165,7 +176,7 @@ def events_for_game(game_id):
         if not os.path.exists(tp):
             continue
         tracks = dict(np.load(tp))
-        for t, label in pitches_for(stem):
+        for t, label in pitches_for(stem, tracks):
             outcome = label["outcome"] if label else None
             for r in classify(runs_after(tracks, t, fp), outcome):
                 events.append({"stem": stem, "pitch_t": t, "outcome": outcome, **r,

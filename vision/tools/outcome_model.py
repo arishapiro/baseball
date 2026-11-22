@@ -294,6 +294,7 @@ def fit_partial(x, labels, c=0.1, epochs=400):
     w = (allowed / np.maximum(freq, 1e-3)).sum(1) / allowed.sum(1)
     w /= w.mean()
     X, A, Wt = (torch.tensor(v) for v in (x.astype(np.float32), allowed, w.astype(np.float32)))
+    torch.manual_seed(0)                                 # reproducible from run to run
     lin = torch.nn.Linear(x.shape[1], len(CLASSES))
     opt = torch.optim.LBFGS(lin.parameters(), max_iter=epochs, line_search_fn="strong_wolfe")
 

@@ -1320,24 +1320,6 @@
   },
   {
     "stem": "GX040052",
-    "pitch_t": 768.267,
-    "outcome": null,
-    "from": "first",
-    "to": "second",
-    "id": 2593,
-    "ids": [
-      2593,
-      2659,
-      2672
-    ],
-    "t_start": 778.2000122070312,
-    "t_end": 780.7999877929688,
-    "speed_fts": 9.8,
-    "kind": "steal_or_advance",
-    "label_flags": null
-  },
-  {
-    "stem": "GX040052",
     "pitch_t": 987.125,
     "outcome": "ball_in_play",
     "from": "home",

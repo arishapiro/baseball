@@ -54,7 +54,7 @@ def pitches(game_id, source):
     for name in game["files"]:
         stem = os.path.splitext(name)[0]
         tracks = dict(np.load(os.path.join(DATA, "tracks", stem + ".npz")))
-        for t, label in game_events.pitches_for(stem):
+        for t, label in game_events.pitches_for(stem, tracks):
             truth = label["outcome"] if label else None
             if truth == "other":
                 continue
