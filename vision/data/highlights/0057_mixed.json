@@ -76,9 +76,9 @@
   {
     "file": "GX010057.MP4",
     "stem": "GX010057",
-    "pitch_t": 1521.625,
-    "start": 1518.6,
-    "end": 1525.6,
+    "pitch_t": 1527.125,
+    "start": 1524.1,
+    "end": 1531.1,
     "kinds": [
       "strikeout"
     ],
@@ -95,7 +95,7 @@
       "walk"
     ],
     "caption": "Walk",
-    "count": "3-1"
+    "count": "3-0"
   },
   {
     "file": "GX020057.MP4",
@@ -131,7 +131,7 @@
       "ball_in_play"
     ],
     "caption": "Ball in play",
-    "count": "3-2"
+    "count": "3-1"
   },
   {
     "file": "GX020057.MP4",
@@ -148,13 +148,13 @@
   {
     "file": "GX020057.MP4",
     "stem": "GX020057",
-    "pitch_t": 602.733,
-    "start": 599.7,
-    "end": 606.7,
+    "pitch_t": 619.933,
+    "start": 616.9,
+    "end": 623.9,
     "kinds": [
       "strikeout"
     ],
-    "caption": "Strikeout looking",
+    "caption": "Strikeout swinging",
     "count": "0-3"
   },
   {
@@ -167,7 +167,7 @@
       "run"
     ],
     "caption": "Run scores",
-    "count": "1-2"
+    "count": "1-1"
   },
   {
     "file": "GX020057.MP4",
@@ -176,11 +176,10 @@
     "start": 696.1,
     "end": 704.8,
     "kinds": [
-      "steal",
-      "strikeout"
+      "steal"
     ],
-    "caption": "Strikeout looking; Runner takes third",
-    "count": "1-3"
+    "caption": "Runner takes third",
+    "count": "0-1"
   },
   {
     "file": "GX020057.MP4",
@@ -556,7 +555,7 @@
       "walk"
     ],
     "caption": "Walk",
-    "count": "4-1"
+    "count": "2-1"
   },
   {
     "file": "GX040057.MP4",

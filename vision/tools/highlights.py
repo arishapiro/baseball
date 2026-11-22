@@ -78,7 +78,8 @@ def pitches(game_id, source):
         if q is not None:                        # weak detections without features: runs only
             dec.append(p)
             rows.append(q)
-    for p, step in zip(dec, atbat.decode(dec, rows, tracks_by_stem, end_model, prior)):
+    known = atbat.reviewed(dec) if source != "model" else None    # model mode stays blind to this game
+    for p, step in zip(dec, atbat.decode(dec, rows, tracks_by_stem, end_model, prior, known)):
         p.update(step)
     for p in ps:
         game_events.classify(p["runs"], p["outcome"])

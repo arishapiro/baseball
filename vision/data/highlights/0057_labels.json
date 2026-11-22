@@ -76,14 +76,14 @@
   {
     "file": "GX010057.MP4",
     "stem": "GX010057",
-    "pitch_t": 1521.625,
-    "start": 1518.6,
-    "end": 1525.6,
+    "pitch_t": 1544.375,
+    "start": 1541.4,
+    "end": 1552.4,
     "kinds": [
-      "strikeout"
+      "walk"
     ],
-    "caption": "Strikeout looking",
-    "count": "1-3"
+    "caption": "Walk",
+    "count": "4-2"
   },
   {
     "file": "GX020057.MP4",
@@ -349,7 +349,7 @@
       "walk"
     ],
     "caption": "Walk",
-    "count": "4-1"
+    "count": "2-1"
   },
   {
     "file": "GX040057.MP4",

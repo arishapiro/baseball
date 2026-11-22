@@ -22,6 +22,8 @@ NO_RUN_IN_PLAY = 0.3          # in play and nobody ran at all: unlikely
 FEATURES = ["side", "height", "colour", "same_id", "far", "gap"]
 UNSEEN_END = 0.03             # an at-bat may also end on something we never saw (a missed pitch)
 SAME_BATTER_P = 0.002         # one track, same jersey and size at the plate on both pitches: same batter
+REVIEWED_P = 1e-5             # your new / same batter answer: decisive
+EVIDENCE_WEIGHT = 1.0         # how much the batter evidence counts against the outcome model
 
 
 def batter_at(tracks, t):
@@ -87,15 +89,37 @@ def pairs(ps, tracks_by_stem):
                 yield i, f
 
 
+def reviewed(ps):
+    """{i: True (new batter) / False (same batter)} for pairs answered in atbat_review.py."""
+    import csv
+    import os
+    out, cache = {}, {}
+    for i in range(len(ps) - 1):
+        a = ps[i]
+        if a["stem"] not in cache:
+            path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "labels",
+                                f"atbats_{a['stem']}.csv")
+            cache[a["stem"]] = ({round(float(r["pitch_t"]), 2): r for r in csv.DictReader(open(path))}
+                                if os.path.exists(path) else {})
+        r = cache[a["stem"]].get(round(a["t"], 2))
+        if r and r["verdict"] in ("new", "same") and abs(float(r["next_t"]) - ps[i + 1]["t"]) < 0.05:
+            out[i] = r["verdict"] == "new"
+    return out
+
+
 def train_end_model(games):
-    """Logistic regression on labeled pitch pairs from other games.
+    """Logistic regression on pitch pairs: your new/same-batter answers where there are
+    any, otherwise at-bat ends counted from labeled outcomes.
     games: list of (pitch list, tracks by stem)."""
     from sklearn.linear_model import LogisticRegression
     X, y = [], []
     for ps, tracks in games:
-        ends = true_ends(ps)
+        ends, known = true_ends(ps), reviewed(ps)
         for i, f in pairs(ps, tracks):
-            if ps[i]["truth"] in CLASSES and ps[i + 1]["truth"] in CLASSES:
+            if i in known:
+                X.append(f)
+                y.append(known[i])
+            elif ps[i]["truth"] in CLASSES and ps[i + 1]["truth"] in CLASSES:
                 X.append(f)
                 y.append(ends[i])
     from sklearn.pipeline import make_pipeline
@@ -104,12 +128,14 @@ def train_end_model(games):
     return model, float(np.mean(y))
 
 
-def decode(ps, probs, tracks_by_stem, end_model, prior):
+def decode(ps, probs, tracks_by_stem, end_model, prior, known=None):
     """Most likely outcome of every pitch given the outcome probabilities, the runners
     and the at-bat-end evidence. probs[i]: probabilities in CLASSES order.
     Returns per pitch {"outcome", "count" (balls-strikes after it), "end": None or
     strikeout / walk / ball_in_play / unseen}."""
     p_end = {i: same_batter(f) or float(end_model.predict_proba(f[None])[0, 1]) for i, f in pairs(ps, tracks_by_stem)}
+    for i, new_batter in (known or {}).items():           # your answers: near certain
+        p_end[i] = 1 - REVIEWED_P if new_batter else REVIEWED_P
     states = [(b, s) for b in range(4) for s in range(3)]
     idx = {st: j for j, st in enumerate(states)}
     score = np.full(len(states), -np.inf)
@@ -142,7 +168,7 @@ def decode(ps, probs, tracks_by_stem, end_model, prior):
                 for nxt, ended, cost in options:
                     v = score[j] + logq[c] + cost
                     if pe is not None:                 # what the tracks say about a new batter
-                        v += np.log(pe / prior) if ended else np.log((1 - pe) / (1 - prior))
+                        v += EVIDENCE_WEIGHT * (np.log(pe / prior) if ended else np.log((1 - pe) / (1 - prior)))
                     if v > new[idx[nxt]]:
                         new[idx[nxt]] = v
                         arg[idx[nxt]] = (j, {"outcome": o, "count": f"{min(nb, 4)}-{min(ns, 3)}",

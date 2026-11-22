@@ -1,0 +1,11 @@
+video,pitch_t,next_t,verdict,source
+GX020057.MP4,312.73,411.13,same,seeded
+GX020057.MP4,481.60,552.33,new,seeded
+GX020057.MP4,602.73,619.93,same,seeded
+GX020057.MP4,619.93,660.13,new,seeded
+GX020057.MP4,683.20,699.07,unsure,seeded
+GX020057.MP4,699.07,882.80,unsure,seeded
+GX020057.MP4,903.47,921.13,same,seeded
+GX020057.MP4,980.00,1000.93,same,seeded
+GX020057.MP4,1000.93,1023.87,new,seeded
+GX020057.MP4,1489.73,1513.07,new,seeded

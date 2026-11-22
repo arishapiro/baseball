@@ -76,6 +76,12 @@ frame, plus `pitcher_px` / `plate_px` (player heights there, from
   that never saw this game, corrected by the tracks (a batter sprinting to first
   means the ball was in play; "in play" with nobody running was a foul). It scores
   itself against your highlight video's captions.
+- `tools/atbat_review.py GAME RAW_DIR` (port 8766) shows the plate before two
+  consecutive pitches; press N (new batter), S (same batter) or U (can't tell).
+  Answers save to `data/labels/atbats_<file>.csv`; they train the new-batter score and
+  decide the count in `labels` / `mixed` mode (strikeouts that a missed pitch faked
+  go away). Pairs where a strikeout is in question come first. Answers marked
+  `seeded` were pre-filled by eye from thumbnails; reviewing them overwrites them.
 - `tools/reel.py GAME RAW_DIR labels|model|mixed OUT.mp4` cuts the captioned reel.
 
 Raw video and cached audio are not committed (see `.gitignore`).
