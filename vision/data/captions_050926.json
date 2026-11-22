@@ -1,0 +1,507 @@
+{
+  "source": "/home/ari/shared/ELL Juniors Playoff Game 1 Red Sox vs Dodgers 050926.mp4",
+  "duration": 374.2,
+  "caption_region": [
+    28,
+    0,
+    786,
+    106
+  ],
+  "captions": [
+    {
+      "start": 0.0,
+      "end": 2.0,
+      "text": "",
+      "shots": [
+        [
+          0.0,
+          2.0
+        ]
+      ]
+    },
+    {
+      "start": 2.0,
+      "end": 8.25,
+      "text": "P11 K #1",
+      "shots": [
+        [
+          2.0,
+          8.25
+        ]
+      ]
+    },
+    {
+      "start": 8.25,
+      "end": 14.75,
+      "text": "P11 K #2",
+      "shots": [
+        [
+          8.25,
+          14.75
+        ]
+      ]
+    },
+    {
+      "start": 14.75,
+      "end": 19.75,
+      "text": "P11 K #3",
+      "shots": [
+        [
+          14.75,
+          19.75
+        ]
+      ]
+    },
+    {
+      "start": 19.75,
+      "end": 24.0,
+      "text": "P11 K #4",
+      "shots": [
+        [
+          19.75,
+          24.0
+        ]
+      ]
+    },
+    {
+      "start": 24.0,
+      "end": 28.25,
+      "text": "P11 K #5",
+      "shots": [
+        [
+          24.0,
+          28.25
+        ]
+      ]
+    },
+    {
+      "start": 28.25,
+      "end": 33.5,
+      "text": "P11 K #6",
+      "shots": [
+        [
+          28.25,
+          33.5
+        ]
+      ]
+    },
+    {
+      "start": 33.5,
+      "end": 40.5,
+      "text": "P07 K #1",
+      "shots": [
+        [
+          33.5,
+          40.5
+        ]
+      ]
+    },
+    {
+      "start": 40.5,
+      "end": 46.75,
+      "text": "P04 K #1",
+      "shots": [
+        [
+          40.5,
+          46.75
+        ]
+      ]
+    },
+    {
+      "start": 46.75,
+      "end": 52.0,
+      "text": "P04 K #2",
+      "shots": [
+        [
+          46.75,
+          52.0
+        ]
+      ]
+    },
+    {
+      "start": 52.0,
+      "end": 58.5,
+      "text": "P04 K #3",
+      "shots": [
+        [
+          52.0,
+          58.5
+        ]
+      ]
+    },
+    {
+      "start": 58.5,
+      "end": 67.25,
+      "text": "P04 K #4",
+      "shots": [
+        [
+          58.5,
+          67.25
+        ]
+      ]
+    },
+    {
+      "start": 67.25,
+      "end": 75.25,
+      "text": "P18 handles grounder at second",
+      "shots": [
+        [
+          67.25,
+          75.25
+        ]
+      ]
+    },
+    {
+      "start": 75.25,
+      "end": 85.25,
+      "text": "P12 throws out runner from short",
+      "shots": [
+        [
+          75.25,
+          85.25
+        ]
+      ]
+    },
+    {
+      "start": 85.25,
+      "end": 98.75,
+      "text": "P12 catches popup at second",
+      "shots": [
+        [
+          85.25,
+          98.75
+        ]
+      ]
+    },
+    {
+      "start": 98.75,
+      "end": 112.0,
+      "text": "P08 dives, keeps ball in infield",
+      "shots": [
+        [
+          98.75,
+          112.0
+        ]
+      ]
+    },
+    {
+      "start": 112.0,
+      "end": 122.75,
+      "text": "P07 throws out batter from 3rd",
+      "shots": [
+        [
+          112.0,
+          122.75
+        ]
+      ]
+    },
+    {
+      "start": 122.75,
+      "end": 132.5,
+      "text": "P07 catches popup at 3rd",
+      "shots": [
+        [
+          122.75,
+          132.5
+        ]
+      ]
+    },
+    {
+      "start": 132.5,
+      "end": 142.75,
+      "text": "P07 throws out batter from 3rd",
+      "shots": [
+        [
+          132.5,
+          142.75
+        ]
+      ]
+    },
+    {
+      "start": 142.75,
+      "end": 152.25,
+      "text": "P12 reaches on infield single",
+      "shots": [
+        [
+          142.75,
+          152.25
+        ]
+      ]
+    },
+    {
+      "start": 152.25,
+      "end": 159.75,
+      "text": "P12 steals 2nd",
+      "shots": [
+        [
+          152.25,
+          159.75
+        ]
+      ]
+    },
+    {
+      "start": 159.75,
+      "end": 173.5,
+      "text": "P03 takes one for the team",
+      "shots": [
+        [
+          159.75,
+          173.5
+        ]
+      ]
+    },
+    {
+      "start": 173.5,
+      "end": 183.0,
+      "text": "P11 walks",
+      "shots": [
+        [
+          173.5,
+          183.0
+        ]
+      ]
+    },
+    {
+      "start": 183.0,
+      "end": 202.75,
+      "text": "P04 doubles to left P11 slides into home RBI, P04 takes",
+      "shots": [
+        [
+          183.0,
+          202.75
+        ]
+      ]
+    },
+    {
+      "start": 202.75,
+      "end": 211.5,
+      "text": "P12 grounds to second, P04 scores, RBI",
+      "shots": [
+        [
+          202.75,
+          211.5
+        ]
+      ]
+    },
+    {
+      "start": 211.5,
+      "end": 223.5,
+      "text": "P21 walks",
+      "shots": [
+        [
+          211.5,
+          223.5
+        ]
+      ]
+    },
+    {
+      "start": 223.5,
+      "end": 235.0,
+      "text": "P21 and P03 safe on looper behind mound",
+      "shots": [
+        [
+          223.5,
+          235.0
+        ]
+      ]
+    },
+    {
+      "start": 235.0,
+      "end": 245.75,
+      "text": "P05 walks",
+      "shots": [
+        [
+          235.0,
+          245.75
+        ]
+      ]
+    },
+    {
+      "start": 245.75,
+      "end": 263.25,
+      "text": "P07 doubles to left center",
+      "shots": [
+        [
+          245.75,
+          263.25
+        ]
+      ]
+    },
+    {
+      "start": 263.25,
+      "end": 275.25,
+      "text": "P02, Pitch 2 1-1",
+      "shots": [
+        [
+          263.25,
+          275.25
+        ]
+      ]
+    },
+    {
+      "start": 275.25,
+      "end": 279.25,
+      "text": "P02, Pitch 4 1-2 Foul ball",
+      "shots": [
+        [
+          275.25,
+          279.25
+        ]
+      ]
+    },
+    {
+      "start": 279.25,
+      "end": 281.25,
+      "text": "P02, Pitch 5 2 -2",
+      "shots": [
+        [
+          279.25,
+          281.25
+        ]
+      ]
+    },
+    {
+      "start": 281.25,
+      "end": 288.25,
+      "text": "P02, Pitch 6 3 - 2 P07 steals 3rd",
+      "shots": [
+        [
+          281.25,
+          288.25
+        ]
+      ]
+    },
+    {
+      "start": 288.25,
+      "end": 300.75,
+      "text": "P02, Pitch 9 3 - 2 Foul",
+      "shots": [
+        [
+          288.25,
+          300.75
+        ]
+      ]
+    },
+    {
+      "start": 300.75,
+      "end": 306.5,
+      "text": "P02, Pitch 10 3 - 2 6 inches foul down left field line",
+      "shots": [
+        [
+          300.75,
+          306.5
+        ]
+      ]
+    },
+    {
+      "start": 306.5,
+      "end": 307.25,
+      "text": "P02, Eitehe inches foul dowh efee",
+      "shots": [
+        [
+          306.5,
+          307.25
+        ]
+      ]
+    },
+    {
+      "start": 307.25,
+      "end": 315.5,
+      "text": "P02 Singl h pitch, P07 Scare, Pl",
+      "shots": [
+        [
+          307.25,
+          315.5
+        ]
+      ]
+    },
+    {
+      "start": 315.5,
+      "end": 318.25,
+      "text": "P02 singles to left on I1th pitch, P07 scores, RBI",
+      "shots": [
+        [
+          315.5,
+          318.25
+        ]
+      ]
+    },
+    {
+      "start": 318.25,
+      "end": 319.0,
+      "text": "P14 steals Znd",
+      "shots": [
+        [
+          318.25,
+          319.0
+        ]
+      ]
+    },
+    {
+      "start": 319.0,
+      "end": 324.0,
+      "text": "P14 steals 2nd",
+      "shots": [
+        [
+          319.0,
+          324.0
+        ]
+      ]
+    },
+    {
+      "start": 324.0,
+      "end": 331.0,
+      "text": "P14 steals 3rd",
+      "shots": [
+        [
+          324.0,
+          331.0
+        ]
+      ]
+    },
+    {
+      "start": 331.0,
+      "end": 342.0,
+      "text": "Vidco Subtele Tool, Vicv Help P11 singles to center, P14 scores, RBI",
+      "shots": [
+        [
+          331.0,
+          342.0
+        ]
+      ]
+    },
+    {
+      "start": 342.0,
+      "end": 348.75,
+      "text": "P11 steals 2nd",
+      "shots": [
+        [
+          342.0,
+          348.75
+        ]
+      ]
+    },
+    {
+      "start": 348.75,
+      "end": 363.0,
+      "text": "P07 hits to center, CF makes diving catch, game over",
+      "shots": [
+        [
+          348.75,
+          363.0
+        ]
+      ]
+    },
+    {
+      "start": 363.0,
+      "end": 374.2,
+      "text": "",
+      "shots": [
+        [
+          363.0,
+          374.2
+        ]
+      ]
+    }
+  ]
+}

@@ -13,8 +13,9 @@ import re
 RULES = [
     ("strikeout",       r"\bK\b(?:\s*#\s*\d+)?",                          "fielding"),
     ("walk",            r"\bwalks?\b",                                    "batting"),
-    ("single",          r"\bsingles?\b",                                  "batting"),
-    ("double",          r"\bdoubles?\b",                                  "batting"),
+    ("hit_by_pitch",    r"\b(takes one for the team|HBP|hit by (?:a |the )?pitch)\b", "batting"),
+    ("single",          r"\b(singles?|infield hit|beats out|safe on looper)\b", "batting"),
+    ("double",          r"\bdoubles?\b(?! (?:play|off))",                  "batting"),
     ("triple",          r"\btriples?\b",                                  "batting"),
     ("home_run",        r"\b(homers?|home run)\b",                        "batting"),
     ("stolen_base",     r"\bsteals?\b",                                   "batting"),
@@ -22,15 +23,28 @@ RULES = [
     ("groundout",       r"\bgrounds to\b",                                 "batting"),
     ("ground_ball",     r"\b(grounds?|grounder)\b",                       None),
     ("popup",           r"\b(popup|pop up|pops up)\b",                    None),
+    ("fly_ball",        r"\b(fly|flair|flies)\b",                         None),
+    ("line_drive",      r"\b(liner|line drive|hot shot)\b",               None),
     ("pickoff",         r"\bpicks? off\b",                                "fielding"),
-    ("putout",          r"\b(throws out|tags out|for out|catches popup|handles popup)\b", "fielding"),
-    ("runner_out",      r"(?<!for )\bout at\b",                          "batting"),
+    ("putout",          r"\b(throws out|tags out|for out|catch(?:es)?|handles|gloves|force(?: play| at)?)\b", "fielding"),
+    ("double_play",     r"\b(double play|doubles off)\b",                 "fielding"),
+    ("runner_out",      r"(?<!for )\bout at\b|\brunner out\b",          None),
+    ("interference",    r"\binterference\b",                              None),
     ("run_scored",      r"\b(scores?|scoring|sores)\b",                   "batting"),
     ("rbi",             r"\bRBI\b",                                       "batting"),
     ("error",           r"\boverthrow\b",                                 "batting"),
+    ("wild_pitch",      r"\bwild pitch\b",                                None),
+    ("called_ball",     r"\bnot a strike\b",                              None),
+    ("foul",            r"\bfoul(?: ball)?\b(?! territory)",              None),
+    ("dropped_third_strike", r"\bdropped (?:third strike|ball)\b",        None),
+    ("runner_advances", r"\btakes (?:2nd|3rd|home|second|third)\b",       "batting"),
 ]
 NOTE_PATTERNS = r"\b(umpire|coach|argues|beat|weird call|game is over)\b"
-NON_NAMES = {"Umpire", "Home", "Opposing", "Weird", "Space"}
+NON_NAMES = {"Umpire", "Home", "Opposing", "Weird", "Space", "Last", "Runner", "Popup", "Batter"}
+# pitch-by-pitch captions: "P02, Pitch 4 1-2 Foul ball" (count after the pitch)
+PITCH = re.compile(r"\bpitch\s*(\d+)\s+(\d)\s*-\s*(\d)", re.I)
+# leading game-situation sentence, e.g. "Bases loaded no outs. P16 catches ..."
+SITUATION = r"^(?:bases loaded|runners? on|\d+ outs?|no outs?)[^.]*\.\s*"
 
 
 def parse(text):
@@ -43,7 +57,12 @@ def parse(text):
             events.append(name)
             if side:
                 sides.add(side)
-    first = t.split()[0].capitalize()
+    pm = PITCH.search(t)
+    if pm:
+        return {"events": events, "player": t.split(",")[0].strip().capitalize(), "side": None,
+                "kind": "pitch", "pitch_number": int(pm.group(1)),
+                "count": (int(pm.group(2)), int(pm.group(3)))}
+    first = re.sub(SITUATION, "", t, flags=re.I).split()[0].capitalize()
     player = None if first in NON_NAMES else first
     if re.search(NOTE_PATTERNS, t, re.I) and not {"strikeout", "walk", "single", "double",
                                                   "triple", "home_run", "stolen_base"} & set(events):

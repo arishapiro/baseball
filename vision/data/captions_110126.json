@@ -1,0 +1,408 @@
+{
+  "source": "/home/ari/shared/ELL Fall Ball 2026_ Grizzlies vs Mighty Mussels 110126.mp4",
+  "duration": 307.21,
+  "caption_region": [
+    0,
+    610,
+    1280,
+    720
+  ],
+  "captions": [
+    {
+      "start": 0.0,
+      "end": 7.75,
+      "text": "P15 reaches on infield hit",
+      "shots": [
+        [
+          0.0,
+          7.75
+        ]
+      ]
+    },
+    {
+      "start": 7.75,
+      "end": 19.0,
+      "text": "P17 takes one for the team",
+      "shots": [
+        [
+          7.75,
+          19.0
+        ]
+      ]
+    },
+    {
+      "start": 19.0,
+      "end": 25.5,
+      "text": "P17 steals 2nd",
+      "shots": [
+        [
+          19.0,
+          25.5
+        ]
+      ]
+    },
+    {
+      "start": 25.5,
+      "end": 37.0,
+      "text": "P13 strikes out, but reaches 1st on dropped 3rd when P15 threatens to come home",
+      "shots": [
+        [
+          25.5,
+          36.9
+        ],
+        [
+          36.9,
+          37.0
+        ]
+      ]
+    },
+    {
+      "start": 37.0,
+      "end": 46.0,
+      "text": "P15 catches runner on pickoff, P22 to P01 for the tag",
+      "shots": [
+        [
+          37.0,
+          46.0
+        ]
+      ]
+    },
+    {
+      "start": 46.0,
+      "end": 51.5,
+      "text": "P15 K #1",
+      "shots": [
+        [
+          46.0,
+          46.1
+        ],
+        [
+          46.1,
+          51.5
+        ]
+      ]
+    },
+    {
+      "start": 51.5,
+      "end": 59.75,
+      "text": "P13 shoestring catch on sinking liner to short",
+      "shots": [
+        [
+          51.5,
+          51.9
+        ],
+        [
+          51.9,
+          59.75
+        ]
+      ]
+    },
+    {
+      "start": 59.75,
+      "end": 70.75,
+      "text": "P22 walks",
+      "shots": [
+        [
+          59.75,
+          59.8
+        ],
+        [
+          59.8,
+          70.75
+        ]
+      ]
+    },
+    {
+      "start": 70.75,
+      "end": 80.75,
+      "text": "P15 corrals grounder back to pitcher for out at 1st",
+      "shots": [
+        [
+          70.75,
+          71.5
+        ],
+        [
+          71.5,
+          80.7
+        ],
+        [
+          80.7,
+          80.75
+        ]
+      ]
+    },
+    {
+      "start": 80.75,
+      "end": 87.25,
+      "text": "P15 K #2",
+      "shots": [
+        [
+          80.75,
+          87.2
+        ],
+        [
+          87.2,
+          87.25
+        ]
+      ]
+    },
+    {
+      "start": 87.25,
+      "end": 94.75,
+      "text": "P15 K #3",
+      "shots": [
+        [
+          87.25,
+          94.4
+        ],
+        [
+          94.4,
+          94.7
+        ],
+        [
+          94.7,
+          94.75
+        ]
+      ]
+    },
+    {
+      "start": 94.75,
+      "end": 102.75,
+      "text": "P22 K #1",
+      "shots": [
+        [
+          94.75,
+          102.75
+        ]
+      ]
+    },
+    {
+      "start": 102.75,
+      "end": 110.5,
+      "text": "P22 K #2",
+      "shots": [
+        [
+          102.75,
+          110.5
+        ]
+      ]
+    },
+    {
+      "start": 110.5,
+      "end": 119.75,
+      "text": "P19 handles grounder at 1st",
+      "shots": [
+        [
+          110.5,
+          119.75
+        ]
+      ]
+    },
+    {
+      "start": 119.75,
+      "end": 130.5,
+      "text": "P03 walks",
+      "shots": [
+        [
+          119.75,
+          130.5
+        ]
+      ]
+    },
+    {
+      "start": 130.5,
+      "end": 139.0,
+      "text": "P22 walks",
+      "shots": [
+        [
+          130.5,
+          139.0
+        ]
+      ]
+    },
+    {
+      "start": 139.0,
+      "end": 149.25,
+      "text": "P03 topples 3rd baseman on slide",
+      "shots": [
+        [
+          139.0,
+          149.25
+        ]
+      ]
+    },
+    {
+      "start": 149.25,
+      "end": 161.5,
+      "text": "P19 K #1, but batter safe on dropped 3rd",
+      "shots": [
+        [
+          149.25,
+          161.5
+        ]
+      ]
+    },
+    {
+      "start": 161.5,
+      "end": 172.5,
+      "text": "P24 catches fly to left near line",
+      "shots": [
+        [
+          161.5,
+          172.5
+        ]
+      ]
+    },
+    {
+      "start": 172.5,
+      "end": 185.0,
+      "text": "Batter interference on P22's throw to first, batter out",
+      "shots": [
+        [
+          172.5,
+          185.0
+        ]
+      ]
+    },
+    {
+      "start": 185.0,
+      "end": 196.75,
+      "text": "P24 takes one for the team",
+      "shots": [
+        [
+          185.0,
+          196.75
+        ]
+      ]
+    },
+    {
+      "start": 196.75,
+      "end": 208.5,
+      "text": "P15 safe on infield pop, P24 scores, RBI",
+      "shots": [
+        [
+          196.75,
+          208.5
+        ]
+      ]
+    },
+    {
+      "start": 208.5,
+      "end": 218.0,
+      "text": "P15 scores on wild pitch",
+      "shots": [
+        [
+          208.5,
+          218.0
+        ]
+      ]
+    },
+    {
+      "start": 218.0,
+      "end": 229.5,
+      "text": "P17 singles to center",
+      "shots": [
+        [
+          218.0,
+          229.5
+        ]
+      ]
+    },
+    {
+      "start": 229.5,
+      "end": 240.75,
+      "text": "P13 singles up the middle",
+      "shots": [
+        [
+          229.5,
+          240.75
+        ]
+      ]
+    },
+    {
+      "start": 240.75,
+      "end": 251.5,
+      "text": "P03 singles to center",
+      "shots": [
+        [
+          240.75,
+          251.5
+        ]
+      ]
+    },
+    {
+      "start": 251.5,
+      "end": 260.25,
+      "text": "P09 throws out runner trying to steal 3rd",
+      "shots": [
+        [
+          251.5,
+          260.25
+        ]
+      ]
+    },
+    {
+      "start": 260.25,
+      "end": 268.0,
+      "text": "P13 K #1",
+      "shots": [
+        [
+          260.25,
+          260.4
+        ],
+        [
+          260.4,
+          260.6
+        ],
+        [
+          260.6,
+          268.0
+        ]
+      ]
+    },
+    {
+      "start": 268.0,
+      "end": 275.25,
+      "text": "P13 K #2",
+      "shots": [
+        [
+          268.0,
+          275.25
+        ]
+      ]
+    },
+    {
+      "start": 275.25,
+      "end": 284.0,
+      "text": "P24 walks",
+      "shots": [
+        [
+          275.25,
+          284.0
+        ]
+      ]
+    },
+    {
+      "start": 284.0,
+      "end": 294.25,
+      "text": "P24 steals 2nd",
+      "shots": [
+        [
+          284.0,
+          294.25
+        ]
+      ]
+    },
+    {
+      "start": 294.25,
+      "end": 307.21,
+      "text": "Mighty Mussels beat Grizzlies 4 - 3",
+      "shots": [
+        [
+          294.25,
+          307.21
+        ]
+      ]
+    }
+  ]
+}

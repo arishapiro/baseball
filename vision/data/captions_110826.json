@@ -1,0 +1,317 @@
+{
+  "source": "/home/ari/shared/ELL Juniors Fall 2026_ Grizzlies vs Tides 110826.mp4",
+  "duration": 325.39,
+  "caption_region": [
+    0,
+    612,
+    1278,
+    720
+  ],
+  "captions": [
+    {
+      "start": 0.0,
+      "end": 10.75,
+      "text": "P15 walks",
+      "shots": [
+        [
+          0.0,
+          10.75
+        ]
+      ]
+    },
+    {
+      "start": 10.75,
+      "end": 19.0,
+      "text": "P15 steals 3rd",
+      "shots": [
+        [
+          10.75,
+          19.0
+        ]
+      ]
+    },
+    {
+      "start": 19.0,
+      "end": 28.0,
+      "text": "P19 K #1",
+      "shots": [
+        [
+          19.0,
+          28.0
+        ]
+      ]
+    },
+    {
+      "start": 28.0,
+      "end": 35.25,
+      "text": "P19 K #2",
+      "shots": [
+        [
+          28.0,
+          35.25
+        ]
+      ]
+    },
+    {
+      "start": 35.25,
+      "end": 52.75,
+      "text": "P03 doubles to center field wall",
+      "shots": [
+        [
+          35.25,
+          52.75
+        ]
+      ]
+    },
+    {
+      "start": 52.75,
+      "end": 63.75,
+      "text": "P09 walks",
+      "shots": [
+        [
+          52.75,
+          63.75
+        ]
+      ]
+    },
+    {
+      "start": 63.75,
+      "end": 70.5,
+      "text": "P19 catches popup near mound",
+      "shots": [
+        [
+          63.75,
+          70.5
+        ]
+      ]
+    },
+    {
+      "start": 70.5,
+      "end": 79.5,
+      "text": "P15 catches popup to short",
+      "shots": [
+        [
+          70.5,
+          79.5
+        ]
+      ]
+    },
+    {
+      "start": 79.5,
+      "end": 86.0,
+      "text": "P19 K #2",
+      "shots": [
+        [
+          79.5,
+          86.0
+        ]
+      ]
+    },
+    {
+      "start": 86.0,
+      "end": 99.25,
+      "text": "P23 beats out grounder to short for infield hit",
+      "shots": [
+        [
+          86.0,
+          99.25
+        ]
+      ]
+    },
+    {
+      "start": 99.25,
+      "end": 114.0,
+      "text": "P23 steals 2nd",
+      "shots": [
+        [
+          99.25,
+          114.0
+        ]
+      ]
+    },
+    {
+      "start": 114.0,
+      "end": 121.75,
+      "text": "P19 K #3",
+      "shots": [
+        [
+          114.0,
+          121.75
+        ]
+      ]
+    },
+    {
+      "start": 121.75,
+      "end": 136.0,
+      "text": "P22 handles bunt, throws out batter at 1st, but run scores",
+      "shots": [
+        [
+          121.75,
+          136.0
+        ]
+      ]
+    },
+    {
+      "start": 136.0,
+      "end": 140.0,
+      "text": "P19 K #4",
+      "shots": [
+        [
+          136.0,
+          140.0
+        ]
+      ]
+    },
+    {
+      "start": 140.0,
+      "end": 155.5,
+      "text": "P19 takes one for the team",
+      "shots": [
+        [
+          140.0,
+          155.5
+        ]
+      ]
+    },
+    {
+      "start": 155.5,
+      "end": 161.75,
+      "text": "P19 steals 2nd",
+      "shots": [
+        [
+          155.5,
+          161.75
+        ]
+      ]
+    },
+    {
+      "start": 161.75,
+      "end": 177.0,
+      "text": "P22 singles to left, P23 scores, RBI",
+      "shots": [
+        [
+          161.75,
+          177.0
+        ]
+      ]
+    },
+    {
+      "start": 177.0,
+      "end": 191.0,
+      "text": "P03 walks, P22 takes 3rd on wild pitch",
+      "shots": [
+        [
+          177.0,
+          191.0
+        ]
+      ]
+    },
+    {
+      "start": 191.0,
+      "end": 206.0,
+      "text": "P22 scores on wild pitch, safe on obstruction",
+      "shots": [
+        [
+          191.0,
+          206.0
+        ]
+      ]
+    },
+    {
+      "start": 206.0,
+      "end": 223.75,
+      "text": "P03 takes 3rd on chaos",
+      "shots": [
+        [
+          206.0,
+          223.75
+        ]
+      ]
+    },
+    {
+      "start": 223.75,
+      "end": 234.0,
+      "text": "P09 singles to left, P03 scores, RBI",
+      "shots": [
+        [
+          223.75,
+          234.0
+        ]
+      ]
+    },
+    {
+      "start": 234.0,
+      "end": 249.75,
+      "text": "P17 throws out runner at 1st, but other runner ends up scoring",
+      "shots": [
+        [
+          234.0,
+          249.75
+        ]
+      ]
+    },
+    {
+      "start": 249.75,
+      "end": 263.0,
+      "text": "P19 catches soft liner for out, double play to P01 at 2nd",
+      "shots": [
+        [
+          249.75,
+          263.0
+        ]
+      ]
+    },
+    {
+      "start": 263.0,
+      "end": 274.5,
+      "text": "P23 throws out runner at 2nd to P09, almost double play from P09",
+      "shots": [
+        [
+          263.0,
+          274.5
+        ]
+      ]
+    },
+    {
+      "start": 274.5,
+      "end": 280.25,
+      "text": "P15 K #1",
+      "shots": [
+        [
+          274.5,
+          280.25
+        ]
+      ]
+    },
+    {
+      "start": 280.25,
+      "end": 299.25,
+      "text": "Last batter of game, ump decides this is not a strike",
+      "shots": [
+        [
+          280.25,
+          290.5
+        ],
+        [
+          290.5,
+          299.2
+        ],
+        [
+          299.2,
+          299.25
+        ]
+      ]
+    },
+    {
+      "start": 299.25,
+      "end": 325.39,
+      "text": "Next pitch, ball 4, Tides walk off walk and beat Grizzlies 4 -3",
+      "shots": [
+        [
+          299.25,
+          325.39
+        ]
+      ]
+    }
+  ]
+}

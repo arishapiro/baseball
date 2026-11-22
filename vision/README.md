@@ -10,7 +10,8 @@ Goals: (1) auto-generate highlights (strikeouts, hits, runs, steals, ...),
 
 ## Labeling pipeline (from existing highlight videos)
 1. `tools/extract_captions.py HIGHLIGHT.mp4 data/captions_X.json`
-   reads burned-in captions and splits the video into captions and shots.
+   finds the caption region automatically (any font, size or position), reads
+   the captions and splits the video into captions and shots.
 2. `tools/align.py data/captions_X.json data/aligned_X.json RAW1.MP4 RAW2.MP4 ...`
    finds each highlight in the raw game chapters by audio cross-correlation.
 3. `tools/build_dataset.py data/aligned_X.json data/events_X [--clips RAW_DIR]`
@@ -34,5 +35,19 @@ then open http://localhost:8765. Keys: 1 ball, 2 called strike, 3 swinging strik
 R replay, V full field, [ ] speed, arrows to move. Labels save to
 `data/labels/pitches_<file>.csv`. Retrain with
 `tools/train_pitch.py train data/labels FILE ...`.
+
+## Camera placement
+Each game in `data/games.yaml` has the mound and plate marked on one reference
+frame, plus `pitcher_px` / `plate_px` (player heights there, from
+`tools/measure_scale.py`); all crops scale by these. Highlight-only games
+(`highlight_only: true`) use the highlight video itself as footage.
+
+## Pitch outcomes (ball / called strike / swinging strike / foul / in play)
+- `tools/highlight_labels.py GAME ...` derives final-pitch outcomes from highlight
+  captions (strikeout -> strike, walk -> ball, batted ball -> in play).
+- `tools/outcome_model.py embed|extra|swing GAMES RAW_DIR` computes video
+  embeddings, umpire-signal and contact-sound features, and batter swing features
+  (`tools/swing.py`: bat speed, running after the pitch, pose).
+- `tools/outcome_model.py eval game with all` scores it on held-out raw games.
 
 Raw video and cached audio are not committed (see `.gitignore`).

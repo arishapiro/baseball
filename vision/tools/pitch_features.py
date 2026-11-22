@@ -25,12 +25,20 @@ FPS = 15
 W, H = 1920, 1080
 SMALL = (480, 270)              # for camera-shift tracking
 SHIFT_EVERY_S = 5
-CROP = 256                      # mound crop (px, full-res), centred above the rubber
+CROP = 256                      # mound crop (px at scale 1), centred above the rubber
 DET_MODEL = "yolo11s.pt"
 POSE_MODEL = "yolo11s-pose.pt"
 POSE_SIZE = 320
-MAX_FEET_DIST = 70              # px; farther than this, nobody is on the rubber
+MAX_FEET_DIST = 70              # px at scale 1; farther than this, nobody is on the rubber
+REF_PITCHER_PX, REF_PLATE_PX = 53.0, 212.0   # game 0052: the sizes the pixel constants were tuned at
 BATCH = 64
+
+
+def field_scale(game, area="mound"):
+    """How much larger players appear than in game 0052, at the mound or at the plate."""
+    if area == "mound":
+        return game.get("pitcher_px", REF_PITCHER_PX) / REF_PITCHER_PX
+    return game.get("plate_px", REF_PLATE_PX) / REF_PLATE_PX
 
 
 def load_game(game_id):
@@ -41,7 +49,8 @@ def load_game(game_id):
 def frames(path):
     """Yield (t, bgr) at FPS using GPU decode, falling back to CPU."""
     for hw in (["-hwaccel", "cuda"], []):
-        cmd = ["ffmpeg", "-v", "error", *hw, "-i", path, "-vf", f"fps={FPS}",
+        # highlight videos may be 720p: upscale so all pixel coordinates are in 1920x1080
+        cmd = ["ffmpeg", "-v", "error", *hw, "-i", path, "-vf", f"fps={FPS},scale={W}:{H}",
                "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=W * H * 3 * 4)
         n = 0
@@ -68,14 +77,14 @@ def reference(game, raw_dir):
     return small_gray(f)
 
 
-def regions(mound, plate):
-    """Motion regions (x0, y0, x1, y1) given current mound/plate positions."""
+def regions(mound, plate, k=1.0, kp=1.0):
+    """Motion regions (x0, y0, x1, y1) given mound/plate positions and their scales k, kp."""
     (mx, my), (px, py) = mound, plate
-    m = (mx - 60, my - 110, mx + 60, my + 10)
+    m = (mx - 60 * k, my - 110 * k, mx + 60 * k, my + 10 * k)
     # lane: the middle stretch between rubber and plate, where only the pitch travels
-    ly0, ly1 = my + 15, py - 40
-    lane = (min(mx, px) - 40, ly0, max(mx, px) + 40, max(ly1, ly0 + 10))
-    p = (px - 140, py - 80, px + 140, py + 160)
+    ly0, ly1 = my + 15 * k, py - 40 * k
+    lane = (min(mx, px) - 40 * k, ly0, max(mx, px) + 40 * k, max(ly1, ly0 + 10))
+    p = (px - 140 * kp, py - 80 * kp, px + 140 * kp, py + 160 * kp)
     return [tuple(int(v) for v in r) for r in (m, lane, p)]
 
 
@@ -89,6 +98,9 @@ def motion(prev, cur, boxes):
 
 
 def extract(path, game, ref, det_model, pose_model):
+    k, kp = field_scale(game, "mound"), field_scale(game, "plate")
+    crop = int(CROP * k) // 2 * 2
+    max_feet = MAX_FEET_DIST * k
     win = cv2.createHanningWindow(SMALL, cv2.CV_32F)
     scale = W / SMALL[0]
     t_all, shift_all, motion_all, crops, origins = [], [], [], [], []
@@ -99,11 +111,11 @@ def extract(path, game, ref, det_model, pose_model):
     def flush():
         if not crops:
             return
-        s = CROP / 512
+        s = crop / 512
         dets = det_model.predict(crops, imgsz=512, conf=0.25, classes=[0], verbose=False)
         picks = []                    # (full-res box, tight crop, crop origin, crop scale) or None
-        for r, crop, (ox, oy, feet) in zip(dets, crops, origins):
-            pick, best_d = None, MAX_FEET_DIST
+        for r, img, (ox, oy, feet) in zip(dets, crops, origins):
+            pick, best_d = None, max_feet
             for b in r.boxes.xyxy.cpu().numpy():
                 bx = b * s + [ox, oy, ox, oy]
                 d = np.hypot((bx[0] + bx[2]) / 2 - feet[0], bx[3] - feet[1])
@@ -117,9 +129,9 @@ def extract(path, game, ref, det_model, pose_model):
             cx = (x0 + x1) / 2
             X0, Y0 = int(max(cx - h * 0.7, 0)), int(max(y0 - h * 0.2, 0))
             X1, Y1 = int(min(cx + h * 0.7, 512)), int(min(y1 + h * 0.2, 512))
-            k = POSE_SIZE / max(Y1 - Y0, X1 - X0)
-            tight = cv2.resize(crop[Y0:Y1, X0:X1], None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
-            picks.append((pick * s + [ox, oy, ox, oy], tight, (X0, Y0), k))
+            zoom = POSE_SIZE / max(Y1 - Y0, X1 - X0)
+            tight = cv2.resize(img[Y0:Y1, X0:X1], None, fx=zoom, fy=zoom, interpolation=cv2.INTER_CUBIC)
+            picks.append((pick * s + [ox, oy, ox, oy], tight, (X0, Y0), zoom))
         tights = [p[1] for p in picks if p is not None]
         poses = iter(pose_model.predict(tights, imgsz=POSE_SIZE, conf=0.1, verbose=False) if tights else [])
         for p, (ox, oy, _) in zip(picks, origins):
@@ -128,12 +140,12 @@ def extract(path, game, ref, det_model, pose_model):
                 box_all.append(np.full(4, np.nan, np.float32))
                 kp_all.append(kk)
                 continue
-            box, _, (X0, Y0), k = p
+            box, _, (X0, Y0), zoom = p
             r = next(poses)
             if r.keypoints is not None and len(r.boxes):
                 j = int(r.boxes.conf.argmax())
                 kp = r.keypoints.data[j].cpu().numpy()
-                kk[:, :2] = (kp[:, :2] / k + [X0, Y0]) * s + [ox, oy]
+                kk[:, :2] = (kp[:, :2] / zoom + [X0, Y0]) * s + [ox, oy]
                 kk[:, 2] = kp[:, 2]
             box_all.append(box.astype(np.float32))
             kp_all.append(kk)
@@ -141,17 +153,17 @@ def extract(path, game, ref, det_model, pose_model):
         origins.clear()
 
     for t, f in frames(path):
-        if len(t_all) % (SHIFT_EVERY_S * FPS) == 0:
+        if len(t_all) % (game.get("shift_every_s", SHIFT_EVERY_S) * FPS) == 0:
             (dx, dy), _ = cv2.phaseCorrelate(ref, small_gray(f), win)
             shift = np.array([dx, dy]) * scale
         mound = np.array(game["mound"]) + shift
         plate = np.array(game["plate"]) + shift
         gray = cv2.cvtColor(f, cv2.COLOR_BGR2GRAY)
-        motion_all.append(motion(prev, gray, regions(mound, plate)) if prev is not None else [0.0] * 3)
+        motion_all.append(motion(prev, gray, regions(mound, plate, k, kp)) if prev is not None else [0.0] * 3)
         prev = gray
-        ox, oy = int(mound[0] - CROP / 2), int(mound[1] - CROP * 0.75)
-        ox, oy = min(max(ox, 0), W - CROP), min(max(oy, 0), H - CROP)
-        crops.append(cv2.resize(f[oy:oy + CROP, ox:ox + CROP], (512, 512), interpolation=cv2.INTER_CUBIC))
+        ox, oy = int(mound[0] - crop / 2), int(mound[1] - crop * 0.75)
+        ox, oy = min(max(ox, 0), W - crop), min(max(oy, 0), H - crop)
+        crops.append(cv2.resize(f[oy:oy + crop, ox:ox + crop], (512, 512), interpolation=cv2.INTER_CUBIC))
         origins.append((ox, oy, mound))
         t_all.append(t)
         shift_all.append(shift.copy())

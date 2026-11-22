@@ -1,0 +1,622 @@
+[
+  {
+    "id": 0,
+    "text": "Bases loaded no outs. P16 catches fly to center, relay to P15 0 0 0",
+    "kind": "play",
+    "events": [
+      "fly_ball",
+      "putout"
+    ],
+    "player": "P16",
+    "side": "fielding",
+    "hl_start": 0.0,
+    "hl_end": 10.71,
+    "located": true,
+    "raw_file": "GX010057.MP4",
+    "raw_start": 1048.78,
+    "raw_end": 1059.49,
+    "game_time": 1048.78,
+    "main_camera": true,
+    "audio_ncc": 0.99
+  },
+  {
+    "id": 1,
+    "text": "P15 throws to P22, P22 tags out runner from third_",
+    "kind": "play",
+    "events": [
+      "putout"
+    ],
+    "player": "P15",
+    "side": "fielding",
+    "hl_start": 10.71,
+    "hl_end": 17.32,
+    "located": true,
+    "raw_file": "GX010057.MP4",
+    "raw_start": 1059.48,
+    "raw_end": 1066.09,
+    "game_time": 1059.48,
+    "main_camera": true,
+    "audio_ncc": 0.973
+  },
+  {
+    "id": 2,
+    "text": "P13 K #1",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P13",
+    "side": "fielding",
+    "hl_start": 17.32,
+    "hl_end": 23.92,
+    "located": true,
+    "raw_file": "GX010057.MP4",
+    "raw_start": 1240.2,
+    "raw_end": 1246.8,
+    "game_time": 1240.2,
+    "main_camera": true,
+    "audio_ncc": 0.828
+  },
+  {
+    "id": 3,
+    "text": "P16 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P16",
+    "side": "batting",
+    "hl_start": 23.92,
+    "hl_end": 26.83,
+    "located": true,
+    "raw_file": "GX020057.MP4",
+    "raw_start": 0.04,
+    "raw_end": 2.95,
+    "game_time": 1546.52,
+    "main_camera": true,
+    "audio_ncc": 0.847
+  },
+  {
+    "id": 4,
+    "text": "P15 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P15",
+    "side": "batting",
+    "hl_start": 26.83,
+    "hl_end": 35.24,
+    "located": true,
+    "raw_file": "GX020057.MP4",
+    "raw_start": 139.88,
+    "raw_end": 148.29,
+    "game_time": 1686.36,
+    "main_camera": true,
+    "audio_ncc": 0.884
+  },
+  {
+    "id": 5,
+    "text": "P17 singles to left center, P16 scores, RBI",
+    "kind": "play",
+    "events": [
+      "single",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P17",
+    "side": "batting",
+    "hl_start": 35.24,
+    "hl_end": 50.35,
+    "located": true,
+    "raw_file": "GX020057.MP4",
+    "raw_start": 266.46,
+    "raw_end": 281.57,
+    "game_time": 1812.94,
+    "main_camera": true,
+    "audio_ncc": 0.949
+  },
+  {
+    "id": 6,
+    "text": "P17 steals 2nd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P17",
+    "side": "batting",
+    "hl_start": 50.35,
+    "hl_end": 58.86,
+    "located": true,
+    "raw_file": "GX020057.MP4",
+    "raw_start": 391.16,
+    "raw_end": 399.67,
+    "game_time": 1937.64,
+    "main_camera": true,
+    "audio_ncc": 0.914
+  },
+  {
+    "id": 7,
+    "text": "P13 singles to left, P15 scores, RBI",
+    "kind": "play",
+    "events": [
+      "single",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P13",
+    "side": "batting",
+    "hl_start": 58.86,
+    "hl_end": 68.87,
+    "located": true,
+    "raw_file": "GX020057.MP4",
+    "raw_start": 434.52,
+    "raw_end": 444.53,
+    "game_time": 1981.0,
+    "main_camera": true,
+    "audio_ncc": 0.991
+  },
+  {
+    "id": 8,
+    "text": "P19 brings P17 home with grounder to 3rd, RBI",
+    "kind": "play",
+    "events": [
+      "ground_ball",
+      "rbi"
+    ],
+    "player": "P19",
+    "side": "batting",
+    "hl_start": 68.87,
+    "hl_end": 77.98,
+    "located": true,
+    "raw_file": "GX020057.MP4",
+    "raw_start": 496.4,
+    "raw_end": 505.51,
+    "game_time": 2042.88,
+    "main_camera": true,
+    "audio_ncc": 0.867
+  },
+  {
+    "id": 9,
+    "text": "P13 K #2",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P13",
+    "side": "fielding",
+    "hl_start": 77.98,
+    "hl_end": 84.78,
+    "located": true,
+    "raw_file": "GX020057.MP4",
+    "raw_start": 998.62,
+    "raw_end": 1005.42,
+    "game_time": 2545.1,
+    "main_camera": true,
+    "audio_ncc": 0.97
+  },
+  {
+    "id": 10,
+    "text": "P16 catches liner to 2nd, doubles off runner to P19 at 1st, second double play",
+    "kind": "play",
+    "events": [
+      "line_drive",
+      "putout",
+      "double_play"
+    ],
+    "player": "P16",
+    "side": "fielding",
+    "hl_start": 84.78,
+    "hl_end": 97.9,
+    "located": true,
+    "raw_file": "GX020057.MP4",
+    "raw_start": 1286.16,
+    "raw_end": 1299.28,
+    "game_time": 2832.64,
+    "main_camera": true,
+    "audio_ncc": 0.899
+  },
+  {
+    "id": 11,
+    "text": "P24 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P24",
+    "side": "batting",
+    "hl_start": 97.9,
+    "hl_end": 107.31,
+    "located": true,
+    "raw_file": "GX030057.MP4",
+    "raw_start": 41.54,
+    "raw_end": 50.95,
+    "game_time": 3134.48,
+    "main_camera": true,
+    "audio_ncc": 0.918
+  },
+  {
+    "id": 12,
+    "text": "P01 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P01",
+    "side": "batting",
+    "hl_start": 107.31,
+    "hl_end": 115.82,
+    "located": true,
+    "raw_file": "GX030057.MP4",
+    "raw_start": 148.56,
+    "raw_end": 157.07,
+    "game_time": 3241.5,
+    "main_camera": true,
+    "audio_ncc": 0.92
+  },
+  {
+    "id": 13,
+    "text": "P23 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P23",
+    "side": "batting",
+    "hl_start": 115.82,
+    "hl_end": 122.72,
+    "located": true,
+    "raw_file": "GX030057.MP4",
+    "raw_start": 239.7,
+    "raw_end": 246.6,
+    "game_time": 3332.64,
+    "main_camera": true,
+    "audio_ncc": 0.971
+  },
+  {
+    "id": 14,
+    "text": "P24 scores on wild pitch",
+    "kind": "play",
+    "events": [
+      "run_scored",
+      "wild_pitch"
+    ],
+    "player": "P24",
+    "side": "batting",
+    "hl_start": 122.72,
+    "hl_end": 130.93,
+    "located": true,
+    "raw_file": "GX030057.MP4",
+    "raw_start": 293.04,
+    "raw_end": 301.25,
+    "game_time": 3385.98,
+    "main_camera": true,
+    "audio_ncc": 0.874
+  },
+  {
+    "id": 15,
+    "text": "P16 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P16",
+    "side": "batting",
+    "hl_start": 130.93,
+    "hl_end": 138.44,
+    "located": true,
+    "raw_file": "GX030057.MP4",
+    "raw_start": 372.12,
+    "raw_end": 379.63,
+    "game_time": 3465.06,
+    "main_camera": true,
+    "audio_ncc": 0.953
+  },
+  {
+    "id": 16,
+    "text": "P22 handles grounder to back to mound",
+    "kind": "play",
+    "events": [
+      "ground_ball",
+      "putout"
+    ],
+    "player": "P22",
+    "side": "fielding",
+    "hl_start": 138.44,
+    "hl_end": 146.95,
+    "located": true,
+    "raw_file": "GX030057.MP4",
+    "raw_start": 842.64,
+    "raw_end": 851.15,
+    "game_time": 3935.58,
+    "main_camera": true,
+    "audio_ncc": 0.926
+  },
+  {
+    "id": 17,
+    "text": "P22 K #1",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P22",
+    "side": "fielding",
+    "hl_start": 146.95,
+    "hl_end": 153.65,
+    "located": true,
+    "raw_file": "GX030057.MP4",
+    "raw_start": 935.92,
+    "raw_end": 942.62,
+    "game_time": 4028.86,
+    "main_camera": true,
+    "audio_ncc": 0.973
+  },
+  {
+    "id": 18,
+    "text": "P22 K #2",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P22",
+    "side": "fielding",
+    "hl_start": 153.65,
+    "hl_end": 161.36,
+    "located": true,
+    "raw_file": "GX030057.MP4",
+    "raw_start": 1051.82,
+    "raw_end": 1059.53,
+    "game_time": 4144.76,
+    "main_camera": true,
+    "audio_ncc": 0.811
+  },
+  {
+    "id": 19,
+    "text": "P22 singles to center",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P22",
+    "side": "batting",
+    "hl_start": 161.36,
+    "hl_end": 172.67,
+    "located": true,
+    "raw_file": "GX030057.MP4",
+    "raw_start": 1372.5,
+    "raw_end": 1383.81,
+    "game_time": 4465.44,
+    "main_camera": true,
+    "audio_ncc": 0.918
+  },
+  {
+    "id": 20,
+    "text": "P19 (running for P22) takes 3rd on dropped ball",
+    "kind": "play",
+    "events": [
+      "dropped_third_strike",
+      "runner_advances"
+    ],
+    "player": "P19",
+    "side": "batting",
+    "hl_start": 172.67,
+    "hl_end": 180.28,
+    "located": true,
+    "raw_file": "GX030057.MP4",
+    "raw_start": 1475.56,
+    "raw_end": 1483.17,
+    "game_time": 4568.5,
+    "main_camera": true,
+    "audio_ncc": 0.854
+  },
+  {
+    "id": 21,
+    "text": "P03 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P03",
+    "side": "batting",
+    "hl_start": 180.28,
+    "hl_end": 192.29,
+    "located": true,
+    "raw_file": "GX040057.MP4",
+    "raw_start": 14.02,
+    "raw_end": 26.03,
+    "game_time": 4653.42,
+    "main_camera": true,
+    "audio_ncc": 0.863
+  },
+  {
+    "id": 22,
+    "text": "",
+    "kind": "empty",
+    "events": [],
+    "player": null,
+    "side": null,
+    "hl_start": 192.29,
+    "hl_end": 193.09,
+    "located": false
+  },
+  {
+    "id": 23,
+    "text": "P03 steals 2nd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P03",
+    "side": "batting",
+    "hl_start": 193.09,
+    "hl_end": 199.7,
+    "located": true,
+    "raw_file": "GX040057.MP4",
+    "raw_start": 67.76,
+    "raw_end": 74.37,
+    "game_time": 4707.16,
+    "main_camera": true,
+    "audio_ncc": 0.825
+  },
+  {
+    "id": 24,
+    "text": "P22 handles liner back to pitcher, throws to 1st for double play, 3rd of the game",
+    "kind": "play",
+    "events": [
+      "line_drive",
+      "putout",
+      "double_play"
+    ],
+    "player": "P22",
+    "side": "fielding",
+    "hl_start": 199.7,
+    "hl_end": 207.31,
+    "located": true,
+    "raw_file": "GX040057.MP4",
+    "raw_start": 441.74,
+    "raw_end": 449.35,
+    "game_time": 5081.14,
+    "main_camera": true,
+    "audio_ncc": 0.977
+  },
+  {
+    "id": 25,
+    "text": "P19 catches flair to 1st in foul territory",
+    "kind": "play",
+    "events": [
+      "fly_ball",
+      "putout"
+    ],
+    "player": "P19",
+    "side": "fielding",
+    "hl_start": 207.31,
+    "hl_end": 214.81,
+    "located": true,
+    "raw_file": "GX040057.MP4",
+    "raw_start": 710.36,
+    "raw_end": 717.86,
+    "game_time": 5349.76,
+    "main_camera": true,
+    "audio_ncc": 0.853
+  },
+  {
+    "id": 26,
+    "text": "P24 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P24",
+    "side": "batting",
+    "hl_start": 214.81,
+    "hl_end": 225.22,
+    "located": true,
+    "raw_file": "GX040057.MP4",
+    "raw_start": 901.88,
+    "raw_end": 912.29,
+    "game_time": 5541.28,
+    "main_camera": true,
+    "audio_ncc": 0.939
+  },
+  {
+    "id": 27,
+    "text": "P23 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P23",
+    "side": "batting",
+    "hl_start": 225.22,
+    "hl_end": 235.34,
+    "located": true,
+    "raw_file": "GX040057.MP4",
+    "raw_start": 1217.8,
+    "raw_end": 1227.92,
+    "game_time": 5857.2,
+    "main_camera": true,
+    "audio_ncc": 0.773
+  },
+  {
+    "id": 28,
+    "text": "P19 K #1",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P19",
+    "side": "fielding",
+    "hl_start": 235.34,
+    "hl_end": 242.84,
+    "located": true,
+    "raw_file": "GX050057.MP4",
+    "raw_start": 221.58,
+    "raw_end": 229.08,
+    "game_time": 6407.46,
+    "main_camera": true,
+    "audio_ncc": 0.9
+  },
+  {
+    "id": 29,
+    "text": "P01 gloves hot shot to 2nd, tosses to P15 for force play, prevents tying run",
+    "kind": "play",
+    "events": [
+      "line_drive",
+      "putout"
+    ],
+    "player": "P01",
+    "side": "fielding",
+    "hl_start": 242.84,
+    "hl_end": 255.15,
+    "located": true,
+    "raw_file": "GX050057.MP4",
+    "raw_start": 679.8,
+    "raw_end": 692.11,
+    "game_time": 6865.68,
+    "main_camera": true,
+    "audio_ncc": 0.902
+  },
+  {
+    "id": 30,
+    "text": "P19 K #2, 3rd out, but dropped third strike, P09 to P22 for out at first",
+    "kind": "play",
+    "events": [
+      "strikeout",
+      "putout",
+      "dropped_third_strike"
+    ],
+    "player": "P19",
+    "side": "fielding",
+    "hl_start": 255.15,
+    "hl_end": 275.48,
+    "located": true,
+    "raw_file": "GX050057.MP4",
+    "raw_start": 872.98,
+    "raw_end": 893.31,
+    "game_time": 7058.86,
+    "main_camera": true,
+    "audio_ncc": 0.923
+  },
+  {
+    "id": 31,
+    "text": "Last play of the game, a close one,..",
+    "kind": "unparsed",
+    "events": [],
+    "player": null,
+    "side": null,
+    "hl_start": 275.48,
+    "hl_end": 296.8,
+    "located": false
+  },
+  {
+    "id": 32,
+    "text": "Grizzlies beat Tin Caps 4 - 3",
+    "kind": "note",
+    "events": [],
+    "player": null,
+    "side": null,
+    "hl_start": 296.8,
+    "hl_end": 307.71,
+    "located": false
+  }
+]

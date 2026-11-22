@@ -1,0 +1,650 @@
+{
+  "source": "/home/ari/shared/PlayoffGame3 RedSox vs Padres 051626.mp4",
+  "duration": 519.6,
+  "caption_region": [
+    0,
+    0,
+    870,
+    104
+  ],
+  "captions": [
+    {
+      "start": 0.0,
+      "end": 2.0,
+      "text": "",
+      "shots": [
+        [
+          0.0,
+          2.0
+        ]
+      ]
+    },
+    {
+      "start": 2.0,
+      "end": 6.75,
+      "text": "P11 K #1",
+      "shots": [
+        [
+          2.0,
+          6.75
+        ]
+      ]
+    },
+    {
+      "start": 6.75,
+      "end": 15.25,
+      "text": "P11 K #2, P12 throws out batter on dropped 3rd",
+      "shots": [
+        [
+          6.75,
+          15.25
+        ]
+      ]
+    },
+    {
+      "start": 15.25,
+      "end": 20.5,
+      "text": "P11 K #3",
+      "shots": [
+        [
+          15.25,
+          20.5
+        ]
+      ]
+    },
+    {
+      "start": 20.5,
+      "end": 26.0,
+      "text": "P11 K #4",
+      "shots": [
+        [
+          20.5,
+          26.0
+        ]
+      ]
+    },
+    {
+      "start": 26.0,
+      "end": 34.25,
+      "text": "P11 K #5",
+      "shots": [
+        [
+          26.0,
+          34.25
+        ]
+      ]
+    },
+    {
+      "start": 34.25,
+      "end": 39.75,
+      "text": "P11 K #6",
+      "shots": [
+        [
+          34.25,
+          39.75
+        ]
+      ]
+    },
+    {
+      "start": 39.75,
+      "end": 49.25,
+      "text": "P11 K #7, P12 throws out batter on dropped 3rd strike",
+      "shots": [
+        [
+          39.75,
+          49.25
+        ]
+      ]
+    },
+    {
+      "start": 49.25,
+      "end": 54.75,
+      "text": "P11 K #8",
+      "shots": [
+        [
+          49.25,
+          54.75
+        ]
+      ]
+    },
+    {
+      "start": 54.75,
+      "end": 60.0,
+      "text": "P07 K #1",
+      "shots": [
+        [
+          54.75,
+          60.0
+        ]
+      ]
+    },
+    {
+      "start": 60.0,
+      "end": 67.0,
+      "text": "P07 K #2",
+      "shots": [
+        [
+          60.0,
+          67.0
+        ]
+      ]
+    },
+    {
+      "start": 67.0,
+      "end": 74.75,
+      "text": "P07 K #3",
+      "shots": [
+        [
+          67.0,
+          74.75
+        ]
+      ]
+    },
+    {
+      "start": 74.75,
+      "end": 82.25,
+      "text": "P07 K #4",
+      "shots": [
+        [
+          74.75,
+          82.25
+        ]
+      ]
+    },
+    {
+      "start": 82.25,
+      "end": 91.75,
+      "text": "P04 makes an over-the-shoulder catch on soft liner to left",
+      "shots": [
+        [
+          82.25,
+          91.75
+        ]
+      ]
+    },
+    {
+      "start": 91.75,
+      "end": 100.75,
+      "text": "P08 handles grounder to 2nd",
+      "shots": [
+        [
+          91.75,
+          100.75
+        ]
+      ]
+    },
+    {
+      "start": 100.75,
+      "end": 110.0,
+      "text": "P04 handles grounder to short",
+      "shots": [
+        [
+          100.75,
+          110.0
+        ]
+      ]
+    },
+    {
+      "start": 110.0,
+      "end": 122.75,
+      "text": "Popup drops in infield, but P11 throws to P04 for force at 2nd",
+      "shots": [
+        [
+          110.0,
+          122.75
+        ]
+      ]
+    },
+    {
+      "start": 122.75,
+      "end": 135.75,
+      "text": "P18 handles grounder at Znd",
+      "shots": [
+        [
+          122.75,
+          135.75
+        ]
+      ]
+    },
+    {
+      "start": 135.75,
+      "end": 150.25,
+      "text": "P14 reaches on grounder to short",
+      "shots": [
+        [
+          135.75,
+          150.25
+        ]
+      ]
+    },
+    {
+      "start": 150.25,
+      "end": 158.25,
+      "text": "P14 steals Znd",
+      "shots": [
+        [
+          150.25,
+          158.25
+        ]
+      ]
+    },
+    {
+      "start": 158.25,
+      "end": 166.5,
+      "text": "P14 steals 3rd",
+      "shots": [
+        [
+          158.25,
+          166.5
+        ]
+      ]
+    },
+    {
+      "start": 166.5,
+      "end": 177.5,
+      "text": "P11 walks",
+      "shots": [
+        [
+          166.5,
+          177.5
+        ]
+      ]
+    },
+    {
+      "start": 177.5,
+      "end": 184.5,
+      "text": "P11 steals Znd",
+      "shots": [
+        [
+          177.5,
+          184.5
+        ]
+      ]
+    },
+    {
+      "start": 184.5,
+      "end": 201.0,
+      "text": "P12 singles to center, P14 scores, RBI, P11 thrown out at home",
+      "shots": [
+        [
+          184.5,
+          201.0
+        ]
+      ]
+    },
+    {
+      "start": 201.0,
+      "end": 210.25,
+      "text": "P08 walks",
+      "shots": [
+        [
+          201.0,
+          210.25
+        ]
+      ]
+    },
+    {
+      "start": 210.25,
+      "end": 212.0,
+      "text": "P08 steals Znd",
+      "shots": [
+        [
+          210.25,
+          212.0
+        ]
+      ]
+    },
+    {
+      "start": 212.0,
+      "end": 218.25,
+      "text": "P08 steals 2nd",
+      "shots": [
+        [
+          212.0,
+          218.25
+        ]
+      ]
+    },
+    {
+      "start": 218.25,
+      "end": 234.0,
+      "text": "0 P05 reaches on pitcher's overthrow, P08 scores, P05 to 2ng",
+      "shots": [
+        [
+          218.25,
+          234.0
+        ]
+      ]
+    },
+    {
+      "start": 234.0,
+      "end": 249.25,
+      "text": "P03 walks",
+      "shots": [
+        [
+          234.0,
+          249.25
+        ]
+      ]
+    },
+    {
+      "start": 249.25,
+      "end": 260.0,
+      "text": "Double steal, P05 steals 3rd, P03 steals Znd",
+      "shots": [
+        [
+          249.25,
+          260.0
+        ]
+      ]
+    },
+    {
+      "start": 260.0,
+      "end": 271.25,
+      "text": "P20 singles down 3rd base line, P08 scores, RBI",
+      "shots": [
+        [
+          260.0,
+          271.25
+        ]
+      ]
+    },
+    {
+      "start": 271.25,
+      "end": 280.0,
+      "text": "P20 steals 2nd",
+      "shots": [
+        [
+          271.25,
+          280.0
+        ]
+      ]
+    },
+    {
+      "start": 280.0,
+      "end": 290.0,
+      "text": "P14 grounds to Znd, P03 scores, RBI",
+      "shots": [
+        [
+          280.0,
+          290.0
+        ]
+      ]
+    },
+    {
+      "start": 290.0,
+      "end": 298.25,
+      "text": "P11 walks",
+      "shots": [
+        [
+          290.0,
+          298.25
+        ]
+      ]
+    },
+    {
+      "start": 298.25,
+      "end": 307.75,
+      "text": "P11 steals 2nd",
+      "shots": [
+        [
+          298.25,
+          307.75
+        ]
+      ]
+    },
+    {
+      "start": 307.75,
+      "end": 321.25,
+      "text": "P04 singles, P20 and P11 score, 2 RBIs, P04 to 2nd",
+      "shots": [
+        [
+          307.75,
+          321.25
+        ]
+      ]
+    },
+    {
+      "start": 321.25,
+      "end": 339.25,
+      "text": "P04 steals 3rd, scores on overthrow",
+      "shots": [
+        [
+          321.25,
+          339.25
+        ]
+      ]
+    },
+    {
+      "start": 339.25,
+      "end": 351.0,
+      "text": "P12 singles",
+      "shots": [
+        [
+          339.25,
+          351.0
+        ]
+      ]
+    },
+    {
+      "start": 351.0,
+      "end": 360.5,
+      "text": "P14 (running for P12) steals Znd",
+      "shots": [
+        [
+          351.0,
+          360.5
+        ]
+      ]
+    },
+    {
+      "start": 360.5,
+      "end": 370.75,
+      "text": "P08 singles",
+      "shots": [
+        [
+          360.5,
+          370.75
+        ]
+      ]
+    },
+    {
+      "start": 370.75,
+      "end": 375.0,
+      "text": "P08 steals Znd",
+      "shots": [
+        [
+          370.75,
+          375.0
+        ]
+      ]
+    },
+    {
+      "start": 375.0,
+      "end": 379.75,
+      "text": "P08 steals 2nd",
+      "shots": [
+        [
+          375.0,
+          379.75
+        ]
+      ]
+    },
+    {
+      "start": 379.75,
+      "end": 386.25,
+      "text": "P08 steals 3rd",
+      "shots": [
+        [
+          379.75,
+          386.25
+        ]
+      ]
+    },
+    {
+      "start": 386.25,
+      "end": 399.25,
+      "text": "P05 walks",
+      "shots": [
+        [
+          386.25,
+          399.25
+        ]
+      ]
+    },
+    {
+      "start": 399.25,
+      "end": 405.75,
+      "text": "P05 steals Znd",
+      "shots": [
+        [
+          399.25,
+          405.75
+        ]
+      ]
+    },
+    {
+      "start": 405.75,
+      "end": 417.25,
+      "text": "P14 lines single to center",
+      "shots": [
+        [
+          405.75,
+          417.25
+        ]
+      ]
+    },
+    {
+      "start": 417.25,
+      "end": 425.0,
+      "text": "P14 steals 2nd",
+      "shots": [
+        [
+          417.25,
+          425.0
+        ]
+      ]
+    },
+    {
+      "start": 425.0,
+      "end": 432.75,
+      "text": "P14 steals 3rd",
+      "shots": [
+        [
+          425.0,
+          432.75
+        ]
+      ]
+    },
+    {
+      "start": 432.75,
+      "end": 442.75,
+      "text": "P08 infield hit",
+      "shots": [
+        [
+          432.75,
+          442.75
+        ]
+      ]
+    },
+    {
+      "start": 442.75,
+      "end": 447.0,
+      "text": "P08 steals Znd",
+      "shots": [
+        [
+          442.75,
+          447.0
+        ]
+      ]
+    },
+    {
+      "start": 447.0,
+      "end": 448.5,
+      "text": "P08 steals Znd",
+      "shots": [
+        [
+          447.0,
+          448.5
+        ]
+      ]
+    },
+    {
+      "start": 448.5,
+      "end": 450.5,
+      "text": "P08 steals 2nd",
+      "shots": [
+        [
+          448.5,
+          450.5
+        ]
+      ]
+    },
+    {
+      "start": 450.5,
+      "end": 456.0,
+      "text": "P08 steals 3rd",
+      "shots": [
+        [
+          450.5,
+          456.0
+        ]
+      ]
+    },
+    {
+      "start": 456.0,
+      "end": 472.5,
+      "text": "P03 doubles to wall in right center",
+      "shots": [
+        [
+          456.0,
+          472.5
+        ]
+      ]
+    },
+    {
+      "start": 472.5,
+      "end": 484.5,
+      "text": "P12 singles",
+      "shots": [
+        [
+          472.5,
+          484.5
+        ]
+      ]
+    },
+    {
+      "start": 484.5,
+      "end": 491.5,
+      "text": "P04 (running for P12) steals Znd",
+      "shots": [
+        [
+          484.5,
+          491.5
+        ]
+      ]
+    },
+    {
+      "start": 491.5,
+      "end": 503.25,
+      "text": "P04 steals 3rd and scores again on overthrow",
+      "shots": [
+        [
+          491.5,
+          503.25
+        ]
+      ]
+    },
+    {
+      "start": 503.25,
+      "end": 519.6,
+      "text": "",
+      "shots": [
+        [
+          503.25,
+          519.6
+        ]
+      ]
+    }
+  ]
+}

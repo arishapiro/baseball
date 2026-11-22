@@ -20,6 +20,8 @@ from urllib.parse import parse_qs, urlparse
 import numpy as np
 import yaml
 
+from pitch_features import field_scale
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 LABELS = os.path.join(DATA, "labels")
@@ -127,8 +129,9 @@ class Store:
             ts, sh = self.shift[stem]
             sx, sy = sh[min(np.searchsorted(ts, t), len(ts) - 1)]
         (mx, my), (px, py) = self.game["mound"], self.game["plate"]
-        x0, x1 = min(mx, px) - 320 + sx, max(mx, px) + 320 + sx
-        y0, y1 = my - 140 + sy, py + 260 + sy
+        k, kp = field_scale(self.game, "mound"), field_scale(self.game, "plate")
+        x0, x1 = min(mx, px) - 320 * kp + sx, max(mx, px) + 320 * kp + sx
+        y0, y1 = my - 140 * k + sy, py + 260 * kp + sy
         x0, y0 = max(0, int(x0)) // 2 * 2, max(0, int(y0)) // 2 * 2
         w, h = (min(1920, int(x1)) - x0) // 2 * 2, (min(1080, int(y1)) - y0) // 2 * 2
         return f"crop={w}:{h}:{x0}:{y0},scale=-2:540"

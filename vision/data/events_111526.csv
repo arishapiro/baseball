@@ -1,0 +1,34 @@
+id,game_time,raw_file,raw_start,raw_end,kind,side,player,events,main_camera,audio_ncc,located,hl_start,hl_end,text
+0,1048.78,GX010057.MP4,1048.78,1059.49,play,fielding,P16,fly_ball putout,True,0.99,True,0.0,10.71,"Bases loaded no outs. P16 catches fly to center, relay to P15 0 0 0"
+1,1059.48,GX010057.MP4,1059.48,1066.09,play,fielding,P15,putout,True,0.973,True,10.71,17.32,"P15 throws to P22, P22 tags out runner from third_"
+2,1240.2,GX010057.MP4,1240.2,1246.8,play,fielding,P13,strikeout,True,0.828,True,17.32,23.92,P13 K #1
+3,1546.52,GX020057.MP4,0.04,2.95,play,batting,P16,walk,True,0.847,True,23.92,26.83,P16 walks
+4,1686.36,GX020057.MP4,139.88,148.29,play,batting,P15,walk,True,0.884,True,26.83,35.24,P15 walks
+5,1812.94,GX020057.MP4,266.46,281.57,play,batting,P17,single run_scored rbi,True,0.949,True,35.24,50.35,"P17 singles to left center, P16 scores, RBI"
+6,1937.64,GX020057.MP4,391.16,399.67,play,batting,P17,stolen_base,True,0.914,True,50.35,58.86,P17 steals 2nd
+7,1981.0,GX020057.MP4,434.52,444.53,play,batting,P13,single run_scored rbi,True,0.991,True,58.86,68.87,"P13 singles to left, P15 scores, RBI"
+8,2042.88,GX020057.MP4,496.4,505.51,play,batting,P19,ground_ball rbi,True,0.867,True,68.87,77.98,"P19 brings P17 home with grounder to 3rd, RBI"
+9,2545.1,GX020057.MP4,998.62,1005.42,play,fielding,P13,strikeout,True,0.97,True,77.98,84.78,P13 K #2
+10,2832.64,GX020057.MP4,1286.16,1299.28,play,fielding,P16,line_drive putout double_play,True,0.899,True,84.78,97.9,"P16 catches liner to 2nd, doubles off runner to P19 at 1st, second double play"
+11,3134.48,GX030057.MP4,41.54,50.95,play,batting,P24,walk,True,0.918,True,97.9,107.31,P24 walks
+12,3241.5,GX030057.MP4,148.56,157.07,play,batting,P01,walk,True,0.92,True,107.31,115.82,P01 walks
+13,3332.64,GX030057.MP4,239.7,246.6,play,batting,P23,walk,True,0.971,True,115.82,122.72,P23 walks
+14,3385.98,GX030057.MP4,293.04,301.25,play,batting,P24,run_scored wild_pitch,True,0.874,True,122.72,130.93,P24 scores on wild pitch
+15,3465.06,GX030057.MP4,372.12,379.63,play,batting,P16,walk,True,0.953,True,130.93,138.44,P16 walks
+16,3935.58,GX030057.MP4,842.64,851.15,play,fielding,P22,ground_ball putout,True,0.926,True,138.44,146.95,P22 handles grounder to back to mound
+17,4028.86,GX030057.MP4,935.92,942.62,play,fielding,P22,strikeout,True,0.973,True,146.95,153.65,P22 K #1
+18,4144.76,GX030057.MP4,1051.82,1059.53,play,fielding,P22,strikeout,True,0.811,True,153.65,161.36,P22 K #2
+19,4465.44,GX030057.MP4,1372.5,1383.81,play,batting,P22,single,True,0.918,True,161.36,172.67,P22 singles to center
+20,4568.5,GX030057.MP4,1475.56,1483.17,play,batting,P19,dropped_third_strike runner_advances,True,0.854,True,172.67,180.28,P19 (running for P22) takes 3rd on dropped ball
+21,4653.42,GX040057.MP4,14.02,26.03,play,batting,P03,walk,True,0.863,True,180.28,192.29,P03 walks
+22,,,,,empty,,,,,,False,192.29,193.09,
+23,4707.16,GX040057.MP4,67.76,74.37,play,batting,P03,stolen_base,True,0.825,True,193.09,199.7,P03 steals 2nd
+24,5081.14,GX040057.MP4,441.74,449.35,play,fielding,P22,line_drive putout double_play,True,0.977,True,199.7,207.31,"P22 handles liner back to pitcher, throws to 1st for double play, 3rd of the game"
+25,5349.76,GX040057.MP4,710.36,717.86,play,fielding,P19,fly_ball putout,True,0.853,True,207.31,214.81,P19 catches flair to 1st in foul territory
+26,5541.28,GX040057.MP4,901.88,912.29,play,batting,P24,walk,True,0.939,True,214.81,225.22,P24 walks
+27,5857.2,GX040057.MP4,1217.8,1227.92,play,batting,P23,walk,True,0.773,True,225.22,235.34,P23 walks
+28,6407.46,GX050057.MP4,221.58,229.08,play,fielding,P19,strikeout,True,0.9,True,235.34,242.84,P19 K #1
+29,6865.68,GX050057.MP4,679.8,692.11,play,fielding,P01,line_drive putout,True,0.902,True,242.84,255.15,"P01 gloves hot shot to 2nd, tosses to P15 for force play, prevents tying run"
+30,7058.86,GX050057.MP4,872.98,893.31,play,fielding,P19,strikeout putout dropped_third_strike,True,0.923,True,255.15,275.48,"P19 K #2, 3rd out, but dropped third strike, P09 to P22 for out at first"
+31,,,,,unparsed,,,,,,False,275.48,296.8,"Last play of the game, a close one,.."
+32,,,,,note,,,,,,False,296.8,307.71,Grizzlies beat Tin Caps 4 - 3

@@ -2,6 +2,8 @@
 # camera drift during the game is tracked against that frame automatically.
 #   mound: pitcher's feet on the rubber    plate: home plate
 #   base_ft / pitch_ft: field dimensions (vary by division / league)
+#   pitcher_px / plate_px: player heights at the mound / plate (tools/measure_scale.py);
+#     crops scale by these, since camera placement changes the two areas differently
 games:
   "0052":
     name: Grizzlies vs Space Cowboys 2026-10-25
@@ -9,5 +11,91 @@ games:
     ref: {file: GX050052.MP4, time: 4.0}
     mound: [952, 655]
     plate: [978, 820]
+    pitcher_px: 53
+    plate_px: 212
     base_ft: null      # TODO: confirm field dimensions for this game
     pitch_ft: null
+  "0056":
+    name: Game 0056 (TODO name, date)
+    files: [GX010056.MP4]
+    ref: {file: GX010056.MP4, time: 530.5}
+    mound: [938, 540]
+    plate: [945, 800]
+    pitcher_px: 58
+    plate_px: 332
+    base_ft: null
+    pitch_ft: null
+  "0057":
+    name: Game 0057 (TODO name, date)
+    files: [GX010057.MP4, GX020057.MP4, GX030057.MP4, GX040057.MP4, GX050057.MP4]
+    ref: {file: GX040057.MP4, time: 45.6}
+    mound: [933, 620]
+    plate: [968, 897]
+    pitcher_px: 56
+    plate_px: 221
+    base_ft: null
+    pitch_ft: null
+
+  # Highlight-only games: the highlight video is the only footage. Coordinates are in
+  # 1920x1080 (720p videos are upscaled on decode). Clips cut every few seconds, so
+  # camera shift is re-measured every second.
+  "110126":
+    name: Grizzlies vs Mighty Mussels 2026-11-01 (highlights)
+    highlight_only: true
+    files: ["ELL Fall Ball 2026_ Grizzlies vs Mighty Mussels 110126.mp4"]
+    ref: {file: "ELL Fall Ball 2026_ Grizzlies vs Mighty Mussels 110126.mp4", time: 103.15}
+    mound: [835, 460]
+    plate: [880, 860]
+    pitcher_px: 70
+    plate_px: 290
+    shift_every_s: 1
+  "110826":
+    name: Grizzlies vs Tides 2026-11-08 (highlights)
+    highlight_only: true
+    files: ["ELL Juniors Fall 2026_ Grizzlies vs Tides 110826.mp4"]
+    ref: {file: "ELL Juniors Fall 2026_ Grizzlies vs Tides 110826.mp4", time: 114.4}
+    mound: [870, 420]
+    plate: [846, 920]
+    pitcher_px: 95
+    plate_px: 330
+    shift_every_s: 1
+  "050926":
+    name: Red Sox vs Dodgers, Playoff Game 1, 2026-05-09 (highlights)
+    highlight_only: true
+    files: ["ELL Juniors Playoff Game 1 Red Sox vs Dodgers 050926.mp4"]
+    ref: {file: "ELL Juniors Playoff Game 1 Red Sox vs Dodgers 050926.mp4", time: 28.65}
+    mound: [868, 458]
+    plate: [835, 990]
+    pitcher_px: 80
+    plate_px: 335
+    shift_every_s: 1
+  "050626":
+    name: Red Sox vs Braves 2026-05-06 (highlights)
+    highlight_only: true
+    files: ["ELLJuniors RedSox vs Braves 050626.mp4"]
+    ref: {file: "ELLJuniors RedSox vs Braves 050626.mp4", time: 26.9}
+    mound: [885, 665]
+    plate: [900, 990]
+    pitcher_px: 60
+    plate_px: 245
+    shift_every_s: 1
+  "031226":
+    name: Red Sox vs Braves, Playoff Game 2 (highlights)
+    highlight_only: true
+    files: ["ELLJuniors RedSox vs Braves Playoff Game2 031226.mp4"]
+    ref: {file: "ELLJuniors RedSox vs Braves Playoff Game2 031226.mp4", time: 60.4}
+    mound: [903, 460]
+    plate: [875, 835]
+    pitcher_px: 65
+    plate_px: 230
+    shift_every_s: 1
+  "051626":
+    name: Red Sox vs Padres, Playoff Game 3, 2026-05-16 (highlights)
+    highlight_only: true
+    files: ["PlayoffGame3 RedSox vs Padres 051626.mp4"]
+    ref: {file: "PlayoffGame3 RedSox vs Padres 051626.mp4", time: 40.15}
+    mound: [860, 395]
+    plate: [835, 990]
+    pitcher_px: 95
+    plate_px: 405
+    shift_every_s: 1

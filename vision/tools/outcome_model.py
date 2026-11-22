@@ -1,0 +1,351 @@
+"""Pitch outcome classifier: ball / called strike / swinging strike / foul / in play.
+
+For each labeled live pitch, two views (plate zoom: batter, catcher, umpire; and
+the full field) are cut in two time windows around release:
+  early  -0.2 .. +1.0 s   swing and contact
+  late   +0.5 .. +3.5 s   umpire's call signal, batter running, fielders moving
+A Kinetics-pretrained video transformer (MViT-v2-S, frozen) embeds each clip.
+Two targeted feature sets are added:
+  audio    log-mel energy around release relative to the pre-pitch background,
+           plus the sharpest transient (bat contact is about twice as loud as a miss)
+  umpire   the plate umpire's arm over +0.3 .. +3 s: a strike call points or
+           punches to the umpire's right (image right, seen from behind)
+A logistic regression on the combined features predicts the outcome.
+
+Usage:
+  python tools/outcome_model.py embed GAME[,GAME..] RAW_DIR    video embeddings -> data/outcome_emb.npz
+  python tools/outcome_model.py extra GAME[,GAME..] RAW_DIR    audio + umpire   -> data/outcome_extra.npz
+  python tools/outcome_model.py swing GAME[,GAME..] RAW_DIR    batter swing     -> data/outcome_swing.npz
+  python tools/outcome_model.py eval [chapter|game] [with|without] [video|all|invariant]
+      leave-one-out evaluation, with or without highlight pitches, by feature set
+Pitches already in the output file are reused, so adding a game only computes the new ones.
+"""
+import csv
+import os
+import subprocess
+import sys
+
+import numpy as np
+import yaml
+
+from pitch_features import field_scale
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "..", "data")
+CLASSES = ["ball", "called_strike", "swinging_strike", "foul", "ball_in_play"]
+# labels that only narrow the outcome down (highlight captions: a strikeout's last pitch)
+PARTIAL = {"strike": ["called_strike", "swinging_strike"]}
+WINDOWS = {"early": (-0.2, 1.0), "late": (0.5, 3.5)}
+N_FRAMES, SIZE = 16, 224
+EMB = 768                      # MViT-v2-S embedding size per clip
+
+
+def labeled_pitches(game):
+    out = []
+    for name in game["files"]:
+        stem = os.path.splitext(name)[0]
+        path = os.path.join(DATA, "labels", f"pitches_{stem}.csv")
+        if not os.path.exists(path):
+            continue
+        for r in csv.DictReader(open(path)):
+            if r["outcome"] in CLASSES or r["outcome"] in PARTIAL:
+                out.append((stem, name, float(r["timestamp_seconds"]), r["outcome"]))
+    return out
+
+
+def pitches_for(game_ids):
+    games = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"]
+    out = [(gid, games[gid], *p) for gid in game_ids.split(",") for p in labeled_pitches(games[gid])]
+    return out[: int(os.environ.get("LIMIT", 10 ** 9))]
+
+
+def cached(path):
+    """{(stem, t): row index} plus the arrays of a previous run, so only new pitches are computed."""
+    if not os.path.exists(path):
+        return {}, None
+    d = dict(np.load(path))
+    return {(s, round(float(t), 3)): i for i, (s, t) in enumerate(zip(d["stem"], d["t"]))}, d
+
+
+def shift_at(stem, t):
+    path = os.path.join(DATA, "features", stem + ".npz")
+    if not os.path.exists(path):
+        return 0.0, 0.0
+    d = np.load(path)
+    i = min(np.searchsorted(d["t"], t), len(d["t"]) - 1)
+    return tuple(d["shift"][i])
+
+
+def view_filter(game, shift, view):
+    px, py = game["plate"][0] + shift[0], game["plate"][1] + shift[1]
+    if view == "full":
+        # full width (runners at the bases), sky cut off, squashed to the model's square input
+        y0 = int(max(0, min(1080 - 640, py - 420 * field_scale(game, "plate")))) // 2 * 2
+        return f"crop=1920:640:0:{y0},scale={SIZE}:{SIZE}"
+    k = field_scale(game, "plate")
+    w, h = int(640 * k) // 2 * 2, int(min(480 * k, 1080)) // 2 * 2   # batter, catcher, umpire, plate
+    w = min(w, 1920)
+    x0, y0 = int(max(0, min(1920 - w, px - w / 2))) // 2 * 2, int(max(0, min(1080 - h, py - 220 * k))) // 2 * 2
+    return f"crop={w}:{h}:{x0}:{y0},scale={SIZE}:{SIZE}"
+
+
+def read_clip(path, t0, t1, vf):
+    fps = N_FRAMES / (t1 - t0)
+    cmd = ["ffmpeg", "-v", "error", "-hwaccel", "cuda", "-ss", f"{max(t0, 0):.3f}", "-i", path, "-t", f"{t1 - t0:.3f}",
+           "-vf", f"fps={fps:.4f},scale=1920:1080,{vf}", "-frames:v", str(N_FRAMES), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    raw = subprocess.run(cmd, check=True, capture_output=True).stdout
+    frames = np.frombuffer(raw, np.uint8).reshape(-1, SIZE, SIZE, 3)
+    if len(frames) < N_FRAMES:                           # pad short reads with the last frame
+        frames = np.concatenate([frames, np.repeat(frames[-1:], N_FRAMES - len(frames), 0)])
+    return frames
+
+
+def embed(game_ids, raw_dir):
+    import torch
+    from torchvision.models.video import MViT_V2_S_Weights, mvit_v2_s
+    weights = MViT_V2_S_Weights.KINETICS400_V1
+    model = mvit_v2_s(weights=weights).cuda().eval()
+    model.head = torch.nn.Identity()
+    mean = torch.tensor([0.45, 0.45, 0.45]).view(1, 3, 1, 1, 1).cuda()
+    std = torch.tensor([0.225, 0.225, 0.225]).view(1, 3, 1, 1, 1).cuda()
+    pitches = pitches_for(game_ids)
+    out_path = os.path.join(DATA, "outcome_emb.npz")
+    index, old = cached(out_path)
+    feats, meta = [], []
+    for k, (gid, game, stem, name, t, outcome) in enumerate(pitches):
+        i = index.get((stem, round(t, 3)))
+        if i is not None:
+            feats.append(old["x"][i])
+            meta.append((gid, stem, t, outcome))
+            continue
+        shift = shift_at(stem, t)
+        parts = []
+        for view in ("zoom", "full"):
+            for a, b in WINDOWS.values():
+                fr = read_clip(os.path.join(raw_dir, name), t + a, t + b, view_filter(game, shift, view))
+                x = torch.tensor(fr).cuda().permute(3, 0, 1, 2)[None].float() / 255
+                with torch.no_grad():
+                    parts.append(model((x - mean) / std)[0].cpu().numpy())
+        feats.append(np.concatenate(parts))
+        meta.append((gid, stem, t, outcome))
+        if k % 20 == 0:
+            print(f"{k}/{len(pitches)}", flush=True)
+    np.savez(out_path, x=np.stack(feats), game=[m[0] for m in meta],
+             stem=[m[1] for m in meta], t=[m[2] for m in meta], y=[m[3] for m in meta])
+    print(f"embedded {len(feats)} pitches")
+
+
+SR, NFFT, AHOP = 16000, 512, 160   # 10 ms audio frames
+N_MELS = 40
+
+
+def _logmel(a, t0, t1, fb):
+    x = a[int(max(t0, 0) * SR):int(max(t1, 0) * SR)]
+    n = (len(x) - NFFT) // AHOP
+    if n < 2:
+        return None
+    win = np.hanning(NFFT)
+    spec = np.abs(np.fft.rfft(np.stack([x[i * AHOP:i * AHOP + NFFT] * win for i in range(n)]), axis=1))
+    return np.log(spec ** 2 @ fb.T + 1e-10), np.log(spec[:, 64:256] + 1e-6)   # mel, 2-8 kHz band
+
+
+def audio_features(a, t, fb):
+    """Log-mel around release minus pre-pitch background, and the sharpest transient."""
+    bg = _logmel(a, t - 2.0, t - 0.3, fb) or _logmel(a, t + 2.5, t + 4.5, fb)
+    cur = _logmel(a, t - 0.2, t + 1.4, fb)
+    mel = cur[0] - np.median(bg[0], 0)
+    pooled = np.stack([mel[i:i + 10].max(0) for i in range(0, 160, 10)])[:16]   # 16 x 100 ms
+    flux = lambda hi: np.maximum(np.diff(hi, axis=0), 0).sum(1)
+    f_bg, f = flux(bg[1]), flux(cur[1])
+    z = (f - np.median(f_bg)) / (f_bg.std() + 1e-6)
+    k = int(np.argmax(z[30:110])) + 30                   # 0.1 .. 0.9 s after release
+    prof = np.array([z[i:i + 4].max() for i in range(30, 110, 4)])   # 40 ms bins
+    return np.concatenate([pooled.ravel(), prof, [z[k], k / 100 - 0.2]]).astype(np.float32)
+
+
+def umpire_features(path, game, shift, t, det, pose):
+    """Arm extension to image right (strike call) over +0.3 .. +3 s after release."""
+    import cv2
+    px, py = game["plate"][0] + shift[0], game["plate"][1] + shift[1]
+    k = field_scale(game, "plate")
+    w = min(int(800 * k), 1920) // 2 * 2
+    x0, y0 = int(max(0, min(1920 - w, px - w / 2))) // 2 * 2, int(max(0, py - 260 * k)) // 2 * 2
+    h = 1080 - y0                                        # even sizes: ffmpeg rounds odd crops
+    cmd = ["ffmpeg", "-v", "error", "-hwaccel", "cuda", "-ss", f"{t + 0.3:.3f}", "-i", path, "-t", "2.7",
+           "-vf", f"fps=15,scale=1920:1080,crop={w}:{h}:{x0}:{y0}", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
+    raw = subprocess.run(cmd, check=True, capture_output=True).stdout
+    frames = list(np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3))
+    series = []                                          # (right ext, left ext, raise) per frame
+    for r, f in zip(det.predict(frames, imgsz=640, conf=0.3, classes=[0], verbose=False), frames):
+        boxes = r.boxes.xyxy.cpu().numpy()
+        near = [b for b in boxes if abs((b[0] + b[2]) / 2 - (px - x0)) < 250 * k]
+        if not near:
+            series.append((np.nan, np.nan, np.nan))
+            continue
+        b = max(near, key=lambda b: b[3] + 0.3 * (b[3] - b[1]))   # standing behind the catcher: lowest, tallest
+        bh = b[3] - b[1]
+        X0, Y0 = int(max(b[0] - 0.4 * bh, 0)), int(max(b[1] - 0.1 * bh, 0))
+        X1, Y1 = int(min(b[2] + 0.4 * bh, w)), int(min(b[3], h))
+        k = 320 / max(Y1 - Y0, X1 - X0)
+        tight = cv2.resize(f[Y0:Y1, X0:X1], None, fx=k, fy=k)
+        pr = pose.predict(tight, imgsz=320, conf=0.1, verbose=False)[0]
+        if pr.keypoints is None or not len(pr.boxes):
+            series.append((np.nan, np.nan, np.nan))
+            continue
+        kp = pr.keypoints.data[int(pr.boxes.conf.argmax())].cpu().numpy()
+        ok = kp[:, 2] > 0.3
+        if not (ok[5] and ok[6]):
+            series.append((np.nan, np.nan, np.nan))
+            continue
+        sx, sy = kp[[5, 6], 0].mean(), kp[[5, 6], 1].mean()
+        span = abs(kp[5, 0] - kp[6, 0]) + 1e-6
+        wr = [kp[i] for i in (9, 10) if ok[i]]
+        if not wr:
+            series.append((0.0, 0.0, 0.0))
+            continue
+        series.append((max((p[0] - sx) / span for p in wr), max((sx - p[0]) / span for p in wr),
+                       max((sy - p[1]) / span for p in wr)))
+    s = np.array(series, np.float32)
+    if np.all(np.isnan(s)):
+        return np.zeros(12, np.float32)
+    rest = np.nanmedian(s[:4], 0) if np.isfinite(s[:4]).any() else np.zeros(3)
+    d = np.nan_to_num(s - rest)
+    right, left, up = d[:, 0], d[:, 1], d[:, 2]
+    return np.array([right.max(), left.max(), up.max(), right.argmax() / 15, up.argmax() / 15,
+                     (right > 0.8).mean(), (up > 0.5).mean(), (right > 0.8).sum() and (up[right > 0.8].max()),
+                     np.abs(np.diff(right)).max() if len(right) > 1 else 0, right.mean(), up.mean(),
+                     np.isfinite(s[:, 0]).mean()], np.float32)
+
+
+def extra(game_ids, raw_dir):
+    from ultralytics import YOLO
+    from align import load_audio, mel_filterbank
+    import align
+    align.HOP, align.N_MELS = NFFT // 2, N_MELS            # mel filterbank for a 512-point FFT
+    fb = mel_filterbank()
+    det, pose = YOLO("yolo11s.pt"), YOLO("yolo11s-pose.pt")
+    pitches = pitches_for(game_ids)
+    out_path = os.path.join(DATA, "outcome_extra.npz")
+    index, old = cached(out_path)
+    audio, ump, audio_cache = [], [], {}
+    for k, (gid, game, stem, name, t, outcome) in enumerate(pitches):
+        i = index.get((stem, round(t, 3)))
+        if i is not None:
+            audio.append(old["audio"][i])
+            ump.append(old["umpire"][i])
+            continue
+        path = os.path.join(raw_dir, name)
+        if name not in audio_cache:
+            audio_cache = {name: load_audio(path)}           # one chapter in memory at a time
+        audio.append(audio_features(audio_cache[name], t, fb))
+        ump.append(umpire_features(path, game, shift_at(stem, t), t, det, pose))
+        if k % 20 == 0:
+            print(f"{k}/{len(pitches)}", flush=True)
+    np.savez(out_path, audio=np.stack(audio), umpire=np.stack(ump), game=[p[0] for p in pitches],
+             stem=[p[2] for p in pitches], t=[p[4] for p in pitches], y=[p[5] for p in pitches])
+    print(f"audio + umpire features for {len(pitches)} pitches")
+
+
+def swing_cmd(game_ids, raw_dir):
+    from ultralytics import YOLO
+    from swing import swing_features
+    det, pose = YOLO("yolo11s.pt"), YOLO("yolo11s-pose.pt")
+    pitches = pitches_for(game_ids)
+    out_path = os.path.join(DATA, "outcome_swing.npz")
+    index, old = cached(out_path)
+    feats = []
+    for k, (gid, game, stem, name, t, outcome) in enumerate(pitches):
+        i = index.get((stem, round(t, 3)))
+        if i is not None:
+            feats.append(old["swing"][i])
+            continue
+        feats.append(swing_features(os.path.join(raw_dir, name), game, shift_at(stem, t), t, det, pose))
+        if k % 20 == 0:
+            print(f"{k}/{len(pitches)}", flush=True)
+    np.savez(out_path, swing=np.stack(feats), game=[p[0] for p in pitches],
+             stem=[p[2] for p in pitches], t=[p[4] for p in pitches], y=[p[5] for p in pitches])
+    print(f"swing features for {len(pitches)} pitches")
+
+
+def fit_partial(x, labels, c=0.1, epochs=400):
+    """Multinomial logistic regression where a label may be a set of classes.
+
+    Maximises the probability of the label set (for exact labels, the class itself),
+    with class-balanced weights and L2 strength 1/c, like the sklearn model it replaces.
+    """
+    import torch
+    allowed = np.zeros((len(labels), len(CLASSES)), np.float32)
+    for i, lab in enumerate(labels):
+        for cl in PARTIAL.get(lab, [lab]):
+            allowed[i, CLASSES.index(cl)] = 1
+    freq = allowed.sum(0) / allowed.sum()
+    w = (allowed / np.maximum(freq, 1e-3)).sum(1) / allowed.sum(1)
+    w /= w.mean()
+    X, A, Wt = (torch.tensor(v) for v in (x.astype(np.float32), allowed, w.astype(np.float32)))
+    lin = torch.nn.Linear(x.shape[1], len(CLASSES))
+    opt = torch.optim.LBFGS(lin.parameters(), max_iter=epochs, line_search_fn="strong_wolfe")
+
+    def closure():
+        opt.zero_grad()
+        logp = torch.log_softmax(lin(X), 1)
+        nll = -(torch.logsumexp(logp + torch.log(A + 1e-12), 1) * Wt).mean()
+        loss = nll + (lin.weight ** 2).sum() / (2 * c * len(X))
+        loss.backward()
+        return loss
+    opt.step(closure)
+    return lambda z: np.array(CLASSES)[lin(torch.tensor(z.astype(np.float32))).argmax(1).numpy()]
+
+
+FEATURE_SETS = {
+    "video": ["video", "umpire", "audio"],            # the model before swing features
+    "all": ["video", "umpire", "audio", "swing"],
+    "invariant": ["umpire", "audio", "swing"],       # only view-independent measurements
+}
+
+
+def evaluate(by="chapter", highlights="with", features="all"):
+    """Leave one chapter/game out. Only raw-footage pitches with exact labels are tested;
+    highlight-derived pitches (game marked highlight_only) are training data only."""
+    from sklearn.metrics import confusion_matrix
+    from sklearn.preprocessing import StandardScaler
+    d = np.load(os.path.join(DATA, "outcome_emb.npz"))
+    e = np.load(os.path.join(DATA, "outcome_extra.npz"))
+    assert (d["t"] == e["t"]).all(), "re-run embed and extra on the same labels"
+    games = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"]
+    y, group = d["y"], (d["game"] if by == "game" else d["stem"])
+    hl = np.array([games[g].get("highlight_only", False) for g in d["game"]])
+    use_hl = highlights == "with"
+    # zoom view only (the full-field clips added noise at this data size), the umpire's
+    # arm signal, and just the contact-sound strength and timing (the full spectrogram overfit)
+    available = {"video": (d["x"][:, :2 * EMB], 1.0), "umpire": (e["umpire"], 3.0),
+                 "audio": (e["audio"][:, -2:], 3.0)}
+    swing_path = os.path.join(DATA, "outcome_swing.npz")
+    if os.path.exists(swing_path):
+        sw = np.load(swing_path)
+        assert (sw["t"] == d["t"]).all(), "re-run swing on the same labels"
+        available["swing"] = (sw["swing"], 3.0)
+    blocks = [available[n] for n in FEATURE_SETS[features]]
+    testable = ~hl & np.isin(y, CLASSES)
+    pred = np.empty_like(y)
+    for s in np.unique(group[testable]):
+        test = testable & (group == s)
+        train = ~test & (group != s) & (~hl | use_hl)
+        scaled = [(StandardScaler().fit(b[train]), b, w) for b, w in blocks]
+        xtr = np.hstack([sc.transform(b[train]) * w for sc, b, w in scaled])
+        xte = np.hstack([sc.transform(b[test]) * w for sc, b, w in scaled])
+        pred[test] = fit_partial(xtr, y[train])(xte)
+    yt, pt = y[testable], pred[testable]
+    n_hl = (hl & use_hl).sum()
+    print(f"leave-one-{by}-out accuracy: {(pt == yt).mean():.0%} on {len(yt)} raw-footage pitches, "
+          f"{'with ' + str(n_hl) if use_hl else 'without'} highlight pitches, features: {features} "
+          f"(always guessing 'ball' would score {(yt == 'ball').mean():.0%})")
+    cm = confusion_matrix(yt, pt, labels=CLASSES)
+    short = ["ball", "called", "swing", "foul", "inplay"]
+    print("true \\ predicted  " + " ".join(f"{c:>7}" for c in short))
+    for c, row in zip(short, cm):
+        print(f"{c:>16}  " + " ".join(f"{v:7d}" for v in row) + f"   ({row[short.index(c)] / max(row.sum(), 1):.0%} right)")
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1]
+    {"embed": embed, "extra": extra, "swing": swing_cmd}.get(cmd, evaluate)(*sys.argv[2:])

@@ -8,3 +8,4 @@ data/features/
 *.pt
 data/review_clips/
 *.log
+data/outcome_*.npz

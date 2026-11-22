@@ -1,0 +1,369 @@
+{
+  "source": "/home/ari/shared/Grizzlies_vs_TinCaps_111526.mp4",
+  "duration": 307.71,
+  "captions": [
+    {
+      "start": 0.0,
+      "end": 10.71,
+      "text": "Bases loaded no outs. P16 catches fly to center, relay to P15 0 0 0",
+      "shots": [
+        [
+          0.0,
+          10.71
+        ]
+      ]
+    },
+    {
+      "start": 10.71,
+      "end": 17.32,
+      "text": "P15 throws to P22, P22 tags out runner from third_",
+      "shots": [
+        [
+          10.71,
+          17.32
+        ]
+      ]
+    },
+    {
+      "start": 17.32,
+      "end": 23.92,
+      "text": "P13 K #1",
+      "shots": [
+        [
+          17.32,
+          23.92
+        ]
+      ]
+    },
+    {
+      "start": 23.92,
+      "end": 26.83,
+      "text": "P16 walks",
+      "shots": [
+        [
+          23.92,
+          26.83
+        ]
+      ]
+    },
+    {
+      "start": 26.83,
+      "end": 35.24,
+      "text": "P15 walks",
+      "shots": [
+        [
+          26.83,
+          35.24
+        ]
+      ]
+    },
+    {
+      "start": 35.24,
+      "end": 50.35,
+      "text": "P17 singles to left center, P16 scores, RBI",
+      "shots": [
+        [
+          35.24,
+          50.35
+        ]
+      ]
+    },
+    {
+      "start": 50.35,
+      "end": 58.86,
+      "text": "P17 steals 2nd",
+      "shots": [
+        [
+          50.35,
+          58.86
+        ]
+      ]
+    },
+    {
+      "start": 58.86,
+      "end": 68.87,
+      "text": "P13 singles to left, P15 scores, RBI",
+      "shots": [
+        [
+          58.86,
+          68.87
+        ]
+      ]
+    },
+    {
+      "start": 68.87,
+      "end": 77.98,
+      "text": "P19 brings P17 home with grounder to 3rd, RBI",
+      "shots": [
+        [
+          68.87,
+          77.98
+        ]
+      ]
+    },
+    {
+      "start": 77.98,
+      "end": 84.78,
+      "text": "P13 K #2",
+      "shots": [
+        [
+          77.98,
+          84.78
+        ]
+      ]
+    },
+    {
+      "start": 84.78,
+      "end": 97.9,
+      "text": "P16 catches liner to 2nd, doubles off runner to P19 at 1st, second double play",
+      "shots": [
+        [
+          84.78,
+          97.9
+        ]
+      ]
+    },
+    {
+      "start": 97.9,
+      "end": 107.31,
+      "text": "P24 walks",
+      "shots": [
+        [
+          97.9,
+          107.31
+        ]
+      ]
+    },
+    {
+      "start": 107.31,
+      "end": 115.82,
+      "text": "P01 walks",
+      "shots": [
+        [
+          107.31,
+          115.82
+        ]
+      ]
+    },
+    {
+      "start": 115.82,
+      "end": 122.72,
+      "text": "P23 walks",
+      "shots": [
+        [
+          115.82,
+          122.72
+        ]
+      ]
+    },
+    {
+      "start": 122.72,
+      "end": 130.93,
+      "text": "P24 scores on wild pitch",
+      "shots": [
+        [
+          122.72,
+          130.93
+        ]
+      ]
+    },
+    {
+      "start": 130.93,
+      "end": 138.44,
+      "text": "P16 walks",
+      "shots": [
+        [
+          130.93,
+          138.44
+        ]
+      ]
+    },
+    {
+      "start": 138.44,
+      "end": 146.95,
+      "text": "P22 handles grounder to back to mound",
+      "shots": [
+        [
+          138.44,
+          146.95
+        ]
+      ]
+    },
+    {
+      "start": 146.95,
+      "end": 153.65,
+      "text": "P22 K #1",
+      "shots": [
+        [
+          146.95,
+          153.65
+        ]
+      ]
+    },
+    {
+      "start": 153.65,
+      "end": 161.36,
+      "text": "P22 K #2",
+      "shots": [
+        [
+          153.65,
+          161.36
+        ]
+      ]
+    },
+    {
+      "start": 161.36,
+      "end": 172.67,
+      "text": "P22 singles to center",
+      "shots": [
+        [
+          161.36,
+          172.67
+        ]
+      ]
+    },
+    {
+      "start": 172.67,
+      "end": 180.28,
+      "text": "P19 (running for P22) takes 3rd on dropped ball",
+      "shots": [
+        [
+          172.67,
+          180.28
+        ]
+      ]
+    },
+    {
+      "start": 180.28,
+      "end": 192.29,
+      "text": "P03 walks",
+      "shots": [
+        [
+          180.28,
+          192.29
+        ]
+      ]
+    },
+    {
+      "start": 192.29,
+      "end": 193.09,
+      "text": "",
+      "shots": [
+        [
+          192.29,
+          193.09
+        ]
+      ]
+    },
+    {
+      "start": 193.09,
+      "end": 199.7,
+      "text": "P03 steals 2nd",
+      "shots": [
+        [
+          193.09,
+          199.7
+        ]
+      ]
+    },
+    {
+      "start": 199.7,
+      "end": 207.31,
+      "text": "P22 handles liner back to pitcher, throws to 1st for double play, 3rd of the game",
+      "shots": [
+        [
+          199.7,
+          207.31
+        ]
+      ]
+    },
+    {
+      "start": 207.31,
+      "end": 214.81,
+      "text": "P19 catches flair to 1st in foul territory",
+      "shots": [
+        [
+          207.31,
+          214.81
+        ]
+      ]
+    },
+    {
+      "start": 214.81,
+      "end": 225.22,
+      "text": "P24 walks",
+      "shots": [
+        [
+          214.81,
+          225.22
+        ]
+      ]
+    },
+    {
+      "start": 225.22,
+      "end": 235.34,
+      "text": "P23 walks",
+      "shots": [
+        [
+          225.22,
+          235.34
+        ]
+      ]
+    },
+    {
+      "start": 235.34,
+      "end": 242.84,
+      "text": "P19 K #1",
+      "shots": [
+        [
+          235.34,
+          242.84
+        ]
+      ]
+    },
+    {
+      "start": 242.84,
+      "end": 255.15,
+      "text": "P01 gloves hot shot to 2nd, tosses to P15 for force play, prevents tying run",
+      "shots": [
+        [
+          242.84,
+          255.15
+        ]
+      ]
+    },
+    {
+      "start": 255.15,
+      "end": 275.48,
+      "text": "P19 K #2, 3rd out, but dropped third strike, P09 to P22 for out at first",
+      "shots": [
+        [
+          255.15,
+          275.48
+        ]
+      ]
+    },
+    {
+      "start": 275.48,
+      "end": 296.8,
+      "text": "Last play of the game, a close one,..",
+      "shots": [
+        [
+          275.48,
+          296.8
+        ]
+      ]
+    },
+    {
+      "start": 296.8,
+      "end": 307.71,
+      "text": "Grizzlies beat Tin Caps 4 - 3",
+      "shots": [
+        [
+          296.8,
+          307.71
+        ]
+      ]
+    }
+  ]
+}
