@@ -1,0 +1,1010 @@
+{
+  "source": "/home/ari/shared/ELL Juniors Fall 2026_ Grizzlies vs Space Cowboys 102526.mp4",
+  "duration": 370.94,
+  "captions": [
+    {
+      "start": 0.0,
+      "end": 4.4,
+      "text": "P15 K #1",
+      "shots": [
+        [
+          0.0,
+          4.4
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 0.0,
+          "hl_end": 4.4,
+          "matched": true,
+          "raw_global_start": 608.7,
+          "raw_global_end": 613.1,
+          "raw_file": "GX010052.MP4",
+          "raw_local_start": 608.7,
+          "audio_ncc": 0.668,
+          "audio_runner_up": 0.303,
+          "visual": 0.413,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 4.4,
+      "end": 9.61,
+      "text": "P15 picks off runner at 1st",
+      "shots": [
+        [
+          4.4,
+          9.61
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 4.4,
+          "hl_end": 9.61,
+          "matched": true,
+          "raw_global_start": 894.16,
+          "raw_global_end": 899.37,
+          "raw_file": "GX020052.MP4",
+          "raw_local_start": 37.68,
+          "audio_ncc": 0.958,
+          "audio_runner_up": 0.294,
+          "visual": -0.065,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 9.61,
+      "end": 14.11,
+      "text": "P15 K #2",
+      "shots": [
+        [
+          9.61,
+          14.11
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 9.61,
+          "hl_end": 14.11,
+          "matched": true,
+          "raw_global_start": 946.34,
+          "raw_global_end": 950.84,
+          "raw_file": "GX020052.MP4",
+          "raw_local_start": 89.86,
+          "audio_ncc": 0.949,
+          "audio_runner_up": 0.325,
+          "visual": 0.421,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 14.11,
+      "end": 25.93,
+      "text": "P13 singles down 3rd base line",
+      "shots": [
+        [
+          14.11,
+          25.93
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 14.11,
+          "hl_end": 25.93,
+          "matched": true,
+          "raw_global_start": 1210.16,
+          "raw_global_end": 1221.98,
+          "raw_file": "GX020052.MP4",
+          "raw_local_start": 353.68,
+          "audio_ncc": 0.868,
+          "audio_runner_up": 0.202,
+          "visual": 0.432,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 25.93,
+      "end": 37.54,
+      "text": "P13 steals 2nd",
+      "shots": [
+        [
+          25.93,
+          37.54
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 25.93,
+          "hl_end": 37.54,
+          "matched": true,
+          "raw_global_start": 1495.1,
+          "raw_global_end": 1506.71,
+          "raw_file": "GX020052.MP4",
+          "raw_local_start": 638.62,
+          "audio_ncc": 0.903,
+          "audio_runner_up": 0.185,
+          "visual": 0.433,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 37.54,
+      "end": 45.15,
+      "text": "P13 steals 3rd",
+      "shots": [
+        [
+          37.54,
+          45.15
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 37.54,
+          "hl_end": 45.15,
+          "matched": true,
+          "raw_global_start": 1697.0,
+          "raw_global_end": 1704.61,
+          "raw_file": "GX020052.MP4",
+          "raw_local_start": 840.52,
+          "audio_ncc": 0.96,
+          "audio_runner_up": 0.218,
+          "visual": 0.431,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 45.15,
+      "end": 51.55,
+      "text": "P23 walks",
+      "shots": [
+        [
+          45.15,
+          51.55
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 45.15,
+          "hl_end": 51.55,
+          "matched": true,
+          "raw_global_start": 1753.88,
+          "raw_global_end": 1760.28,
+          "raw_file": "GX020052.MP4",
+          "raw_local_start": 897.4,
+          "audio_ncc": 0.893,
+          "audio_runner_up": 0.251,
+          "visual": 0.438,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 51.55,
+      "end": 61.06,
+      "text": "P15 catches popup",
+      "shots": [
+        [
+          51.55,
+          61.06
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 51.55,
+          "hl_end": 61.06,
+          "matched": true,
+          "raw_global_start": 2416.44,
+          "raw_global_end": 2425.95,
+          "raw_file": "GX030052.MP4",
+          "raw_local_start": 13.5,
+          "audio_ncc": 0.862,
+          "audio_runner_up": 0.204,
+          "visual": 0.437,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 61.06,
+      "end": 69.57,
+      "text": "P15 K #3",
+      "shots": [
+        [
+          61.06,
+          69.57
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 61.06,
+          "hl_end": 69.57,
+          "matched": true,
+          "raw_global_start": 2609.34,
+          "raw_global_end": 2617.85,
+          "raw_file": "GX030052.MP4",
+          "raw_local_start": 206.4,
+          "audio_ncc": 0.874,
+          "audio_runner_up": 0.264,
+          "visual": 0.438,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 69.57,
+      "end": 78.18,
+      "text": "P23 catches popup at 1st",
+      "shots": [
+        [
+          69.57,
+          78.18
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 69.57,
+          "hl_end": 78.18,
+          "matched": true,
+          "raw_global_start": 2639.12,
+          "raw_global_end": 2647.73,
+          "raw_file": "GX030052.MP4",
+          "raw_local_start": 236.18,
+          "audio_ncc": 0.971,
+          "audio_runner_up": 0.214,
+          "visual": 0.44,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 78.18,
+      "end": 88.29,
+      "text": "P24 reaches on grounder to short",
+      "shots": [
+        [
+          78.18,
+          88.29
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 78.18,
+          "hl_end": 88.29,
+          "matched": true,
+          "raw_global_start": 2844.7,
+          "raw_global_end": 2854.81,
+          "raw_file": "GX030052.MP4",
+          "raw_local_start": 441.76,
+          "audio_ncc": 0.881,
+          "audio_runner_up": 0.221,
+          "visual": 0.444,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 88.29,
+      "end": 102.8,
+      "text": "P09 walks",
+      "shots": [
+        [
+          88.29,
+          88.59
+        ],
+        [
+          88.59,
+          102.8
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 88.29,
+          "hl_end": 88.59,
+          "matched": false,
+          "reason": "too short"
+        },
+        {
+          "hl_start": 88.59,
+          "hl_end": 102.8,
+          "matched": true,
+          "raw_global_start": 3033.12,
+          "raw_global_end": 3047.33,
+          "raw_file": "GX030052.MP4",
+          "raw_local_start": 630.18,
+          "audio_ncc": 0.767,
+          "audio_runner_up": 0.192,
+          "visual": 0.445,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 102.8,
+      "end": 114.81,
+      "text": "P15 reaches on grounder to short",
+      "shots": [
+        [
+          102.8,
+          114.81
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 102.8,
+          "hl_end": 114.81,
+          "matched": true,
+          "raw_global_start": 3219.0,
+          "raw_global_end": 3231.01,
+          "raw_file": "GX030052.MP4",
+          "raw_local_start": 816.06,
+          "audio_ncc": 0.885,
+          "audio_runner_up": 0.206,
+          "visual": 0.441,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 114.81,
+      "end": 126.13,
+      "text": "P10 grounds to second, P24 scores. P15 out at 2nd.",
+      "shots": [
+        [
+          114.81,
+          126.13
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 114.81,
+          "hl_end": 126.13,
+          "matched": true,
+          "raw_global_start": 3376.06,
+          "raw_global_end": 3387.38,
+          "raw_file": "GX030052.MP4",
+          "raw_local_start": 973.12,
+          "audio_ncc": 0.892,
+          "audio_runner_up": 0.211,
+          "visual": 0.442,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 126.13,
+      "end": 136.24,
+      "text": "P09 scores on overthrow to first",
+      "shots": [
+        [
+          126.13,
+          136.24
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 126.13,
+          "hl_end": 136.24,
+          "matched": true,
+          "raw_global_start": 3387.38,
+          "raw_global_end": 3397.49,
+          "raw_file": "GX030052.MP4",
+          "raw_local_start": 984.44,
+          "audio_ncc": 0.905,
+          "audio_runner_up": 0.264,
+          "visual": 0.432,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 136.24,
+      "end": 149.35,
+      "text": "Opposing coach argues that runner going to second needs to slide",
+      "shots": [
+        [
+          136.24,
+          149.35
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 136.24,
+          "hl_end": 149.35,
+          "matched": false,
+          "raw_global_start": 730.48,
+          "raw_global_end": 743.59,
+          "raw_file": "GX010052.MP4",
+          "raw_local_start": 730.48,
+          "audio_ncc": 0.151,
+          "audio_runner_up": 0.147,
+          "visual": 0.453,
+          "same_camera": true,
+          "reason": "no confident audio match"
+        }
+      ]
+    },
+    {
+      "start": 149.35,
+      "end": 170.57,
+      "text": "Weird call, That makes the third out, SO no runs score",
+      "shots": [
+        [
+          149.35,
+          170.57
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 149.35,
+          "hl_end": 170.57,
+          "matched": false,
+          "raw_global_start": 3152.26,
+          "raw_global_end": 3173.48,
+          "raw_file": "GX030052.MP4",
+          "raw_local_start": 749.32,
+          "audio_ncc": 0.103,
+          "audio_runner_up": 0.102,
+          "visual": -0.427,
+          "same_camera": false,
+          "reason": "no confident audio match"
+        }
+      ]
+    },
+    {
+      "start": 170.57,
+      "end": 188.39,
+      "text": "P24 throws out runner from left",
+      "shots": [
+        [
+          170.57,
+          181.18
+        ],
+        [
+          181.18,
+          188.39
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 170.57,
+          "hl_end": 181.18,
+          "matched": false,
+          "raw_global_start": 474.0,
+          "raw_global_end": 484.61,
+          "raw_file": "GX010052.MP4",
+          "raw_local_start": 474.0,
+          "audio_ncc": 0.244,
+          "audio_runner_up": 0.237,
+          "visual": 0.456,
+          "same_camera": true,
+          "reason": "no confident audio match"
+        },
+        {
+          "hl_start": 181.18,
+          "hl_end": 188.39,
+          "matched": true,
+          "raw_global_start": 3654.6,
+          "raw_global_end": 3661.81,
+          "raw_file": "GX030052.MP4",
+          "raw_local_start": 1251.66,
+          "audio_ncc": 0.868,
+          "audio_runner_up": 0.186,
+          "visual": 0.141,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 188.39,
+      "end": 198.9,
+      "text": "P15 handles grounder, tags out runner going to 3rd",
+      "shots": [
+        [
+          188.39,
+          198.9
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 188.39,
+          "hl_end": 198.9,
+          "matched": true,
+          "raw_global_start": 4252.72,
+          "raw_global_end": 4263.23,
+          "raw_file": "GX040052.MP4",
+          "raw_local_start": 598.08,
+          "audio_ncc": 0.955,
+          "audio_runner_up": 0.225,
+          "visual": 0.418,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 198.9,
+      "end": 208.11,
+      "text": "P10 handles popup to 3rd",
+      "shots": [
+        [
+          198.9,
+          208.11
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 198.9,
+          "hl_end": 208.11,
+          "matched": true,
+          "raw_global_start": 4346.42,
+          "raw_global_end": 4355.63,
+          "raw_file": "GX040052.MP4",
+          "raw_local_start": 691.78,
+          "audio_ncc": 0.911,
+          "audio_runner_up": 0.277,
+          "visual": 0.428,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 208.11,
+      "end": 218.62,
+      "text": "P01 reaches on grounder to short",
+      "shots": [
+        [
+          208.11,
+          218.62
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 208.11,
+          "hl_end": 218.62,
+          "matched": true,
+          "raw_global_start": 4639.88,
+          "raw_global_end": 4650.39,
+          "raw_file": "GX040052.MP4",
+          "raw_local_start": 985.24,
+          "audio_ncc": 0.969,
+          "audio_runner_up": 0.191,
+          "visual": 0.396,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 218.62,
+      "end": 225.12,
+      "text": "P23 walks",
+      "shots": [
+        [
+          218.62,
+          225.12
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 218.62,
+          "hl_end": 225.12,
+          "matched": true,
+          "raw_global_start": 4818.8,
+          "raw_global_end": 4825.3,
+          "raw_file": "GX040052.MP4",
+          "raw_local_start": 1164.16,
+          "audio_ncc": 0.963,
+          "audio_runner_up": 0.321,
+          "visual": 0.39,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 225.12,
+      "end": 242.24,
+      "text": "P03 singles to center, P01 sores, RBI",
+      "shots": [
+        [
+          225.12,
+          242.24
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 225.12,
+          "hl_end": 242.24,
+          "matched": true,
+          "raw_global_start": 4866.68,
+          "raw_global_end": 4883.8,
+          "raw_file": "GX040052.MP4",
+          "raw_local_start": 1212.04,
+          "audio_ncc": 0.861,
+          "audio_runner_up": 0.145,
+          "visual": 0.368,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 242.24,
+      "end": 257.16,
+      "text": "P24 steals 2nd",
+      "shots": [
+        [
+          242.24,
+          257.16
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 242.24,
+          "hl_end": 257.16,
+          "matched": true,
+          "raw_global_start": 5061.14,
+          "raw_global_end": 5076.06,
+          "raw_file": "GX040052.MP4",
+          "raw_local_start": 1406.5,
+          "audio_ncc": 0.951,
+          "audio_runner_up": 0.165,
+          "visual": 0.375,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 257.16,
+      "end": 267.17,
+      "text": "P09 walks",
+      "shots": [
+        [
+          257.16,
+          267.17
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 257.16,
+          "hl_end": 267.17,
+          "matched": true,
+          "raw_global_start": 5128.44,
+          "raw_global_end": 5138.45,
+          "raw_file": "GX040052.MP4",
+          "raw_local_start": 1473.8,
+          "audio_ncc": 0.97,
+          "audio_runner_up": 0.202,
+          "visual": 0.345,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 267.17,
+      "end": 277.18,
+      "text": "P16 throws out runner on grounder to 2nd",
+      "shots": [
+        [
+          267.17,
+          277.18
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 267.17,
+          "hl_end": 277.18,
+          "matched": true,
+          "raw_global_start": 5636.4,
+          "raw_global_end": 5646.41,
+          "raw_file": "GX050052.MP4",
+          "raw_local_start": 435.28,
+          "audio_ncc": 0.938,
+          "audio_runner_up": 0.212,
+          "visual": 0.403,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 277.18,
+      "end": 277.88,
+      "text": "",
+      "shots": [
+        [
+          277.18,
+          277.88
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 277.18,
+          "hl_end": 277.88,
+          "matched": false,
+          "reason": "too short"
+        }
+      ]
+    },
+    {
+      "start": 277.88,
+      "end": 287.79,
+      "text": "P13 handles soft grounder back to pitcher, to P09 for out at home",
+      "shots": [
+        [
+          277.88,
+          287.79
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 277.88,
+          "hl_end": 287.79,
+          "matched": true,
+          "raw_global_start": 6191.62,
+          "raw_global_end": 6201.53,
+          "raw_file": "GX050052.MP4",
+          "raw_local_start": 990.5,
+          "audio_ncc": 0.924,
+          "audio_runner_up": 0.187,
+          "visual": 0.428,
+          "same_camera": true
+        }
+      ]
+    },
+    {
+      "start": 287.79,
+      "end": 301.2,
+      "text": "Umpire decides game is over, wants to go home",
+      "shots": [
+        [
+          287.79,
+          301.2
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 287.79,
+          "hl_end": 301.2,
+          "matched": false,
+          "raw_global_start": 1749.5,
+          "raw_global_end": 1762.91,
+          "raw_file": "GX020052.MP4",
+          "raw_local_start": 893.02,
+          "audio_ncc": 0.119,
+          "audio_runner_up": 0.115,
+          "visual": 0.505,
+          "same_camera": true,
+          "reason": "no confident audio match"
+        }
+      ]
+    },
+    {
+      "start": 301.2,
+      "end": 311.71,
+      "text": "Home plate umpire (hero) agress to continue game",
+      "shots": [
+        [
+          301.2,
+          301.7
+        ],
+        [
+          301.7,
+          311.71
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 301.2,
+          "hl_end": 301.7,
+          "matched": false,
+          "reason": "too short"
+        },
+        {
+          "hl_start": 301.7,
+          "hl_end": 311.71,
+          "matched": false,
+          "raw_global_start": 4931.16,
+          "raw_global_end": 4941.17,
+          "raw_file": "GX040052.MP4",
+          "raw_local_start": 1276.52,
+          "audio_ncc": 0.157,
+          "audio_runner_up": 0.157,
+          "visual": 0.234,
+          "same_camera": false,
+          "reason": "no confident audio match"
+        }
+      ]
+    },
+    {
+      "start": 311.71,
+      "end": 322.32,
+      "text": "P13 catches popup to end inning",
+      "shots": [
+        [
+          311.71,
+          322.32
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 311.71,
+          "hl_end": 322.32,
+          "matched": false,
+          "raw_global_start": 126.6,
+          "raw_global_end": 137.21,
+          "raw_file": "GX010052.MP4",
+          "raw_local_start": 126.6,
+          "audio_ncc": 0.214,
+          "audio_runner_up": 0.204,
+          "visual": 0.322,
+          "same_camera": true,
+          "reason": "no confident audio match"
+        }
+      ]
+    },
+    {
+      "start": 322.32,
+      "end": 337.74,
+      "text": "P15 doubles to deep left",
+      "shots": [
+        [
+          322.32,
+          337.74
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 322.32,
+          "hl_end": 337.74,
+          "matched": false,
+          "raw_global_start": 3913.48,
+          "raw_global_end": 3928.9,
+          "raw_file": "GX040052.MP4",
+          "raw_local_start": 258.84,
+          "audio_ncc": 0.169,
+          "audio_runner_up": 0.165,
+          "visual": 0.507,
+          "same_camera": true,
+          "reason": "no confident audio match"
+        }
+      ]
+    },
+    {
+      "start": 337.74,
+      "end": 347.95,
+      "text": "P10 grounds to 2nd, scoring P15, RBI",
+      "shots": [
+        [
+          337.74,
+          347.95
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 337.74,
+          "hl_end": 347.95,
+          "matched": false,
+          "raw_global_start": 5233.18,
+          "raw_global_end": 5243.39,
+          "raw_file": "GX050052.MP4",
+          "raw_local_start": 32.06,
+          "audio_ncc": 0.219,
+          "audio_runner_up": 0.201,
+          "visual": 0.422,
+          "same_camera": true,
+          "reason": "no confident audio match"
+        }
+      ]
+    },
+    {
+      "start": 347.95,
+      "end": 360.56,
+      "text": "P13 reaches on grounder to short",
+      "shots": [
+        [
+          347.95,
+          360.56
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 347.95,
+          "hl_end": 360.56,
+          "matched": false,
+          "raw_global_start": 5088.22,
+          "raw_global_end": 5100.83,
+          "raw_file": "GX040052.MP4",
+          "raw_local_start": 1433.58,
+          "audio_ncc": 0.192,
+          "audio_runner_up": 0.19,
+          "visual": 0.445,
+          "same_camera": true,
+          "reason": "no confident audio match"
+        }
+      ]
+    },
+    {
+      "start": 360.56,
+      "end": 367.87,
+      "text": "P23 walks, again",
+      "shots": [
+        [
+          360.56,
+          367.87
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 360.56,
+          "hl_end": 367.87,
+          "matched": false,
+          "raw_global_start": 3380.4,
+          "raw_global_end": 3387.71,
+          "raw_file": "GX030052.MP4",
+          "raw_local_start": 977.46,
+          "audio_ncc": 0.196,
+          "audio_runner_up": 0.189,
+          "visual": 0.511,
+          "same_camera": true,
+          "reason": "no confident audio match"
+        }
+      ]
+    },
+    {
+      "start": 367.87,
+      "end": 370.94,
+      "text": "Space Cowboys beat Grizzlies 5 - 2",
+      "shots": [
+        [
+          367.87,
+          370.94
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 367.87,
+          "hl_end": 370.94,
+          "matched": false,
+          "raw_global_start": 2986.48,
+          "raw_global_end": 2989.55,
+          "raw_file": "GX030052.MP4",
+          "raw_local_start": 583.54,
+          "audio_ncc": 0.296,
+          "audio_runner_up": 0.275,
+          "visual": 0.511,
+          "same_camera": true,
+          "reason": "no confident audio match"
+        }
+      ]
+    }
+  ],
+  "raw_chapters": [
+    {
+      "file": "GX010052.MP4",
+      "start": 0.0,
+      "duration": 856.48
+    },
+    {
+      "file": "GX020052.MP4",
+      "start": 856.48,
+      "duration": 1546.46
+    },
+    {
+      "file": "GX030052.MP4",
+      "start": 2402.94,
+      "duration": 1251.7
+    },
+    {
+      "file": "GX040052.MP4",
+      "start": 3654.6400000000003,
+      "duration": 1546.48
+    },
+    {
+      "file": "GX050052.MP4",
+      "start": 5201.120000000001,
+      "duration": 1031.94
+    }
+  ]
+}

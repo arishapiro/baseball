@@ -1,0 +1,628 @@
+[
+  {
+    "id": 0,
+    "text": "P15 K #1",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P15",
+    "side": "fielding",
+    "hl_start": 0.0,
+    "hl_end": 4.4,
+    "located": true,
+    "raw_file": "GX010052.MP4",
+    "raw_start": 608.7,
+    "raw_end": 613.1,
+    "game_time": 608.7,
+    "main_camera": true,
+    "audio_ncc": 0.668
+  },
+  {
+    "id": 1,
+    "text": "P15 picks off runner at 1st",
+    "kind": "play",
+    "events": [
+      "pickoff"
+    ],
+    "player": "P15",
+    "side": "fielding",
+    "hl_start": 4.4,
+    "hl_end": 9.61,
+    "located": true,
+    "raw_file": "GX020052.MP4",
+    "raw_start": 37.68,
+    "raw_end": 42.89,
+    "game_time": 894.16,
+    "main_camera": false,
+    "audio_ncc": 0.958
+  },
+  {
+    "id": 2,
+    "text": "P15 K #2",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P15",
+    "side": "fielding",
+    "hl_start": 9.61,
+    "hl_end": 14.11,
+    "located": true,
+    "raw_file": "GX020052.MP4",
+    "raw_start": 89.86,
+    "raw_end": 94.36,
+    "game_time": 946.34,
+    "main_camera": true,
+    "audio_ncc": 0.949
+  },
+  {
+    "id": 3,
+    "text": "P13 singles down 3rd base line",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P13",
+    "side": "batting",
+    "hl_start": 14.11,
+    "hl_end": 25.93,
+    "located": true,
+    "raw_file": "GX020052.MP4",
+    "raw_start": 353.68,
+    "raw_end": 365.5,
+    "game_time": 1210.16,
+    "main_camera": true,
+    "audio_ncc": 0.868
+  },
+  {
+    "id": 4,
+    "text": "P13 steals 2nd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P13",
+    "side": "batting",
+    "hl_start": 25.93,
+    "hl_end": 37.54,
+    "located": true,
+    "raw_file": "GX020052.MP4",
+    "raw_start": 638.62,
+    "raw_end": 650.23,
+    "game_time": 1495.1,
+    "main_camera": true,
+    "audio_ncc": 0.903
+  },
+  {
+    "id": 5,
+    "text": "P13 steals 3rd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P13",
+    "side": "batting",
+    "hl_start": 37.54,
+    "hl_end": 45.15,
+    "located": true,
+    "raw_file": "GX020052.MP4",
+    "raw_start": 840.52,
+    "raw_end": 848.13,
+    "game_time": 1697.0,
+    "main_camera": true,
+    "audio_ncc": 0.96
+  },
+  {
+    "id": 6,
+    "text": "P23 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P23",
+    "side": "batting",
+    "hl_start": 45.15,
+    "hl_end": 51.55,
+    "located": true,
+    "raw_file": "GX020052.MP4",
+    "raw_start": 897.4,
+    "raw_end": 903.8,
+    "game_time": 1753.88,
+    "main_camera": true,
+    "audio_ncc": 0.893
+  },
+  {
+    "id": 7,
+    "text": "P15 catches popup",
+    "kind": "play",
+    "events": [
+      "popup",
+      "putout"
+    ],
+    "player": "P15",
+    "side": "fielding",
+    "hl_start": 51.55,
+    "hl_end": 61.06,
+    "located": true,
+    "raw_file": "GX030052.MP4",
+    "raw_start": 13.5,
+    "raw_end": 23.01,
+    "game_time": 2416.44,
+    "main_camera": true,
+    "audio_ncc": 0.862
+  },
+  {
+    "id": 8,
+    "text": "P15 K #3",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P15",
+    "side": "fielding",
+    "hl_start": 61.06,
+    "hl_end": 69.57,
+    "located": true,
+    "raw_file": "GX030052.MP4",
+    "raw_start": 206.4,
+    "raw_end": 214.91,
+    "game_time": 2609.34,
+    "main_camera": true,
+    "audio_ncc": 0.874
+  },
+  {
+    "id": 9,
+    "text": "P23 catches popup at 1st",
+    "kind": "play",
+    "events": [
+      "popup",
+      "putout"
+    ],
+    "player": "P23",
+    "side": "fielding",
+    "hl_start": 69.57,
+    "hl_end": 78.18,
+    "located": true,
+    "raw_file": "GX030052.MP4",
+    "raw_start": 236.18,
+    "raw_end": 244.79,
+    "game_time": 2639.12,
+    "main_camera": true,
+    "audio_ncc": 0.971
+  },
+  {
+    "id": 10,
+    "text": "P24 reaches on grounder to short",
+    "kind": "play",
+    "events": [
+      "reached_on_play",
+      "ground_ball"
+    ],
+    "player": "P24",
+    "side": "batting",
+    "hl_start": 78.18,
+    "hl_end": 88.29,
+    "located": true,
+    "raw_file": "GX030052.MP4",
+    "raw_start": 441.76,
+    "raw_end": 451.87,
+    "game_time": 2844.7,
+    "main_camera": true,
+    "audio_ncc": 0.881
+  },
+  {
+    "id": 11,
+    "text": "P09 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P09",
+    "side": "batting",
+    "hl_start": 88.29,
+    "hl_end": 102.8,
+    "located": true,
+    "raw_file": "GX030052.MP4",
+    "raw_start": 630.18,
+    "raw_end": 644.39,
+    "game_time": 3033.12,
+    "main_camera": true,
+    "audio_ncc": 0.767
+  },
+  {
+    "id": 12,
+    "text": "P15 reaches on grounder to short",
+    "kind": "play",
+    "events": [
+      "reached_on_play",
+      "ground_ball"
+    ],
+    "player": "P15",
+    "side": "batting",
+    "hl_start": 102.8,
+    "hl_end": 114.81,
+    "located": true,
+    "raw_file": "GX030052.MP4",
+    "raw_start": 816.06,
+    "raw_end": 828.07,
+    "game_time": 3219.0,
+    "main_camera": true,
+    "audio_ncc": 0.885
+  },
+  {
+    "id": 13,
+    "text": "P10 grounds to second, P24 scores. P15 out at 2nd.",
+    "kind": "play",
+    "events": [
+      "groundout",
+      "ground_ball",
+      "runner_out",
+      "run_scored"
+    ],
+    "player": "P10",
+    "side": "batting",
+    "hl_start": 114.81,
+    "hl_end": 126.13,
+    "located": true,
+    "raw_file": "GX030052.MP4",
+    "raw_start": 973.12,
+    "raw_end": 984.44,
+    "game_time": 3376.06,
+    "main_camera": true,
+    "audio_ncc": 0.892
+  },
+  {
+    "id": 14,
+    "text": "P09 scores on overthrow to first",
+    "kind": "play",
+    "events": [
+      "run_scored",
+      "error"
+    ],
+    "player": "P09",
+    "side": "batting",
+    "hl_start": 126.13,
+    "hl_end": 136.24,
+    "located": true,
+    "raw_file": "GX030052.MP4",
+    "raw_start": 984.44,
+    "raw_end": 994.55,
+    "game_time": 3387.38,
+    "main_camera": true,
+    "audio_ncc": 0.905
+  },
+  {
+    "id": 15,
+    "text": "Opposing coach argues that runner going to second needs to slide",
+    "kind": "note",
+    "events": [],
+    "player": null,
+    "side": null,
+    "hl_start": 136.24,
+    "hl_end": 149.35,
+    "located": false
+  },
+  {
+    "id": 16,
+    "text": "Weird call, That makes the third out, SO no runs score",
+    "kind": "note",
+    "events": [],
+    "player": null,
+    "side": null,
+    "hl_start": 149.35,
+    "hl_end": 170.57,
+    "located": false
+  },
+  {
+    "id": 17,
+    "text": "P24 throws out runner from left",
+    "kind": "play",
+    "events": [
+      "putout"
+    ],
+    "player": "P24",
+    "side": "fielding",
+    "hl_start": 170.57,
+    "hl_end": 188.39,
+    "located": true,
+    "raw_file": "GX030052.MP4",
+    "raw_start": 1251.66,
+    "raw_end": 1258.87,
+    "game_time": 3654.6,
+    "main_camera": false,
+    "audio_ncc": 0.868
+  },
+  {
+    "id": 18,
+    "text": "P15 handles grounder, tags out runner going to 3rd",
+    "kind": "play",
+    "events": [
+      "ground_ball",
+      "putout"
+    ],
+    "player": "P15",
+    "side": "fielding",
+    "hl_start": 188.39,
+    "hl_end": 198.9,
+    "located": true,
+    "raw_file": "GX040052.MP4",
+    "raw_start": 598.08,
+    "raw_end": 608.59,
+    "game_time": 4252.72,
+    "main_camera": true,
+    "audio_ncc": 0.955
+  },
+  {
+    "id": 19,
+    "text": "P10 handles popup to 3rd",
+    "kind": "play",
+    "events": [
+      "popup",
+      "putout"
+    ],
+    "player": "P10",
+    "side": "fielding",
+    "hl_start": 198.9,
+    "hl_end": 208.11,
+    "located": true,
+    "raw_file": "GX040052.MP4",
+    "raw_start": 691.78,
+    "raw_end": 700.99,
+    "game_time": 4346.42,
+    "main_camera": true,
+    "audio_ncc": 0.911
+  },
+  {
+    "id": 20,
+    "text": "P01 reaches on grounder to short",
+    "kind": "play",
+    "events": [
+      "reached_on_play",
+      "ground_ball"
+    ],
+    "player": "P01",
+    "side": "batting",
+    "hl_start": 208.11,
+    "hl_end": 218.62,
+    "located": true,
+    "raw_file": "GX040052.MP4",
+    "raw_start": 985.24,
+    "raw_end": 995.75,
+    "game_time": 4639.88,
+    "main_camera": true,
+    "audio_ncc": 0.969
+  },
+  {
+    "id": 21,
+    "text": "P23 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P23",
+    "side": "batting",
+    "hl_start": 218.62,
+    "hl_end": 225.12,
+    "located": true,
+    "raw_file": "GX040052.MP4",
+    "raw_start": 1164.16,
+    "raw_end": 1170.66,
+    "game_time": 4818.8,
+    "main_camera": true,
+    "audio_ncc": 0.963
+  },
+  {
+    "id": 22,
+    "text": "P03 singles to center, P01 sores, RBI",
+    "kind": "play",
+    "events": [
+      "single",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P03",
+    "side": "batting",
+    "hl_start": 225.12,
+    "hl_end": 242.24,
+    "located": true,
+    "raw_file": "GX040052.MP4",
+    "raw_start": 1212.04,
+    "raw_end": 1229.16,
+    "game_time": 4866.68,
+    "main_camera": true,
+    "audio_ncc": 0.861
+  },
+  {
+    "id": 23,
+    "text": "P24 steals 2nd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P24",
+    "side": "batting",
+    "hl_start": 242.24,
+    "hl_end": 257.16,
+    "located": true,
+    "raw_file": "GX040052.MP4",
+    "raw_start": 1406.5,
+    "raw_end": 1421.42,
+    "game_time": 5061.14,
+    "main_camera": true,
+    "audio_ncc": 0.951
+  },
+  {
+    "id": 24,
+    "text": "P09 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P09",
+    "side": "batting",
+    "hl_start": 257.16,
+    "hl_end": 267.17,
+    "located": true,
+    "raw_file": "GX040052.MP4",
+    "raw_start": 1473.8,
+    "raw_end": 1483.81,
+    "game_time": 5128.44,
+    "main_camera": true,
+    "audio_ncc": 0.97
+  },
+  {
+    "id": 25,
+    "text": "P16 throws out runner on grounder to 2nd",
+    "kind": "play",
+    "events": [
+      "ground_ball",
+      "putout"
+    ],
+    "player": "P16",
+    "side": "fielding",
+    "hl_start": 267.17,
+    "hl_end": 277.18,
+    "located": true,
+    "raw_file": "GX050052.MP4",
+    "raw_start": 435.28,
+    "raw_end": 445.29,
+    "game_time": 5636.4,
+    "main_camera": true,
+    "audio_ncc": 0.938
+  },
+  {
+    "id": 26,
+    "text": "",
+    "kind": "empty",
+    "events": [],
+    "player": null,
+    "side": null,
+    "hl_start": 277.18,
+    "hl_end": 277.88,
+    "located": false
+  },
+  {
+    "id": 27,
+    "text": "P13 handles soft grounder back to pitcher, to P09 for out at home",
+    "kind": "play",
+    "events": [
+      "ground_ball",
+      "putout"
+    ],
+    "player": "P13",
+    "side": "fielding",
+    "hl_start": 277.88,
+    "hl_end": 287.79,
+    "located": true,
+    "raw_file": "GX050052.MP4",
+    "raw_start": 990.5,
+    "raw_end": 1000.41,
+    "game_time": 6191.62,
+    "main_camera": true,
+    "audio_ncc": 0.924
+  },
+  {
+    "id": 28,
+    "text": "Umpire decides game is over, wants to go home",
+    "kind": "note",
+    "events": [],
+    "player": null,
+    "side": null,
+    "hl_start": 287.79,
+    "hl_end": 301.2,
+    "located": false
+  },
+  {
+    "id": 29,
+    "text": "Home plate umpire (hero) agress to continue game",
+    "kind": "note",
+    "events": [],
+    "player": null,
+    "side": null,
+    "hl_start": 301.2,
+    "hl_end": 311.71,
+    "located": false
+  },
+  {
+    "id": 30,
+    "text": "P13 catches popup to end inning",
+    "kind": "play",
+    "events": [
+      "popup",
+      "putout"
+    ],
+    "player": "P13",
+    "side": "fielding",
+    "hl_start": 311.71,
+    "hl_end": 322.32,
+    "located": false
+  },
+  {
+    "id": 31,
+    "text": "P15 doubles to deep left",
+    "kind": "play",
+    "events": [
+      "double"
+    ],
+    "player": "P15",
+    "side": "batting",
+    "hl_start": 322.32,
+    "hl_end": 337.74,
+    "located": false
+  },
+  {
+    "id": 32,
+    "text": "P10 grounds to 2nd, scoring P15, RBI",
+    "kind": "play",
+    "events": [
+      "groundout",
+      "ground_ball",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P10",
+    "side": "batting",
+    "hl_start": 337.74,
+    "hl_end": 347.95,
+    "located": false
+  },
+  {
+    "id": 33,
+    "text": "P13 reaches on grounder to short",
+    "kind": "play",
+    "events": [
+      "reached_on_play",
+      "ground_ball"
+    ],
+    "player": "P13",
+    "side": "batting",
+    "hl_start": 347.95,
+    "hl_end": 360.56,
+    "located": false
+  },
+  {
+    "id": 34,
+    "text": "P23 walks, again",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P23",
+    "side": "batting",
+    "hl_start": 360.56,
+    "hl_end": 367.87,
+    "located": false
+  },
+  {
+    "id": 35,
+    "text": "Space Cowboys beat Grizzlies 5 - 2",
+    "kind": "note",
+    "events": [],
+    "player": null,
+    "side": null,
+    "hl_start": 367.87,
+    "hl_end": 370.94,
+    "located": false
+  }
+]

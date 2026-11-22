@@ -1,0 +1,10 @@
+# baseball video AI: generated data
+data/cache/
+data/*_clips/
+*.MP4
+*.mp4
+__pycache__/
+data/features/
+*.pt
+data/review_clips/
+*.log

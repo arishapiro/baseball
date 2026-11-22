@@ -1,0 +1,18 @@
+# conda env create -f environment.yml && conda activate baseball
+name: baseball
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - ffmpeg
+  - numpy
+  - scipy
+  - pyyaml
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu130
+      - torch
+      - torchvision
+      - torchaudio
+      - opencv-python-headless
+      - easyocr

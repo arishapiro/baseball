@@ -1,0 +1,13 @@
+# One entry per game. Pixel coordinates are in the reference frame (1920x1080);
+# camera drift during the game is tracked against that frame automatically.
+#   mound: pitcher's feet on the rubber    plate: home plate
+#   base_ft / pitch_ft: field dimensions (vary by division / league)
+games:
+  "0052":
+    name: Grizzlies vs Space Cowboys 2026-10-25
+    files: [GX010052.MP4, GX020052.MP4, GX030052.MP4, GX040052.MP4, GX050052.MP4]
+    ref: {file: GX050052.MP4, time: 4.0}
+    mound: [952, 655]
+    plate: [978, 820]
+    base_ft: null      # TODO: confirm field dimensions for this game
+    pitch_ft: null

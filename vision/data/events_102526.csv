@@ -1,0 +1,37 @@
+id,game_time,raw_file,raw_start,raw_end,kind,side,player,events,main_camera,audio_ncc,located,hl_start,hl_end,text
+0,608.7,GX010052.MP4,608.7,613.1,play,fielding,P15,strikeout,True,0.668,True,0.0,4.4,P15 K #1
+1,894.16,GX020052.MP4,37.68,42.89,play,fielding,P15,pickoff,False,0.958,True,4.4,9.61,P15 picks off runner at 1st
+2,946.34,GX020052.MP4,89.86,94.36,play,fielding,P15,strikeout,True,0.949,True,9.61,14.11,P15 K #2
+3,1210.16,GX020052.MP4,353.68,365.5,play,batting,P13,single,True,0.868,True,14.11,25.93,P13 singles down 3rd base line
+4,1495.1,GX020052.MP4,638.62,650.23,play,batting,P13,stolen_base,True,0.903,True,25.93,37.54,P13 steals 2nd
+5,1697.0,GX020052.MP4,840.52,848.13,play,batting,P13,stolen_base,True,0.96,True,37.54,45.15,P13 steals 3rd
+6,1753.88,GX020052.MP4,897.4,903.8,play,batting,P23,walk,True,0.893,True,45.15,51.55,P23 walks
+7,2416.44,GX030052.MP4,13.5,23.01,play,fielding,P15,popup putout,True,0.862,True,51.55,61.06,P15 catches popup
+8,2609.34,GX030052.MP4,206.4,214.91,play,fielding,P15,strikeout,True,0.874,True,61.06,69.57,P15 K #3
+9,2639.12,GX030052.MP4,236.18,244.79,play,fielding,P23,popup putout,True,0.971,True,69.57,78.18,P23 catches popup at 1st
+10,2844.7,GX030052.MP4,441.76,451.87,play,batting,P24,reached_on_play ground_ball,True,0.881,True,78.18,88.29,P24 reaches on grounder to short
+11,3033.12,GX030052.MP4,630.18,644.39,play,batting,P09,walk,True,0.767,True,88.29,102.8,P09 walks
+12,3219.0,GX030052.MP4,816.06,828.07,play,batting,P15,reached_on_play ground_ball,True,0.885,True,102.8,114.81,P15 reaches on grounder to short
+13,3376.06,GX030052.MP4,973.12,984.44,play,batting,P10,groundout ground_ball runner_out run_scored,True,0.892,True,114.81,126.13,"P10 grounds to second, P24 scores. P15 out at 2nd."
+14,3387.38,GX030052.MP4,984.44,994.55,play,batting,P09,run_scored error,True,0.905,True,126.13,136.24,P09 scores on overthrow to first
+15,,,,,note,,,,,,False,136.24,149.35,Opposing coach argues that runner going to second needs to slide
+16,,,,,note,,,,,,False,149.35,170.57,"Weird call, That makes the third out, SO no runs score"
+17,3654.6,GX030052.MP4,1251.66,1258.87,play,fielding,P24,putout,False,0.868,True,170.57,188.39,P24 throws out runner from left
+18,4252.72,GX040052.MP4,598.08,608.59,play,fielding,P15,ground_ball putout,True,0.955,True,188.39,198.9,"P15 handles grounder, tags out runner going to 3rd"
+19,4346.42,GX040052.MP4,691.78,700.99,play,fielding,P10,popup putout,True,0.911,True,198.9,208.11,P10 handles popup to 3rd
+20,4639.88,GX040052.MP4,985.24,995.75,play,batting,P01,reached_on_play ground_ball,True,0.969,True,208.11,218.62,P01 reaches on grounder to short
+21,4818.8,GX040052.MP4,1164.16,1170.66,play,batting,P23,walk,True,0.963,True,218.62,225.12,P23 walks
+22,4866.68,GX040052.MP4,1212.04,1229.16,play,batting,P03,single run_scored rbi,True,0.861,True,225.12,242.24,"P03 singles to center, P01 sores, RBI"
+23,5061.14,GX040052.MP4,1406.5,1421.42,play,batting,P24,stolen_base,True,0.951,True,242.24,257.16,P24 steals 2nd
+24,5128.44,GX040052.MP4,1473.8,1483.81,play,batting,P09,walk,True,0.97,True,257.16,267.17,P09 walks
+25,5636.4,GX050052.MP4,435.28,445.29,play,fielding,P16,ground_ball putout,True,0.938,True,267.17,277.18,P16 throws out runner on grounder to 2nd
+26,,,,,empty,,,,,,False,277.18,277.88,
+27,6191.62,GX050052.MP4,990.5,1000.41,play,fielding,P13,ground_ball putout,True,0.924,True,277.88,287.79,"P13 handles soft grounder back to pitcher, to P09 for out at home"
+28,,,,,note,,,,,,False,287.79,301.2,"Umpire decides game is over, wants to go home"
+29,,,,,note,,,,,,False,301.2,311.71,Home plate umpire (hero) agress to continue game
+30,,,,,play,fielding,P13,popup putout,,,False,311.71,322.32,P13 catches popup to end inning
+31,,,,,play,batting,P15,double,,,False,322.32,337.74,P15 doubles to deep left
+32,,,,,play,batting,P10,groundout ground_ball run_scored rbi,,,False,337.74,347.95,"P10 grounds to 2nd, scoring P15, RBI"
+33,,,,,play,batting,P13,reached_on_play ground_ball,,,False,347.95,360.56,P13 reaches on grounder to short
+34,,,,,play,batting,P23,walk,,,False,360.56,367.87,"P23 walks, again"
+35,,,,,note,,,,,,False,367.87,370.94,Space Cowboys beat Grizzlies 5 - 2
