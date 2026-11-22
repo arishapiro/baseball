@@ -19,7 +19,7 @@ FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 def clip(raw_dir, h, out, tmp):
     text = os.path.join(tmp, os.path.basename(out) + ".txt")
     with open(text, "w") as f:                       # textfile: no escaping of , ; : in captions
-        f.write(f"{h['caption']}  ({h['count']})")
+        f.write(f"{h['caption']}  ({h['count']})" if h["count"] else h["caption"])
     vf = (f"scale=1280:720,drawtext=fontfile={FONT}:textfile={text}:fontsize=34:fontcolor=white:"
           f"box=1:boxcolor=black@0.55:boxborderw=12:x=(w-tw)/2:y=h-th-40")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{h['start']:.2f}", "-i", os.path.join(raw_dir, h["file"]),

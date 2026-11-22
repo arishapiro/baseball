@@ -66,8 +66,12 @@ frame, plus `pitcher_px` / `plate_px` (player heights there, from
 
 ## Highlights
 - `tools/highlights.py GAME labels|model|mixed` picks the highlights of a tracked game
-  (both teams): strikeouts and walks from a ball-strike count kept through each
-  at-bat, balls in play, steals and runs from the player tracks. `labels` uses your
+  (both teams): strikeouts and walks from the ball-strike count, balls in play,
+  steals and runs from the player tracks. The count is decoded for the whole game at
+  once (`tools/atbat.py`) from each pitch's outcome probabilities and whether a new
+  batter is up by the next pitch (batter's track id, size, jersey, how far the old
+  batter walked, the gap), so a strikeout needs both strike-like pitches and a batter
+  change, and a count thrown off by a missed pitch gets corrected. `labels` uses your
   pitch labels for outcomes (`mixed`: labels where a chapter has them, model elsewhere); `model` is fully automatic, with outcomes from a model
   that never saw this game, corrected by the tracks (a batter sprinting to first
   means the ball was in play; "in play" with nobody running was a foul). It scores

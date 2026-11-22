@@ -1,0 +1,157 @@
+"""At-bats: who is batting, when an at-bat ends, and the most likely ball-strike count.
+
+Strikeouts are where a per-pitch outcome model fails most: one misread strike throws
+the count off for the rest of the at-bat. Two kinds of evidence are combined here:
+
+  - the outcome model's probabilities for every pitch (or your label, if there is one)
+  - whether a new batter is up by the next pitch, from the player tracks: the batter's
+    track id changes, a different size / jersey / side of the plate, the old batter
+    walks far away, a long gap
+
+and the whole game is decoded at once (Viterbi over the count), so a strikeout needs
+both strike-like pitches and a batter change.
+"""
+import numpy as np
+
+from outcome_model import CLASSES
+
+STRIKES = ("called_strike", "swinging_strike")
+BATTER_SPRINT_FTS = 10        # a batter running to first ...
+RAN_STRIKE = 0.1              # ... rarely follows a strike or a foul (dropped third strike aside)
+NO_RUN_IN_PLAY = 0.3          # in play and nobody ran at all: unlikely
+FEATURES = ["side", "height", "colour", "same_id", "far", "gap"]
+UNSEEN_END = 0.03             # an at-bat may also end on something we never saw (a missed pitch)
+SAME_BATTER_P = 0.002         # one track, same jersey and size at the plate on both pitches: same batter
+
+
+def batter_at(tracks, t):
+    """The batter: the tall, narrow (standing) person beside the plate. The umpire
+    (behind the catcher) and the crouching catcher are wide and further back."""
+    k = np.abs(tracks["t"] - t) < 0.35
+    xy, box = tracks["xy"][k], tracks["box"][k]
+    h, w = box[:, 3] - box[:, 1], box[:, 2] - box[:, 0]
+    m = (np.abs(xy[:, 0]) < 6) & (xy[:, 1] > -3.5) & (xy[:, 1] < 3) & (h / np.maximum(w, 1) > 1.6)
+    if not m.any():
+        return None
+    j = np.nonzero(m)[0][np.argmax(h[m])]
+    return {"side": np.sign(xy[j, 0]), "h": h[j], "id": tracks["id"][k][j], "lab": tracks["lab"][k][j]}
+
+
+def end_features(tracks, a, b):
+    """Evidence that the at-bat ended between pitch a and the next pitch b."""
+    b0, b1 = batter_at(tracks, a["t"]), batter_at(tracks, b["t"])
+    gap = np.log(max(b["t"] - a["t"], 1.0))
+    if b0 is None or b1 is None:
+        return None                                    # no batter seen: no evidence either way
+    k = (tracks["id"] == b0["id"]) & (tracks["t"] > a["t"]) & (tracks["t"] < b["t"])
+    far = np.hypot(*tracks["xy"][k].T).max() if k.any() else 0.0
+    return np.array([float(b0["side"] != b1["side"]), abs(np.log(b1["h"] / b0["h"])),
+                     np.nan_to_num(np.linalg.norm(b0["lab"] - b1["lab"])) / 10,
+                     float(b0["id"] == b1["id"]), np.log1p(far), gap], np.float32)
+
+
+def same_batter(f):
+    """A near-certain "no new batter": the tracker followed one person at the plate from
+    pitch to pitch and they look the same. (Learned weights can't say this firmly: the
+    label-derived at-bat ends they learn from include strikeouts a missed pitch faked.)"""
+    side, height, colour, same_id = f[:4]
+    return SAME_BATTER_P if same_id == 1 and not side and height < 0.1 and colour < 1.0 else None
+
+
+def true_ends(ps):
+    """At-bat ends from labeled outcomes (the same rules as the count below)."""
+    out, b, s = [], 0, 0
+    for p in ps:
+        o = p["truth"]
+        if o == "ball":
+            b += 1
+        elif o in STRIKES or (o == "foul" and s < 2):
+            s += 1
+        end = s >= 3 or b >= 4 or o == "ball_in_play"
+        out.append(end)
+        if end:
+            b = s = 0
+    return out
+
+
+def pairs(ps, tracks_by_stem):
+    """(index, features) for consecutive pitches in the same chapter where the batter
+    didn't run to first. When the batter runs, the runs already say the at-bat ended
+    (ball in play or walk); this is for the at-bats that end without anyone running:
+    strikeouts."""
+    for i in range(len(ps) - 1):
+        a, b = ps[i], ps[i + 1]
+        if a["stem"] == b["stem"] and not any(r["from"] == "home" for r in a["runs"]):
+            f = end_features(tracks_by_stem[a["stem"]], a, b)
+            if f is not None:
+                yield i, f
+
+
+def train_end_model(games):
+    """Logistic regression on labeled pitch pairs from other games.
+    games: list of (pitch list, tracks by stem)."""
+    from sklearn.linear_model import LogisticRegression
+    X, y = [], []
+    for ps, tracks in games:
+        ends = true_ends(ps)
+        for i, f in pairs(ps, tracks):
+            if ps[i]["truth"] in CLASSES and ps[i + 1]["truth"] in CLASSES:
+                X.append(f)
+                y.append(ends[i])
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    model = make_pipeline(StandardScaler(), LogisticRegression(C=0.3, max_iter=1000)).fit(np.array(X), np.array(y))
+    return model, float(np.mean(y))
+
+
+def decode(ps, probs, tracks_by_stem, end_model, prior):
+    """Most likely outcome of every pitch given the outcome probabilities, the runners
+    and the at-bat-end evidence. probs[i]: probabilities in CLASSES order.
+    Returns per pitch {"outcome", "count" (balls-strikes after it), "end": None or
+    strikeout / walk / ball_in_play / unseen}."""
+    p_end = {i: same_batter(f) or float(end_model.predict_proba(f[None])[0, 1]) for i, f in pairs(ps, tracks_by_stem)}
+    states = [(b, s) for b in range(4) for s in range(3)]
+    idx = {st: j for j, st in enumerate(states)}
+    score = np.full(len(states), -np.inf)
+    score[idx[(0, 0)]] = 0.0
+    back = []
+    for i, p in enumerate(ps):
+        q = np.array(probs[i], float) + 1e-4
+        batter = [r for r in p["runs"] if r["from"] == "home"]
+        if p.get("labeled"):
+            pass                                       # the runners correct the model, not your labels
+        elif any(r["speed_fts"] > BATTER_SPRINT_FTS for r in batter):
+            for o in STRIKES + ("foul",):              # a batter running to first: in play or a walk
+                q[CLASSES.index(o)] *= RAN_STRIKE
+        elif not p["runs"]:
+            q[CLASSES.index("ball_in_play")] *= NO_RUN_IN_PLAY
+        logq = np.log(q / q.sum())
+        pe = p_end.get(i)
+        new = np.full(len(states), -np.inf)
+        arg = [None] * len(states)
+        for j, (b, s) in enumerate(states):
+            if score[j] == -np.inf:
+                continue
+            for c, o in enumerate(CLASSES):
+                nb, ns = b + (o == "ball"), s + (o in STRIKES or (o == "foul" and s < 2))
+                end = nb >= 4 or ns >= 3 or o == "ball_in_play"
+                options = [((0, 0), True, 0.0)] if end else \
+                          [((nb, ns), False, np.log(1 - UNSEEN_END)), ((0, 0), True, np.log(UNSEEN_END))]
+                kind = ("ball_in_play" if o == "ball_in_play" else "walk" if nb >= 4 else
+                        "strikeout" if ns >= 3 else None)
+                for nxt, ended, cost in options:
+                    v = score[j] + logq[c] + cost
+                    if pe is not None:                 # what the tracks say about a new batter
+                        v += np.log(pe / prior) if ended else np.log((1 - pe) / (1 - prior))
+                    if v > new[idx[nxt]]:
+                        new[idx[nxt]] = v
+                        arg[idx[nxt]] = (j, {"outcome": o, "count": f"{min(nb, 4)}-{min(ns, 3)}",
+                                             "end": (kind or "unseen") if ended else None})
+        back.append(arg)
+        score = new
+    # trace back
+    j, out = int(np.argmax(score)), []
+    for arg in reversed(back):
+        j, step = arg[j]
+        out.append(step)
+    return out[::-1]

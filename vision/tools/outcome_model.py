@@ -279,7 +279,7 @@ def swing_cmd(game_ids, raw_dir):
     print(f"swing features for {len(pitches)} pitches")
 
 
-def fit_partial(x, labels, c=0.1, epochs=400):
+def fit_partial(x, labels, c=0.1, epochs=400, proba=False):
     """Multinomial logistic regression where a label may be a set of classes.
 
     Maximises the probability of the label set (for exact labels, the class itself),
@@ -306,6 +306,8 @@ def fit_partial(x, labels, c=0.1, epochs=400):
         loss.backward()
         return loss
     opt.step(closure)
+    if proba:                                            # class probabilities, in CLASSES order
+        return lambda z: torch.softmax(lin(torch.tensor(z.astype(np.float32))), 1).detach().numpy()
     return lambda z: np.array(CLASSES)[lin(torch.tensor(z.astype(np.float32))).argmax(1).numpy()]
 
 
@@ -316,7 +318,7 @@ FEATURE_SETS = {
 }
 
 
-def heldout(by="chapter", highlights="with", features="all"):
+def heldout(by="chapter", highlights="with", features="all", proba=False):
     """Leave one chapter/game out: each raw-footage pitch is predicted by a model that
     never saw its chapter/game. Highlight-derived pitches (game marked highlight_only)
     are training data only. Returns (data, testable mask, predictions, highlight mask)."""
@@ -341,20 +343,21 @@ def heldout(by="chapter", highlights="with", features="all"):
     testable = ~hl & np.isin(y, CLASSES)
     known = np.isin(y, CLASSES + list(PARTIAL))
     target = testable | (~hl & (y == UNKNOWN))          # unlabeled pitches are predicted, never trained on
-    pred = np.empty_like(y)
+    pred = np.zeros((len(y), len(CLASSES)), np.float32) if proba else np.empty_like(y)
     for s in np.unique(group[target]):
         test = target & (group == s)
         train = known & (group != s) & (~hl | use_hl)
         scaled = [(StandardScaler().fit(b[train]), b, w) for b, w in blocks]
         xtr = np.hstack([sc.transform(b[train]) * w for sc, b, w in scaled])
         xte = np.hstack([sc.transform(b[test]) * w for sc, b, w in scaled])
-        pred[test] = fit_partial(xtr, y[train])(xte)
+        pred[test] = fit_partial(xtr, y[train], proba=proba)(xte)
     return d, testable, target, pred, hl & use_hl
 
 
-def heldout_predictions(by="game", features="all"):
-    """{(stem, release time): predicted outcome} for every raw-footage pitch, labeled or not."""
-    d, _, target, pred, _ = heldout(by, "with", features)
+def heldout_predictions(by="game", features="all", proba=False):
+    """{(stem, release time): predicted outcome (or class probabilities)} for every
+    raw-footage pitch, labeled or not."""
+    d, _, target, pred, _ = heldout(by, "with", features, proba)
     return {(s, round(float(t), 3)): p for s, t, p in zip(d["stem"][target], d["t"][target], pred[target])}
 
 

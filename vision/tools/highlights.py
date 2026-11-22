@@ -1,10 +1,10 @@
 """Automatic highlights for a tracked game: strikeouts, walks, balls in play, steals, runs.
 
 Every pitch gets an outcome, either from your labels or from the outcome model (a
-model that never saw this game), and the player tracks add who ran where. The two
-check each other: a batter sprinting to first means the ball was in play, and a
-"ball in play" with nobody running was most likely a foul. A ball-strike count kept
-through each at-bat turns pitches into strikeouts and walks. Covers both teams.
+model that never saw this game) decoded together with the player tracks (atbat.py:
+who ran, and whether a new batter is up).
+A ball-strike count kept through each at-bat turns pitches into strikeouts and
+walks. Covers both teams.
 
 Usage: python tools/highlights.py GAME_ID [labels|model|mixed]
   mixed: your labels where a chapter has them, the model elsewhere
@@ -17,14 +17,14 @@ import sys
 import numpy as np
 import yaml
 
+import atbat
 import game_events
 from calibrate import field_points, load as load_cal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 PRE_S = 3.0                     # clip starts this long before the release
-BATTER_SPRINT_FTS = 10          # faster than a walk to first: the ball was put in play
-STRIKES = ("called_strike", "swinging_strike")
+LABEL_CONF = 0.95               # how sure a labeled outcome is when decoding the count
 # caption events -> highlight kinds
 CAPTION_KINDS = {
     "strikeout": "strikeout", "walk": "walk", "hit_by_pitch": "walk", "stolen_base": "steal",
@@ -33,61 +33,72 @@ CAPTION_KINDS = {
         "line_drive", "reached_on_play", "putout", "double_play", "error")}}
 
 
-def fuse(outcome, runs):
-    """Correct the model's outcome with what the runners did."""
-    batter = [r for r in runs if r["from"] == "home"]
-    if outcome in ("foul", "swinging_strike") and any(r["speed_fts"] > BATTER_SPRINT_FTS for r in batter):
-        return "ball_in_play"
-    if outcome == "ball_in_play" and not runs:
-        return "foul"
-    return outcome
-
-
-def pitches(game_id, source):
+def load(game_id):
+    """Pitches of a tracked game with their labels (if any) and runs, plus the tracks."""
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
-    model = None
-    if source in ("model", "mixed"):
-        from outcome_model import heldout_predictions
-        model = heldout_predictions(by="game")
     fp = field_points(load_cal(game_id)["base_ft"])
-    out = []
+    ps, tracks_by_stem = [], {}
     for name in game["files"]:
         stem = os.path.splitext(name)[0]
-        tracks = dict(np.load(os.path.join(DATA, "tracks", stem + ".npz")))
+        tracks = tracks_by_stem[stem] = dict(np.load(os.path.join(DATA, "tracks", stem + ".npz")))
         for t, label in game_events.pitches_for(stem, tracks):
             truth = label["outcome"] if label else None
             if truth == "other":
                 continue
-            runs = game_events.runs_after(tracks, t, fp)
-            use_model = source == "model" or (source == "mixed" and label is None)
-            raw = model.get((stem, round(t, 3))) if use_model else truth
-            outcome = fuse(raw, runs) if use_model else raw
-            out.append({"file": name, "stem": stem, "t": t, "outcome": outcome, "model": raw, "truth": truth,
-                        "runs": game_events.classify(runs, outcome)})
-    return out
+            ps.append({"file": name, "stem": stem, "t": t, "truth": truth,
+                       "runs": game_events.runs_after(tracks, t, fp)})
+    return ps, tracks_by_stem
+
+
+def tracked_games():
+    games = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"]
+    return [g for g, v in games.items() if not v.get("highlight_only") and
+            os.path.exists(os.path.join(DATA, "calibration", f"{g}.json")) and
+            all(os.path.exists(os.path.join(DATA, "tracks", os.path.splitext(f)[0] + ".npz")) for f in v["files"])]
+
+
+def pitches(game_id, source):
+    from outcome_model import CLASSES, heldout_predictions
+    ps, tracks_by_stem = load(game_id)
+    probs = {} if source == "labels" else heldout_predictions(by="game", proba=True)
+    # the at-bat-end model learns from labeled pitches: in model mode only other games'
+    end_model, prior = atbat.train_end_model([(ps, tracks_by_stem) if g == game_id else load(g)
+                                              for g in tracked_games() if g != game_id or source != "model"])
+    dec, rows = [], []
+    for p in ps:
+        q = probs.get((p["stem"], round(p["t"], 3)))
+        p["model"] = CLASSES[int(np.argmax(q))] if q is not None else p["truth"]
+        p["labeled"] = source in ("labels", "mixed") and p["truth"] in CLASSES
+        if p["labeled"]:
+            # your label, held almost certain: the batter-change evidence can still
+            # overrule a count that a missed pitch threw off
+            q = np.full(len(CLASSES), (1 - LABEL_CONF) / (len(CLASSES) - 1))
+            q[CLASSES.index(p["truth"])] = LABEL_CONF
+        p["outcome"] = p["end"] = p["count"] = None
+        if q is not None:                        # weak detections without features: runs only
+            dec.append(p)
+            rows.append(q)
+    for p, step in zip(dec, atbat.decode(dec, rows, tracks_by_stem, end_model, prior)):
+        p.update(step)
+    for p in ps:
+        game_events.classify(p["runs"], p["outcome"])
+    return ps
 
 
 def highlights(ps):
-    """Walk the game pitch by pitch keeping the count; one highlight per notable pitch."""
-    hl, balls, strikes = [], 0, 0
+    """One highlight per notable pitch, from the decoded at-bats and the runs."""
+    hl = []
     for p in ps:
         o, t, kinds = p["outcome"], p["t"], {r["kind"] for r in p["runs"]}
         end = t + 4
-        what, ab_over = [], False
-        if o == "ball":
-            balls += 1
-        elif o in STRIKES or (o == "foul" and strikes < 2):
-            strikes += 1
-        if strikes >= 3:
+        what = []
+        if p["end"] == "strikeout":
             what.append(("strikeout", "Strikeout " + ("looking" if o == "called_strike" else "swinging")))
-            ab_over = True
-        elif balls >= 4 or (o == "ball" and "batter_to_first" in kinds):
+        elif p["end"] == "walk" or (o == "ball" and "batter_to_first" in kinds):
             what.append(("walk", "Walk"))        # also hit by pitch: batter goes to first on a "ball"
-            ab_over = True
         elif o == "ball_in_play":
             reach = "batter_to_first" in kinds
             what.append(("ball_in_play", "Ball in play" + (", batter runs to first" if reach else "")))
-            ab_over = True
         for r in p["runs"]:
             if r["kind"] == "run_scored":
                 what.append(("run", "Run scores"))
@@ -101,10 +112,7 @@ def highlights(ps):
             end = max(end, t + 8)
         hl.append({"file": p["file"], "stem": p["stem"], "pitch_t": t, "start": round(t - PRE_S, 1),
                    "end": round(min(end, t + 20), 1), "kinds": sorted({k for k, _ in what}),
-                   "caption": "; ".join(dict.fromkeys(c for _, c in what)),
-                   "count": f"{min(balls, 4)}-{min(strikes, 3)}"})
-        if ab_over:
-            balls = strikes = 0
+                   "caption": "; ".join(dict.fromkeys(c for _, c in what)), "count": p["count"] or ""})
     return hl
 
 
