@@ -426,14 +426,14 @@
   {
     "file": "GX030052.MP4",
     "stem": "GX030052",
-    "pitch_t": 1381.4,
-    "start": 1378.4,
-    "end": 1389.4,
+    "pitch_t": 1409.867,
+    "start": 1406.9,
+    "end": 1417.9,
     "kinds": [
-      "ball_in_play"
+      "walk"
     ],
-    "caption": "Ball in play",
-    "count": "2-0"
+    "caption": "Walk",
+    "count": "4-0"
   },
   {
     "file": "GX030052.MP4",
@@ -445,7 +445,7 @@
       "ball_in_play"
     ],
     "caption": "Ball in play, batter runs to first",
-    "count": "3-0"
+    "count": "2-0"
   },
   {
     "file": "GX030052.MP4",

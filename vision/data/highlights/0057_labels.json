@@ -33,7 +33,7 @@
       "ball_in_play"
     ],
     "caption": "Ball in play, batter runs to first",
-    "count": "1-1"
+    "count": "1-0"
   },
   {
     "file": "GX010057.MP4",
@@ -60,18 +60,6 @@
     ],
     "caption": "Strikeout swinging; Runner takes third",
     "count": "0-3"
-  },
-  {
-    "file": "GX010057.MP4",
-    "stem": "GX010057",
-    "pitch_t": 1488.0,
-    "start": 1485.0,
-    "end": 1496.0,
-    "kinds": [
-      "walk"
-    ],
-    "caption": "Walk",
-    "count": "4-0"
   },
   {
     "file": "GX010057.MP4",
@@ -349,7 +337,7 @@
       "walk"
     ],
     "caption": "Walk",
-    "count": "2-1"
+    "count": "4-1"
   },
   {
     "file": "GX040057.MP4",
