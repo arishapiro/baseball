@@ -62,7 +62,8 @@ frame, plus `pitcher_px` / `plate_px` (player heights there, from
   (steals, walks, batter to first, runs scored), joining broken track fragments,
   and scores the result against your pitch-label flags and the highlight captions.
   A run counts only if the runner gets within 5 ft of home; on a walk the forced
-  runners may walk too; a run that starts after the next pitch belongs to that pitch.
+  runners may walk too; a run that starts after the next pitch belongs to that pitch. A runner crossing
+  on a strikeout that ends the half-inning (third out) doesn't score.
 - `tools/replay.py GAME RAW_DIR FILE START END OUT.mp4` renders video beside a
   top-down field with every player as a dot.
 

@@ -105,6 +105,8 @@ def read_clip(path, t0, t1, vf):
            "-vf", f"fps={fps:.4f},scale=1920:1080,{vf}", "-frames:v", str(N_FRAMES), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
     raw = subprocess.run(cmd, check=True, capture_output=True).stdout
     frames = np.frombuffer(raw, np.uint8).reshape(-1, SIZE, SIZE, 3)
+    if not len(frames):                                  # window starts at the very end of the chapter
+        return np.zeros((N_FRAMES, SIZE, SIZE, 3), np.uint8)
     if len(frames) < N_FRAMES:                           # pad short reads with the last frame
         frames = np.concatenate([frames, np.repeat(frames[-1:], N_FRAMES - len(frames), 0)])
     return frames

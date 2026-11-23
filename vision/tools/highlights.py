@@ -25,6 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 PRE_S = 3.0                     # clip starts this long before the release
 LABEL_CONF = 0.95               # how sure a labeled outcome is when decoding the count
+HALF_PAUSE_S = 40               # a pause in pitching this long (or a new chapter): the half-inning is over
 # caption events -> highlight kinds
 CAPTION_KINDS = {
     "strikeout": "strikeout", "walk": "walk", "hit_by_pitch": "walk", "stolen_base": "steal",
@@ -84,6 +85,11 @@ def pitches(game_id, source):
         p.update(step)
     for p in ps:
         game_events.classify(p["runs"], p["outcome"])
+    for p, nxt in zip(dec, dec[1:] + [None]):
+        # a strikeout that ends the half-inning is the third out: a runner crossing on it doesn't score
+        last = nxt is None or nxt["stem"] != p["stem"] or nxt["t"] - p["t"] > HALF_PAUSE_S
+        if last and p["end"] == "strikeout":
+            p["runs"] = [r for r in p["runs"] if r["kind"] != "run_scored"]
     return ps
 
 

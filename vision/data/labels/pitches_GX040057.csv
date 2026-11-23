@@ -13,13 +13,16 @@ GX040057.MP4,46.250,ball,0,0,0,0,0,imported
 GX040057.MP4,51.625,ball,0,0,0,0,0,imported
 GX040057.MP4,56.000,false_detection,0,0,0,0,0,imported
 GX040057.MP4,59.500,false_detection,0,0,0,0,0,imported
+GX040057.MP4,69.733,ball,0,0,0,1,0,reviewed
 GX040057.MP4,70.875,ball,0,0,0,1,0,imported
 GX040057.MP4,75.875,false_detection,0,0,0,0,0,imported
 GX040057.MP4,79.250,false_detection,0,0,0,0,0,imported
+GX040057.MP4,88.133,ball,0,0,0,0,0,reviewed
 GX040057.MP4,88.750,ball,0,0,0,0,0,imported
 GX040057.MP4,93.375,false_detection,0,0,0,0,0,imported
 GX040057.MP4,96.750,false_detection,0,0,0,0,0,imported
 GX040057.MP4,100.375,false_detection,0,0,0,0,0,imported
+GX040057.MP4,107.267,called_strike,0,0,0,0,0,reviewed
 GX040057.MP4,107.875,called_strike,0,0,0,0,0,imported
 GX040057.MP4,112.875,false_detection,0,0,0,0,0,imported
 GX040057.MP4,124.500,swinging_strike,0,0,0,0,0,imported
@@ -40,6 +43,7 @@ GX040057.MP4,187.500,false_detection,0,0,0,0,0,imported
 GX040057.MP4,192.625,false_detection,0,0,0,0,0,imported
 GX040057.MP4,196.375,false_detection,0,0,0,0,0,imported
 GX040057.MP4,201.125,false_detection,0,0,0,0,0,imported
+GX040057.MP4,209.400,warmup,0,0,0,0,0,reviewed
 GX040057.MP4,210.500,warmup,0,0,0,0,0,imported
 GX040057.MP4,213.625,false_detection,0,0,0,0,0,imported
 GX040057.MP4,218.250,false_detection,0,0,0,0,0,imported
@@ -50,6 +54,7 @@ GX040057.MP4,233.625,warmup,0,0,0,0,0,imported
 GX040057.MP4,238.000,false_detection,0,0,0,0,0,imported
 GX040057.MP4,242.625,false_detection,0,0,0,0,0,imported
 GX040057.MP4,245.750,false_detection,0,0,0,0,0,imported
+GX040057.MP4,251.400,warmup,0,0,0,0,0,reviewed
 GX040057.MP4,253.000,warmup,0,0,0,0,0,imported
 GX040057.MP4,256.500,false_detection,0,0,0,0,0,imported
 GX040057.MP4,259.750,false_detection,0,0,0,0,0,imported
@@ -68,6 +73,7 @@ GX040057.MP4,312.625,ball,0,0,0,0,0,imported
 GX040057.MP4,318.125,false_detection,0,0,0,0,0,imported
 GX040057.MP4,321.750,false_detection,0,0,0,0,0,imported
 GX040057.MP4,324.875,ball,0,0,0,0,1,imported
+GX040057.MP4,328.600,ball,0,0,0,0,0,reviewed
 GX040057.MP4,330.000,ball,0,0,0,0,1,imported
 GX040057.MP4,334.750,false_detection,0,0,0,0,0,imported
 GX040057.MP4,340.125,false_detection,0,0,0,0,0,imported
@@ -91,6 +97,7 @@ GX040057.MP4,415.000,false_detection,0,0,0,0,0,imported
 GX040057.MP4,425.250,other,0,0,0,0,0,imported
 GX040057.MP4,428.750,false_detection,0,0,0,0,0,imported
 GX040057.MP4,433.125,false_detection,0,0,0,0,0,imported
+GX040057.MP4,442.267,ball_in_play,0,0,0,0,0,reviewed
 GX040057.MP4,443.125,ball_in_play,0,0,0,0,0,imported
 GX040057.MP4,448.250,false_detection,0,0,0,0,0,imported
 GX040057.MP4,451.375,false_detection,0,0,0,0,0,imported
@@ -100,6 +107,7 @@ GX040057.MP4,464.875,false_detection,0,0,0,0,0,imported
 GX040057.MP4,471.000,ball,1,0,0,0,0,imported
 GX040057.MP4,475.875,false_detection,0,0,0,0,0,imported
 GX040057.MP4,479.250,false_detection,0,0,0,0,0,imported
+GX040057.MP4,481.533,false_detection,0,0,0,0,0,reviewed
 GX040057.MP4,482.250,false_detection,0,0,0,0,0,imported
 GX040057.MP4,485.375,false_detection,0,0,0,0,0,imported
 GX040057.MP4,490.500,false_detection,0,0,0,0,0,imported
@@ -112,6 +120,7 @@ GX040057.MP4,519.000,false_detection,0,0,0,0,0,imported
 GX040057.MP4,522.375,false_detection,0,0,0,0,0,imported
 GX040057.MP4,525.750,false_detection,0,0,0,0,0,imported
 GX040057.MP4,529.250,false_detection,0,0,0,0,0,imported
+GX040057.MP4,536.267,ball,1,0,0,0,0,reviewed
 GX040057.MP4,538.500,ball,1,0,0,0,0,imported
 GX040057.MP4,543.625,false_detection,0,0,0,0,0,imported
 GX040057.MP4,547.250,false_detection,0,0,0,0,0,imported
@@ -139,6 +148,7 @@ GX040057.MP4,638.250,false_detection,0,0,0,0,0,imported
 GX040057.MP4,641.375,false_detection,0,0,0,0,0,imported
 GX040057.MP4,646.250,false_detection,0,0,0,0,0,imported
 GX040057.MP4,650.500,false_detection,0,0,0,0,0,imported
+GX040057.MP4,658.133,ball,0,0,0,0,0,reviewed
 GX040057.MP4,659.000,ball,0,0,0,0,0,imported
 GX040057.MP4,662.000,false_detection,0,0,0,0,0,imported
 GX040057.MP4,665.000,false_detection,0,0,0,0,0,imported
@@ -152,6 +162,7 @@ GX040057.MP4,695.125,false_detection,0,0,0,0,0,imported
 GX040057.MP4,698.375,false_detection,0,0,0,0,0,imported
 GX040057.MP4,703.875,false_detection,0,0,0,0,0,imported
 GX040057.MP4,708.375,false_detection,0,0,0,0,0,imported
+GX040057.MP4,712.067,ball_in_play,0,0,0,0,0,reviewed
 GX040057.MP4,713.250,ball_in_play,0,0,0,0,0,imported
 GX040057.MP4,718.625,false_detection,0,0,0,0,0,imported
 GX040057.MP4,723.375,false_detection,0,0,0,0,0,imported
@@ -168,6 +179,7 @@ GX040057.MP4,757.625,false_detection,0,0,0,0,0,imported
 GX040057.MP4,760.750,false_detection,0,0,0,0,0,imported
 GX040057.MP4,769.375,warmup,0,0,0,0,0,imported
 GX040057.MP4,772.625,false_detection,0,0,0,0,0,imported
+GX040057.MP4,779.733,warmup,0,0,0,0,0,reviewed
 GX040057.MP4,780.500,warmup,0,0,0,0,0,imported
 GX040057.MP4,784.375,false_detection,0,0,0,0,0,imported
 GX040057.MP4,787.875,false_detection,0,0,0,0,0,imported
@@ -176,6 +188,7 @@ GX040057.MP4,797.000,false_detection,0,0,0,0,0,imported
 GX040057.MP4,800.875,false_detection,0,0,0,0,0,imported
 GX040057.MP4,804.125,false_detection,0,0,0,0,0,imported
 GX040057.MP4,807.250,false_detection,0,0,0,0,0,imported
+GX040057.MP4,812.200,warmup,0,0,0,0,0,reviewed
 GX040057.MP4,813.000,warmup,0,0,0,0,0,imported
 GX040057.MP4,816.250,false_detection,0,0,0,0,0,imported
 GX040057.MP4,821.125,false_detection,0,0,0,0,0,imported
@@ -192,6 +205,7 @@ GX040057.MP4,877.875,called_strike,0,0,0,0,0,imported
 GX040057.MP4,881.375,false_detection,0,0,0,0,0,imported
 GX040057.MP4,890.750,ball,0,0,0,0,0,imported
 GX040057.MP4,894.375,false_detection,0,0,0,0,0,imported
+GX040057.MP4,904.333,ball,0,0,0,0,0,reviewed
 GX040057.MP4,906.125,ball,0,0,0,0,1,imported
 GX040057.MP4,909.125,false_detection,0,0,0,0,0,imported
 GX040057.MP4,913.500,false_detection,0,0,0,0,0,imported
@@ -208,6 +222,7 @@ GX040057.MP4,959.625,ball,0,0,0,0,0,imported
 GX040057.MP4,964.000,false_detection,0,0,0,0,0,imported
 GX040057.MP4,967.875,false_detection,0,0,0,0,0,imported
 GX040057.MP4,972.000,ball,0,0,0,0,1,imported
+GX040057.MP4,974.533,ball,1,0,0,0,1,reviewed
 GX040057.MP4,976.375,false_detection,0,0,0,0,0,imported
 GX040057.MP4,980.000,other,0,0,0,0,0,imported
 GX040057.MP4,983.375,false_detection,0,0,0,0,0,imported
@@ -239,12 +254,14 @@ GX040057.MP4,1094.125,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1097.875,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1101.000,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1104.125,ball,0,0,0,0,0,imported
+GX040057.MP4,1108.267,ball,0,0,0,0,0,reviewed
 GX040057.MP4,1109.500,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1112.750,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1116.750,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1119.875,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1124.750,foul,0,0,0,0,0,imported
 GX040057.MP4,1130.625,false_detection,0,0,0,0,0,imported
+GX040057.MP4,1131.867,false_detection,0,0,0,0,0,reviewed
 GX040057.MP4,1134.625,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1137.625,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1141.375,false_detection,0,0,0,0,0,imported
@@ -255,10 +272,12 @@ GX040057.MP4,1159.375,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1164.750,foul,0,0,0,0,0,imported
 GX040057.MP4,1168.625,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1172.375,false_detection,0,0,0,0,0,imported
+GX040057.MP4,1175.000,false_detection,0,0,0,0,0,reviewed
 GX040057.MP4,1177.500,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1181.750,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1186.375,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1190.000,false_detection,0,0,0,0,0,imported
+GX040057.MP4,1194.067,false_detection,0,0,0,0,0,reviewed
 GX040057.MP4,1195.250,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1203.375,ball,0,0,0,0,0,imported
 GX040057.MP4,1208.375,false_detection,0,0,0,0,0,imported
@@ -270,9 +289,11 @@ GX040057.MP4,1231.000,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1236.500,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1240.375,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1243.375,foul,0,0,0,0,0,imported
+GX040057.MP4,1244.333,foul,0,0,0,0,0,reviewed
 GX040057.MP4,1246.375,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1251.750,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1256.250,false_detection,0,0,0,0,0,imported
+GX040057.MP4,1259.400,false_detection,0,0,0,0,0,reviewed
 GX040057.MP4,1261.375,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1264.625,ball,0,0,0,0,0,imported
 GX040057.MP4,1267.625,false_detection,0,0,0,0,0,imported
@@ -285,16 +306,20 @@ GX040057.MP4,1294.000,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1297.250,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1301.750,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1305.000,false_detection,0,0,0,0,0,imported
+GX040057.MP4,1311.400,foul,0,0,0,0,0,reviewed
 GX040057.MP4,1312.375,foul,0,0,0,0,0,imported
 GX040057.MP4,1316.125,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1319.250,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1323.750,false_detection,0,0,0,0,0,imported
+GX040057.MP4,1329.333,foul,0,0,0,0,0,reviewed
 GX040057.MP4,1330.375,foul,0,0,0,0,0,imported
 GX040057.MP4,1333.750,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1337.625,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1342.500,false_detection,0,0,0,0,0,imported
+GX040057.MP4,1349.933,ball,0,0,0,0,0,reviewed
 GX040057.MP4,1350.750,ball,0,0,0,0,0,imported
 GX040057.MP4,1356.375,false_detection,0,0,0,0,0,imported
+GX040057.MP4,1358.400,false_detection,0,0,0,0,0,reviewed
 GX040057.MP4,1364.500,ball_in_play,0,0,0,0,1,imported
 GX040057.MP4,1368.250,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1371.500,false_detection,0,0,0,0,0,imported
@@ -317,6 +342,7 @@ GX040057.MP4,1429.875,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1433.875,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1437.000,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1442.500,false_detection,0,0,0,0,0,imported
+GX040057.MP4,1443.267,false_detection,0,0,0,0,0,reviewed
 GX040057.MP4,1445.500,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1448.875,false_detection,0,0,0,0,0,imported
 GX040057.MP4,1451.875,false_detection,0,0,0,0,0,imported
