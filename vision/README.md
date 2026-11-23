@@ -84,4 +84,13 @@ frame, plus `pitcher_px` / `plate_px` (player heights there, from
   `seeded` were pre-filled by eye from thumbnails; reviewing them overwrites them.
 - `tools/reel.py GAME RAW_DIR labels|model|mixed OUT.mp4` cuts the captioned reel.
 
+## Game metrics
+- `tools/game_metrics.py GAME [labels|model|mixed] [RAW_DIR]` prints a line score,
+  every half-inning, and batting and pitching numbers per team (pitches, strike %,
+  strikeouts, walks, balls in play, batters running to first and their speed, steals
+  and runs). It uses the same pitches as the highlights. To know who is batting, it
+  reads the colour of each batter's jersey and decodes the game at once: the batting team only
+  changes between half-innings, which come with a pause in pitching. Teams are named
+  from your highlight captions (batting / fielding). Writes `data/metrics/<game>_<source>.json`.
+
 Raw video and cached audio are not committed (see `.gitignore`).
