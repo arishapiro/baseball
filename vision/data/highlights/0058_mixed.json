@@ -544,12 +544,11 @@
     "stem": "GX040058",
     "pitch_t": 461.667,
     "start": 458.7,
-    "end": 478.0,
+    "end": 465.7,
     "kinds": [
-      "steal",
       "strikeout"
     ],
-    "caption": "Strikeout looking; Runner takes third",
+    "caption": "Strikeout looking",
     "count": "1-3"
   }
 ]

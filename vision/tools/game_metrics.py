@@ -31,7 +31,7 @@ DATA = os.path.join(HERE, "..", "data")
 RAW_DIR = "/home/ari/shared"
 WRONG_COLOUR = 0.15             # how often a pitch's batter colour lands in the other team's cluster
 SWITCH_P = 0.003                # batting team changes between two pitches with no pause ...
-PAUSE_S, PAUSE_SWITCH_P = highlights.HALF_PAUSE_S, 0.25  # ... and after a pause this long (or a new chapter)
+PAUSE_S, PAUSE_SWITCH_P = 40, 0.25   # ... and after a pause this long (or a new chapter)
 MIN_HALF = 3                    # pitches: a shorter "half-inning" is merged into its neighbours
 BOX_X = (1.4, 6)                # ft either side of the plate's middle: the batter's box, not the catcher
 STRIKE_LIKE = ("called_strike", "swinging_strike", "foul", "ball_in_play")
@@ -168,8 +168,8 @@ def metrics(game_id, source="mixed", raw_dir=RAW_DIR):
     _, tracks_by_stem = highlights.load(game_id)
     side = batting_sides(ps, batter_colours(game_id, ps, tracks_by_stem, raw_dir))
     for _, e in split(side):                      # a strikeout that ends the half-inning is the third out:
-        if ps[e - 1]["end"] == "strikeout":       # a runner crossing the plate on it doesn't score
-            ps[e - 1] = {**ps[e - 1], "runs": [r for r in ps[e - 1]["runs"] if r["kind"] != "run_scored"]}
+        if ps[e - 1]["end"] == "strikeout":       # nobody scores or advances on it
+            ps[e - 1] = {**ps[e - 1], "runs": []}
     names, agree = name_teams(game_id, ps, side)
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
     first = game.get("first_inning", 1)           # a recording that starts late

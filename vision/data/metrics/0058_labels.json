@@ -140,7 +140,7 @@
       "walks": 1,
       "balls_in_play": 2,
       "ran_to_first": 3,
-      "steals": 4,
+      "steals": 3,
       "runs": 2,
       "sprint_to_first_mph": 12.1
     }
@@ -179,7 +179,7 @@
         "walks": 3,
         "balls_in_play": 6,
         "ran_to_first": 6,
-        "steals": 5,
+        "steals": 4,
         "runs": 4,
         "sprint_to_first_mph": 12.4
       }
@@ -199,7 +199,7 @@
         "walks": 3,
         "balls_in_play": 6,
         "ran_to_first": 6,
-        "steals": 5,
+        "steals": 4,
         "runs": 4,
         "sprint_to_first_mph": 12.4
       },

@@ -25,7 +25,7 @@
       "walks": 1,
       "balls_in_play": 3,
       "ran_to_first": 4,
-      "steals": 1,
+      "steals": 0,
       "runs": 1,
       "sprint_to_first_mph": 13.4
     },
@@ -94,7 +94,7 @@
       "walks": 4,
       "balls_in_play": 1,
       "ran_to_first": 5,
-      "steals": 3,
+      "steals": 2,
       "runs": 2,
       "sprint_to_first_mph": 11.7
     },
@@ -208,10 +208,10 @@
       "strikeouts": 2,
       "walks": 1,
       "balls_in_play": 5,
-      "ran_to_first": 7,
+      "ran_to_first": 6,
       "steals": 3,
       "runs": 2,
-      "sprint_to_first_mph": 15.1
+      "sprint_to_first_mph": 14.5
     }
   ],
   "teams": {
@@ -230,7 +230,7 @@
         "walks": 12,
         "balls_in_play": 7,
         "ran_to_first": 20,
-        "steals": 10,
+        "steals": 9,
         "runs": 5,
         "sprint_to_first_mph": 10.9
       },
@@ -247,10 +247,10 @@
         "strikeouts": 6,
         "walks": 5,
         "balls_in_play": 13,
-        "ran_to_first": 20,
-        "steals": 4,
+        "ran_to_first": 19,
+        "steals": 3,
         "runs": 4,
-        "sprint_to_first_mph": 12.6
+        "sprint_to_first_mph": 12.3
       }
     },
     "Tin Caps": {
@@ -267,10 +267,10 @@
         "strikeouts": 6,
         "walks": 5,
         "balls_in_play": 13,
-        "ran_to_first": 20,
-        "steals": 4,
+        "ran_to_first": 19,
+        "steals": 3,
         "runs": 4,
-        "sprint_to_first_mph": 12.6
+        "sprint_to_first_mph": 12.3
       },
       "pitching": {
         "pitches": 139,
@@ -286,7 +286,7 @@
         "walks": 12,
         "balls_in_play": 7,
         "ran_to_first": 20,
-        "steals": 10,
+        "steals": 9,
         "runs": 5,
         "sprint_to_first_mph": 10.9
       }
