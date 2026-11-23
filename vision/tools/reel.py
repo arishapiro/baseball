@@ -23,7 +23,10 @@ def clip(raw_dir, h, out, tmp):
     vf = (f"scale=1280:720,drawtext=fontfile={FONT}:textfile={text}:fontsize=34:fontcolor=white:"
           f"box=1:boxcolor=black@0.55:boxborderw=12:x=(w-tw)/2:y=h-th-40")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{h['start']:.2f}", "-i", os.path.join(raw_dir, h["file"]),
-                    "-t", f"{h['end'] - h['start']:.2f}", "-vf", vf, "-r", "30", "-c:v", "libx264", "-crf", "23",
+                    "-t", f"{h['end'] - h['start']:.2f}",
+                    "-map", "0:v:0", "-map", "0:a:0", "-dn",     # no GoPro telemetry or timecode track:
+                    "-map_metadata", "-1", "-write_tmcd", "0",   # they trip players up
+                    "-vf", vf, "-r", "30", "-c:v", "libx264", "-crf", "23",
                     "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000", "-ac", "2", out],
                    check=True)
 
@@ -38,7 +41,8 @@ def main(game_id, raw_dir, source, out):
             parts.append(p)
         lst = os.path.join(tmp, "list.txt")
         open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", out],
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", "-write_tmcd", "0",
+                        "-movflags", "+faststart", out],
                        check=True)
     total = sum(h["end"] - h["start"] for h in hl)
     print(f"wrote {out}: {len(hl)} highlights, {total / 60:.1f} min")
