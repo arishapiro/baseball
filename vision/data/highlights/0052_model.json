@@ -159,18 +159,6 @@
   {
     "file": "GX020052.MP4",
     "stem": "GX020052",
-    "pitch_t": 632.667,
-    "start": 629.7,
-    "end": 649.0,
-    "kinds": [
-      "steal"
-    ],
-    "caption": "Runner takes second",
-    "count": ""
-  },
-  {
-    "file": "GX020052.MP4",
-    "stem": "GX020052",
     "pitch_t": 643.133,
     "start": 640.1,
     "end": 651.1,
@@ -452,11 +440,11 @@
     "stem": "GX030052",
     "pitch_t": 1516.067,
     "start": 1513.1,
-    "end": 1520.9,
+    "end": 1535.5,
     "kinds": [
-      "steal"
+      "walk"
     ],
-    "caption": "Runner takes second",
+    "caption": "Walk",
     "count": "1-0"
   },
   {
@@ -466,22 +454,10 @@
     "start": 1535.7,
     "end": 1546.7,
     "kinds": [
-      "walk"
+      "ball_in_play"
     ],
-    "caption": "Walk",
-    "count": "2-0"
-  },
-  {
-    "file": "GX040052.MP4",
-    "stem": "GX040052",
-    "pitch_t": 73.875,
-    "start": 70.9,
-    "end": 81.9,
-    "kinds": [
-      "walk"
-    ],
-    "caption": "Walk",
-    "count": "4-0"
+    "caption": "Ball in play, batter runs to first",
+    "count": "1-0"
   },
   {
     "file": "GX040052.MP4",
@@ -493,19 +469,7 @@
       "walk"
     ],
     "caption": "Walk",
-    "count": "3-0"
-  },
-  {
-    "file": "GX040052.MP4",
-    "stem": "GX040052",
-    "pitch_t": 166.4,
-    "start": 163.4,
-    "end": 174.4,
-    "kinds": [
-      "walk"
-    ],
-    "caption": "Walk",
-    "count": "4-0"
+    "count": "4-1"
   },
   {
     "file": "GX040052.MP4",
@@ -518,18 +482,18 @@
       "run"
     ],
     "caption": "Ball in play; Run scores",
-    "count": "2-1"
+    "count": "3-1"
   },
   {
     "file": "GX040052.MP4",
     "stem": "GX040052",
     "pitch_t": 377.375,
     "start": 374.4,
-    "end": 383.4,
+    "end": 397.3,
     "kinds": [
       "steal"
     ],
-    "caption": "Runner takes second",
+    "caption": "Runner takes third; Runner takes second",
     "count": "1-0"
   },
   {
@@ -741,18 +705,6 @@
   {
     "file": "GX050052.MP4",
     "stem": "GX050052",
-    "pitch_t": 648.25,
-    "start": 645.2,
-    "end": 660.1,
-    "kinds": [
-      "walk"
-    ],
-    "caption": "Walk",
-    "count": "3-1"
-  },
-  {
-    "file": "GX050052.MP4",
-    "stem": "GX050052",
     "pitch_t": 653.375,
     "start": 650.4,
     "end": 661.4,
@@ -760,7 +712,7 @@
       "ball_in_play"
     ],
     "caption": "Ball in play, batter runs to first",
-    "count": "3-1"
+    "count": "2-2"
   },
   {
     "file": "GX050052.MP4",

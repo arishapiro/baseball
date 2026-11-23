@@ -30,7 +30,7 @@ RULES = [
     ("double_play",     r"\b(double play|doubles off)\b",                 "fielding"),
     ("runner_out",      r"(?<!for )\bout at\b|\brunner out\b",          None),
     ("interference",    r"\binterference\b",                              None),
-    ("run_scored",      r"\b(scores?|scoring|sores)\b",                   "batting"),
+    ("run_scored",      r"\b(scores?|scoring|sores|takes home|into home)\b", "batting"),
     ("rbi",             r"\bRBI\b",                                       "batting"),
     ("error",           r"\boverthrow\b",                                 "batting"),
     ("wild_pitch",      r"\bwild pitch\b",                                None),
@@ -40,11 +40,13 @@ RULES = [
     ("runner_advances", r"\btakes (?:2nd|3rd|home|second|third)\b",       "batting"),
 ]
 NOTE_PATTERNS = r"\b(umpire|coach|argues|beat|weird call|game is over)\b"
-NON_NAMES = {"Umpire", "Home", "Opposing", "Weird", "Space", "Last", "Runner", "Popup", "Batter"}
+NON_NAMES = {"Umpire", "Home", "Opposing", "Weird", "Space", "Last", "Runner", "Popup", "Batter", "Grounder", "Nice"}
 # pitch-by-pitch captions: "P02, Pitch 4 1-2 Foul ball" (count after the pitch)
 PITCH = re.compile(r"\bpitch\s*(\d+)\s+(\d)\s*-\s*(\d)", re.I)
 # leading game-situation sentence, e.g. "Bases loaded no outs. P16 catches ..."
 SITUATION = r"^(?:bases loaded|runners? on|\d+ outs?|no outs?)[^.]*\.\s*"
+INNING = r"^\d+(?:st|nd|rd|th) inning\b[,.]?\s*"       # "2nd inning, P16 singles to left"
+SAFE = r"\b(?:everybody|everyone|all) (?:is |are )?safe\b"   # no out was made
 
 
 def parse(text):
@@ -62,7 +64,9 @@ def parse(text):
         return {"events": events, "player": t.split(",")[0].strip().capitalize(), "side": None,
                 "kind": "pitch", "pitch_number": int(pm.group(1)),
                 "count": (int(pm.group(2)), int(pm.group(3)))}
-    first = re.sub(SITUATION, "", t, flags=re.I).split()[0].capitalize()
+    if re.search(SAFE, t, re.I):
+        events = [e for e in events if e not in ("groundout", "putout", "runner_out")]
+    first = re.sub(SITUATION, "", re.sub(INNING, "", t, flags=re.I), flags=re.I).split()[0].capitalize()
     player = None if first in NON_NAMES else first
     if re.search(NOTE_PATTERNS, t, re.I) and not {"strikeout", "walk", "single", "double",
                                                   "triple", "home_run", "stolen_base"} & set(events):

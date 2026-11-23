@@ -138,11 +138,12 @@
     "stem": "GX020057",
     "pitch_t": 683.2,
     "start": 680.2,
-    "end": 689.6,
+    "end": 701.4,
     "kinds": [
-      "run"
+      "run",
+      "steal"
     ],
-    "caption": "Run scores",
+    "caption": "Runner takes third; Run scores",
     "count": "1-1"
   },
   {
@@ -175,11 +176,11 @@
     "stem": "GX020057",
     "pitch_t": 1289.2,
     "start": 1286.2,
-    "end": 1297.2,
+    "end": 1306.2,
     "kinds": [
       "ball_in_play"
     ],
-    "caption": "Ball in play",
+    "caption": "Ball in play, batter runs to first",
     "count": "2-2"
   },
   {
@@ -343,26 +344,14 @@
   {
     "file": "GX030057.MP4",
     "stem": "GX030057",
-    "pitch_t": 1345.8,
-    "start": 1342.8,
-    "end": 1353.8,
-    "kinds": [
-      "walk"
-    ],
-    "caption": "Walk",
-    "count": "3-0"
-  },
-  {
-    "file": "GX030057.MP4",
-    "stem": "GX030057",
     "pitch_t": 1375.2,
     "start": 1372.2,
     "end": 1383.2,
     "kinds": [
-      "walk"
+      "ball_in_play"
     ],
-    "caption": "Walk",
-    "count": "4-0"
+    "caption": "Ball in play, batter runs to first",
+    "count": "2-1"
   },
   {
     "file": "GX030057.MP4",
@@ -387,6 +376,18 @@
     ],
     "caption": "Walk",
     "count": "4-1"
+  },
+  {
+    "file": "GX040057.MP4",
+    "stem": "GX040057",
+    "pitch_t": 10.625,
+    "start": 7.6,
+    "end": 30.4,
+    "kinds": [
+      "walk"
+    ],
+    "caption": "Walk",
+    "count": "1-0"
   },
   {
     "file": "GX040057.MP4",
@@ -644,6 +645,19 @@
   {
     "file": "GX050057.MP4",
     "stem": "GX050057",
+    "pitch_t": 577.267,
+    "start": 574.3,
+    "end": 585.4,
+    "kinds": [
+      "ball_in_play",
+      "run"
+    ],
+    "caption": "Ball in play, batter runs to first; Run scores",
+    "count": "0-0"
+  },
+  {
+    "file": "GX050057.MP4",
+    "stem": "GX050057",
     "pitch_t": 682.4,
     "start": 679.4,
     "end": 700.3,
@@ -651,7 +665,7 @@
       "ball_in_play"
     ],
     "caption": "Ball in play, batter runs to first",
-    "count": "2-2"
+    "count": "2-1"
   },
   {
     "file": "GX050057.MP4",

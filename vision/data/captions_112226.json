@@ -1,0 +1,358 @@
+{
+ "source": "/home/ari/shared/Grizzlies_vs_LugNuts_112226.mp4",
+ "duration": 319.92,
+ "caption_region": [
+  0,
+  916,
+  1864,
+  1080
+ ],
+ "captions": [
+  {
+   "start": 14.0,
+   "end": 19.25,
+   "text": "2nd inning, P16 singles to left",
+   "shots": [
+    [
+     14.0,
+     19.25
+    ]
+   ]
+  },
+  {
+   "start": 19.25,
+   "end": 30.5,
+   "text": "P13 singles to center",
+   "shots": [
+    [
+     19.25,
+     30.5
+    ]
+   ]
+  },
+  {
+   "start": 30.5,
+   "end": 46.75,
+   "text": "P13 steals 2nd, P16 takes home on throw, P13 to 3rd",
+   "shots": [
+    [
+     30.5,
+     46.75
+    ]
+   ]
+  },
+  {
+   "start": 46.75,
+   "end": 54.5,
+   "text": "P17 walks",
+   "shots": [
+    [
+     46.75,
+     54.5
+    ]
+   ]
+  },
+  {
+   "start": 54.5,
+   "end": 66.5,
+   "text": "P22 drops single in front of 3rd base",
+   "shots": [
+    [
+     54.5,
+     66.5
+    ]
+   ]
+  },
+  {
+   "start": 66.5,
+   "end": 80.0,
+   "text": "P03 walks, P13 scores, RBI",
+   "shots": [
+    [
+     66.5,
+     80.0
+    ]
+   ]
+  },
+  {
+   "start": 80.0,
+   "end": 88.25,
+   "text": "P22 slides into home on wild pitch",
+   "shots": [
+    [
+     80.0,
+     88.25
+    ]
+   ]
+  },
+  {
+   "start": 88.25,
+   "end": 97.25,
+   "text": "P01 walks",
+   "shots": [
+    [
+     88.25,
+     97.25
+    ]
+   ]
+  },
+  {
+   "start": 97.25,
+   "end": 110.0,
+   "text": "P24 catches fly to left",
+   "shots": [
+    [
+     97.25,
+     110.0
+    ]
+   ]
+  },
+  {
+   "start": 110.0,
+   "end": 119.25,
+   "text": "P01 throws out batter at 1st",
+   "shots": [
+    [
+     110.0,
+     119.25
+    ]
+   ]
+  },
+  {
+   "start": 119.25,
+   "end": 126.0,
+   "text": "P22 handles grounder to 1st, tags bag",
+   "shots": [
+    [
+     119.25,
+     126.0
+    ]
+   ]
+  },
+  {
+   "start": 126.0,
+   "end": 140.25,
+   "text": "P13 walks",
+   "shots": [
+    [
+     126.0,
+     140.25
+    ]
+   ]
+  },
+  {
+   "start": 140.25,
+   "end": 149.0,
+   "text": "P22 walks",
+   "shots": [
+    [
+     140.25,
+     149.0
+    ]
+   ]
+  },
+  {
+   "start": 149.0,
+   "end": 154.5,
+   "text": "P22 steals 2nd",
+   "shots": [
+    [
+     149.0,
+     154.5
+    ]
+   ]
+  },
+  {
+   "start": 154.5,
+   "end": 165.5,
+   "text": "P13 K looking",
+   "shots": [
+    [
+     154.5,
+     165.5
+    ]
+   ]
+  },
+  {
+   "start": 165.5,
+   "end": 172.5,
+   "text": "P13 picks off runner at 1st, P22 applies tag",
+   "shots": [
+    [
+     165.5,
+     172.5
+    ]
+   ]
+  },
+  {
+   "start": 172.5,
+   "end": 185.25,
+   "text": "P09 walks",
+   "shots": [
+    [
+     172.5,
+     185.25
+    ]
+   ]
+  },
+  {
+   "start": 185.25,
+   "end": 197.75,
+   "text": "P24 grounds to 3rd, P09 avoids rundown, everybody is safe",
+   "shots": [
+    [
+     185.25,
+     197.75
+    ]
+   ]
+  },
+  {
+   "start": 197.75,
+   "end": 204.75,
+   "text": "P24 steals 2nd",
+   "shots": [
+    [
+     197.75,
+     204.75
+    ]
+   ]
+  },
+  {
+   "start": 204.75,
+   "end": 212.25,
+   "text": "P23 walks",
+   "shots": [
+    [
+     204.75,
+     212.25
+    ]
+   ]
+  },
+  {
+   "start": 212.25,
+   "end": 224.75,
+   "text": "P16 soft liner to 2nd, everybody safe, P09 scores",
+   "shots": [
+    [
+     212.25,
+     224.75
+    ]
+   ]
+  },
+  {
+   "start": 224.75,
+   "end": 242.0,
+   "text": "P13 walks, P24 scores, RBI",
+   "shots": [
+    [
+     224.75,
+     242.0
+    ]
+   ]
+  },
+  {
+   "start": 242.0,
+   "end": 252.0,
+   "text": "P17 singles to left, P23 scores, RBI",
+   "shots": [
+    [
+     242.0,
+     252.0
+    ]
+   ]
+  },
+  {
+   "start": 252.0,
+   "end": 261.25,
+   "text": "P16 takes home on wild pitch",
+   "shots": [
+    [
+     252.0,
+     261.25
+    ]
+   ]
+  },
+  {
+   "start": 261.25,
+   "end": 272.25,
+   "text": "P22 walks",
+   "shots": [
+    [
+     261.25,
+     272.25
+    ]
+   ]
+  },
+  {
+   "start": 272.25,
+   "end": 280.0,
+   "text": "P16 catches soft liner at 3rd",
+   "shots": [
+    [
+     272.25,
+     280.0
+    ]
+   ]
+  },
+  {
+   "start": 280.0,
+   "end": 285.0,
+   "text": "Grounder to P09 .",
+   "shots": [
+    [
+     280.0,
+     285.0
+    ]
+   ]
+  },
+  {
+   "start": 285.0,
+   "end": 289.25,
+   "text": "Nice pick by P22",
+   "shots": [
+    [
+     285.0,
+     289.25
+    ]
+   ]
+  },
+  {
+   "start": 289.25,
+   "end": 300.25,
+   "text": "P17 K # 1",
+   "shots": [
+    [
+     289.25,
+     289.3
+    ],
+    [
+     289.3,
+     300.25
+    ]
+   ]
+  },
+  {
+   "start": 300.25,
+   "end": 309.5,
+   "text": "P17 K #2 looking",
+   "shots": [
+    [
+     300.25,
+     309.5
+    ]
+   ]
+  },
+  {
+   "start": 309.5,
+   "end": 319.92,
+   "text": "Grizzlies beat Lug Nuts 12 - 6",
+   "shots": [
+    [
+     309.5,
+     319.92
+    ]
+   ]
+  }
+ ],
+ "skipped_before_s": 14.0
+}

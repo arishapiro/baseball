@@ -37,18 +37,18 @@
       "to": "GX020057 811s",
       "pitches": 31,
       "pitches_read": 10,
-      "balls": 4,
-      "called_strikes": 2,
+      "balls": 6,
+      "called_strikes": 0,
       "swinging_strikes": 0,
       "fouls": 4,
       "in_play": 0,
-      "strike_pct": 60,
+      "strike_pct": 40,
       "batters": 1,
       "strikeouts": 0,
       "walks": 1,
       "balls_in_play": 0,
       "ran_to_first": 3,
-      "steals": 1,
+      "steals": 2,
       "runs": 2,
       "sprint_to_first_mph": 8.8
     },
@@ -70,10 +70,10 @@
       "strikeouts": 0,
       "walks": 0,
       "balls_in_play": 0,
-      "ran_to_first": 1,
+      "ran_to_first": 2,
       "steals": 0,
       "runs": 1,
-      "sprint_to_first_mph": 10.4
+      "sprint_to_first_mph": 8.6
     },
     {
       "inning": 2,
@@ -129,12 +129,12 @@
       "to": "GX040057 146s",
       "pitches": 26,
       "pitches_read": 9,
-      "balls": 6,
-      "called_strikes": 1,
-      "swinging_strikes": 1,
-      "fouls": 0,
+      "balls": 5,
+      "called_strikes": 2,
+      "swinging_strikes": 0,
+      "fouls": 1,
       "in_play": 1,
-      "strike_pct": 33,
+      "strike_pct": 44,
       "batters": 2,
       "strikeouts": 0,
       "walks": 1,
@@ -142,7 +142,7 @@
       "ran_to_first": 6,
       "steals": 2,
       "runs": 1,
-      "sprint_to_first_mph": 12.1
+      "sprint_to_first_mph": 11.8
     },
     {
       "inning": 4,
@@ -219,20 +219,20 @@
       "batting": {
         "pitches": 131,
         "pitches_read": 46,
-        "balls": 24,
-        "called_strikes": 6,
-        "swinging_strikes": 3,
-        "fouls": 11,
+        "balls": 25,
+        "called_strikes": 5,
+        "swinging_strikes": 2,
+        "fouls": 12,
         "in_play": 2,
-        "strike_pct": 48,
+        "strike_pct": 46,
         "batters": 7,
         "strikeouts": 1,
         "walks": 4,
         "balls_in_play": 2,
         "ran_to_first": 19,
-        "steals": 8,
+        "steals": 9,
         "runs": 5,
-        "sprint_to_first_mph": 11.1
+        "sprint_to_first_mph": 11.0
       },
       "pitching": {
         "pitches": 115,
@@ -247,10 +247,10 @@
         "strikeouts": 1,
         "walks": 3,
         "balls_in_play": 5,
-        "ran_to_first": 18,
+        "ran_to_first": 19,
         "steals": 3,
         "runs": 5,
-        "sprint_to_first_mph": 13.0
+        "sprint_to_first_mph": 12.7
       }
     },
     "Tin Caps": {
@@ -267,28 +267,28 @@
         "strikeouts": 1,
         "walks": 3,
         "balls_in_play": 5,
-        "ran_to_first": 18,
+        "ran_to_first": 19,
         "steals": 3,
         "runs": 5,
-        "sprint_to_first_mph": 13.0
+        "sprint_to_first_mph": 12.7
       },
       "pitching": {
         "pitches": 131,
         "pitches_read": 46,
-        "balls": 24,
-        "called_strikes": 6,
-        "swinging_strikes": 3,
-        "fouls": 11,
+        "balls": 25,
+        "called_strikes": 5,
+        "swinging_strikes": 2,
+        "fouls": 12,
         "in_play": 2,
-        "strike_pct": 48,
+        "strike_pct": 46,
         "batters": 7,
         "strikeouts": 1,
         "walks": 4,
         "balls_in_play": 2,
         "ran_to_first": 19,
-        "steals": 8,
+        "steals": 9,
         "runs": 5,
-        "sprint_to_first_mph": 11.1
+        "sprint_to_first_mph": 11.0
       }
     }
   }

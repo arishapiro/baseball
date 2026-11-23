@@ -61,6 +61,8 @@ frame, plus `pitcher_px` / `plate_px` (player heights there, from
 - `tools/game_events.py GAME` finds runners going base to base after each pitch
   (steals, walks, batter to first, runs scored), joining broken track fragments,
   and scores the result against your pitch-label flags and the highlight captions.
+  A run counts only if the runner gets within 5 ft of home; on a walk the forced
+  runners may walk too; a run that starts after the next pitch belongs to that pitch.
 - `tools/replay.py GAME RAW_DIR FILE START END OUT.mp4` renders video beside a
   top-down field with every player as a dot.
 
@@ -92,5 +94,6 @@ frame, plus `pitcher_px` / `plate_px` (player heights there, from
   reads the colour of each batter's jersey and decodes the game at once: the batting team only
   changes between half-innings, which come with a pause in pitching. Teams are named
   from your highlight captions (batting / fielding). Writes `data/metrics/<game>_<source>.json`.
+  A recording that starts late sets `first_inning` in `data/games.yaml`.
 
 Raw video and cached audio are not committed (see `.gitignore`).

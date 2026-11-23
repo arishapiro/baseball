@@ -23,6 +23,7 @@ import cv2
 import numpy as np
 import yaml
 
+import atbat
 import highlights
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -32,18 +33,14 @@ WRONG_COLOUR = 0.15             # how often a pitch's batter colour lands in the
 SWITCH_P = 0.003                # batting team changes between two pitches with no pause ...
 PAUSE_S, PAUSE_SWITCH_P = 40, 0.25   # ... and after a pause this long (or a new chapter)
 MIN_HALF = 3                    # pitches: a shorter "half-inning" is merged into its neighbours
+BOX_X = (1.4, 6)                # ft either side of the plate's middle: the batter's box, not the catcher
 STRIKE_LIKE = ("called_strike", "swinging_strike", "foul", "ball_in_play")
 
 
 def batter_box(tracks, t):
-    """Pixel box of the batter (same rule as atbat.batter_at)."""
-    k = np.abs(tracks["t"] - t) < 0.35
-    xy, box = tracks["xy"][k], tracks["box"][k]
-    h, w = box[:, 3] - box[:, 1], box[:, 2] - box[:, 0]
-    m = (np.abs(xy[:, 0]) < 6) & (xy[:, 1] > -3.5) & (xy[:, 1] < 3) & (h / np.maximum(w, 1) > 1.6)
-    if not m.any():
-        return None
-    return box[np.nonzero(m)[0][np.argmax(h[m])]]
+    """Pixel box of the batter (atbat.batter_row), never the catcher: their jersey is the other team's."""
+    j = atbat.batter_row(tracks, t, BOX_X)
+    return None if j is None else tracks["box"][j]
 
 
 def torso_colour(img):
@@ -171,9 +168,11 @@ def metrics(game_id, source="mixed", raw_dir=RAW_DIR):
     _, tracks_by_stem = highlights.load(game_id)
     side = batting_sides(ps, batter_colours(game_id, ps, tracks_by_stem, raw_dir))
     names, agree = name_teams(game_id, ps, side)
+    game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
+    first = game.get("first_inning", 1)           # a recording that starts late
     halves = []
     for k, (s, e) in enumerate(split(side)):
-        halves.append({"inning": k // 2 + 1, "half": "top" if k % 2 == 0 else "bottom", "batting": names[side[s]],
+        halves.append({"inning": k // 2 + first, "half": "top" if k % 2 == 0 else "bottom", "batting": names[side[s]],
                        "from": f"{ps[s]['stem']} {ps[s]['t']:.0f}s", "to": f"{ps[e - 1]['stem']} {ps[e - 1]['t']:.0f}s",
                        **tally(ps[s:e])})
     teams = {}
@@ -188,14 +187,14 @@ def show(m):
     names = list(m["teams"])
     first = m["half_innings"][0]["batting"]
     names.sort(key=lambda n: n != first)
-    inn = max(h["inning"] for h in m["half_innings"])
+    inns = range(m["half_innings"][0]["inning"], max(h["inning"] for h in m["half_innings"]) + 1)
     print(f"game {m['game']} ({m['source']})" + (f"; your captions agree with the batting side "
                                                  f"{m['caption_sides_agree'][0]}/{m['caption_sides_agree'][1]}"
                                                  if m["caption_sides_agree"] else ""))
-    print(f"\n{'':16s}" + "".join(f"{i:>4d}" for i in range(1, inn + 1)) + "     R")
+    print(f"\n{'':16s}" + "".join(f"{i:>4d}" for i in inns) + "     R")
     for n in names:
         row = {h["inning"]: h["runs"] for h in m["half_innings"] if h["batting"] == n}
-        print(f"{n[:16]:16s}" + "".join(f"{row.get(i, '-'):>4}" for i in range(1, inn + 1)) +
+        print(f"{n[:16]:16s}" + "".join(f"{row.get(i, '-'):>4}" for i in inns) +
               f"{m['teams'][n]['batting']['runs']:>6d}")
     print("\nhalf-innings")
     for h in m["half_innings"]:

@@ -1,0 +1,32 @@
+id,game_time,raw_file,raw_start,raw_end,kind,side,player,events,main_camera,audio_ncc,located,hl_start,hl_end,text
+0,275.62,GX010058.MP4,275.62,280.87,play,batting,P16,single,True,0.8,True,14.0,19.25,"2nd inning, P16 singles to left"
+1,392.74,GX010058.MP4,392.74,403.99,play,batting,P13,single,True,0.897,True,19.25,30.5,P13 singles to center
+2,435.44,GX010058.MP4,435.44,451.69,play,batting,P13,stolen_base run_scored runner_advances,True,0.978,True,30.5,46.75,"P13 steals 2nd, P16 takes home on throw, P13 to 3rd"
+3,515.34,GX010058.MP4,515.34,523.09,play,batting,P17,walk,True,0.977,True,46.75,54.5,P17 walks
+4,539.66,GX010058.MP4,539.66,551.66,play,batting,P22,single,True,0.813,True,54.5,66.5,P22 drops single in front of 3rd base
+5,634.64,GX010058.MP4,634.64,648.14,play,batting,P03,walk run_scored rbi,True,0.891,True,66.5,80.0,"P03 walks, P13 scores, RBI"
+6,1040.02,GX010058.MP4,1040.02,1048.27,play,batting,P22,run_scored wild_pitch,True,0.908,True,80.0,88.25,P22 slides into home on wild pitch
+7,1108.6,GX010058.MP4,1108.6,1117.6,play,batting,P01,walk,True,0.84,True,88.25,97.25,P01 walks
+8,1782.38,GX020058.MP4,235.9,248.65,play,fielding,P24,fly_ball putout,True,0.958,True,97.25,110.0,P24 catches fly to left
+9,1896.94,GX020058.MP4,350.46,359.71,play,fielding,P01,putout,True,0.969,True,110.0,119.25,P01 throws out batter at 1st
+10,1931.78,GX020058.MP4,385.3,392.05,play,fielding,P22,ground_ball putout,True,0.829,True,119.25,126.0,"P22 handles grounder to 1st, tags bag"
+11,,,,,play,batting,P13,walk,,,False,126.0,140.25,P13 walks
+12,2584.66,GX020058.MP4,1038.18,1046.93,play,batting,P22,walk,True,0.797,True,140.25,149.0,P22 walks
+13,2622.22,GX020058.MP4,1075.74,1081.24,play,batting,P22,stolen_base,True,0.929,True,149.0,154.5,P22 steals 2nd
+14,,,,,play,fielding,P13,strikeout,,,False,154.5,165.5,P13 K looking
+15,3285.3,GX030058.MP4,192.36,199.36,play,fielding,P13,pickoff,True,0.847,True,165.5,172.5,"P13 picks off runner at 1st, P22 applies tag"
+16,3542.28,GX030058.MP4,449.34,462.09,play,batting,P09,walk,True,0.895,True,172.5,185.25,P09 walks
+17,3630.9,GX030058.MP4,537.96,550.46,play,batting,P24,ground_ball,True,0.801,True,185.25,197.75,"P24 grounds to 3rd, P09 avoids rundown, everybody is safe"
+18,3709.88,GX030058.MP4,616.94,623.94,play,batting,P24,stolen_base,True,0.681,True,197.75,204.75,P24 steals 2nd
+19,3836.08,GX030058.MP4,743.14,750.64,play,batting,P23,walk,True,0.937,True,204.75,212.25,P23 walks
+20,3873.6,GX030058.MP4,780.66,793.16,play,batting,P16,line_drive run_scored,True,0.904,True,212.25,224.75,"P16 soft liner to 2nd, everybody safe, P09 scores"
+21,3996.86,GX030058.MP4,903.92,921.17,play,batting,P13,walk run_scored rbi,True,0.789,True,224.75,242.0,"P13 walks, P24 scores, RBI"
+22,4063.46,GX030058.MP4,970.52,980.52,play,batting,P17,single run_scored rbi,True,0.937,True,242.0,252.0,"P17 singles to left, P23 scores, RBI"
+23,4259.22,GX030058.MP4,1166.28,1175.53,play,batting,P16,run_scored wild_pitch runner_advances,True,0.798,True,252.0,261.25,P16 takes home on wild pitch
+24,4292.44,GX030058.MP4,1199.5,1210.5,play,batting,P22,walk,True,0.97,True,261.25,272.25,P22 walks
+25,4717.14,GX040058.MP4,77.74,85.49,play,fielding,P16,line_drive putout,True,0.97,True,272.25,280.0,P16 catches soft liner at 3rd
+26,4807.36,GX040058.MP4,167.96,172.96,play,,,ground_ball,True,0.879,True,280.0,285.0,Grounder to P09 .
+27,4812.36,GX040058.MP4,172.96,177.21,unparsed,,,,False,0.873,True,285.0,289.25,Nice pick by P22
+28,5011.22,GX040058.MP4,371.82,382.77,play,fielding,P17,strikeout,True,0.919,True,289.25,300.25,P17 K # 1
+29,5097.96,GX040058.MP4,458.56,467.81,play,fielding,P17,strikeout,True,0.913,True,300.25,309.5,P17 K #2 looking
+30,,,,,note,,,,,,False,309.5,319.92,Grizzlies beat Lug Nuts 12 - 6

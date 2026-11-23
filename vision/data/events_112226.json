@@ -1,0 +1,584 @@
+[
+  {
+    "id": 0,
+    "text": "2nd inning, P16 singles to left",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P16",
+    "side": "batting",
+    "hl_start": 14.0,
+    "hl_end": 19.25,
+    "located": true,
+    "raw_file": "GX010058.MP4",
+    "raw_start": 275.62,
+    "raw_end": 280.87,
+    "game_time": 275.62,
+    "main_camera": true,
+    "audio_ncc": 0.8
+  },
+  {
+    "id": 1,
+    "text": "P13 singles to center",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P13",
+    "side": "batting",
+    "hl_start": 19.25,
+    "hl_end": 30.5,
+    "located": true,
+    "raw_file": "GX010058.MP4",
+    "raw_start": 392.74,
+    "raw_end": 403.99,
+    "game_time": 392.74,
+    "main_camera": true,
+    "audio_ncc": 0.897
+  },
+  {
+    "id": 2,
+    "text": "P13 steals 2nd, P16 takes home on throw, P13 to 3rd",
+    "kind": "play",
+    "events": [
+      "stolen_base",
+      "run_scored",
+      "runner_advances"
+    ],
+    "player": "P13",
+    "side": "batting",
+    "hl_start": 30.5,
+    "hl_end": 46.75,
+    "located": true,
+    "raw_file": "GX010058.MP4",
+    "raw_start": 435.44,
+    "raw_end": 451.69,
+    "game_time": 435.44,
+    "main_camera": true,
+    "audio_ncc": 0.978
+  },
+  {
+    "id": 3,
+    "text": "P17 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P17",
+    "side": "batting",
+    "hl_start": 46.75,
+    "hl_end": 54.5,
+    "located": true,
+    "raw_file": "GX010058.MP4",
+    "raw_start": 515.34,
+    "raw_end": 523.09,
+    "game_time": 515.34,
+    "main_camera": true,
+    "audio_ncc": 0.977
+  },
+  {
+    "id": 4,
+    "text": "P22 drops single in front of 3rd base",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P22",
+    "side": "batting",
+    "hl_start": 54.5,
+    "hl_end": 66.5,
+    "located": true,
+    "raw_file": "GX010058.MP4",
+    "raw_start": 539.66,
+    "raw_end": 551.66,
+    "game_time": 539.66,
+    "main_camera": true,
+    "audio_ncc": 0.813
+  },
+  {
+    "id": 5,
+    "text": "P03 walks, P13 scores, RBI",
+    "kind": "play",
+    "events": [
+      "walk",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P03",
+    "side": "batting",
+    "hl_start": 66.5,
+    "hl_end": 80.0,
+    "located": true,
+    "raw_file": "GX010058.MP4",
+    "raw_start": 634.64,
+    "raw_end": 648.14,
+    "game_time": 634.64,
+    "main_camera": true,
+    "audio_ncc": 0.891
+  },
+  {
+    "id": 6,
+    "text": "P22 slides into home on wild pitch",
+    "kind": "play",
+    "events": [
+      "run_scored",
+      "wild_pitch"
+    ],
+    "player": "P22",
+    "side": "batting",
+    "hl_start": 80.0,
+    "hl_end": 88.25,
+    "located": true,
+    "raw_file": "GX010058.MP4",
+    "raw_start": 1040.02,
+    "raw_end": 1048.27,
+    "game_time": 1040.02,
+    "main_camera": true,
+    "audio_ncc": 0.908
+  },
+  {
+    "id": 7,
+    "text": "P01 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P01",
+    "side": "batting",
+    "hl_start": 88.25,
+    "hl_end": 97.25,
+    "located": true,
+    "raw_file": "GX010058.MP4",
+    "raw_start": 1108.6,
+    "raw_end": 1117.6,
+    "game_time": 1108.6,
+    "main_camera": true,
+    "audio_ncc": 0.84
+  },
+  {
+    "id": 8,
+    "text": "P24 catches fly to left",
+    "kind": "play",
+    "events": [
+      "fly_ball",
+      "putout"
+    ],
+    "player": "P24",
+    "side": "fielding",
+    "hl_start": 97.25,
+    "hl_end": 110.0,
+    "located": true,
+    "raw_file": "GX020058.MP4",
+    "raw_start": 235.9,
+    "raw_end": 248.65,
+    "game_time": 1782.38,
+    "main_camera": true,
+    "audio_ncc": 0.958
+  },
+  {
+    "id": 9,
+    "text": "P01 throws out batter at 1st",
+    "kind": "play",
+    "events": [
+      "putout"
+    ],
+    "player": "P01",
+    "side": "fielding",
+    "hl_start": 110.0,
+    "hl_end": 119.25,
+    "located": true,
+    "raw_file": "GX020058.MP4",
+    "raw_start": 350.46,
+    "raw_end": 359.71,
+    "game_time": 1896.94,
+    "main_camera": true,
+    "audio_ncc": 0.969
+  },
+  {
+    "id": 10,
+    "text": "P22 handles grounder to 1st, tags bag",
+    "kind": "play",
+    "events": [
+      "ground_ball",
+      "putout"
+    ],
+    "player": "P22",
+    "side": "fielding",
+    "hl_start": 119.25,
+    "hl_end": 126.0,
+    "located": true,
+    "raw_file": "GX020058.MP4",
+    "raw_start": 385.3,
+    "raw_end": 392.05,
+    "game_time": 1931.78,
+    "main_camera": true,
+    "audio_ncc": 0.829
+  },
+  {
+    "id": 11,
+    "text": "P13 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P13",
+    "side": "batting",
+    "hl_start": 126.0,
+    "hl_end": 140.25,
+    "located": false
+  },
+  {
+    "id": 12,
+    "text": "P22 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P22",
+    "side": "batting",
+    "hl_start": 140.25,
+    "hl_end": 149.0,
+    "located": true,
+    "raw_file": "GX020058.MP4",
+    "raw_start": 1038.18,
+    "raw_end": 1046.93,
+    "game_time": 2584.66,
+    "main_camera": true,
+    "audio_ncc": 0.797
+  },
+  {
+    "id": 13,
+    "text": "P22 steals 2nd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P22",
+    "side": "batting",
+    "hl_start": 149.0,
+    "hl_end": 154.5,
+    "located": true,
+    "raw_file": "GX020058.MP4",
+    "raw_start": 1075.74,
+    "raw_end": 1081.24,
+    "game_time": 2622.22,
+    "main_camera": true,
+    "audio_ncc": 0.929
+  },
+  {
+    "id": 14,
+    "text": "P13 K looking",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P13",
+    "side": "fielding",
+    "hl_start": 154.5,
+    "hl_end": 165.5,
+    "located": false
+  },
+  {
+    "id": 15,
+    "text": "P13 picks off runner at 1st, P22 applies tag",
+    "kind": "play",
+    "events": [
+      "pickoff"
+    ],
+    "player": "P13",
+    "side": "fielding",
+    "hl_start": 165.5,
+    "hl_end": 172.5,
+    "located": true,
+    "raw_file": "GX030058.MP4",
+    "raw_start": 192.36,
+    "raw_end": 199.36,
+    "game_time": 3285.3,
+    "main_camera": true,
+    "audio_ncc": 0.847
+  },
+  {
+    "id": 16,
+    "text": "P09 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P09",
+    "side": "batting",
+    "hl_start": 172.5,
+    "hl_end": 185.25,
+    "located": true,
+    "raw_file": "GX030058.MP4",
+    "raw_start": 449.34,
+    "raw_end": 462.09,
+    "game_time": 3542.28,
+    "main_camera": true,
+    "audio_ncc": 0.895
+  },
+  {
+    "id": 17,
+    "text": "P24 grounds to 3rd, P09 avoids rundown, everybody is safe",
+    "kind": "play",
+    "events": [
+      "ground_ball"
+    ],
+    "player": "P24",
+    "side": "batting",
+    "hl_start": 185.25,
+    "hl_end": 197.75,
+    "located": true,
+    "raw_file": "GX030058.MP4",
+    "raw_start": 537.96,
+    "raw_end": 550.46,
+    "game_time": 3630.9,
+    "main_camera": true,
+    "audio_ncc": 0.801
+  },
+  {
+    "id": 18,
+    "text": "P24 steals 2nd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P24",
+    "side": "batting",
+    "hl_start": 197.75,
+    "hl_end": 204.75,
+    "located": true,
+    "raw_file": "GX030058.MP4",
+    "raw_start": 616.94,
+    "raw_end": 623.94,
+    "game_time": 3709.88,
+    "main_camera": true,
+    "audio_ncc": 0.681
+  },
+  {
+    "id": 19,
+    "text": "P23 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P23",
+    "side": "batting",
+    "hl_start": 204.75,
+    "hl_end": 212.25,
+    "located": true,
+    "raw_file": "GX030058.MP4",
+    "raw_start": 743.14,
+    "raw_end": 750.64,
+    "game_time": 3836.08,
+    "main_camera": true,
+    "audio_ncc": 0.937
+  },
+  {
+    "id": 20,
+    "text": "P16 soft liner to 2nd, everybody safe, P09 scores",
+    "kind": "play",
+    "events": [
+      "line_drive",
+      "run_scored"
+    ],
+    "player": "P16",
+    "side": "batting",
+    "hl_start": 212.25,
+    "hl_end": 224.75,
+    "located": true,
+    "raw_file": "GX030058.MP4",
+    "raw_start": 780.66,
+    "raw_end": 793.16,
+    "game_time": 3873.6,
+    "main_camera": true,
+    "audio_ncc": 0.904
+  },
+  {
+    "id": 21,
+    "text": "P13 walks, P24 scores, RBI",
+    "kind": "play",
+    "events": [
+      "walk",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P13",
+    "side": "batting",
+    "hl_start": 224.75,
+    "hl_end": 242.0,
+    "located": true,
+    "raw_file": "GX030058.MP4",
+    "raw_start": 903.92,
+    "raw_end": 921.17,
+    "game_time": 3996.86,
+    "main_camera": true,
+    "audio_ncc": 0.789
+  },
+  {
+    "id": 22,
+    "text": "P17 singles to left, P23 scores, RBI",
+    "kind": "play",
+    "events": [
+      "single",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P17",
+    "side": "batting",
+    "hl_start": 242.0,
+    "hl_end": 252.0,
+    "located": true,
+    "raw_file": "GX030058.MP4",
+    "raw_start": 970.52,
+    "raw_end": 980.52,
+    "game_time": 4063.46,
+    "main_camera": true,
+    "audio_ncc": 0.937
+  },
+  {
+    "id": 23,
+    "text": "P16 takes home on wild pitch",
+    "kind": "play",
+    "events": [
+      "run_scored",
+      "wild_pitch",
+      "runner_advances"
+    ],
+    "player": "P16",
+    "side": "batting",
+    "hl_start": 252.0,
+    "hl_end": 261.25,
+    "located": true,
+    "raw_file": "GX030058.MP4",
+    "raw_start": 1166.28,
+    "raw_end": 1175.53,
+    "game_time": 4259.22,
+    "main_camera": true,
+    "audio_ncc": 0.798
+  },
+  {
+    "id": 24,
+    "text": "P22 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P22",
+    "side": "batting",
+    "hl_start": 261.25,
+    "hl_end": 272.25,
+    "located": true,
+    "raw_file": "GX030058.MP4",
+    "raw_start": 1199.5,
+    "raw_end": 1210.5,
+    "game_time": 4292.44,
+    "main_camera": true,
+    "audio_ncc": 0.97
+  },
+  {
+    "id": 25,
+    "text": "P16 catches soft liner at 3rd",
+    "kind": "play",
+    "events": [
+      "line_drive",
+      "putout"
+    ],
+    "player": "P16",
+    "side": "fielding",
+    "hl_start": 272.25,
+    "hl_end": 280.0,
+    "located": true,
+    "raw_file": "GX040058.MP4",
+    "raw_start": 77.74,
+    "raw_end": 85.49,
+    "game_time": 4717.14,
+    "main_camera": true,
+    "audio_ncc": 0.97
+  },
+  {
+    "id": 26,
+    "text": "Grounder to P09 .",
+    "kind": "play",
+    "events": [
+      "ground_ball"
+    ],
+    "player": null,
+    "side": null,
+    "hl_start": 280.0,
+    "hl_end": 285.0,
+    "located": true,
+    "raw_file": "GX040058.MP4",
+    "raw_start": 167.96,
+    "raw_end": 172.96,
+    "game_time": 4807.36,
+    "main_camera": true,
+    "audio_ncc": 0.879
+  },
+  {
+    "id": 27,
+    "text": "Nice pick by P22",
+    "kind": "unparsed",
+    "events": [],
+    "player": null,
+    "side": null,
+    "hl_start": 285.0,
+    "hl_end": 289.25,
+    "located": true,
+    "raw_file": "GX040058.MP4",
+    "raw_start": 172.96,
+    "raw_end": 177.21,
+    "game_time": 4812.36,
+    "main_camera": false,
+    "audio_ncc": 0.873
+  },
+  {
+    "id": 28,
+    "text": "P17 K # 1",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P17",
+    "side": "fielding",
+    "hl_start": 289.25,
+    "hl_end": 300.25,
+    "located": true,
+    "raw_file": "GX040058.MP4",
+    "raw_start": 371.82,
+    "raw_end": 382.77,
+    "game_time": 5011.22,
+    "main_camera": true,
+    "audio_ncc": 0.919
+  },
+  {
+    "id": 29,
+    "text": "P17 K #2 looking",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P17",
+    "side": "fielding",
+    "hl_start": 300.25,
+    "hl_end": 309.5,
+    "located": true,
+    "raw_file": "GX040058.MP4",
+    "raw_start": 458.56,
+    "raw_end": 467.81,
+    "game_time": 5097.96,
+    "main_camera": true,
+    "audio_ncc": 0.913
+  },
+  {
+    "id": 30,
+    "text": "Grizzlies beat Lug Nuts 12 - 6",
+    "kind": "note",
+    "events": [],
+    "player": null,
+    "side": null,
+    "hl_start": 309.5,
+    "hl_end": 319.92,
+    "located": false
+  }
+]

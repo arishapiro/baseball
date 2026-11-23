@@ -18,25 +18,37 @@ from outcome_model import CLASSES
 STRIKES = ("called_strike", "swinging_strike")
 BATTER_SPRINT_FTS = 10        # a batter running to first ...
 RAN_STRIKE = 0.1              # ... rarely follows a strike or a foul (dropped third strike aside)
+BATTER_FAST_FTS = 18          # a full sprint is a ball in play: walked batters jog (labeled games:
+RAN_FAST_BALL = 0.1           # 25 of 28 batters in play reached 18 ft/s, none of 18 walks did)
 NO_RUN_IN_PLAY = 0.3          # in play and nobody ran at all: unlikely
 FEATURES = ["side", "height", "colour", "same_id", "far", "gap"]
 UNSEEN_END = 0.03             # an at-bat may also end on something we never saw (a missed pitch)
 SAME_BATTER_P = 0.002         # one track, same jersey and size at the plate on both pitches: same batter
 REVIEWED_P = 1e-5             # your new / same batter answer: decisive
 EVIDENCE_WEIGHT = 1.0         # how much the batter evidence counts against the outcome model
+BOX_X = (0, 6)                # ft either side of the plate's middle where the batter is looked for
+                              # (game_metrics starts at 1.4 to leave out the catcher; for the at-bat
+                              # evidence that scored worse: the end model was trained this way)
+
+
+def batter_row(tracks, t, box_x=BOX_X):
+    """Row in tracks of the batter: the tall, narrow (standing) person beside the plate.
+    The umpire is wide; the catcher, right behind the plate, is wide when crouched (the
+    batter's box starts about 1.2 ft to either side of the plate's middle)."""
+    k = np.nonzero(np.abs(tracks["t"] - t) < 0.35)[0]
+    xy, box = tracks["xy"][k], tracks["box"][k]
+    h, w = box[:, 3] - box[:, 1], box[:, 2] - box[:, 0]
+    x = np.abs(xy[:, 0])
+    m = (x >= box_x[0]) & (x < box_x[1]) & (xy[:, 1] > -3.5) & (xy[:, 1] < 3) & (h / np.maximum(w, 1) > 1.6)
+    return k[np.nonzero(m)[0][np.argmax(h[m])]] if m.any() else None
 
 
 def batter_at(tracks, t):
-    """The batter: the tall, narrow (standing) person beside the plate. The umpire
-    (behind the catcher) and the crouching catcher are wide and further back."""
-    k = np.abs(tracks["t"] - t) < 0.35
-    xy, box = tracks["xy"][k], tracks["box"][k]
-    h, w = box[:, 3] - box[:, 1], box[:, 2] - box[:, 0]
-    m = (np.abs(xy[:, 0]) < 6) & (xy[:, 1] > -3.5) & (xy[:, 1] < 3) & (h / np.maximum(w, 1) > 1.6)
-    if not m.any():
+    j = batter_row(tracks, t)
+    if j is None:
         return None
-    j = np.nonzero(m)[0][np.argmax(h[m])]
-    return {"side": np.sign(xy[j, 0]), "h": h[j], "id": tracks["id"][k][j], "lab": tracks["lab"][k][j]}
+    box = tracks["box"][j]
+    return {"side": np.sign(tracks["xy"][j, 0]), "h": box[3] - box[1], "id": tracks["id"][j], "lab": tracks["lab"][j]}
 
 
 def end_features(tracks, a, b):
@@ -149,6 +161,10 @@ def decode(ps, probs, tracks_by_stem, end_model, prior, known=None):
         elif any(r["speed_fts"] > BATTER_SPRINT_FTS for r in batter):
             for o in STRIKES + ("foul",):              # a batter running to first: in play or a walk
                 q[CLASSES.index(o)] *= RAN_STRIKE
+            if any(r["speed_fts"] >= BATTER_FAST_FTS for r in batter):
+                q[CLASSES.index("ball")] *= RAN_FAST_BALL
+        if not p.get("labeled") and any(r["to"] == "home" for r in p["runs"]):
+            q[CLASSES.index("foul")] *= RAN_STRIKE      # nobody scores on a foul
         elif not p["runs"]:
             q[CLASSES.index("ball_in_play")] *= NO_RUN_IN_PLAY
         logq = np.log(q / q.sum())

@@ -32,14 +32,17 @@ FAR_WIDTH_FT = 24              # round off the line, and 1st->2nd->3rd are far f
                                # (a pixel of error there is a couple of feet)
 START_FRAC, END_FRAC = 0.4, 0.75  # start within the first 40% of the path, reach 75%
 WINDOW = (-1.0, 12.0)          # seconds around release in which runs are looked for
-WALK_WINDOW = 16.0             # a walked batter can take this long to get going
+WALK_WINDOW = 20.0             # a walked batter can take this long to reach first
 SPEED_FTS = (8, 35)            # running: youth runners ~15-25 ft/s
-WALK_SPEED_FTS = 4             # home -> first may be a walk (ball four)
+WALK_SPEED_FTS = 4             # home -> first may be a walk (ball four), and so may the runners
+                               # it forces along (only when the batter walks too: after a ball in
+                               # play, someone walking down the line is the umpire going back)
 HOME_REACH_FT = 5              # a run scores only if the runner's track gets this close to home
 LINK_GAP_S = (-0.5, 2.0)       # track fragments are joined across gaps this long (a new id
                                # can appear just before the old one is dropped) ...
 LINK_FTS = 30                  # ... if the jump is no faster than this (plus 4 ft slack)
 MIN_PROB = 0.2                 # low: a missed pitch means its steal or run is missed too
+PITCH_GAP_S = 8                # pitches are never closer than this (a closer one is a stray detection)
 
 
 def batter_up(tracks, t):
@@ -68,6 +71,11 @@ def pitches_for(stem, tracks=None):
                     and (tracks is None or batter_up(tracks, t))):
                 out[t] = None                     # detected, not labeled
     return sorted(out.items())
+
+
+def next_pitch(ps, t):
+    """Time of the pitch after t in pitches_for() output (inf if none)."""
+    return min([u for u, _ in ps if u > t + PITCH_GAP_S], default=np.inf)
 
 
 def path_progress(xy, a, b):
@@ -110,8 +118,25 @@ def chains(tracks, m):
     return out
 
 
-def runs_after(tracks, t0, fp):
+def runs_after(tracks, t0, fp, t_next=np.inf):
+    """Runs after the pitch at t0 (one that starts after the next pitch, t_next, is that one's)."""
     m = (tracks["t"] >= t0 + WINDOW[0]) & (tracks["t"] <= t0 + max(WINDOW[1], WALK_WINDOW))
+    found = []
+    for forced in (False, True):
+        if forced and not any(f["from"] == "home" and f["speed_fts"] < SPEED_FTS[0] for f in found):
+            break
+        found += [f for f in _runs(tracks, t0, fp, m, forced) if f["t_start"] < t_next]
+    # one runner per base path per pitch (several fragments can cover the same run)
+    best = {}
+    for f in found:
+        key = (f["from"], f["to"])
+        if key not in best or f["t_start"] < best[key]["t_start"]:
+            best[key] = f
+    return list(best.values())
+
+
+def _runs(tracks, t0, fp, m, forced):
+    """Runs at running speed (forced: also runners walking, pushed along by a walk)."""
     found = []
     for chain in chains(tracks, m):
         k = m & np.isin(tracks["id"], chain)
@@ -147,16 +172,10 @@ def runs_after(tracks, t0, fp):
             # picked up someone else on the way)
             if j == 3:
                 stays = np.linalg.norm(xy[i0:] - b, axis=1).min() < HOME_REACH_FT
-            if stays and (WALK_SPEED_FTS if walk else SPEED_FTS[0]) < speed < SPEED_FTS[1]:
+            if stays and WALK_SPEED_FTS < speed < SPEED_FTS[1] and (walk or speed > SPEED_FTS[0] or forced):
                 found.append({"from": BASES[j], "to": BASES[(j + 1) % 4], "id": chain[0], "ids": chain,
                               "t_start": float(ts[i0]), "t_end": float(ts[i1]), "speed_fts": round(speed, 1)})
-    # one runner per base path per pitch (several fragments can cover the same run)
-    best = {}
-    for f in found:
-        key = (f["from"], f["to"])
-        if key not in best or f["t_start"] < best[key]["t_start"]:
-            best[key] = f
-    return list(best.values())
+    return found
 
 
 def classify(runs, outcome):
@@ -181,9 +200,10 @@ def events_for_game(game_id):
         if not os.path.exists(tp):
             continue
         tracks = dict(np.load(tp))
-        for t, label in pitches_for(stem, tracks):
+        ps = pitches_for(stem, tracks)
+        for t, label in ps:
             outcome = label["outcome"] if label else None
-            for r in classify(runs_after(tracks, t, fp), outcome):
+            for r in classify(runs_after(tracks, t, fp, next_pitch(ps, t)), outcome):
                 events.append({"stem": stem, "pitch_t": t, "outcome": outcome, **r,
                                "label_flags": {k: label[k] for k in ("stolen_base", "runner_advances",
                                                                      "wild_pitch", "passed_ball")} if label else None})
