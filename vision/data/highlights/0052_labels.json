@@ -99,18 +99,6 @@
   {
     "file": "GX020052.MP4",
     "stem": "GX020052",
-    "pitch_t": 632.667,
-    "start": 629.7,
-    "end": 649.0,
-    "kinds": [
-      "steal"
-    ],
-    "caption": "Runner takes second",
-    "count": ""
-  },
-  {
-    "file": "GX020052.MP4",
-    "stem": "GX020052",
     "pitch_t": 643.133,
     "start": 640.1,
     "end": 649.0,
@@ -357,11 +345,11 @@
     "stem": "GX030052",
     "pitch_t": 1516.067,
     "start": 1513.1,
-    "end": 1520.9,
+    "end": 1535.5,
     "kinds": [
-      "steal"
+      "walk"
     ],
-    "caption": "Runner takes second",
+    "caption": "Walk",
     "count": "1-0"
   },
   {
@@ -406,11 +394,11 @@
     "stem": "GX040052",
     "pitch_t": 377.375,
     "start": 374.4,
-    "end": 383.4,
+    "end": 397.3,
     "kinds": [
       "steal"
     ],
-    "caption": "Runner takes second",
+    "caption": "Runner takes third; Runner takes second",
     "count": "1-0"
   },
   {
@@ -666,6 +654,6 @@
       "run"
     ],
     "caption": "Ball in play, batter runs to first; Run scores",
-    "count": "1-2"
+    "count": "2-2"
   }
 ]
