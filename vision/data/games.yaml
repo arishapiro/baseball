@@ -16,8 +16,8 @@ games:
     bases: {home: [1000, 900], first: [1438, 630], second: [943, 615], third: [447, 664]}
     pitcher_px: 53
     plate_px: 212
-    base_ft: null      # TODO: confirm field dimensions for this game
-    pitch_ft: null
+    base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    pitch_ft: 54
   "0056":
     name: Game 0056 (TODO name, date)
     files: [GX010056.MP4]
@@ -38,8 +38,8 @@ games:
     bases: {home: [962, 940], first: [1420, 614], second: [928, 569], third: [435, 612]}
     pitcher_px: 56
     plate_px: 221
-    base_ft: null
-    pitch_ft: null
+    base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    pitch_ft: 54
 
   # Highlight-only games: the highlight video is the only footage. Coordinates are in
   # 1920x1080 (720p videos are upscaled on decode). Clips cut every few seconds, so

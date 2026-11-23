@@ -112,18 +112,6 @@
   {
     "file": "GX020057.MP4",
     "stem": "GX020057",
-    "pitch_t": 699.067,
-    "start": 696.1,
-    "end": 704.8,
-    "kinds": [
-      "steal"
-    ],
-    "caption": "Runner takes third",
-    "count": ""
-  },
-  {
-    "file": "GX020057.MP4",
-    "stem": "GX020057",
     "pitch_t": 1000.933,
     "start": 997.9,
     "end": 1017.3,
@@ -386,18 +374,6 @@
     ],
     "caption": "Ball in play, batter runs to first",
     "count": "3-2"
-  },
-  {
-    "file": "GX040057.MP4",
-    "stem": "GX040057",
-    "pitch_t": 1490.067,
-    "start": 1487.1,
-    "end": 1498.2,
-    "kinds": [
-      "steal"
-    ],
-    "caption": "Runner takes second",
-    "count": ""
   },
   {
     "file": "GX050057.MP4",

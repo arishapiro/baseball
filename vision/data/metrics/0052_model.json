@@ -27,7 +27,7 @@
       "ran_to_first": 2,
       "steals": 0,
       "runs": 0,
-      "sprint_to_first_mph": 9.7
+      "sprint_to_first_mph": 11.1
     },
     {
       "inning": 1,
@@ -50,7 +50,7 @@
       "ran_to_first": 2,
       "steals": 3,
       "runs": 0,
-      "sprint_to_first_mph": 10.8
+      "sprint_to_first_mph": 12.4
     },
     {
       "inning": 2,
@@ -70,10 +70,10 @@
       "strikeouts": 2,
       "walks": 1,
       "balls_in_play": 2,
-      "ran_to_first": 3,
+      "ran_to_first": 2,
       "steals": 2,
       "runs": 0,
-      "sprint_to_first_mph": 11.2
+      "sprint_to_first_mph": 12.8
     },
     {
       "inning": 2,
@@ -81,7 +81,7 @@
       "batting": "Space Cowboys",
       "from": "GX020052 1224s",
       "to": "GX030052 332s",
-      "pitches": 24,
+      "pitches": 26,
       "pitches_read": 19,
       "balls": 3,
       "called_strikes": 6,
@@ -96,7 +96,7 @@
       "ran_to_first": 5,
       "steals": 1,
       "runs": 2,
-      "sprint_to_first_mph": 11.5
+      "sprint_to_first_mph": 13.1
     },
     {
       "inning": 3,
@@ -119,7 +119,7 @@
       "ran_to_first": 5,
       "steals": 0,
       "runs": 2,
-      "sprint_to_first_mph": 12.2
+      "sprint_to_first_mph": 14.0
     },
     {
       "inning": 3,
@@ -139,18 +139,18 @@
       "strikeouts": 0,
       "walks": 3,
       "balls_in_play": 5,
-      "ran_to_first": 10,
-      "steals": 3,
+      "ran_to_first": 8,
+      "steals": 2,
       "runs": 1,
-      "sprint_to_first_mph": 13.8
+      "sprint_to_first_mph": 11.7
     },
     {
       "inning": 4,
       "half": "top",
       "batting": "Grizzlies",
-      "from": "GX040052 850s",
+      "from": "GX040052 840s",
       "to": "GX050052 34s",
-      "pitches": 31,
+      "pitches": 32,
       "pitches_read": 29,
       "balls": 14,
       "called_strikes": 5,
@@ -162,10 +162,10 @@
       "strikeouts": 0,
       "walks": 2,
       "balls_in_play": 6,
-      "ran_to_first": 4,
+      "ran_to_first": 5,
       "steals": 1,
       "runs": 1,
-      "sprint_to_first_mph": 13.7
+      "sprint_to_first_mph": 13.1
     },
     {
       "inning": 4,
@@ -186,15 +186,15 @@
       "walks": 0,
       "balls_in_play": 7,
       "ran_to_first": 7,
-      "steals": 1,
+      "steals": 2,
       "runs": 2,
-      "sprint_to_first_mph": 12.3
+      "sprint_to_first_mph": 14.1
     }
   ],
   "teams": {
     "Grizzlies": {
       "batting": {
-        "pitches": 112,
+        "pitches": 113,
         "pitches_read": 84,
         "balls": 37,
         "called_strikes": 15,
@@ -209,10 +209,10 @@
         "ran_to_first": 14,
         "steals": 3,
         "runs": 3,
-        "sprint_to_first_mph": 12.1
+        "sprint_to_first_mph": 13.1
       },
       "pitching": {
-        "pitches": 129,
+        "pitches": 131,
         "pitches_read": 100,
         "balls": 43,
         "called_strikes": 17,
@@ -224,15 +224,15 @@
         "strikeouts": 3,
         "walks": 3,
         "balls_in_play": 22,
-        "ran_to_first": 24,
+        "ran_to_first": 22,
         "steals": 8,
         "runs": 5,
-        "sprint_to_first_mph": 12.6
+        "sprint_to_first_mph": 12.8
       }
     },
     "Space Cowboys": {
       "batting": {
-        "pitches": 129,
+        "pitches": 131,
         "pitches_read": 100,
         "balls": 43,
         "called_strikes": 17,
@@ -244,13 +244,13 @@
         "strikeouts": 3,
         "walks": 3,
         "balls_in_play": 22,
-        "ran_to_first": 24,
+        "ran_to_first": 22,
         "steals": 8,
         "runs": 5,
-        "sprint_to_first_mph": 12.6
+        "sprint_to_first_mph": 12.8
       },
       "pitching": {
-        "pitches": 112,
+        "pitches": 113,
         "pitches_read": 84,
         "balls": 37,
         "called_strikes": 15,
@@ -265,7 +265,7 @@
         "ran_to_first": 14,
         "steals": 3,
         "runs": 3,
-        "sprint_to_first_mph": 12.1
+        "sprint_to_first_mph": 13.1
       }
     }
   }
