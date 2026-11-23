@@ -291,24 +291,6 @@
   },
   {
     "stem": "GX020057",
-    "pitch_t": 567.133,
-    "outcome": null,
-    "from": "third",
-    "to": "home",
-    "id": 2582,
-    "ids": [
-      2582,
-      2603,
-      2620
-    ],
-    "t_start": 579.0999755859375,
-    "t_end": 582.0999755859375,
-    "speed_fts": 16.4,
-    "kind": "run_scored",
-    "label_flags": null
-  },
-  {
-    "stem": "GX020057",
     "pitch_t": 683.2,
     "outcome": null,
     "from": "third",
@@ -1221,24 +1203,6 @@
     "t_end": 117.9000015258789,
     "speed_fts": 18.9,
     "kind": "batter_to_first",
-    "label_flags": null
-  },
-  {
-    "stem": "GX050057",
-    "pitch_t": 291.467,
-    "outcome": null,
-    "from": "third",
-    "to": "home",
-    "id": 948,
-    "ids": [
-      948,
-      1026,
-      1040
-    ],
-    "t_start": 293.8999938964844,
-    "t_end": 295.5,
-    "speed_fts": 17.5,
-    "kind": "run_scored",
     "label_flags": null
   },
   {

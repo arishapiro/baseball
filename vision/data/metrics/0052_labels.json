@@ -141,7 +141,7 @@
       "balls_in_play": 5,
       "ran_to_first": 10,
       "steals": 3,
-      "runs": 2,
+      "runs": 1,
       "sprint_to_first_mph": 13.8
     },
     {
@@ -226,7 +226,7 @@
         "balls_in_play": 17,
         "ran_to_first": 24,
         "steals": 8,
-        "runs": 6,
+        "runs": 5,
         "sprint_to_first_mph": 12.6
       }
     },
@@ -246,7 +246,7 @@
         "balls_in_play": 17,
         "ran_to_first": 24,
         "steals": 8,
-        "runs": 6,
+        "runs": 5,
         "sprint_to_first_mph": 12.6
       },
       "pitching": {

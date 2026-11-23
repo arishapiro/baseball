@@ -550,12 +550,11 @@
     "stem": "GX040052",
     "pitch_t": 599.5,
     "start": 596.5,
-    "end": 615.4,
+    "end": 607.5,
     "kinds": [
-      "ball_in_play",
-      "run"
+      "ball_in_play"
     ],
-    "caption": "Ball in play, batter runs to first; Run scores",
+    "caption": "Ball in play, batter runs to first",
     "count": "3-2"
   },
   {

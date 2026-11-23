@@ -100,18 +100,6 @@
   {
     "file": "GX020057.MP4",
     "stem": "GX020057",
-    "pitch_t": 567.133,
-    "start": 564.1,
-    "end": 584.1,
-    "kinds": [
-      "run"
-    ],
-    "caption": "Run scores",
-    "count": ""
-  },
-  {
-    "file": "GX020057.MP4",
-    "stem": "GX020057",
     "pitch_t": 683.2,
     "start": 680.2,
     "end": 689.6,
@@ -409,18 +397,6 @@
       "steal"
     ],
     "caption": "Runner takes second",
-    "count": ""
-  },
-  {
-    "file": "GX050057.MP4",
-    "stem": "GX050057",
-    "pitch_t": 291.467,
-    "start": 288.5,
-    "end": 297.5,
-    "kinds": [
-      "run"
-    ],
-    "caption": "Run scores",
     "count": ""
   },
   {

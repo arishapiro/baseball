@@ -35,6 +35,7 @@ WINDOW = (-1.0, 12.0)          # seconds around release in which runs are looked
 WALK_WINDOW = 16.0             # a walked batter can take this long to get going
 SPEED_FTS = (8, 35)            # running: youth runners ~15-25 ft/s
 WALK_SPEED_FTS = 4             # home -> first may be a walk (ball four)
+HOME_REACH_FT = 5              # a run scores only if the runner's track gets this close to home
 LINK_GAP_S = (-0.5, 2.0)       # track fragments are joined across gaps this long (a new id
                                # can appear just before the old one is dropped) ...
 LINK_FTS = 30                  # ... if the jump is no faster than this (plus 4 ft slack)
@@ -142,6 +143,10 @@ def runs_after(tracks, t0, fp):
             # the path; one who isn't tracked afterwards gets the benefit of the doubt
             after = on & (ts > ts[i1]) & (ts < ts[i1] + 3)
             stays = not after.any() or np.median(s[after]) > 0.6
+            # into home: the runner must reach the plate (a chain that stops short has
+            # picked up someone else on the way)
+            if j == 3:
+                stays = np.linalg.norm(xy[i0:] - b, axis=1).min() < HOME_REACH_FT
             if stays and (WALK_SPEED_FTS if walk else SPEED_FTS[0]) < speed < SPEED_FTS[1]:
                 found.append({"from": BASES[j], "to": BASES[(j + 1) % 4], "id": chain[0], "ids": chain,
                               "t_start": float(ts[i0]), "t_end": float(ts[i1]), "speed_fts": round(speed, 1)})
@@ -159,7 +164,7 @@ def classify(runs, outcome):
     walked = outcome != "ball_in_play" and any(r["from"] == "home" for r in runs)
     for r in runs:
         r["kind"] = ("batter_to_first" if r["from"] == "home" else
-                     "run_scored" if r["to"] == "home" else
+                     "run_scored" if r["to"] == "home" and outcome != "foul" else
                      "advance_on_batted_ball" if outcome == "ball_in_play" else
                      "runner_going_on_foul" if outcome == "foul" else       # sent back
                      "forced_by_walk" if walked else "steal_or_advance")

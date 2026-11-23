@@ -1189,30 +1189,6 @@
     "stem": "GX040052",
     "pitch_t": 599.5,
     "outcome": "ball_in_play",
-    "from": "third",
-    "to": "home",
-    "id": 6,
-    "ids": [
-      6,
-      1741,
-      1753,
-      1761
-    ],
-    "t_start": 610.7999877929688,
-    "t_end": 613.4000244140625,
-    "speed_fts": 10.2,
-    "kind": "run_scored",
-    "label_flags": {
-      "stolen_base": "0",
-      "runner_advances": "0",
-      "wild_pitch": "0",
-      "passed_ball": "0"
-    }
-  },
-  {
-    "stem": "GX040052",
-    "pitch_t": 599.5,
-    "outcome": "ball_in_play",
     "from": "second",
     "to": "third",
     "id": 1041,

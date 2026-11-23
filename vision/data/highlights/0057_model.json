@@ -159,18 +159,6 @@
   {
     "file": "GX020057.MP4",
     "stem": "GX020057",
-    "pitch_t": 567.133,
-    "start": 564.1,
-    "end": 584.1,
-    "kinds": [
-      "run"
-    ],
-    "caption": "Run scores",
-    "count": ""
-  },
-  {
-    "file": "GX020057.MP4",
-    "stem": "GX020057",
     "pitch_t": 619.933,
     "start": 616.9,
     "end": 623.9,
@@ -715,18 +703,6 @@
   {
     "file": "GX050057.MP4",
     "stem": "GX050057",
-    "pitch_t": 291.467,
-    "start": 288.5,
-    "end": 297.5,
-    "kinds": [
-      "run"
-    ],
-    "caption": "Run scores",
-    "count": "2-1"
-  },
-  {
-    "file": "GX050057.MP4",
-    "stem": "GX050057",
     "pitch_t": 318.0,
     "start": 315.0,
     "end": 326.0,
@@ -751,18 +727,6 @@
   {
     "file": "GX050057.MP4",
     "stem": "GX050057",
-    "pitch_t": 436.2,
-    "start": 433.2,
-    "end": 445.2,
-    "kinds": [
-      "run"
-    ],
-    "caption": "Run scores",
-    "count": "2-2"
-  },
-  {
-    "file": "GX050057.MP4",
-    "stem": "GX050057",
     "pitch_t": 542.067,
     "start": 539.1,
     "end": 550.1,
@@ -771,18 +735,6 @@
     ],
     "caption": "Ball in play, batter runs to first",
     "count": "3-2"
-  },
-  {
-    "file": "GX050057.MP4",
-    "stem": "GX050057",
-    "pitch_t": 577.267,
-    "start": 574.3,
-    "end": 585.4,
-    "kinds": [
-      "run"
-    ],
-    "caption": "Run scores",
-    "count": "0-1"
   },
   {
     "file": "GX050057.MP4",
