@@ -16,6 +16,7 @@ Usage:
   python tools/outcome_model.py embed GAME[,GAME..] RAW_DIR    video embeddings -> data/outcome_emb.npz
   python tools/outcome_model.py extra GAME[,GAME..] RAW_DIR    audio + umpire   -> data/outcome_extra.npz
   python tools/outcome_model.py swing GAME[,GAME..] RAW_DIR    batter swing     -> data/outcome_swing.npz
+  python tools/outcome_model.py umpview GAME[,GAME..] RAW_DIR  umpire close-up  -> data/outcome_umpview.npz
   python tools/outcome_model.py eval [chapter|game] [with|without] [video|all|invariant]
       leave-one-out evaluation, with or without highlight pitches, by feature set
 Pitches already in the output file are reused, so adding a game only computes the new ones.
@@ -281,6 +282,66 @@ def swing_cmd(game_ids, raw_dir):
     print(f"swing features for {len(pitches)} pitches")
 
 
+UMP_WINDOW = (0.3, 3.0)         # s after release: the umpire's call
+
+
+def umpire_view(path, game, shift, t, det):
+    """ffmpeg crop around the plate umpire (found at the start of the call window):
+    the whole umpire with room for the arms, square for the video model."""
+    import cv2
+    cap = cv2.VideoCapture(path)
+    cap.set(cv2.CAP_PROP_POS_MSEC, (t + UMP_WINDOW[0]) * 1000)
+    ok, frame = cap.read()
+    if not ok:
+        return None
+    frame = cv2.resize(frame, (1920, 1080)) if frame.shape[1] != 1920 else frame
+    px = game["plate"][0] + shift[0]
+    boxes = det.predict(frame, imgsz=1280, conf=0.3, classes=[0], verbose=False)[0].boxes.xyxy.cpu().numpy()
+    near = [b for b in boxes if abs((b[0] + b[2]) / 2 - px) < 250 * field_scale(game, "plate")]
+    if not near:
+        return None
+    b = max(near, key=lambda b: b[3] + 0.3 * (b[3] - b[1]))   # behind the catcher: lowest, tallest
+    side = min(int(1.5 * (b[3] - b[1])) // 2 * 2, 1080)
+    x0 = int(max(0, min(1920 - side, (b[0] + b[2]) / 2 - side / 2))) // 2 * 2
+    y0 = int(max(0, min(1080 - side, b[1] - 0.25 * (b[3] - b[1])))) // 2 * 2
+    return f"crop={side}:{side}:{x0}:{y0},scale={SIZE}:{SIZE}"
+
+
+def umpview_cmd(game_ids, raw_dir):
+    """Video embedding of the umpire close-up during the call: the point, the raised
+    fist, the crossed arms breaking apart on strike three."""
+    import torch
+    from torchvision.models.video import MViT_V2_S_Weights, mvit_v2_s
+    from ultralytics import YOLO
+    det = YOLO("yolo11s.pt")
+    model = mvit_v2_s(weights=MViT_V2_S_Weights.KINETICS400_V1).cuda().eval()
+    model.head = torch.nn.Identity()
+    mean = torch.tensor([0.45, 0.45, 0.45]).view(1, 3, 1, 1, 1).cuda()
+    std = torch.tensor([0.225, 0.225, 0.225]).view(1, 3, 1, 1, 1).cuda()
+    pitches = pitches_for(game_ids)
+    out_path = os.path.join(DATA, "outcome_umpview.npz")
+    index, old = cached(out_path)
+    feats = []
+    for k, (gid, game, stem, name, t, outcome) in enumerate(pitches):
+        i = index.get((stem, round(t, 3)))
+        if i is not None:
+            feats.append(old["x"][i])
+            continue
+        path = os.path.join(raw_dir, name)
+        vf = umpire_view(path, game, shift_at(stem, t), t, det)
+        if vf is None:                                   # no umpire found
+            feats.append(np.zeros(EMB, np.float32))
+            continue
+        x = torch.tensor(read_clip(path, t + UMP_WINDOW[0], t + UMP_WINDOW[1], vf)).cuda().permute(3, 0, 1, 2)[None]
+        with torch.no_grad():
+            feats.append(model((x.float() / 255 - mean) / std)[0].cpu().numpy())
+        if k % 20 == 0:
+            print(f"{k}/{len(pitches)}", flush=True)
+    np.savez(out_path, x=np.stack(feats), game=[p[0] for p in pitches],
+             stem=[p[2] for p in pitches], t=[p[4] for p in pitches], y=[p[5] for p in pitches])
+    print(f"umpire close-ups for {len(pitches)} pitches")
+
+
 def fit_partial(x, labels, c=0.1, epochs=400, proba=False):
     """Multinomial logistic regression where a label may be a set of classes.
 
@@ -317,6 +378,7 @@ FEATURE_SETS = {
     "video": ["video", "umpire", "audio"],            # the model before swing features
     "all": ["video", "umpire", "audio", "swing"],
     "invariant": ["umpire", "audio", "swing"],       # only view-independent measurements
+    "umpview": ["video", "umpire", "audio", "swing", "umpview"],   # +1 point, within noise (559 pitches)
 }
 
 
@@ -341,6 +403,11 @@ def heldout(by="chapter", highlights="with", features="all", proba=False):
         sw = np.load(swing_path)
         assert (sw["t"] == d["t"]).all(), "re-run swing on the same labels"
         available["swing"] = (sw["swing"], 3.0)
+    umpview_path = os.path.join(DATA, "outcome_umpview.npz")
+    if os.path.exists(umpview_path):
+        uv = np.load(umpview_path)
+        assert (uv["t"] == d["t"]).all(), "re-run umpview on the same labels"
+        available["umpview"] = (uv["x"], 0.25)   # heavier overfits: 70% at 1.0, 72% at 0.25
     blocks = [available[n] for n in FEATURE_SETS[features]]
     testable = ~hl & np.isin(y, CLASSES)
     known = np.isin(y, CLASSES + list(PARTIAL))
@@ -382,4 +449,4 @@ def evaluate(by="chapter", highlights="with", features="all"):
 
 if __name__ == "__main__":
     cmd = sys.argv[1]
-    {"embed": embed, "extra": extra, "swing": swing_cmd}.get(cmd, evaluate)(*sys.argv[2:])
+    {"embed": embed, "extra": extra, "swing": swing_cmd, "umpview": umpview_cmd}.get(cmd, evaluate)(*sys.argv[2:])
