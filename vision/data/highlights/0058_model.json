@@ -21,20 +21,20 @@
       "walk"
     ],
     "caption": "Walk",
-    "count": "3-1"
+    "count": "2-2"
   },
   {
     "file": "GX010058.MP4",
     "stem": "GX010058",
     "pitch_t": 436.467,
     "start": 433.5,
-    "end": 444.5,
+    "end": 441.6,
     "kinds": [
       "steal",
-      "walk"
+      "strikeout"
     ],
-    "caption": "Walk; Runner takes second",
-    "count": "4-1"
+    "caption": "Strikeout swinging; Runner takes second",
+    "count": "2-3"
   },
   {
     "file": "GX010058.MP4",
