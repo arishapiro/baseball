@@ -1,0 +1,796 @@
+{
+  "source": "/home/ari/shared/ELL Juniors Fall 2026_ Grizzlies vs Tides 110826.mp4",
+  "duration": 325.39,
+  "caption_region": [
+    0,
+    612,
+    1278,
+    720
+  ],
+  "captions": [
+    {
+      "start": 0.0,
+      "end": 10.75,
+      "text": "P15 walks",
+      "shots": [
+        [
+          0.0,
+          10.75
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 0.0,
+          "hl_end": 10.75,
+          "matched": false,
+          "raw_global_start": 606.26,
+          "raw_global_end": 617.01,
+          "raw_file": "GX010056.MP4",
+          "raw_local_start": 606.26,
+          "audio_ncc": 0.168,
+          "audio_runner_up": 0.143,
+          "reason": "no confident audio match",
+          "visual": -0.037,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 10.75,
+      "end": 19.0,
+      "text": "P15 steals 3rd",
+      "shots": [
+        [
+          10.75,
+          19.0
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 10.75,
+          "hl_end": 19.0,
+          "matched": true,
+          "raw_global_start": 776.04,
+          "raw_global_end": 784.29,
+          "raw_file": "GX010056.MP4",
+          "raw_local_start": 776.04,
+          "audio_ncc": 0.15,
+          "audio_runner_up": 0.097,
+          "by_order": true,
+          "visual": -0.044,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 19.0,
+      "end": 28.0,
+      "text": "P19 K #1",
+      "shots": [
+        [
+          19.0,
+          28.0
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 19.0,
+          "hl_end": 28.0,
+          "matched": true,
+          "raw_global_start": 1067.36,
+          "raw_global_end": 1076.36,
+          "raw_file": "GX010056.MP4",
+          "raw_local_start": 1067.36,
+          "audio_ncc": 0.235,
+          "audio_runner_up": 0.102,
+          "by_order": true,
+          "visual": -0.051,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 28.0,
+      "end": 35.25,
+      "text": "P19 K #2",
+      "shots": [
+        [
+          28.0,
+          35.25
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 28.0,
+          "hl_end": 35.25,
+          "matched": true,
+          "raw_global_start": 1424.8,
+          "raw_global_end": 1432.05,
+          "raw_file": "GX010056.MP4",
+          "raw_local_start": 1424.8,
+          "audio_ncc": 0.268,
+          "audio_runner_up": 0.11,
+          "by_order": true,
+          "visual": -0.061,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 35.25,
+      "end": 52.75,
+      "text": "P03 doubles to center field wall",
+      "shots": [
+        [
+          35.25,
+          52.75
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 35.25,
+          "hl_end": 52.75,
+          "matched": true,
+          "raw_global_start": 1746.42,
+          "raw_global_end": 1763.92,
+          "raw_file": "GX020056.MP4",
+          "raw_local_start": 199.94,
+          "audio_ncc": 0.432,
+          "audio_runner_up": 0.114,
+          "by_order": true,
+          "visual": -0.021,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 52.75,
+      "end": 63.75,
+      "text": "P09 walks",
+      "shots": [
+        [
+          52.75,
+          63.75
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 52.75,
+          "hl_end": 63.75,
+          "matched": true,
+          "raw_global_start": 1920.4,
+          "raw_global_end": 1931.4,
+          "raw_file": "GX020056.MP4",
+          "raw_local_start": 373.92,
+          "audio_ncc": 0.199,
+          "audio_runner_up": 0.097,
+          "by_order": true,
+          "visual": -0.03,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 63.75,
+      "end": 70.5,
+      "text": "P19 catches popup near mound",
+      "shots": [
+        [
+          63.75,
+          70.5
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 63.75,
+          "hl_end": 70.5,
+          "matched": true,
+          "raw_global_start": 2291.94,
+          "raw_global_end": 2298.69,
+          "raw_file": "GX020056.MP4",
+          "raw_local_start": 745.46,
+          "audio_ncc": 0.388,
+          "audio_runner_up": 0.189,
+          "by_order": true,
+          "visual": -0.005,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 70.5,
+      "end": 79.5,
+      "text": "P15 catches popup to short",
+      "shots": [
+        [
+          70.5,
+          79.5
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 70.5,
+          "hl_end": 79.5,
+          "matched": true,
+          "raw_global_start": 2362.18,
+          "raw_global_end": 2371.18,
+          "raw_file": "GX020056.MP4",
+          "raw_local_start": 815.7,
+          "audio_ncc": 0.393,
+          "audio_runner_up": 0.153,
+          "by_order": true,
+          "visual": -0.023,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 79.5,
+      "end": 86.0,
+      "text": "P19 K #2",
+      "shots": [
+        [
+          79.5,
+          86.0
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 79.5,
+          "hl_end": 86.0,
+          "matched": true,
+          "raw_global_start": 2596.06,
+          "raw_global_end": 2602.56,
+          "raw_file": "GX020056.MP4",
+          "raw_local_start": 1049.58,
+          "audio_ncc": 0.214,
+          "audio_runner_up": 0.128,
+          "by_order": true,
+          "visual": -0.037,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 86.0,
+      "end": 99.25,
+      "text": "P23 beats out grounder to short for infield hit",
+      "shots": [
+        [
+          86.0,
+          99.25
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 86.0,
+          "hl_end": 99.25,
+          "matched": true,
+          "raw_global_start": 2942.14,
+          "raw_global_end": 2955.39,
+          "raw_file": "GX020056.MP4",
+          "raw_local_start": 1395.66,
+          "audio_ncc": 0.304,
+          "audio_runner_up": 0.089,
+          "by_order": true,
+          "visual": -0.054,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 99.25,
+      "end": 114.0,
+      "text": "P23 steals 2nd",
+      "shots": [
+        [
+          99.25,
+          114.0
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 99.25,
+          "hl_end": 114.0,
+          "matched": true,
+          "raw_global_start": 3101.66,
+          "raw_global_end": 3116.41,
+          "raw_file": "GX030056.MP4",
+          "raw_local_start": 8.72,
+          "audio_ncc": 0.335,
+          "audio_runner_up": 0.064,
+          "by_order": true,
+          "visual": -0.042,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 114.0,
+      "end": 121.75,
+      "text": "P19 K #3",
+      "shots": [
+        [
+          114.0,
+          121.75
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 114.0,
+          "hl_end": 121.75,
+          "matched": true,
+          "raw_global_start": 3469.46,
+          "raw_global_end": 3477.21,
+          "raw_file": "GX030056.MP4",
+          "raw_local_start": 376.52,
+          "audio_ncc": 0.189,
+          "audio_runner_up": 0.122,
+          "by_order": true,
+          "visual": -0.031,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 121.75,
+      "end": 136.0,
+      "text": "P22 handles bunt, throws out batter at 1st, but run scores",
+      "shots": [
+        [
+          121.75,
+          136.0
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 121.75,
+          "hl_end": 136.0,
+          "matched": true,
+          "raw_global_start": 3737.78,
+          "raw_global_end": 3752.03,
+          "raw_file": "GX030056.MP4",
+          "raw_local_start": 644.84,
+          "audio_ncc": 0.334,
+          "audio_runner_up": 0.167,
+          "by_order": true,
+          "visual": -0.024,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 136.0,
+      "end": 140.0,
+      "text": "P19 K #4",
+      "shots": [
+        [
+          136.0,
+          140.0
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 136.0,
+          "hl_end": 140.0,
+          "matched": true,
+          "raw_global_start": 3914.38,
+          "raw_global_end": 3918.38,
+          "raw_file": "GX030056.MP4",
+          "raw_local_start": 821.44,
+          "audio_ncc": 0.324,
+          "audio_runner_up": 0.195,
+          "by_order": true,
+          "visual": -0.03,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 140.0,
+      "end": 155.5,
+      "text": "P19 takes one for the team",
+      "shots": [
+        [
+          140.0,
+          155.5
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 140.0,
+          "hl_end": 155.5,
+          "matched": true,
+          "raw_global_start": 4154.88,
+          "raw_global_end": 4170.38,
+          "raw_file": "GX030056.MP4",
+          "raw_local_start": 1061.94,
+          "audio_ncc": 0.211,
+          "audio_runner_up": 0.096,
+          "by_order": true,
+          "visual": -0.048,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 155.5,
+      "end": 161.75,
+      "text": "P19 steals 2nd",
+      "shots": [
+        [
+          155.5,
+          161.75
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 155.5,
+          "hl_end": 161.75,
+          "matched": true,
+          "raw_global_start": 4279.92,
+          "raw_global_end": 4286.17,
+          "raw_file": "GX030056.MP4",
+          "raw_local_start": 1186.98,
+          "audio_ncc": 0.272,
+          "audio_runner_up": 0.112,
+          "by_order": true,
+          "visual": -0.039,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 161.75,
+      "end": 177.0,
+      "text": "P22 singles to left, P23 scores, RBI",
+      "shots": [
+        [
+          161.75,
+          177.0
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 161.75,
+          "hl_end": 177.0,
+          "matched": true,
+          "raw_global_start": 4416.76,
+          "raw_global_end": 4432.01,
+          "raw_file": "GX030056.MP4",
+          "raw_local_start": 1323.82,
+          "audio_ncc": 0.421,
+          "audio_runner_up": 0.112,
+          "by_order": true,
+          "visual": -0.038,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 177.0,
+      "end": 191.0,
+      "text": "P03 walks, P22 takes 3rd on wild pitch",
+      "shots": [
+        [
+          177.0,
+          191.0
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 177.0,
+          "hl_end": 191.0,
+          "matched": true,
+          "raw_global_start": 4572.3,
+          "raw_global_end": 4586.3,
+          "raw_file": "GX030056.MP4",
+          "raw_local_start": 1479.36,
+          "audio_ncc": 0.287,
+          "audio_runner_up": 0.184,
+          "by_order": true,
+          "visual": 0.002,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 191.0,
+      "end": 206.0,
+      "text": "P22 scores on wild pitch, safe on obstruction",
+      "shots": [
+        [
+          191.0,
+          206.0
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 191.0,
+          "hl_end": 206.0,
+          "matched": true,
+          "raw_global_start": 4627.64,
+          "raw_global_end": 4642.64,
+          "raw_file": "GX030056.MP4",
+          "raw_local_start": 1534.7,
+          "audio_ncc": 0.256,
+          "audio_runner_up": 0.175,
+          "by_order": true,
+          "visual": -0.014,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 206.0,
+      "end": 223.75,
+      "text": "P03 takes 3rd on chaos",
+      "shots": [
+        [
+          206.0,
+          223.75
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 206.0,
+          "hl_end": 223.75,
+          "matched": true,
+          "raw_global_start": 4642.56,
+          "raw_global_end": 4660.31,
+          "raw_file": "GX040056.MP4",
+          "raw_local_start": 3.16,
+          "audio_ncc": 0.389,
+          "audio_runner_up": 0.078,
+          "by_order": true,
+          "visual": -0.017,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 223.75,
+      "end": 234.0,
+      "text": "P09 singles to left, P03 scores, RBI",
+      "shots": [
+        [
+          223.75,
+          234.0
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 223.75,
+          "hl_end": 234.0,
+          "matched": true,
+          "raw_global_start": 4734.12,
+          "raw_global_end": 4744.37,
+          "raw_file": "GX040056.MP4",
+          "raw_local_start": 94.72,
+          "audio_ncc": 0.362,
+          "audio_runner_up": 0.143,
+          "by_order": true,
+          "visual": -0.027,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 234.0,
+      "end": 249.75,
+      "text": "P17 throws out runner at 1st, but other runner ends up scoring",
+      "shots": [
+        [
+          234.0,
+          249.75
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 234.0,
+          "hl_end": 249.75,
+          "matched": true,
+          "raw_global_start": 5208.82,
+          "raw_global_end": 5224.57,
+          "raw_file": "GX040056.MP4",
+          "raw_local_start": 569.42,
+          "audio_ncc": 0.474,
+          "audio_runner_up": 0.1,
+          "by_order": true,
+          "visual": -0.026,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 249.75,
+      "end": 263.0,
+      "text": "P19 catches soft liner for out, double play to P01 at 2nd",
+      "shots": [
+        [
+          249.75,
+          263.0
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 249.75,
+          "hl_end": 263.0,
+          "matched": true,
+          "raw_global_start": 5439.04,
+          "raw_global_end": 5452.29,
+          "raw_file": "GX040056.MP4",
+          "raw_local_start": 799.64,
+          "audio_ncc": 0.412,
+          "audio_runner_up": 0.112,
+          "by_order": true,
+          "visual": -0.012,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 263.0,
+      "end": 274.5,
+      "text": "P23 throws out runner at 2nd to P09, almost double play from P09",
+      "shots": [
+        [
+          263.0,
+          274.5
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 263.0,
+          "hl_end": 274.5,
+          "matched": true,
+          "raw_global_start": 6530.2,
+          "raw_global_end": 6541.7,
+          "raw_file": "GX050056.MP4",
+          "raw_local_start": 344.32,
+          "audio_ncc": 0.322,
+          "audio_runner_up": 0.128,
+          "by_order": true,
+          "visual": 0.016,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 274.5,
+      "end": 280.25,
+      "text": "P15 K #1",
+      "shots": [
+        [
+          274.5,
+          280.25
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 274.5,
+          "hl_end": 280.25,
+          "matched": true,
+          "raw_global_start": 6783.28,
+          "raw_global_end": 6789.03,
+          "raw_file": "GX050056.MP4",
+          "raw_local_start": 597.4,
+          "audio_ncc": 0.409,
+          "audio_runner_up": 0.173,
+          "by_order": true,
+          "visual": 0.012,
+          "same_camera": false
+        }
+      ]
+    },
+    {
+      "start": 280.25,
+      "end": 299.25,
+      "text": "Last batter of game, ump decides this is not a strike",
+      "shots": [
+        [
+          280.25,
+          290.5
+        ],
+        [
+          290.5,
+          299.2
+        ],
+        [
+          299.2,
+          299.25
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 280.25,
+          "hl_end": 290.5,
+          "matched": true,
+          "raw_global_start": 6937.58,
+          "raw_global_end": 6947.83,
+          "raw_file": "GX050056.MP4",
+          "raw_local_start": 751.7,
+          "audio_ncc": 0.3,
+          "audio_runner_up": 0.134,
+          "by_order": true,
+          "visual": 0.012,
+          "same_camera": false
+        },
+        {
+          "hl_start": 290.5,
+          "hl_end": 299.2,
+          "matched": true,
+          "raw_global_start": 6953.86,
+          "raw_global_end": 6962.56,
+          "raw_file": "GX050056.MP4",
+          "raw_local_start": 767.98,
+          "audio_ncc": 0.088,
+          "audio_runner_up": 0.037,
+          "by_order": true,
+          "visual": 0.055,
+          "same_camera": false
+        },
+        {
+          "hl_start": 299.2,
+          "hl_end": 299.25,
+          "matched": false,
+          "reason": "too short"
+        }
+      ]
+    },
+    {
+      "start": 299.25,
+      "end": 325.39,
+      "text": "Next pitch, ball 4, Tides walk off walk and beat Grizzlies 4 -3",
+      "shots": [
+        [
+          299.25,
+          325.39
+        ]
+      ],
+      "matches": [
+        {
+          "hl_start": 299.25,
+          "hl_end": 325.39,
+          "matched": false,
+          "raw_global_start": 6959.94,
+          "raw_global_end": 6986.08,
+          "raw_file": "GX050056.MP4",
+          "raw_local_start": 774.06,
+          "audio_ncc": 0.075,
+          "audio_runner_up": 0.058,
+          "reason": "no confident audio match",
+          "visual": 0.082,
+          "same_camera": false
+        }
+      ]
+    }
+  ],
+  "raw_chapters": [
+    {
+      "file": "GX010056.MP4",
+      "start": 0.0,
+      "duration": 1546.48
+    },
+    {
+      "file": "GX020056.MP4",
+      "start": 1546.48,
+      "duration": 1546.46
+    },
+    {
+      "file": "GX030056.MP4",
+      "start": 3092.94,
+      "duration": 1546.46
+    },
+    {
+      "file": "GX040056.MP4",
+      "start": 4639.4,
+      "duration": 1546.48
+    },
+    {
+      "file": "GX050056.MP4",
+      "start": 6185.879999999999,
+      "duration": 885.82
+    }
+  ]
+}

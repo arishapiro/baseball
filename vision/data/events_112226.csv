@@ -10,7 +10,7 @@ id,game_time,raw_file,raw_start,raw_end,kind,side,player,events,main_camera,audi
 8,1782.38,GX020058.MP4,235.9,248.65,play,fielding,P24,fly_ball putout,True,0.958,True,97.25,110.0,P24 catches fly to left
 9,1896.94,GX020058.MP4,350.46,359.71,play,fielding,P01,putout,True,0.969,True,110.0,119.25,P01 throws out batter at 1st
 10,1931.78,GX020058.MP4,385.3,392.05,play,fielding,P22,ground_ball putout,True,0.829,True,119.25,126.0,"P22 handles grounder to 1st, tags bag"
-11,,,,,play,batting,P13,walk,,,False,126.0,140.25,P13 walks
+11,2318.24,GX020058.MP4,771.76,786.01,play,batting,P13,walk,True,0.556,True,126.0,140.25,P13 walks
 12,2584.66,GX020058.MP4,1038.18,1046.93,play,batting,P22,walk,True,0.797,True,140.25,149.0,P22 walks
 13,2622.22,GX020058.MP4,1075.74,1081.24,play,batting,P22,stolen_base,True,0.929,True,149.0,154.5,P22 steals 2nd
 14,,,,,play,fielding,P13,strikeout,,,False,154.5,165.5,P13 K looking

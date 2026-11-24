@@ -6,6 +6,10 @@ cross-correlation of log-mel spectrograms, then checked visually by comparing
 the highlight frame to the raw frame at the matched time (catches shots from
 other cameras, which have no counterpart in the raw footage).
 
+A highlight filmed by another camera (another microphone) correlates more weakly. The
+highlight is in game order, so a weaker match is still accepted when it falls in order
+with the others; a shot out of order is searched again between its neighbours.
+
 Usage: python tools/align.py CAPTIONS.json OUT.json RAW1.MP4 [RAW2.MP4 ...]
 """
 import json
@@ -29,6 +33,7 @@ MIN_SHOT_S = 1.5
 MATCH_NCC = 0.5                # audio correlation needed to accept a match
 MATCH_MARGIN = 0.2             # ...and how far it must beat the best match elsewhere
 SAME_CAMERA = 0.3              # frame correlation above this = shot is from the raw camera
+ORDER_MARGIN = 0.05            # a match in game order with the others needs only this margin
 
 
 def load_audio(path):
@@ -126,6 +131,25 @@ def main(captions_path, out_path, *raw_paths):
                 return c["file"], global_t - c["start"]
         return None, None
 
+    def place(m, score, a, b):
+        """The best match in score[a:b], and how far it beats the best elsewhere there (>5 s away)."""
+        k = a + int(score[a:b].argmax())
+        mask = np.zeros_like(score, bool)
+        mask[a:b] = True
+        mask[max(0, k - int(5 * FEAT_HZ)): k + int(5 * FEAT_HZ)] = False
+        raw_t = k / FEAT_HZ
+        raw_file, raw_local = locate(raw_t)
+        m.update({
+            "raw_global_start": round(raw_t, 2),
+            "raw_global_end": round(raw_t + (m["hl_end"] - m["hl_start"]), 2),
+            "raw_file": os.path.basename(raw_file) if raw_file else None,
+            "raw_local_start": round(raw_local, 2) if raw_file else None,
+            "audio_ncc": round(float(score[k]), 3),
+            "audio_runner_up": round(float(score[mask].max()) if mask.any() else 0.0, 3),
+        })
+
+    raw_dir = os.path.dirname(raw_paths[0])
+    shots = []
     for cap in cap_doc["captions"]:
         cap["matches"] = []
         for s0, s1 in cap["shots"]:
@@ -136,31 +160,42 @@ def main(captions_path, out_path, *raw_paths):
                 continue
             q = hl_feat[int(s0 * FEAT_HZ): int(s1 * FEAT_HZ)]
             score = ncc_search(q, ref)
-            k = int(score.argmax())
-            raw_t = k / FEAT_HZ
-            # confidence: best peak vs best peak elsewhere (>5 s away)
-            mask = np.ones_like(score, bool)
-            mask[max(0, k - int(5 * FEAT_HZ)): k + int(5 * FEAT_HZ)] = False
-            runner_up = float(score[mask].max()) if mask.any() else 0.0
-            raw_file, raw_local = locate(raw_t)
-            mid = (s0 + s1) / 2
-            hf = frame_at(hl_path, mid)
-            rf = frame_at(raw_file, raw_local + (mid - s0)) if raw_file else None
-            vis = visual_score(hf, rf) if hf is not None and rf is not None else 0.0
-            m.update({
-                "raw_global_start": round(raw_t, 2),
-                "raw_global_end": round(raw_t + (s1 - s0), 2),
-                "raw_file": os.path.basename(raw_file) if raw_file else None,
-                "raw_local_start": round(raw_local, 2) if raw_file else None,
-                "audio_ncc": round(float(score[k]), 3),
-                "audio_runner_up": round(runner_up, 3),
-                "visual": round(vis, 3),
-            })
+            shots.append((m, score))
+            place(m, score, 0, len(score))
             # audio decides the time; a shot from another camera still marks when the play happened
-            m["matched"] = bool(score[k] >= MATCH_NCC and score[k] - runner_up >= MATCH_MARGIN)
-            m["same_camera"] = bool(vis >= SAME_CAMERA)
-            if not m["matched"]:
-                m["reason"] = "no confident audio match"
+            m["matched"] = bool(m["audio_ncc"] >= MATCH_NCC and m["audio_ncc"] - m["audio_runner_up"] >= MATCH_MARGIN)
+
+    # in game order: the heaviest chain of shots whose raw times increase with the highlight's
+    ms = [m for m, _ in shots]
+    weight = [max(m["audio_ncc"] - m["audio_runner_up"], 0) for m in ms]
+    best, prev = list(weight), [-1] * len(ms)
+    for i in range(len(ms)):
+        for j in range(i):
+            if ms[j]["raw_global_start"] < ms[i]["raw_global_start"] and best[j] + weight[i] > best[i]:
+                best[i], prev[i] = best[j] + weight[i], j
+    chain, i = set(), int(np.argmax(best)) if ms else -1
+    while i >= 0:
+        chain.add(i)
+        i = prev[i]
+    for i, (m, score) in enumerate(shots):
+        if i not in chain:                   # out of order: search between the neighbours in order
+            lo = max([ms[j]["raw_global_end"] for j in chain if j < i], default=0)
+            hi = min([ms[j]["raw_global_start"] for j in chain if j > i], default=len(score) / FEAT_HZ)
+            if hi - lo < m["hl_end"] - m["hl_start"]:
+                m["reason"] = "no room in game order"
+                continue
+            place(m, score, int(lo * FEAT_HZ), int(hi * FEAT_HZ))
+        if not m["matched"] and m["audio_ncc"] - m["audio_runner_up"] >= ORDER_MARGIN:
+            m["matched"], m["by_order"] = True, True
+    for m, _ in shots:
+        if not m["matched"]:
+            m.setdefault("reason", "no confident audio match")
+        if m.get("raw_file"):
+            mid = (m["hl_start"] + m["hl_end"]) / 2
+            hf = frame_at(hl_path, mid)
+            rf = frame_at(os.path.join(raw_dir, m["raw_file"]), m["raw_local_start"] + (mid - m["hl_start"]))
+            vis = visual_score(hf, rf) if hf is not None and rf is not None else 0.0
+            m["visual"], m["same_camera"] = round(vis, 3), bool(vis >= SAME_CAMERA)
 
     cap_doc["raw_chapters"] = [{**c, "file": os.path.basename(c["file"])} for c in chapters]
     json.dump(cap_doc, open(out_path, "w"), indent=2)
@@ -168,10 +203,10 @@ def main(captions_path, out_path, *raw_paths):
     for cap in cap_doc["captions"]:
         for m in cap["matches"]:
             if "audio_ncc" in m:
-                flag = "OK " if m["matched"] else "-- "
+                flag = ("ok " if m.get("by_order") else "OK ") if m["matched"] else "-- "
                 print(f'{flag}{m["hl_start"]:6.1f}s -> {m["raw_file"]} @ {m["raw_local_start"]:7.1f}s '
                       f'ncc={m["audio_ncc"]:.2f} (2nd {m["audio_runner_up"]:.2f}) '
-                      f'{"main" if m["same_camera"] else "OTHER"} cam  {cap["text"][:50]}')
+                      f'{"main" if m.get("same_camera") else "OTHER"} cam  {cap["text"][:50]}')
             else:
                 print(f'-- {m["hl_start"]:6.1f}s  {m.get("reason")}  {cap["text"][:50]}')
 

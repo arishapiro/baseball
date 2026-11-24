@@ -19,15 +19,17 @@ games:
     base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
   "0056":
-    name: Game 0056 (TODO name, date)
-    files: [GX010056.MP4]
+    name: Grizzlies vs Tides 2026-11-08
+    highlight_id: "110826"   # the same game's highlight video (another camera, a few feet away): also game 110826
+    files: [GX010056.MP4, GX020056.MP4, GX030056.MP4, GX040056.MP4, GX050056.MP4]
     ref: {file: GX010056.MP4, time: 530.5}
     mound: [938, 540]
     plate: [945, 800]
+    bases: {home: [932, 855], first: [1420, 546], second: [930, 495], third: [435, 528]}   # second hidden: estimated
     pitcher_px: 58
     plate_px: 332
-    base_ft: null
-    pitch_ft: null
+    base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    pitch_ft: 54
   "0057":
     name: Grizzlies vs Tin Caps 2026-11-15
     highlight_id: "111526"

@@ -391,7 +391,9 @@ def heldout(by="chapter", highlights="with", features="all", proba=False):
     e = np.load(os.path.join(DATA, "outcome_extra.npz"))
     assert (d["t"] == e["t"]).all(), "re-run embed and extra on the same labels"
     games = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"]
-    y, group = d["y"], (d["game"] if by == "game" else d["stem"])
+    # a highlight-only game that is a raw game's highlight video is held out with it
+    same = {v["highlight_id"]: g for g, v in games.items() if v.get("highlight_id") and not v.get("highlight_only")}
+    y, group = d["y"], (np.array([same.get(g, g) for g in d["game"]]) if by == "game" else d["stem"])
     hl = np.array([games[g].get("highlight_only", False) for g in d["game"]])
     use_hl = highlights == "with"
     # zoom view only (the full-field clips added noise at this data size), the umpire's

@@ -226,7 +226,13 @@
     "side": "batting",
     "hl_start": 126.0,
     "hl_end": 140.25,
-    "located": false
+    "located": true,
+    "raw_file": "GX020058.MP4",
+    "raw_start": 771.76,
+    "raw_end": 786.01,
+    "game_time": 2318.24,
+    "main_camera": true,
+    "audio_ncc": 0.556
   },
   {
     "id": 12,
