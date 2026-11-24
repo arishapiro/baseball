@@ -29,7 +29,7 @@ CLIPS = os.path.join(DATA, "review_clips")
 COLUMNS = ["video", "timestamp_seconds", "outcome", "wild_pitch", "passed_ball",
            "wp_pb_unknown", "stolen_base", "runner_advances", "source"]
 FLAGS = COLUMNS[3:8]
-OUTCOMES = ["ball", "called_strike", "swinging_strike", "foul", "ball_in_play",
+OUTCOMES = ["ball", "called_strike", "swinging_strike", "foul", "ball_in_play", "hit_by_pitch",
             "warmup", "other", "false_detection"]
 MERGE_S = 0.6                  # a detection this close to a label is the same pitch
 DUP_WINDOW_S = 5.0

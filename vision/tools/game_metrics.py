@@ -154,7 +154,7 @@ def tally(ps):
         "balls": o.count("ball"), "called_strikes": o.count("called_strike"),
         "swinging_strikes": o.count("swinging_strike"), "fouls": o.count("foul"), "in_play": o.count("ball_in_play"),
         "strike_pct": round(100 * sum(x in STRIKE_LIKE for x in o) / n) if n else None,
-        "batters": sum(e != "unseen" for e in ends), "strikeouts": ends.count("strikeout"), "walks": ends.count("walk"),
+        "batters": sum(e != "unseen" for e in ends), "strikeouts": ends.count("strikeout"), "walks": ends.count("walk"), "hit_by_pitch": ends.count("hit_by_pitch"),
         "balls_in_play": ends.count("ball_in_play"),
         "ran_to_first": sum(r["kind"] == "batter_to_first" for r in runs),
         "steals": sum(r["kind"] == "steal_or_advance" for r in runs),
@@ -206,7 +206,7 @@ def show(m):
               f"SB {h['steals']}  R {h['runs']}")
     rows = [("pitches", "pitches"), ("strike %", "strike_pct"), ("balls", "balls"), ("called strikes", "called_strikes"),
             ("swinging strikes", "swinging_strikes"), ("fouls", "fouls"), ("batters", "batters"),
-            ("strikeouts", "strikeouts"), ("walks", "walks"), ("balls in play", "balls_in_play"),
+            ("strikeouts", "strikeouts"), ("walks", "walks"), ("hit by pitch", "hit_by_pitch"), ("balls in play", "balls_in_play"),
             ("ran to first", "ran_to_first"), ("steals, advances", "steals"), ("runs", "runs"),
             ("sprint to 1st mph", "sprint_to_first_mph")]
     for role in ("batting", "pitching"):

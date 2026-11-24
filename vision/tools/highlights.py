@@ -70,12 +70,13 @@ def pitches(game_id, source):
     for p in ps:
         q = probs.get((p["stem"], round(p["t"], 3)))
         p["model"] = CLASSES[int(np.argmax(q))] if q is not None else p["truth"]
-        p["labeled"] = source in ("labels", "mixed") and p["truth"] in CLASSES
+        p["hbp"] = source in ("labels", "mixed") and p["truth"] == atbat.HBP
+        p["labeled"] = source in ("labels", "mixed") and p["truth"] in CLASSES + [atbat.HBP]
         if p["labeled"]:
             # your label, held almost certain: the batter-change evidence can still
             # overrule a count that a missed pitch threw off
             q = np.full(len(CLASSES), (1 - LABEL_CONF) / (len(CLASSES) - 1))
-            q[CLASSES.index(p["truth"])] = LABEL_CONF
+            q[CLASSES.index("ball" if p["hbp"] else p["truth"])] = LABEL_CONF
         p["outcome"] = p["end"] = p["count"] = None
         if q is not None:                        # weak detections without features: runs only
             dec.append(p)
@@ -103,8 +104,10 @@ def highlights(ps):
         what = []
         if p["end"] == "strikeout":
             what.append(("strikeout", "Strikeout " + ("looking" if o == "called_strike" else "swinging")))
+        elif p["end"] == "hit_by_pitch":
+            what.append(("walk", "Hit by pitch"))   # matched against captions as a walk
         elif p["end"] == "walk" or (o == "ball" and "batter_to_first" in kinds):
-            what.append(("walk", "Walk"))        # also hit by pitch: batter goes to first on a "ball"
+            what.append(("walk", "Walk"))        # also an unlabeled hit by pitch: batter goes to first on a "ball"
         elif o == "ball_in_play":
             reach = "batter_to_first" in kinds
             what.append(("ball_in_play", "Ball in play" + (", batter runs to first" if reach else "")))

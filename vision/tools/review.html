@@ -9,7 +9,7 @@
   --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a66; --line: #e3e1dc;
   --accent: #2f6fdf; --accent-ink: #ffffff; --sel: #e8effc;
   --ball: #3b82c4; --strike: #c2410c; --foul: #a16207; --inplay: #15803d;
-  --warm: #7c6f9b; --other: #6b7280; --no: #9ca3af;
+  --warm: #7c6f9b; --hbp: #be185d; --other: #6b7280; --no: #9ca3af;
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #161615; --panel: #1f1f1d; --ink: #ecebe7; --muted: #9b9a95; --line: #33322f;
@@ -94,7 +94,8 @@ li .p { color: var(--muted); font-size: 12px; }
 const OUT = {
   ball: ["Ball", "1", "--ball"], called_strike: ["Called strike", "2", "--strike"],
   swinging_strike: ["Swinging strike", "3", "--strike"], foul: ["Foul", "4", "--foul"],
-  ball_in_play: ["In play", "5", "--inplay"], warmup: ["Warmup", "6", "--warm"],
+  ball_in_play: ["In play", "5", "--inplay"], hit_by_pitch: ["Hit by pitch", "8", "--hbp"],
+  warmup: ["Warmup", "6", "--warm"],
   other: ["Other", "7", "--other"], false_detection: ["Not a pitch", "0", "--no"],
 };
 const FLAG = { wild_pitch: ["Wild pitch", "W"], passed_ball: ["Passed ball", "P"],

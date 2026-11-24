@@ -16,6 +16,7 @@ import numpy as np
 from outcome_model import CLASSES
 
 STRIKES = ("called_strike", "swinging_strike")
+HBP = "hit_by_pitch"              # a label, not a model class: a dead ball that sends the batter to first
 BATTER_SPRINT_FTS = 10        # a batter running to first ...
 RAN_STRIKE = 0.1              # ... rarely follows a strike or a foul (dropped third strike aside)
 BATTER_FAST_FTS = 18          # a full sprint is a ball in play: walked batters jog (labeled games:
@@ -81,7 +82,7 @@ def true_ends(ps):
             b += 1
         elif o in STRIKES or (o == "foul" and s < 2):
             s += 1
-        end = s >= 3 or b >= 4 or o == "ball_in_play"
+        end = s >= 3 or b >= 4 or o in ("ball_in_play", HBP)
         out.append(end)
         if end:
             b = s = 0
@@ -131,7 +132,7 @@ def train_end_model(games):
             if i in known:
                 X.append(f)
                 y.append(known[i])
-            elif ps[i]["truth"] in CLASSES and ps[i + 1]["truth"] in CLASSES:
+            elif ps[i]["truth"] in CLASSES + [HBP] and ps[i + 1]["truth"] in CLASSES + [HBP]:
                 X.append(f)
                 y.append(ends[i])
     from sklearn.pipeline import make_pipeline
@@ -144,7 +145,7 @@ def decode(ps, probs, tracks_by_stem, end_model, prior, known=None):
     """Most likely outcome of every pitch given the outcome probabilities, the runners
     and the at-bat-end evidence. probs[i]: probabilities in CLASSES order.
     Returns per pitch {"outcome", "count" (balls-strikes after it), "end": None or
-    strikeout / walk / ball_in_play / unseen}."""
+    strikeout / walk / hit_by_pitch / ball_in_play / unseen}."""
     p_end = {i: same_batter(f) or float(end_model.predict_proba(f[None])[0, 1]) for i, f in pairs(ps, tracks_by_stem)}
     for i, new_batter in (known or {}).items():           # your answers: near certain
         p_end[i] = 1 - REVIEWED_P if new_batter else REVIEWED_P
@@ -176,10 +177,11 @@ def decode(ps, probs, tracks_by_stem, end_model, prior, known=None):
                 continue
             for c, o in enumerate(CLASSES):
                 nb, ns = b + (o == "ball"), s + (o in STRIKES or (o == "foul" and s < 2))
-                end = nb >= 4 or ns >= 3 or o == "ball_in_play"
+                end = nb >= 4 or ns >= 3 or o == "ball_in_play" or p.get("hbp")
                 options = [((0, 0), True, 0.0)] if end else \
                           [((nb, ns), False, np.log(1 - UNSEEN_END)), ((0, 0), True, np.log(UNSEEN_END))]
-                kind = ("ball_in_play" if o == "ball_in_play" else "walk" if nb >= 4 else
+                kind = ("hit_by_pitch" if p.get("hbp") else "ball_in_play" if o == "ball_in_play" else
+                        "walk" if nb >= 4 else
                         "strikeout" if ns >= 3 else None)
                 for nxt, ended, cost in options:
                     v = score[j] + logq[c] + cost
