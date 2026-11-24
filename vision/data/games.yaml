@@ -69,8 +69,8 @@ games:
     mound: [963, 452]
     plate: [1020, 722]
     bases: {home: [1020, 738], first: [1450, 432], second: [952, 404], third: [465, 448]}
-    pitcher_px: 36     # rough until tools/measure_scale.py
-    plate_px: 160
+    pitcher_px: 60
+    plate_px: 261
     base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
 
