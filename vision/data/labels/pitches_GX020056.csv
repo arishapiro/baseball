@@ -1,10 +1,13 @@
 video,timestamp_seconds,outcome,wild_pitch,passed_ball,wp_pb_unknown,stolen_base,runner_advances,source
 GX020056.MP4,2.533,warmup,0,0,0,0,0,reviewed
+GX020056.MP4,18.067,false_detection,0,0,0,0,0,reviewed
 GX020056.MP4,21.400,warmup,0,0,0,0,0,reviewed
 GX020056.MP4,24.733,warmup,0,0,0,0,0,reviewed
 GX020056.MP4,36.000,warmup,0,0,0,0,0,reviewed
 GX020056.MP4,49.733,warmup,0,0,0,0,0,reviewed
+GX020056.MP4,62.867,warmup,0,0,0,0,0,reviewed
 GX020056.MP4,74.867,warmup,0,0,0,0,0,reviewed
+GX020056.MP4,80.533,false_detection,0,0,0,0,0,reviewed
 GX020056.MP4,86.867,false_detection,0,0,0,0,0,reviewed
 GX020056.MP4,91.933,warmup,0,0,0,0,0,reviewed
 GX020056.MP4,94.467,false_detection,0,0,0,0,0,reviewed
@@ -13,7 +16,9 @@ GX020056.MP4,164.267,swinging_strike,0,0,0,0,0,reviewed
 GX020056.MP4,181.733,ball,0,0,0,0,0,reviewed
 GX020056.MP4,201.467,ball_in_play,0,0,0,0,0,reviewed
 GX020056.MP4,228.600,false_detection,0,0,0,0,0,reviewed
+GX020056.MP4,236.600,false_detection,0,0,0,0,0,reviewed
 GX020056.MP4,265.867,ball,0,0,0,0,0,reviewed
+GX020056.MP4,269.733,false_detection,0,0,0,0,0,reviewed
 GX020056.MP4,275.867,false_detection,0,0,0,0,0,reviewed
 GX020056.MP4,284.133,foul,0,0,0,0,0,reviewed
 GX020056.MP4,314.600,ball,0,0,0,1,0,reviewed
@@ -21,6 +26,7 @@ GX020056.MP4,360.400,ball,0,0,0,0,0,reviewed
 GX020056.MP4,377.133,ball,0,0,0,0,0,reviewed
 GX020056.MP4,387.067,false_detection,0,0,0,0,0,reviewed
 GX020056.MP4,417.400,ball,0,0,0,0,0,reviewed
+GX020056.MP4,426.867,false_detection,0,0,0,0,0,reviewed
 GX020056.MP4,447.933,swinging_strike,0,0,0,0,0,reviewed
 GX020056.MP4,475.467,false_detection,0,0,0,0,0,reviewed
 GX020056.MP4,504.867,false_detection,0,0,0,0,0,reviewed
@@ -28,6 +34,7 @@ GX020056.MP4,509.467,false_detection,0,0,0,0,0,reviewed
 GX020056.MP4,522.600,ball,0,0,0,0,0,reviewed
 GX020056.MP4,552.267,ball_in_play,0,0,0,0,0,reviewed
 GX020056.MP4,558.733,false_detection,0,0,0,0,0,reviewed
+GX020056.MP4,585.000,false_detection,0,0,0,0,0,reviewed
 GX020056.MP4,599.800,warmup,0,0,0,0,0,reviewed
 GX020056.MP4,615.400,warmup,0,0,0,0,0,reviewed
 GX020056.MP4,630.933,warmup,0,0,0,0,0,reviewed
@@ -53,6 +60,8 @@ GX020056.MP4,1033.867,called_strike,0,0,0,0,0,reviewed
 GX020056.MP4,1051.133,called_strike,0,0,0,0,0,reviewed
 GX020056.MP4,1053.533,called_strike,0,0,0,0,0,reviewed
 GX020056.MP4,1059.600,false_detection,0,0,0,0,0,reviewed
+GX020056.MP4,1121.067,false_detection,0,0,0,0,0,reviewed
+GX020056.MP4,1130.267,warmup,0,0,0,0,0,reviewed
 GX020056.MP4,1156.600,warmup,0,0,0,0,0,reviewed
 GX020056.MP4,1169.733,warmup,0,0,0,0,0,reviewed
 GX020056.MP4,1199.733,warmup,0,0,0,0,0,reviewed
@@ -70,4 +79,5 @@ GX020056.MP4,1446.333,ball,0,0,0,0,0,reviewed
 GX020056.MP4,1469.200,ball,0,0,0,0,0,reviewed
 GX020056.MP4,1486.800,swinging_strike,0,0,0,0,0,reviewed
 GX020056.MP4,1505.267,ball_in_play,0,0,0,0,0,reviewed
+GX020056.MP4,1525.467,false_detection,0,0,0,0,0,reviewed
 GX020056.MP4,1537.933,swinging_strike,0,0,0,0,0,reviewed
