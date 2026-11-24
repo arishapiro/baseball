@@ -100,6 +100,11 @@ def view_filter(game, shift, view):
     return f"crop={w}:{h}:{x0}:{y0},scale={SIZE}:{SIZE}"
 
 
+def footage(game, raw_dir, name):
+    """Path of a chapter: in the game's own raw_dir (games.yaml, relative to the repo) if it has one."""
+    return os.path.join(os.path.join(HERE, "..", game["raw_dir"]) if game.get("raw_dir") else raw_dir, name)
+
+
 def read_clip(path, t0, t1, vf):
     fps = N_FRAMES / (t1 - t0)
     cmd = ["ffmpeg", "-v", "error", "-hwaccel", "cuda", "-ss", f"{max(t0, 0):.3f}", "-i", path, "-t", f"{t1 - t0:.3f}",
@@ -135,7 +140,7 @@ def embed(game_ids, raw_dir):
         parts = []
         for view in ("zoom", "full"):
             for a, b in WINDOWS.values():
-                fr = read_clip(os.path.join(raw_dir, name), t + a, t + b, view_filter(game, shift, view))
+                fr = read_clip(footage(game, raw_dir, name), t + a, t + b, view_filter(game, shift, view))
                 x = torch.tensor(fr).cuda().permute(3, 0, 1, 2)[None].float() / 255
                 with torch.no_grad():
                     parts.append(model((x - mean) / std)[0].cpu().numpy())
@@ -249,7 +254,7 @@ def extra(game_ids, raw_dir):
             audio.append(old["audio"][i])
             ump.append(old["umpire"][i])
             continue
-        path = os.path.join(raw_dir, name)
+        path = footage(game, raw_dir, name)
         if name not in audio_cache:
             audio_cache = {name: load_audio(path)}           # one chapter in memory at a time
         audio.append(audio_features(audio_cache[name], t, fb))
@@ -274,7 +279,7 @@ def swing_cmd(game_ids, raw_dir):
         if i is not None:
             feats.append(old["swing"][i])
             continue
-        feats.append(swing_features(os.path.join(raw_dir, name), game, shift_at(stem, t), t, det, pose))
+        feats.append(swing_features(footage(game, raw_dir, name), game, shift_at(stem, t), t, det, pose))
         if k % 20 == 0:
             print(f"{k}/{len(pitches)}", flush=True)
     np.savez(out_path, swing=np.stack(feats), game=[p[0] for p in pitches],
@@ -327,7 +332,7 @@ def umpview_cmd(game_ids, raw_dir):
         if i is not None:
             feats.append(old["x"][i])
             continue
-        path = os.path.join(raw_dir, name)
+        path = footage(game, raw_dir, name)
         vf = umpire_view(path, game, shift_at(stem, t), t, det)
         if vf is None:                                   # no umpire found
             feats.append(np.zeros(EMB, np.float32))
