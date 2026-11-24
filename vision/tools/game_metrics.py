@@ -101,11 +101,11 @@ def batting_sides(ps, colours):
     for bp in reversed(back):
         side.append(int(bp[side[-1]]))
     side = side[::-1]
-    # a run of a few pitches is colour noise, not a half-inning
+    # a run of a few pitches is colour noise (or warm-ups before the game), not a half-inning
     halves = split(side)
     for k, (s, e) in enumerate(halves):
-        if e - s < MIN_HALF and 0 < k < len(halves) - 1:
-            side[s:e] = [side[s - 1]] * (e - s)
+        if e - s < MIN_HALF and len(halves) > 1:
+            side[s:e] = [side[s - 1] if k else side[e]] * (e - s)
     return side
 
 

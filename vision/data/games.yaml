@@ -21,6 +21,7 @@ games:
   "0056":
     name: Grizzlies vs Tides 2026-11-08
     highlight_id: "110826"   # the same game's highlight video (another camera, a few feet away): also game 110826
+    highlight_camera: other  # so its clips count when scoring highlights, though no frame matches ours
     files: [GX010056.MP4, GX020056.MP4, GX030056.MP4, GX040056.MP4, GX050056.MP4]
     ref: {file: GX010056.MP4, time: 530.5}
     mound: [938, 540]
