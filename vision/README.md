@@ -15,7 +15,9 @@ Goals: (1) auto-generate highlights (strikeouts, hits, runs, steals, ...),
 2. `tools/align.py data/captions_X.json data/aligned_X.json RAW1.MP4 RAW2.MP4 ...`
    finds each highlight in the raw game chapters by audio cross-correlation. A highlight
    filmed by another camera matches more weakly; those matches are kept when they fall
-   in game order with the others.
+   in game order with the others. `tools/align_video.py` places the rest by picture when
+   the highlight is from our own camera (re-graded or with replaced audio), and
+   `tools/align_clock.py` by the player clock when it is a screen recording of a stream.
 3. `tools/build_dataset.py data/aligned_X.json data/events_X [--clips RAW_DIR]`
    parses captions into team-agnostic event labels (`tools/parse_captions.py`)
    and writes the dataset, optionally with review clips cut from raw footage.

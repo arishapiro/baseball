@@ -94,7 +94,10 @@ games:
 
   "0034":
     name: Reds vs Red Sox 2026-04-13
-    # GoPro chapters as .m4v exports, 1080p 30 fps; no highlight video yet
+    highlight_id: "041426"   # your highlight video (Reds_RedSox_041426_4.mp4): our camera, re-graded
+    # (placed by picture, tools/align_video.py), except the last half-inning from a camera
+    # behind the fence, after this camera stopped
+    # GoPro chapters as .m4v exports, 1080p 30 fps
     raw_dir: /home/ari/shared/041326_Reds_vs_Red_Sox
     files: [Gx010034-1.m4v, Gx020034-1.m4v, Gx030034-1.m4v, Gx040034-1.m4v, Gx050034-1.m4v, Gx060034-1.m4v,
             Gx070034-1.m4v, Gx080034-1.m4v, Gx090034-1.m4v, Gx100034-1.m4v, Gx110034-1.m4v, Gx120034-1.m4v]

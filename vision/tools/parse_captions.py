@@ -12,7 +12,7 @@ import re
 # (event, pattern, side) - checked in order, every match is kept
 RULES = [
     ("strikeout",       r"\bK\b(?:\s*#\s*\d+)?",                          "fielding"),
-    ("walk",            r"\bwalks?\b",                                    "batting"),
+    ("walk",            r"\bwalk(?:s|ed)?\b",                               "batting"),
     ("hit_by_pitch",    r"\b(takes one for the team|HBP|hit by (?:a |the )?pitch)\b", "batting"),
     ("single",          r"\b(singles?|infield hit|beats out|safe on looper)\b", "batting"),
     ("double",          r"\bdoubles?\b(?! (?:play|off))",                  "batting"),

@@ -1,0 +1,1067 @@
+{
+ "source": "/home/ari/shared/041326_Reds_vs_Red_Sox/Reds_RedSox_041426_4.mp4",
+ "duration": 375.98,
+ "caption_region": [
+  0,
+  0,
+  1424,
+  164
+ ],
+ "captions": [
+  {
+   "start": 0.0,
+   "end": 2.0,
+   "text": "",
+   "shots": [
+    [
+     0.0,
+     2.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 0.0,
+     "hl_end": 2.0,
+     "matched": false,
+     "raw_global_start": 526.72,
+     "raw_global_end": 528.72,
+     "raw_file": "Gx020034-1.m4v",
+     "raw_local_start": 5.26,
+     "audio_ncc": 0.434,
+     "audio_runner_up": 0.427,
+     "reason": "no confident audio match",
+     "visual": 0.184,
+     "same_camera": false
+    }
+   ]
+  },
+  {
+   "start": 2.0,
+   "end": 7.25,
+   "text": "P04 K #1, dropped 3rd, but 1st occupied",
+   "shots": [
+    [
+     2.0,
+     7.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 2.0,
+     "hl_end": 7.25,
+     "matched": true,
+     "raw_global_start": 999.3,
+     "raw_global_end": 1004.55,
+     "raw_file": "Gx020034-1.m4v",
+     "raw_local_start": 477.84,
+     "audio_ncc": 0.498,
+     "audio_runner_up": 0.428,
+     "by_order": true,
+     "visual": 0.703,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 7.25,
+   "end": 14.5,
+   "text": "P04 K #2",
+   "shots": [
+    [
+     7.25,
+     14.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 7.25,
+     "hl_end": 14.5,
+     "matched": true,
+     "raw_global_start": 1292.28,
+     "raw_global_end": 1299.53,
+     "raw_file": "Gx030034-1.m4v",
+     "raw_local_start": 249.38,
+     "audio_ncc": 0.859,
+     "audio_runner_up": 0.241,
+     "visual": 0.722,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 14.5,
+   "end": 22.75,
+   "text": "P04 K #3, strikes out the side",
+   "shots": [
+    [
+     14.5,
+     22.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 14.5,
+     "hl_end": 22.75,
+     "matched": true,
+     "raw_global_start": 1447.84,
+     "raw_global_end": 1456.09,
+     "raw_file": "Gx030034-1.m4v",
+     "raw_local_start": 404.94,
+     "audio_ncc": 0.888,
+     "audio_runner_up": 0.222,
+     "visual": 0.702,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 22.75,
+   "end": 27.5,
+   "text": "P04 K #4",
+   "shots": [
+    [
+     22.75,
+     27.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 22.75,
+     "hl_end": 27.5,
+     "matched": true,
+     "raw_global_start": 2717.99,
+     "raw_global_end": 2722.74,
+     "raw_file": "Gx060034-1.m4v",
+     "raw_local_start": 110.75,
+     "reason": "picture",
+     "audio_ncc": 0.0,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 27.5,
+   "end": 36.0,
+   "text": "P04 K #5",
+   "shots": [
+    [
+     27.5,
+     36.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 27.5,
+     "hl_end": 36.0,
+     "matched": true,
+     "raw_global_start": 2769.74,
+     "raw_global_end": 2778.24,
+     "raw_file": "Gx060034-1.m4v",
+     "raw_local_start": 162.5,
+     "reason": "picture",
+     "audio_ncc": 0.0,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 36.0,
+   "end": 42.5,
+   "text": "P04 K #6, 3 up, 3 down on strikes",
+   "shots": [
+    [
+     36.0,
+     42.4
+    ],
+    [
+     42.4,
+     42.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 36.0,
+     "hl_end": 42.5,
+     "matched": true,
+     "raw_global_start": 2890.74,
+     "raw_global_end": 2897.24,
+     "raw_file": "Gx060034-1.m4v",
+     "raw_local_start": 283.5,
+     "reason": "picture",
+     "audio_ncc": 0.0,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 42.5,
+   "end": 49.5,
+   "text": "P04 K #7",
+   "shots": [
+    [
+     42.5,
+     49.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 42.5,
+     "hl_end": 49.5,
+     "matched": true,
+     "raw_global_start": 3975.14,
+     "raw_global_end": 3982.14,
+     "raw_file": "Gx080034-1.m4v",
+     "raw_local_start": 325.0,
+     "reason": "picture",
+     "audio_ncc": 0.0,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 49.5,
+   "end": 55.5,
+   "text": "P04 K #8",
+   "shots": [
+    [
+     49.5,
+     55.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 49.5,
+     "hl_end": 55.5,
+     "matched": true,
+     "raw_global_start": 4291.58,
+     "raw_global_end": 4297.58,
+     "raw_file": "Gx090034-1.m4v",
+     "raw_local_start": 120.0,
+     "reason": "picture",
+     "audio_ncc": 0.0,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 55.5,
+   "end": 65.5,
+   "text": "P14 K #1",
+   "shots": [
+    [
+     55.5,
+     65.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 55.5,
+     "hl_end": 65.5,
+     "matched": true,
+     "raw_global_start": 5579.46,
+     "raw_global_end": 5589.46,
+     "raw_file": "Gx110034-1.m4v",
+     "raw_local_start": 365.0,
+     "reason": "picture",
+     "audio_ncc": 0.0,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 65.5,
+   "end": 72.0,
+   "text": "P14 K #2",
+   "shots": [
+    [
+     65.5,
+     72.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 65.5,
+     "hl_end": 72.0,
+     "matched": false,
+     "raw_global_start": 1609.28,
+     "raw_global_end": 1615.78,
+     "raw_file": "Gx040034-1.m4v",
+     "raw_local_start": 44.94,
+     "audio_ncc": 0.203,
+     "audio_runner_up": 0.199,
+     "reason": "no confident audio match",
+     "visual": 0.413,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 72.0,
+   "end": 84.0,
+   "text": "P07 throws out batter on hit to short",
+   "shots": [
+    [
+     72.0,
+     72.1
+    ],
+    [
+     72.1,
+     84.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 72.0,
+     "hl_end": 84.0,
+     "matched": true,
+     "raw_global_start": 3783.64,
+     "raw_global_end": 3795.64,
+     "raw_file": "Gx080034-1.m4v",
+     "raw_local_start": 133.5,
+     "reason": "picture",
+     "audio_ncc": 0.0,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 84.0,
+   "end": 93.0,
+   "text": "P18 throws out batter on grounder to second",
+   "shots": [
+    [
+     84.0,
+     93.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 84.0,
+     "hl_end": 93.0,
+     "matched": true,
+     "raw_global_start": 5153.02,
+     "raw_global_end": 5162.02,
+     "raw_file": "Gx100034-1.m4v",
+     "raw_local_start": 460.0,
+     "reason": "picture",
+     "audio_ncc": 0.0,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 93.0,
+   "end": 103.0,
+   "text": "P14 handles grounder back to pitcher",
+   "shots": [
+    [
+     93.0,
+     103.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 93.0,
+     "hl_end": 103.0,
+     "matched": true,
+     "raw_global_start": 5831.42,
+     "raw_global_end": 5841.42,
+     "raw_file": "Gx120034-1.m4v",
+     "raw_local_start": 95.5,
+     "reason": "picture",
+     "audio_ncc": 0.0,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 103.0,
+   "end": 121.5,
+   "text": "P14 catches another popup",
+   "shots": [
+    [
+     103.0,
+     121.4
+    ],
+    [
+     121.4,
+     121.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 103.0,
+     "hl_end": 121.4,
+     "matched": false,
+     "raw_global_start": 1664.98,
+     "raw_global_end": 1683.38,
+     "raw_file": "Gx040034-1.m4v",
+     "raw_local_start": 100.64,
+     "audio_ncc": 0.142,
+     "audio_runner_up": 0.107,
+     "reason": "no confident audio match",
+     "visual": 0.405,
+     "same_camera": true
+    },
+    {
+     "hl_start": 121.4,
+     "hl_end": 121.5,
+     "matched": false,
+     "reason": "too short"
+    }
+   ]
+  },
+  {
+   "start": 121.5,
+   "end": 131.75,
+   "text": "P14 walks",
+   "shots": [
+    [
+     121.5,
+     131.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 121.5,
+     "hl_end": 131.75,
+     "matched": true,
+     "raw_global_start": 1731.34,
+     "raw_global_end": 1741.59,
+     "raw_file": "Gx040034-1.m4v",
+     "raw_local_start": 167.0,
+     "reason": "picture",
+     "audio_ncc": 0.0,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 131.75,
+   "end": 140.5,
+   "text": "P14 steals 2nd",
+   "shots": [
+    [
+     131.75,
+     140.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 131.75,
+     "hl_end": 140.5,
+     "matched": true,
+     "raw_global_start": 1756.26,
+     "raw_global_end": 1765.01,
+     "raw_file": "Gx040034-1.m4v",
+     "raw_local_start": 191.92,
+     "audio_ncc": 0.749,
+     "audio_runner_up": 0.297,
+     "visual": 0.657,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 140.5,
+   "end": 149.5,
+   "text": "P08 walks",
+   "shots": [
+    [
+     140.5,
+     149.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 140.5,
+     "hl_end": 149.5,
+     "matched": true,
+     "raw_global_start": 1828.66,
+     "raw_global_end": 1837.66,
+     "raw_file": "Gx040034-1.m4v",
+     "raw_local_start": 264.32,
+     "audio_ncc": 0.869,
+     "audio_runner_up": 0.191,
+     "visual": 0.668,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 149.5,
+   "end": 168.5,
+   "text": "P04 doubles to left, P14 and P08 score, 2 RBIs",
+   "shots": [
+    [
+     149.5,
+     168.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 149.5,
+     "hl_end": 168.5,
+     "matched": true,
+     "raw_global_start": 1861.02,
+     "raw_global_end": 1880.02,
+     "raw_file": "Gx040034-1.m4v",
+     "raw_local_start": 296.68,
+     "audio_ncc": 0.97,
+     "audio_runner_up": 0.132,
+     "visual": 0.67,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 168.5,
+   "end": 178.25,
+   "text": "P12 singles to left",
+   "shots": [
+    [
+     168.5,
+     178.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 168.5,
+     "hl_end": 178.25,
+     "matched": true,
+     "raw_global_start": 1972.16,
+     "raw_global_end": 1981.91,
+     "raw_file": "Gx040034-1.m4v",
+     "raw_local_start": 407.82,
+     "audio_ncc": 0.935,
+     "audio_runner_up": 0.202,
+     "visual": 0.572,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 178.25,
+   "end": 184.75,
+   "text": "P12 steals 2nd",
+   "shots": [
+    [
+     178.25,
+     184.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 178.25,
+     "hl_end": 184.75,
+     "matched": true,
+     "raw_global_start": 2132.62,
+     "raw_global_end": 2139.12,
+     "raw_file": "Gx050034-1.m4v",
+     "raw_local_start": 46.82,
+     "audio_ncc": 0.952,
+     "audio_runner_up": 0.266,
+     "visual": 0.552,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 184.75,
+   "end": 194.25,
+   "text": "P05 drops hit into infield,, P04 scores, RBI",
+   "shots": [
+    [
+     184.75,
+     194.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 184.75,
+     "hl_end": 194.25,
+     "matched": true,
+     "raw_global_start": 2334.96,
+     "raw_global_end": 2344.46,
+     "raw_file": "Gx050034-1.m4v",
+     "raw_local_start": 249.16,
+     "audio_ncc": 0.953,
+     "audio_runner_up": 0.22,
+     "visual": 0.647,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 194.25,
+   "end": 201.75,
+   "text": "P05 steals 2nd",
+   "shots": [
+    [
+     194.25,
+     201.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 194.25,
+     "hl_end": 201.75,
+     "matched": true,
+     "raw_global_start": 2371.6,
+     "raw_global_end": 2379.1,
+     "raw_file": "Gx050034-1.m4v",
+     "raw_local_start": 285.8,
+     "audio_ncc": 0.9,
+     "audio_runner_up": 0.231,
+     "visual": 0.656,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 201.75,
+   "end": 211.5,
+   "text": "P02 walks",
+   "shots": [
+    [
+     201.75,
+     211.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 201.75,
+     "hl_end": 211.5,
+     "matched": true,
+     "raw_global_start": 3254.5,
+     "raw_global_end": 3264.25,
+     "raw_file": "Gx070034-1.m4v",
+     "raw_local_start": 125.82,
+     "audio_ncc": 0.956,
+     "audio_runner_up": 0.229,
+     "visual": 0.707,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 211.5,
+   "end": 226.0,
+   "text": "P04 singles to right",
+   "shots": [
+    [
+     211.5,
+     226.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 211.5,
+     "hl_end": 226.0,
+     "matched": true,
+     "raw_global_start": 4676.54,
+     "raw_global_end": 4691.04,
+     "raw_file": "Gx090034-1.m4v",
+     "raw_local_start": 504.96,
+     "audio_ncc": 0.798,
+     "audio_runner_up": 0.149,
+     "visual": 0.71,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 226.0,
+   "end": 234.0,
+   "text": "P04 steals 2nd",
+   "shots": [
+    [
+     226.0,
+     234.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 226.0,
+     "hl_end": 234.0,
+     "matched": true,
+     "raw_global_start": 4717.76,
+     "raw_global_end": 4725.76,
+     "raw_file": "Gx100034-1.m4v",
+     "raw_local_start": 24.74,
+     "audio_ncc": 0.901,
+     "audio_runner_up": 0.24,
+     "visual": 0.714,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 234.0,
+   "end": 248.25,
+   "text": "P12 singles to left, P04 scores, RBI",
+   "shots": [
+    [
+     234.0,
+     248.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 234.0,
+     "hl_end": 248.25,
+     "matched": true,
+     "raw_global_start": 4750.7,
+     "raw_global_end": 4764.95,
+     "raw_file": "Gx100034-1.m4v",
+     "raw_local_start": 57.68,
+     "audio_ncc": 0.905,
+     "audio_runner_up": 0.131,
+     "visual": 0.718,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 248.25,
+   "end": 257.25,
+   "text": "P12 steals 2nd",
+   "shots": [
+    [
+     248.25,
+     257.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 248.25,
+     "hl_end": 257.25,
+     "matched": true,
+     "raw_global_start": 4841.56,
+     "raw_global_end": 4850.56,
+     "raw_file": "Gx100034-1.m4v",
+     "raw_local_start": 148.54,
+     "audio_ncc": 0.975,
+     "audio_runner_up": 0.199,
+     "visual": 0.721,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 257.25,
+   "end": 267.5,
+   "text": "P18 walks",
+   "shots": [
+    [
+     257.25,
+     257.3
+    ],
+    [
+     257.3,
+     267.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 257.25,
+     "hl_end": 257.3,
+     "matched": false,
+     "reason": "too short"
+    },
+    {
+     "hl_start": 257.3,
+     "hl_end": 267.5,
+     "matched": false,
+     "raw_global_start": 5292.7,
+     "raw_global_end": 5302.9,
+     "raw_file": "Gx110034-1.m4v",
+     "raw_local_start": 78.24,
+     "audio_ncc": 0.191,
+     "audio_runner_up": 0.179,
+     "reason": "no confident audio match",
+     "visual": 0.395,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 267.5,
+   "end": 283.75,
+   "text": "P21 singles to right, P18 to third",
+   "shots": [
+    [
+     267.5,
+     283.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 267.5,
+     "hl_end": 283.75,
+     "matched": false,
+     "raw_global_start": 6065.36,
+     "raw_global_end": 6081.61,
+     "raw_file": "Gx120034-1.m4v",
+     "raw_local_start": 329.44,
+     "audio_ncc": 0.121,
+     "audio_runner_up": 0.112,
+     "reason": "no confident audio match",
+     "visual": 0.394,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 283.75,
+   "end": 295.25,
+   "text": "P14 takes one for the team",
+   "shots": [
+    [
+     283.75,
+     295.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 283.75,
+     "hl_end": 295.25,
+     "matched": false,
+     "raw_global_start": 4997.82,
+     "raw_global_end": 5009.32,
+     "raw_file": "Gx100034-1.m4v",
+     "raw_local_start": 304.8,
+     "audio_ncc": 0.21,
+     "audio_runner_up": 0.19,
+     "reason": "no confident audio match",
+     "visual": 0.447,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 295.25,
+   "end": 302.75,
+   "text": "P14 steals 2nd",
+   "shots": [
+    [
+     295.25,
+     302.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 295.25,
+     "hl_end": 302.75,
+     "matched": false,
+     "raw_global_start": 5630.94,
+     "raw_global_end": 5638.44,
+     "raw_file": "Gx110034-1.m4v",
+     "raw_local_start": 416.48,
+     "audio_ncc": 0.153,
+     "audio_runner_up": 0.139,
+     "reason": "no confident audio match",
+     "visual": 0.464,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 302.75,
+   "end": 312.0,
+   "text": "P14 steals 3rd",
+   "shots": [
+    [
+     302.75,
+     312.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 302.75,
+     "hl_end": 312.0,
+     "matched": false,
+     "raw_global_start": 5629.12,
+     "raw_global_end": 5638.37,
+     "raw_file": "Gx110034-1.m4v",
+     "raw_local_start": 414.66,
+     "audio_ncc": 0.154,
+     "audio_runner_up": 0.153,
+     "reason": "no confident audio match",
+     "visual": 0.467,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 312.0,
+   "end": 334.0,
+   "text": "P04 intentionally walked, Barry Bonds style",
+   "shots": [
+    [
+     312.0,
+     334.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 312.0,
+     "hl_end": 334.0,
+     "matched": false,
+     "raw_global_start": 5518.68,
+     "raw_global_end": 5540.68,
+     "raw_file": "Gx110034-1.m4v",
+     "raw_local_start": 304.22,
+     "audio_ncc": 0.092,
+     "audio_runner_up": 0.086,
+     "reason": "no confident audio match",
+     "visual": 0.456,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 334.0,
+   "end": 350.0,
+   "text": "P12 beats out tapper to second, infield hit, P14 scores RBI",
+   "shots": [
+    [
+     334.0,
+     350.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 334.0,
+     "hl_end": 350.0,
+     "matched": false,
+     "raw_global_start": 5493.34,
+     "raw_global_end": 5509.34,
+     "raw_file": "Gx110034-1.m4v",
+     "raw_local_start": 278.88,
+     "audio_ncc": 0.111,
+     "audio_runner_up": 0.105,
+     "reason": "no confident audio match",
+     "visual": 0.46,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 350.0,
+   "end": 362.5,
+   "text": "P20 safe at first on infield grounder, P04 scores, RBI",
+   "shots": [
+    [
+     350.0,
+     362.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 350.0,
+     "hl_end": 362.5,
+     "matched": false,
+     "raw_global_start": 5516.36,
+     "raw_global_end": 5528.86,
+     "raw_file": "Gx110034-1.m4v",
+     "raw_local_start": 301.9,
+     "audio_ncc": 0.124,
+     "audio_runner_up": 0.115,
+     "reason": "no confident audio match",
+     "visual": 0.464,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 362.5,
+   "end": 375.98,
+   "text": "P03 grounds to short, P12 slides into home, RBI",
+   "shots": [
+    [
+     362.5,
+     375.98
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 362.5,
+     "hl_end": 375.98,
+     "matched": false,
+     "raw_global_start": 5833.72,
+     "raw_global_end": 5847.2,
+     "raw_file": "Gx120034-1.m4v",
+     "raw_local_start": 97.8,
+     "audio_ncc": 0.142,
+     "audio_runner_up": 0.129,
+     "reason": "no confident audio match",
+     "visual": 0.446,
+     "same_camera": true
+    }
+   ]
+  }
+ ],
+ "raw_chapters": [
+  {
+   "file": "Gx010034-1.m4v",
+   "start": 0.0,
+   "duration": 521.46
+  },
+  {
+   "file": "Gx020034-1.m4v",
+   "start": 521.46,
+   "duration": 521.44
+  },
+  {
+   "file": "Gx030034-1.m4v",
+   "start": 1042.9,
+   "duration": 521.44
+  },
+  {
+   "file": "Gx040034-1.m4v",
+   "start": 1564.3400000000001,
+   "duration": 521.46
+  },
+  {
+   "file": "Gx050034-1.m4v",
+   "start": 2085.8,
+   "duration": 521.44
+  },
+  {
+   "file": "Gx060034-1.m4v",
+   "start": 2607.2400000000002,
+   "duration": 521.44
+  },
+  {
+   "file": "Gx070034-1.m4v",
+   "start": 3128.6800000000003,
+   "duration": 521.46
+  },
+  {
+   "file": "Gx080034-1.m4v",
+   "start": 3650.1400000000003,
+   "duration": 521.44
+  },
+  {
+   "file": "Gx090034-1.m4v",
+   "start": 4171.58,
+   "duration": 521.44
+  },
+  {
+   "file": "Gx100034-1.m4v",
+   "start": 4693.02,
+   "duration": 521.44
+  },
+  {
+   "file": "Gx110034-1.m4v",
+   "start": 5214.460000000001,
+   "duration": 521.46
+  },
+  {
+   "file": "Gx120034-1.m4v",
+   "start": 5735.920000000001,
+   "duration": 367.06
+  }
+ ]
+}

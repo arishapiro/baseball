@@ -1,0 +1,645 @@
+[
+  {
+    "id": 0,
+    "text": "",
+    "kind": "empty",
+    "events": [],
+    "player": null,
+    "side": null,
+    "hl_start": 0.0,
+    "hl_end": 2.0,
+    "located": false
+  },
+  {
+    "id": 1,
+    "text": "P04 K #1, dropped 3rd, but 1st occupied",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P04",
+    "side": "fielding",
+    "hl_start": 2.0,
+    "hl_end": 7.25,
+    "located": true,
+    "raw_file": "Gx020034-1.m4v",
+    "raw_start": 477.84,
+    "raw_end": 483.09,
+    "game_time": 999.3,
+    "main_camera": true,
+    "audio_ncc": 0.498
+  },
+  {
+    "id": 2,
+    "text": "P04 K #2",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P04",
+    "side": "fielding",
+    "hl_start": 7.25,
+    "hl_end": 14.5,
+    "located": true,
+    "raw_file": "Gx030034-1.m4v",
+    "raw_start": 249.38,
+    "raw_end": 256.63,
+    "game_time": 1292.28,
+    "main_camera": true,
+    "audio_ncc": 0.859
+  },
+  {
+    "id": 3,
+    "text": "P04 K #3, strikes out the side",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P04",
+    "side": "fielding",
+    "hl_start": 14.5,
+    "hl_end": 22.75,
+    "located": true,
+    "raw_file": "Gx030034-1.m4v",
+    "raw_start": 404.94,
+    "raw_end": 413.19,
+    "game_time": 1447.84,
+    "main_camera": true,
+    "audio_ncc": 0.888
+  },
+  {
+    "id": 4,
+    "text": "P04 K #4",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P04",
+    "side": "fielding",
+    "hl_start": 22.75,
+    "hl_end": 27.5,
+    "located": true,
+    "raw_file": "Gx060034-1.m4v",
+    "raw_start": 110.75,
+    "raw_end": 115.5,
+    "game_time": 2717.99,
+    "main_camera": true,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 5,
+    "text": "P04 K #5",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P04",
+    "side": "fielding",
+    "hl_start": 27.5,
+    "hl_end": 36.0,
+    "located": true,
+    "raw_file": "Gx060034-1.m4v",
+    "raw_start": 162.5,
+    "raw_end": 171.0,
+    "game_time": 2769.74,
+    "main_camera": true,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 6,
+    "text": "P04 K #6, 3 up, 3 down on strikes",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P04",
+    "side": "fielding",
+    "hl_start": 36.0,
+    "hl_end": 42.5,
+    "located": true,
+    "raw_file": "Gx060034-1.m4v",
+    "raw_start": 283.5,
+    "raw_end": 290.0,
+    "game_time": 2890.74,
+    "main_camera": true,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 7,
+    "text": "P04 K #7",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P04",
+    "side": "fielding",
+    "hl_start": 42.5,
+    "hl_end": 49.5,
+    "located": true,
+    "raw_file": "Gx080034-1.m4v",
+    "raw_start": 325.0,
+    "raw_end": 332.0,
+    "game_time": 3975.14,
+    "main_camera": true,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 8,
+    "text": "P04 K #8",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P04",
+    "side": "fielding",
+    "hl_start": 49.5,
+    "hl_end": 55.5,
+    "located": true,
+    "raw_file": "Gx090034-1.m4v",
+    "raw_start": 120.0,
+    "raw_end": 126.0,
+    "game_time": 4291.58,
+    "main_camera": true,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 9,
+    "text": "P14 K #1",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P14",
+    "side": "fielding",
+    "hl_start": 55.5,
+    "hl_end": 65.5,
+    "located": true,
+    "raw_file": "Gx110034-1.m4v",
+    "raw_start": 365.0,
+    "raw_end": 375.0,
+    "game_time": 5579.46,
+    "main_camera": true,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 10,
+    "text": "P14 K #2",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P14",
+    "side": "fielding",
+    "hl_start": 65.5,
+    "hl_end": 72.0,
+    "located": false
+  },
+  {
+    "id": 11,
+    "text": "P07 throws out batter on hit to short",
+    "kind": "play",
+    "events": [
+      "putout"
+    ],
+    "player": "P07",
+    "side": "fielding",
+    "hl_start": 72.0,
+    "hl_end": 84.0,
+    "located": true,
+    "raw_file": "Gx080034-1.m4v",
+    "raw_start": 133.5,
+    "raw_end": 145.5,
+    "game_time": 3783.64,
+    "main_camera": true,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 12,
+    "text": "P18 throws out batter on grounder to second",
+    "kind": "play",
+    "events": [
+      "ground_ball",
+      "putout"
+    ],
+    "player": "P18",
+    "side": "fielding",
+    "hl_start": 84.0,
+    "hl_end": 93.0,
+    "located": true,
+    "raw_file": "Gx100034-1.m4v",
+    "raw_start": 460.0,
+    "raw_end": 469.0,
+    "game_time": 5153.02,
+    "main_camera": true,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 13,
+    "text": "P14 handles grounder back to pitcher",
+    "kind": "play",
+    "events": [
+      "ground_ball",
+      "putout"
+    ],
+    "player": "P14",
+    "side": "fielding",
+    "hl_start": 93.0,
+    "hl_end": 103.0,
+    "located": true,
+    "raw_file": "Gx120034-1.m4v",
+    "raw_start": 95.5,
+    "raw_end": 105.5,
+    "game_time": 5831.42,
+    "main_camera": true,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 14,
+    "text": "P14 catches another popup",
+    "kind": "play",
+    "events": [
+      "popup",
+      "putout"
+    ],
+    "player": "P14",
+    "side": "fielding",
+    "hl_start": 103.0,
+    "hl_end": 121.5,
+    "located": false
+  },
+  {
+    "id": 15,
+    "text": "P14 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 121.5,
+    "hl_end": 131.75,
+    "located": true,
+    "raw_file": "Gx040034-1.m4v",
+    "raw_start": 167.0,
+    "raw_end": 177.25,
+    "game_time": 1731.34,
+    "main_camera": true,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 16,
+    "text": "P14 steals 2nd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 131.75,
+    "hl_end": 140.5,
+    "located": true,
+    "raw_file": "Gx040034-1.m4v",
+    "raw_start": 191.92,
+    "raw_end": 200.67,
+    "game_time": 1756.26,
+    "main_camera": true,
+    "audio_ncc": 0.749
+  },
+  {
+    "id": 17,
+    "text": "P08 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P08",
+    "side": "batting",
+    "hl_start": 140.5,
+    "hl_end": 149.5,
+    "located": true,
+    "raw_file": "Gx040034-1.m4v",
+    "raw_start": 264.32,
+    "raw_end": 273.32,
+    "game_time": 1828.66,
+    "main_camera": true,
+    "audio_ncc": 0.869
+  },
+  {
+    "id": 18,
+    "text": "P04 doubles to left, P14 and P08 score, 2 RBIs",
+    "kind": "play",
+    "events": [
+      "double",
+      "run_scored"
+    ],
+    "player": "P04",
+    "side": "batting",
+    "hl_start": 149.5,
+    "hl_end": 168.5,
+    "located": true,
+    "raw_file": "Gx040034-1.m4v",
+    "raw_start": 296.68,
+    "raw_end": 315.68,
+    "game_time": 1861.02,
+    "main_camera": true,
+    "audio_ncc": 0.97
+  },
+  {
+    "id": 19,
+    "text": "P12 singles to left",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P12",
+    "side": "batting",
+    "hl_start": 168.5,
+    "hl_end": 178.25,
+    "located": true,
+    "raw_file": "Gx040034-1.m4v",
+    "raw_start": 407.82,
+    "raw_end": 417.57,
+    "game_time": 1972.16,
+    "main_camera": true,
+    "audio_ncc": 0.935
+  },
+  {
+    "id": 20,
+    "text": "P12 steals 2nd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P12",
+    "side": "batting",
+    "hl_start": 178.25,
+    "hl_end": 184.75,
+    "located": true,
+    "raw_file": "Gx050034-1.m4v",
+    "raw_start": 46.82,
+    "raw_end": 53.32,
+    "game_time": 2132.62,
+    "main_camera": true,
+    "audio_ncc": 0.952
+  },
+  {
+    "id": 21,
+    "text": "P05 drops hit into infield,, P04 scores, RBI",
+    "kind": "play",
+    "events": [
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P05",
+    "side": "batting",
+    "hl_start": 184.75,
+    "hl_end": 194.25,
+    "located": true,
+    "raw_file": "Gx050034-1.m4v",
+    "raw_start": 249.16,
+    "raw_end": 258.66,
+    "game_time": 2334.96,
+    "main_camera": true,
+    "audio_ncc": 0.953
+  },
+  {
+    "id": 22,
+    "text": "P05 steals 2nd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P05",
+    "side": "batting",
+    "hl_start": 194.25,
+    "hl_end": 201.75,
+    "located": true,
+    "raw_file": "Gx050034-1.m4v",
+    "raw_start": 285.8,
+    "raw_end": 293.3,
+    "game_time": 2371.6,
+    "main_camera": true,
+    "audio_ncc": 0.9
+  },
+  {
+    "id": 23,
+    "text": "P02 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P02",
+    "side": "batting",
+    "hl_start": 201.75,
+    "hl_end": 211.5,
+    "located": true,
+    "raw_file": "Gx070034-1.m4v",
+    "raw_start": 125.82,
+    "raw_end": 135.57,
+    "game_time": 3254.5,
+    "main_camera": true,
+    "audio_ncc": 0.956
+  },
+  {
+    "id": 24,
+    "text": "P04 singles to right",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P04",
+    "side": "batting",
+    "hl_start": 211.5,
+    "hl_end": 226.0,
+    "located": true,
+    "raw_file": "Gx090034-1.m4v",
+    "raw_start": 504.96,
+    "raw_end": 519.46,
+    "game_time": 4676.54,
+    "main_camera": true,
+    "audio_ncc": 0.798
+  },
+  {
+    "id": 25,
+    "text": "P04 steals 2nd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P04",
+    "side": "batting",
+    "hl_start": 226.0,
+    "hl_end": 234.0,
+    "located": true,
+    "raw_file": "Gx100034-1.m4v",
+    "raw_start": 24.74,
+    "raw_end": 32.74,
+    "game_time": 4717.76,
+    "main_camera": true,
+    "audio_ncc": 0.901
+  },
+  {
+    "id": 26,
+    "text": "P12 singles to left, P04 scores, RBI",
+    "kind": "play",
+    "events": [
+      "single",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P12",
+    "side": "batting",
+    "hl_start": 234.0,
+    "hl_end": 248.25,
+    "located": true,
+    "raw_file": "Gx100034-1.m4v",
+    "raw_start": 57.68,
+    "raw_end": 71.93,
+    "game_time": 4750.7,
+    "main_camera": true,
+    "audio_ncc": 0.905
+  },
+  {
+    "id": 27,
+    "text": "P12 steals 2nd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P12",
+    "side": "batting",
+    "hl_start": 248.25,
+    "hl_end": 257.25,
+    "located": true,
+    "raw_file": "Gx100034-1.m4v",
+    "raw_start": 148.54,
+    "raw_end": 157.54,
+    "game_time": 4841.56,
+    "main_camera": true,
+    "audio_ncc": 0.975
+  },
+  {
+    "id": 28,
+    "text": "P18 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P18",
+    "side": "batting",
+    "hl_start": 257.25,
+    "hl_end": 267.5,
+    "located": false
+  },
+  {
+    "id": 29,
+    "text": "P21 singles to right, P18 to third",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P21",
+    "side": "batting",
+    "hl_start": 267.5,
+    "hl_end": 283.75,
+    "located": false
+  },
+  {
+    "id": 30,
+    "text": "P14 takes one for the team",
+    "kind": "play",
+    "events": [
+      "hit_by_pitch"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 283.75,
+    "hl_end": 295.25,
+    "located": false
+  },
+  {
+    "id": 31,
+    "text": "P14 steals 2nd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 295.25,
+    "hl_end": 302.75,
+    "located": false
+  },
+  {
+    "id": 32,
+    "text": "P14 steals 3rd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 302.75,
+    "hl_end": 312.0,
+    "located": false
+  },
+  {
+    "id": 33,
+    "text": "P04 intentionally walked, Barry Bonds style",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P04",
+    "side": "batting",
+    "hl_start": 312.0,
+    "hl_end": 334.0,
+    "located": false
+  },
+  {
+    "id": 34,
+    "text": "P12 beats out tapper to second, infield hit, P14 scores RBI",
+    "kind": "play",
+    "events": [
+      "single",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P12",
+    "side": "batting",
+    "hl_start": 334.0,
+    "hl_end": 350.0,
+    "located": false
+  },
+  {
+    "id": 35,
+    "text": "P20 safe at first on infield grounder, P04 scores, RBI",
+    "kind": "play",
+    "events": [
+      "ground_ball",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P20",
+    "side": "batting",
+    "hl_start": 350.0,
+    "hl_end": 362.5,
+    "located": false
+  },
+  {
+    "id": 36,
+    "text": "P03 grounds to short, P12 slides into home, RBI",
+    "kind": "play",
+    "events": [
+      "groundout",
+      "ground_ball",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P03",
+    "side": "batting",
+    "hl_start": 362.5,
+    "hl_end": 375.98,
+    "located": false
+  }
+]

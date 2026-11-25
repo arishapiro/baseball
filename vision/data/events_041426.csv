@@ -1,0 +1,38 @@
+id,game_time,raw_file,raw_start,raw_end,kind,side,player,events,main_camera,audio_ncc,located,hl_start,hl_end,text
+0,,,,,empty,,,,,,False,0.0,2.0,
+1,999.3,Gx020034-1.m4v,477.84,483.09,play,fielding,P04,strikeout,True,0.498,True,2.0,7.25,"P04 K #1, dropped 3rd, but 1st occupied"
+2,1292.28,Gx030034-1.m4v,249.38,256.63,play,fielding,P04,strikeout,True,0.859,True,7.25,14.5,P04 K #2
+3,1447.84,Gx030034-1.m4v,404.94,413.19,play,fielding,P04,strikeout,True,0.888,True,14.5,22.75,"P04 K #3, strikes out the side"
+4,2717.99,Gx060034-1.m4v,110.75,115.5,play,fielding,P04,strikeout,True,0.0,True,22.75,27.5,P04 K #4
+5,2769.74,Gx060034-1.m4v,162.5,171.0,play,fielding,P04,strikeout,True,0.0,True,27.5,36.0,P04 K #5
+6,2890.74,Gx060034-1.m4v,283.5,290.0,play,fielding,P04,strikeout,True,0.0,True,36.0,42.5,"P04 K #6, 3 up, 3 down on strikes"
+7,3975.14,Gx080034-1.m4v,325.0,332.0,play,fielding,P04,strikeout,True,0.0,True,42.5,49.5,P04 K #7
+8,4291.58,Gx090034-1.m4v,120.0,126.0,play,fielding,P04,strikeout,True,0.0,True,49.5,55.5,P04 K #8
+9,5579.46,Gx110034-1.m4v,365.0,375.0,play,fielding,P14,strikeout,True,0.0,True,55.5,65.5,P14 K #1
+10,,,,,play,fielding,P14,strikeout,,,False,65.5,72.0,P14 K #2
+11,3783.64,Gx080034-1.m4v,133.5,145.5,play,fielding,P07,putout,True,0.0,True,72.0,84.0,P07 throws out batter on hit to short
+12,5153.02,Gx100034-1.m4v,460.0,469.0,play,fielding,P18,ground_ball putout,True,0.0,True,84.0,93.0,P18 throws out batter on grounder to second
+13,5831.42,Gx120034-1.m4v,95.5,105.5,play,fielding,P14,ground_ball putout,True,0.0,True,93.0,103.0,P14 handles grounder back to pitcher
+14,,,,,play,fielding,P14,popup putout,,,False,103.0,121.5,P14 catches another popup
+15,1731.34,Gx040034-1.m4v,167.0,177.25,play,batting,P14,walk,True,0.0,True,121.5,131.75,P14 walks
+16,1756.26,Gx040034-1.m4v,191.92,200.67,play,batting,P14,stolen_base,True,0.749,True,131.75,140.5,P14 steals 2nd
+17,1828.66,Gx040034-1.m4v,264.32,273.32,play,batting,P08,walk,True,0.869,True,140.5,149.5,P08 walks
+18,1861.02,Gx040034-1.m4v,296.68,315.68,play,batting,P04,double run_scored,True,0.97,True,149.5,168.5,"P04 doubles to left, P14 and P08 score, 2 RBIs"
+19,1972.16,Gx040034-1.m4v,407.82,417.57,play,batting,P12,single,True,0.935,True,168.5,178.25,P12 singles to left
+20,2132.62,Gx050034-1.m4v,46.82,53.32,play,batting,P12,stolen_base,True,0.952,True,178.25,184.75,P12 steals 2nd
+21,2334.96,Gx050034-1.m4v,249.16,258.66,play,batting,P05,run_scored rbi,True,0.953,True,184.75,194.25,"P05 drops hit into infield,, P04 scores, RBI"
+22,2371.6,Gx050034-1.m4v,285.8,293.3,play,batting,P05,stolen_base,True,0.9,True,194.25,201.75,P05 steals 2nd
+23,3254.5,Gx070034-1.m4v,125.82,135.57,play,batting,P02,walk,True,0.956,True,201.75,211.5,P02 walks
+24,4676.54,Gx090034-1.m4v,504.96,519.46,play,batting,P04,single,True,0.798,True,211.5,226.0,P04 singles to right
+25,4717.76,Gx100034-1.m4v,24.74,32.74,play,batting,P04,stolen_base,True,0.901,True,226.0,234.0,P04 steals 2nd
+26,4750.7,Gx100034-1.m4v,57.68,71.93,play,batting,P12,single run_scored rbi,True,0.905,True,234.0,248.25,"P12 singles to left, P04 scores, RBI"
+27,4841.56,Gx100034-1.m4v,148.54,157.54,play,batting,P12,stolen_base,True,0.975,True,248.25,257.25,P12 steals 2nd
+28,,,,,play,batting,P18,walk,,,False,257.25,267.5,P18 walks
+29,,,,,play,batting,P21,single,,,False,267.5,283.75,"P21 singles to right, P18 to third"
+30,,,,,play,batting,P14,hit_by_pitch,,,False,283.75,295.25,P14 takes one for the team
+31,,,,,play,batting,P14,stolen_base,,,False,295.25,302.75,P14 steals 2nd
+32,,,,,play,batting,P14,stolen_base,,,False,302.75,312.0,P14 steals 3rd
+33,,,,,play,batting,P04,walk,,,False,312.0,334.0,"P04 intentionally walked, Barry Bonds style"
+34,,,,,play,batting,P12,single run_scored rbi,,,False,334.0,350.0,"P12 beats out tapper to second, infield hit, P14 scores RBI"
+35,,,,,play,batting,P20,ground_ball run_scored rbi,,,False,350.0,362.5,"P20 safe at first on infield grounder, P04 scores, RBI"
+36,,,,,play,batting,P03,groundout ground_ball run_scored rbi,,,False,362.5,375.98,"P03 grounds to short, P12 slides into home, RBI"

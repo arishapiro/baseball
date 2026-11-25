@@ -28,6 +28,7 @@ SAME_TEXT = 0.75               # fuzzy similarity above which two reads are the 
 MIN_SEG_S = 0.75
 OCR_FIXES = [
     (r"\b[Il|]st\b", "1st"),       # "Ist" -> "1st"
+    (r"\bZ2?nd\b", "2nd"),         # "Znd" / "Z2nd" -> "2nd"
     (r"[;:]", ","),                 # OCR reads commas/periods as ; or :
     (r"_", "."),
     (r"(?:\s+0)+\s*$", ""),         # stray "0 0 0" read off the bar edge

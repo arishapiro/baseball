@@ -1,0 +1,435 @@
+{
+  "source": "/home/ari/shared/041326_Reds_vs_Red_Sox/Reds_RedSox_041426_4.mp4",
+  "duration": 375.98,
+  "caption_region": [
+    0,
+    0,
+    1424,
+    164
+  ],
+  "captions": [
+    {
+      "start": 0.0,
+      "end": 2.0,
+      "text": "",
+      "shots": [
+        [
+          0.0,
+          2.0
+        ]
+      ]
+    },
+    {
+      "start": 2.0,
+      "end": 7.25,
+      "text": "P04 K #1, dropped 3rd, but 1st occupied",
+      "shots": [
+        [
+          2.0,
+          7.25
+        ]
+      ]
+    },
+    {
+      "start": 7.25,
+      "end": 14.5,
+      "text": "P04 K #2",
+      "shots": [
+        [
+          7.25,
+          14.5
+        ]
+      ]
+    },
+    {
+      "start": 14.5,
+      "end": 22.75,
+      "text": "P04 K #3, strikes out the side",
+      "shots": [
+        [
+          14.5,
+          22.75
+        ]
+      ]
+    },
+    {
+      "start": 22.75,
+      "end": 27.5,
+      "text": "P04 K #4",
+      "shots": [
+        [
+          22.75,
+          27.5
+        ]
+      ]
+    },
+    {
+      "start": 27.5,
+      "end": 36.0,
+      "text": "P04 K #5",
+      "shots": [
+        [
+          27.5,
+          36.0
+        ]
+      ]
+    },
+    {
+      "start": 36.0,
+      "end": 42.5,
+      "text": "P04 K #6, 3 up, 3 down on strikes",
+      "shots": [
+        [
+          36.0,
+          42.4
+        ],
+        [
+          42.4,
+          42.5
+        ]
+      ]
+    },
+    {
+      "start": 42.5,
+      "end": 49.5,
+      "text": "P04 K #7",
+      "shots": [
+        [
+          42.5,
+          49.5
+        ]
+      ]
+    },
+    {
+      "start": 49.5,
+      "end": 55.5,
+      "text": "P04 K #8",
+      "shots": [
+        [
+          49.5,
+          55.5
+        ]
+      ]
+    },
+    {
+      "start": 55.5,
+      "end": 65.5,
+      "text": "P14 K #1",
+      "shots": [
+        [
+          55.5,
+          65.5
+        ]
+      ]
+    },
+    {
+      "start": 65.5,
+      "end": 72.0,
+      "text": "P14 K #2",
+      "shots": [
+        [
+          65.5,
+          72.0
+        ]
+      ]
+    },
+    {
+      "start": 72.0,
+      "end": 84.0,
+      "text": "P07 throws out batter on hit to short",
+      "shots": [
+        [
+          72.0,
+          72.1
+        ],
+        [
+          72.1,
+          84.0
+        ]
+      ]
+    },
+    {
+      "start": 84.0,
+      "end": 93.0,
+      "text": "P18 throws out batter on grounder to second",
+      "shots": [
+        [
+          84.0,
+          93.0
+        ]
+      ]
+    },
+    {
+      "start": 93.0,
+      "end": 103.0,
+      "text": "P14 handles grounder back to pitcher",
+      "shots": [
+        [
+          93.0,
+          103.0
+        ]
+      ]
+    },
+    {
+      "start": 103.0,
+      "end": 121.5,
+      "text": "P14 catches another popup",
+      "shots": [
+        [
+          103.0,
+          121.4
+        ],
+        [
+          121.4,
+          121.5
+        ]
+      ]
+    },
+    {
+      "start": 121.5,
+      "end": 131.75,
+      "text": "P14 walks",
+      "shots": [
+        [
+          121.5,
+          131.75
+        ]
+      ]
+    },
+    {
+      "start": 131.75,
+      "end": 140.5,
+      "text": "P14 steals 2nd",
+      "shots": [
+        [
+          131.75,
+          140.5
+        ]
+      ]
+    },
+    {
+      "start": 140.5,
+      "end": 149.5,
+      "text": "P08 walks",
+      "shots": [
+        [
+          140.5,
+          149.5
+        ]
+      ]
+    },
+    {
+      "start": 149.5,
+      "end": 168.5,
+      "text": "P04 doubles to left, P14 and P08 score, 2 RBIs",
+      "shots": [
+        [
+          149.5,
+          168.5
+        ]
+      ]
+    },
+    {
+      "start": 168.5,
+      "end": 178.25,
+      "text": "P12 singles to left",
+      "shots": [
+        [
+          168.5,
+          178.25
+        ]
+      ]
+    },
+    {
+      "start": 178.25,
+      "end": 184.75,
+      "text": "P12 steals 2nd",
+      "shots": [
+        [
+          178.25,
+          184.75
+        ]
+      ]
+    },
+    {
+      "start": 184.75,
+      "end": 194.25,
+      "text": "P05 drops hit into infield,, P04 scores, RBI",
+      "shots": [
+        [
+          184.75,
+          194.25
+        ]
+      ]
+    },
+    {
+      "start": 194.25,
+      "end": 201.75,
+      "text": "P05 steals 2nd",
+      "shots": [
+        [
+          194.25,
+          201.75
+        ]
+      ]
+    },
+    {
+      "start": 201.75,
+      "end": 211.5,
+      "text": "P02 walks",
+      "shots": [
+        [
+          201.75,
+          211.5
+        ]
+      ]
+    },
+    {
+      "start": 211.5,
+      "end": 226.0,
+      "text": "P04 singles to right",
+      "shots": [
+        [
+          211.5,
+          226.0
+        ]
+      ]
+    },
+    {
+      "start": 226.0,
+      "end": 234.0,
+      "text": "P04 steals 2nd",
+      "shots": [
+        [
+          226.0,
+          234.0
+        ]
+      ]
+    },
+    {
+      "start": 234.0,
+      "end": 248.25,
+      "text": "P12 singles to left, P04 scores, RBI",
+      "shots": [
+        [
+          234.0,
+          248.25
+        ]
+      ]
+    },
+    {
+      "start": 248.25,
+      "end": 257.25,
+      "text": "P12 steals 2nd",
+      "shots": [
+        [
+          248.25,
+          257.25
+        ]
+      ]
+    },
+    {
+      "start": 257.25,
+      "end": 267.5,
+      "text": "P18 walks",
+      "shots": [
+        [
+          257.25,
+          257.3
+        ],
+        [
+          257.3,
+          267.5
+        ]
+      ]
+    },
+    {
+      "start": 267.5,
+      "end": 283.75,
+      "text": "P21 singles to right, P18 to third",
+      "shots": [
+        [
+          267.5,
+          283.75
+        ]
+      ]
+    },
+    {
+      "start": 283.75,
+      "end": 295.25,
+      "text": "P14 takes one for the team",
+      "shots": [
+        [
+          283.75,
+          295.25
+        ]
+      ]
+    },
+    {
+      "start": 295.25,
+      "end": 302.75,
+      "text": "P14 steals 2nd",
+      "shots": [
+        [
+          295.25,
+          302.75
+        ]
+      ]
+    },
+    {
+      "start": 302.75,
+      "end": 312.0,
+      "text": "P14 steals 3rd",
+      "shots": [
+        [
+          302.75,
+          312.0
+        ]
+      ]
+    },
+    {
+      "start": 312.0,
+      "end": 334.0,
+      "text": "P04 intentionally walked, Barry Bonds style",
+      "shots": [
+        [
+          312.0,
+          334.0
+        ]
+      ]
+    },
+    {
+      "start": 334.0,
+      "end": 350.0,
+      "text": "P12 beats out tapper to second, infield hit, P14 scores RBI",
+      "shots": [
+        [
+          334.0,
+          350.0
+        ]
+      ]
+    },
+    {
+      "start": 350.0,
+      "end": 362.5,
+      "text": "P20 safe at first on infield grounder, P04 scores, RBI",
+      "shots": [
+        [
+          350.0,
+          362.5
+        ]
+      ]
+    },
+    {
+      "start": 362.5,
+      "end": 375.98,
+      "text": "P03 grounds to short, P12 slides into home, RBI",
+      "shots": [
+        [
+          362.5,
+          375.98
+        ]
+      ]
+    }
+  ]
+}
