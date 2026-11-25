@@ -36,7 +36,9 @@ COLUMNS = ["video", "timestamp_seconds", "outcome", "wild_pitch", "passed_ball",
 FLAGS = COLUMNS[3:8]
 OUTCOMES = ["ball", "called_strike", "swinging_strike", "foul", "ball_in_play", "hit_by_pitch",
             "warmup", "other", "false_detection"]
+PITCHES = OUTCOMES[:6]
 MERGE_S = 0.6                  # a detection this close to a label is the same pitch
+SAME_PITCH_S = 4.0             # two pitches this close are one pitch labeled twice (a throw back, the batter running)
 DUP_WINDOW_S = 5.0
 CLIP_BEFORE, CLIP_AFTER = 2.5, 2.5
 
@@ -138,7 +140,9 @@ class Store:
         with self.lock:
             it = next(i for i in self.items if i["id"] == item_id)
             self._label(it, outcome, flags)
-            return it
+            near = [x for x in self.items if x is not it and x["stem"] == it["stem"]
+                    and outcome in PITCHES and x["outcome"] in PITCHES and abs(x["t"] - it["t"]) < SAME_PITCH_S]
+            return {**it, "same_as": ({"t": near[0]["t"], "outcome": near[0]["outcome"]} if near else None)}
 
     def move(self, item_id, t):
         """The pitch is at t, not at this item: a new item there; this time isn't a pitch

@@ -47,7 +47,7 @@ RedSox_Padres_5.mp4,470.133,ball,1,0,0,0,0,reviewed
 RedSox_Padres_5.mp4,480.733,false_detection,0,0,0,0,0,reviewed
 RedSox_Padres_5.mp4,490.600,false_detection,0,0,0,0,0,moved
 RedSox_Padres_5.mp4,493.400,ball_in_play,0,0,0,0,0,reviewed
-RedSox_Padres_5.mp4,495.467,ball_in_play,0,0,0,0,0,reviewed
+RedSox_Padres_5.mp4,495.467,false_detection,0,0,0,0,0,same pitch
 RedSox_Padres_5.mp4,506.000,false_detection,0,0,0,0,0,reviewed
 RedSox_Padres_5.mp4,511.200,false_detection,0,0,0,0,0,reviewed
 RedSox_Padres_5.mp4,530.133,ball,1,0,0,1,0,reviewed

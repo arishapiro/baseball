@@ -222,6 +222,13 @@ async function setOutcome(o) {
   await save(target, o);
   release = null;
   renderList();
+  if (target.same_as) {                     // another pitch a moment away: likely the same pitch twice
+    const d = target.same_as.t - target.t;
+    show(view.indexOf(target), false);
+    note(`saved, but there's already a pitch ${Math.abs(d).toFixed(1)} s ${d < 0 ? "before" : "after"} ` +
+         `(${OUT[target.same_as.outcome][0]} at ${fmt(target.same_as.t)}): same pitch? Press 0 on the one that isn't the release`);
+    return;
+  }
   const j = view.findIndex(x => x.id === nextId);
   show(j >= 0 ? j : Math.min(cur, view.length - 1));
 }

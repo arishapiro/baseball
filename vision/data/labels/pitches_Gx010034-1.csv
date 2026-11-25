@@ -1,0 +1,3 @@
+video,timestamp_seconds,outcome,wild_pitch,passed_ball,wp_pb_unknown,stolen_base,runner_advances,source
+Gx010034-1.m4v,449.000,false_detection,0,0,0,0,0,reviewed
+Gx010034-1.m4v,498.600,false_detection,0,0,0,0,0,reviewed
