@@ -168,9 +168,17 @@ async function move(to) {
   let at = items.indexOf(it);
   if (r.old) Object.assign(it, r.old), at += 1;
   else items.splice(at, 1);
-  if (!items.some(x => x.id === r.new.id)) items.splice(at, 0, r.new);
+  const existing = items.find(x => x.id === r.new.id);
+  if (!existing) items.splice(at, 0, r.new);
   renderList();
-  show(view.findIndex(x => x.id === r.new.id));
+  const j = view.findIndex(x => x.id === r.new.id);
+  if (j >= 0) return show(j);
+  // that release is a pitch already on the list (in another view): stay here and say which
+  // (a clip moved here and now gone: back to the clip it was moved from, just before it)
+  show(r.old ? cur : Math.max(cur - 1, 0), false);
+  const p = existing || r.new;
+  $("meta").insertAdjacentHTML("beforeend", `<span>already a pitch at ${fmt(p.t)} ` +
+    `(${p.outcome ? OUT[p.outcome][0] : "not labeled yet"}): this clip was an early or late copy of it</span>`);
 }
 
 function releaseHere() {
