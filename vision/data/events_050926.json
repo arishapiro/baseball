@@ -326,13 +326,7 @@
     "side": "batting",
     "hl_start": 173.5,
     "hl_end": 183.0,
-    "located": true,
-    "raw_file": "GX050043.MP4",
-    "raw_start": 464.6,
-    "raw_end": 474.1,
-    "game_time": 2550.38,
-    "main_camera": false,
-    "audio_ncc": 0.162
+    "located": false
   },
   {
     "id": 23,
@@ -363,13 +357,7 @@
     "side": "batting",
     "hl_start": 202.75,
     "hl_end": 211.5,
-    "located": true,
-    "raw_file": "GX050043.MP4",
-    "raw_start": 418.76,
-    "raw_end": 427.51,
-    "game_time": 2504.54,
-    "main_camera": false,
-    "audio_ncc": 0.182
+    "located": false
   },
   {
     "id": 25,
@@ -456,7 +444,13 @@
     "side": null,
     "hl_start": 279.25,
     "hl_end": 281.25,
-    "located": false
+    "located": true,
+    "raw_file": "GX080043.MP4",
+    "raw_start": 281.94,
+    "raw_end": 283.94,
+    "game_time": 3410.6,
+    "main_camera": false,
+    "audio_ncc": 0.283
   },
   {
     "id": 32,

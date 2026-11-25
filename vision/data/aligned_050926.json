@@ -514,7 +514,7 @@
           "raw_file": "GX050043.MP4",
           "raw_local_start": 85.28,
           "audio_ncc": 0.176,
-          "audio_runner_up": 0.155,
+          "audio_runner_up": 0.162,
           "reason": "no confident audio match",
           "visual": 0.221,
           "same_camera": false
@@ -616,15 +616,15 @@
         {
           "hl_start": 173.5,
           "hl_end": 183.0,
-          "matched": true,
-          "raw_global_start": 2550.38,
-          "raw_global_end": 2559.88,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 464.6,
-          "audio_ncc": 0.162,
-          "audio_runner_up": 0.107,
-          "by_order": true,
-          "visual": 0.212,
+          "matched": false,
+          "raw_global_start": 2933.9,
+          "raw_global_end": 2943.4,
+          "raw_file": "GX070043.MP4",
+          "raw_local_start": 326.7,
+          "audio_ncc": 0.176,
+          "audio_runner_up": 0.162,
+          "reason": "no confident audio match",
+          "visual": 0.213,
           "same_camera": false
         }
       ]
@@ -644,14 +644,14 @@
           "hl_start": 183.0,
           "hl_end": 202.75,
           "matched": false,
-          "raw_global_start": 2533.96,
-          "raw_global_end": 2553.71,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 448.18,
-          "audio_ncc": 0.074,
-          "audio_runner_up": 0.057,
+          "raw_global_start": 3101.48,
+          "raw_global_end": 3121.23,
+          "raw_file": "GX070043.MP4",
+          "raw_local_start": 494.28,
+          "audio_ncc": 0.094,
+          "audio_runner_up": 0.093,
           "reason": "no confident audio match",
-          "visual": 0.256,
+          "visual": 0.262,
           "same_camera": false
         }
       ]
@@ -670,15 +670,15 @@
         {
           "hl_start": 202.75,
           "hl_end": 211.5,
-          "matched": true,
-          "raw_global_start": 2504.54,
-          "raw_global_end": 2513.29,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 418.76,
-          "audio_ncc": 0.182,
-          "audio_runner_up": 0.114,
-          "by_order": true,
-          "visual": 0.249,
+          "matched": false,
+          "raw_global_start": 3062.62,
+          "raw_global_end": 3071.37,
+          "raw_file": "GX070043.MP4",
+          "raw_local_start": 455.42,
+          "audio_ncc": 0.205,
+          "audio_runner_up": 0.205,
+          "reason": "no confident audio match",
+          "visual": 0.248,
           "same_camera": false
         }
       ]
@@ -698,14 +698,14 @@
           "hl_start": 211.5,
           "hl_end": 223.5,
           "matched": false,
-          "raw_global_start": 2557.54,
-          "raw_global_end": 2569.54,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 471.76,
-          "audio_ncc": 0.102,
-          "audio_runner_up": 0.087,
+          "raw_global_start": 2993.58,
+          "raw_global_end": 3005.58,
+          "raw_file": "GX070043.MP4",
+          "raw_local_start": 386.38,
+          "audio_ncc": 0.13,
+          "audio_runner_up": 0.13,
           "reason": "no confident audio match",
-          "visual": 0.253,
+          "visual": 0.259,
           "same_camera": false
         }
       ]
@@ -725,14 +725,14 @@
           "hl_start": 223.5,
           "hl_end": 235.0,
           "matched": false,
-          "raw_global_start": 2567.58,
-          "raw_global_end": 2579.08,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 481.8,
-          "audio_ncc": 0.072,
-          "audio_runner_up": 0.066,
+          "raw_global_start": 3024.7,
+          "raw_global_end": 3036.2,
+          "raw_file": "GX070043.MP4",
+          "raw_local_start": 417.5,
+          "audio_ncc": 0.102,
+          "audio_runner_up": 0.094,
           "reason": "no confident audio match",
-          "visual": 0.268,
+          "visual": 0.272,
           "same_camera": false
         }
       ]
@@ -752,14 +752,14 @@
           "hl_start": 235.0,
           "hl_end": 245.75,
           "matched": false,
-          "raw_global_start": 2522.52,
-          "raw_global_end": 2533.27,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 436.74,
-          "audio_ncc": 0.062,
-          "audio_runner_up": 0.056,
+          "raw_global_start": 3060.62,
+          "raw_global_end": 3071.37,
+          "raw_file": "GX070043.MP4",
+          "raw_local_start": 453.42,
+          "audio_ncc": 0.083,
+          "audio_runner_up": 0.08,
           "reason": "no confident audio match",
-          "visual": 0.274,
+          "visual": 0.284,
           "same_camera": false
         }
       ]
@@ -779,14 +779,14 @@
           "hl_start": 245.75,
           "hl_end": 263.25,
           "matched": false,
-          "raw_global_start": 2547.0,
-          "raw_global_end": 2564.5,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 461.22,
-          "audio_ncc": 0.066,
-          "audio_runner_up": 0.062,
+          "raw_global_start": 3114.52,
+          "raw_global_end": 3132.02,
+          "raw_file": "GX070043.MP4",
+          "raw_local_start": 507.32,
+          "audio_ncc": 0.111,
+          "audio_runner_up": 0.109,
           "reason": "no confident audio match",
-          "visual": 0.247,
+          "visual": 0.258,
           "same_camera": false
         }
       ]
@@ -806,14 +806,14 @@
           "hl_start": 263.25,
           "hl_end": 275.25,
           "matched": false,
-          "raw_global_start": 2558.76,
-          "raw_global_end": 2570.76,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 472.98,
-          "audio_ncc": 0.047,
-          "audio_runner_up": 0.047,
+          "raw_global_start": 3241.16,
+          "raw_global_end": 3253.16,
+          "raw_file": "GX080043.MP4",
+          "raw_local_start": 112.5,
+          "audio_ncc": 0.077,
+          "audio_runner_up": 0.061,
           "reason": "no confident audio match",
-          "visual": 0.132,
+          "visual": 0.141,
           "same_camera": false
         }
       ]
@@ -833,14 +833,14 @@
           "hl_start": 275.25,
           "hl_end": 279.25,
           "matched": false,
-          "raw_global_start": 2569.74,
-          "raw_global_end": 2573.74,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 483.96,
-          "audio_ncc": 0.158,
-          "audio_runner_up": 0.125,
+          "raw_global_start": 3391.42,
+          "raw_global_end": 3395.42,
+          "raw_file": "GX080043.MP4",
+          "raw_local_start": 262.76,
+          "audio_ncc": 0.193,
+          "audio_runner_up": 0.187,
           "reason": "no confident audio match",
-          "visual": 0.13,
+          "visual": 0.141,
           "same_camera": false
         }
       ]
@@ -859,15 +859,15 @@
         {
           "hl_start": 279.25,
           "hl_end": 281.25,
-          "matched": false,
-          "raw_global_start": 2570.82,
-          "raw_global_end": 2572.82,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 485.04,
-          "audio_ncc": 0.27,
-          "audio_runner_up": 0.247,
-          "reason": "no confident audio match",
-          "visual": 0.119,
+          "matched": true,
+          "raw_global_start": 3410.6,
+          "raw_global_end": 3412.6,
+          "raw_file": "GX080043.MP4",
+          "raw_local_start": 281.94,
+          "audio_ncc": 0.283,
+          "audio_runner_up": 0.149,
+          "by_order": true,
+          "visual": 0.136,
           "same_camera": false
         }
       ]
@@ -887,14 +887,14 @@
           "hl_start": 281.25,
           "hl_end": 288.25,
           "matched": false,
-          "raw_global_start": 2547.42,
-          "raw_global_end": 2554.42,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 461.64,
-          "audio_ncc": 0.065,
-          "audio_runner_up": 0.056,
+          "raw_global_start": 3433.76,
+          "raw_global_end": 3440.76,
+          "raw_file": "GX080043.MP4",
+          "raw_local_start": 305.1,
+          "audio_ncc": 0.063,
+          "audio_runner_up": 0.059,
           "reason": "no confident audio match",
-          "visual": 0.129,
+          "visual": 0.145,
           "same_camera": false
         }
       ]
@@ -914,14 +914,14 @@
           "hl_start": 288.25,
           "hl_end": 300.75,
           "matched": false,
-          "raw_global_start": 2548.86,
-          "raw_global_end": 2561.36,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 463.08,
-          "audio_ncc": 0.143,
-          "audio_runner_up": 0.116,
+          "raw_global_start": 3425.94,
+          "raw_global_end": 3438.44,
+          "raw_file": "GX080043.MP4",
+          "raw_local_start": 297.28,
+          "audio_ncc": 0.162,
+          "audio_runner_up": 0.132,
           "reason": "no confident audio match",
-          "visual": 0.119,
+          "visual": 0.134,
           "same_camera": false
         }
       ]
@@ -941,12 +941,12 @@
           "hl_start": 300.75,
           "hl_end": 306.5,
           "matched": false,
-          "raw_global_start": 2570.94,
-          "raw_global_end": 2576.69,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 485.16,
-          "audio_ncc": 0.174,
-          "audio_runner_up": 0.161,
+          "raw_global_start": 3410.72,
+          "raw_global_end": 3416.47,
+          "raw_file": "GX080043.MP4",
+          "raw_local_start": 282.06,
+          "audio_ncc": 0.135,
+          "audio_runner_up": 0.094,
           "reason": "no confident audio match",
           "visual": 0.157,
           "same_camera": false
@@ -987,14 +987,14 @@
           "hl_start": 307.25,
           "hl_end": 315.5,
           "matched": false,
-          "raw_global_start": 2594.3,
-          "raw_global_end": 2602.55,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 508.52,
-          "audio_ncc": 0.094,
-          "audio_runner_up": 0.094,
+          "raw_global_start": 3434.74,
+          "raw_global_end": 3442.99,
+          "raw_file": "GX080043.MP4",
+          "raw_local_start": 306.08,
+          "audio_ncc": 0.194,
+          "audio_runner_up": 0.174,
           "reason": "no confident audio match",
-          "visual": 0.139,
+          "visual": 0.159,
           "same_camera": false
         }
       ]
@@ -1014,14 +1014,14 @@
           "hl_start": 315.5,
           "hl_end": 318.25,
           "matched": false,
-          "raw_global_start": 2592.76,
-          "raw_global_end": 2595.51,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 506.98,
-          "audio_ncc": 0.218,
-          "audio_runner_up": 0.2,
+          "raw_global_start": 3480.62,
+          "raw_global_end": 3483.37,
+          "raw_file": "GX080043.MP4",
+          "raw_local_start": 351.96,
+          "audio_ncc": 0.182,
+          "audio_runner_up": 0.17,
           "reason": "no confident audio match",
-          "visual": 0.15,
+          "visual": 0.173,
           "same_camera": false
         }
       ]
@@ -1060,14 +1060,14 @@
           "hl_start": 319.0,
           "hl_end": 324.0,
           "matched": false,
-          "raw_global_start": 2576.68,
-          "raw_global_end": 2581.68,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 490.9,
+          "raw_global_start": 3442.98,
+          "raw_global_end": 3447.98,
+          "raw_file": "GX080043.MP4",
+          "raw_local_start": 314.32,
           "audio_ncc": 0.0,
           "audio_runner_up": 0.0,
           "reason": "no confident audio match",
-          "visual": 0.114,
+          "visual": 0.118,
           "same_camera": false
         }
       ]
@@ -1087,14 +1087,14 @@
           "hl_start": 324.0,
           "hl_end": 331.0,
           "matched": false,
-          "raw_global_start": 2576.68,
-          "raw_global_end": 2583.68,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 490.9,
+          "raw_global_start": 3442.98,
+          "raw_global_end": 3449.98,
+          "raw_file": "GX080043.MP4",
+          "raw_local_start": 314.32,
           "audio_ncc": 0.0,
           "audio_runner_up": 0.0,
           "reason": "no confident audio match",
-          "visual": 0.21,
+          "visual": 0.215,
           "same_camera": false
         }
       ]
@@ -1114,14 +1114,14 @@
           "hl_start": 331.0,
           "hl_end": 342.0,
           "matched": false,
-          "raw_global_start": 2576.68,
-          "raw_global_end": 2587.68,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 490.9,
+          "raw_global_start": 3442.98,
+          "raw_global_end": 3453.98,
+          "raw_file": "GX080043.MP4",
+          "raw_local_start": 314.32,
           "audio_ncc": 0.0,
           "audio_runner_up": 0.0,
           "reason": "no confident audio match",
-          "visual": 0.252,
+          "visual": 0.259,
           "same_camera": false
         }
       ]
@@ -1141,14 +1141,14 @@
           "hl_start": 342.0,
           "hl_end": 348.75,
           "matched": false,
-          "raw_global_start": 2576.68,
-          "raw_global_end": 2583.43,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 490.9,
+          "raw_global_start": 3442.98,
+          "raw_global_end": 3449.73,
+          "raw_file": "GX080043.MP4",
+          "raw_local_start": 314.32,
           "audio_ncc": 0.0,
           "audio_runner_up": 0.0,
           "reason": "no confident audio match",
-          "visual": 0.23,
+          "visual": 0.241,
           "same_camera": false
         }
       ]
@@ -1168,14 +1168,14 @@
           "hl_start": 348.75,
           "hl_end": 363.0,
           "matched": false,
-          "raw_global_start": 2576.68,
-          "raw_global_end": 2590.93,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 490.9,
+          "raw_global_start": 3442.98,
+          "raw_global_end": 3457.23,
+          "raw_file": "GX080043.MP4",
+          "raw_local_start": 314.32,
           "audio_ncc": 0.0,
           "audio_runner_up": 0.0,
           "reason": "no confident audio match",
-          "visual": 0.225,
+          "visual": 0.224,
           "same_camera": false
         }
       ]
@@ -1195,14 +1195,14 @@
           "hl_start": 363.0,
           "hl_end": 374.2,
           "matched": false,
-          "raw_global_start": 2576.68,
-          "raw_global_end": 2587.88,
-          "raw_file": "GX050043.MP4",
-          "raw_local_start": 490.9,
+          "raw_global_start": 3442.98,
+          "raw_global_end": 3454.18,
+          "raw_file": "GX080043.MP4",
+          "raw_local_start": 314.32,
           "audio_ncc": 0.0,
           "audio_runner_up": 0.0,
           "reason": "no confident audio match",
-          "visual": 0.271,
+          "visual": 0.299,
           "same_camera": false
         }
       ]
@@ -1233,6 +1233,16 @@
       "file": "GX050043.MP4",
       "start": 2085.78,
       "duration": 521.42
+    },
+    {
+      "file": "GX070043.MP4",
+      "start": 2607.2000000000003,
+      "duration": 521.46
+    },
+    {
+      "file": "GX080043.MP4",
+      "start": 3128.6600000000003,
+      "duration": 367.64
     }
   ]
 }

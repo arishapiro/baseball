@@ -1,0 +1,17 @@
+video,timestamp_seconds,outcome,wild_pitch,passed_ball,wp_pb_unknown,stolen_base,runner_advances,source
+GX080043.MP4,45.267,warmup,0,0,0,0,0,reviewed
+GX080043.MP4,58.600,warmup,0,0,0,0,0,reviewed
+GX080043.MP4,62.267,warmup,0,0,0,0,0,reviewed
+GX080043.MP4,71.933,warmup,0,0,0,0,0,reviewed
+GX080043.MP4,87.533,warmup,0,0,0,0,0,reviewed
+GX080043.MP4,118.333,ball,0,0,0,0,0,reviewed
+GX080043.MP4,137.933,ball,0,0,0,0,0,reviewed
+GX080043.MP4,185.400,ball,0,0,0,0,0,reviewed
+GX080043.MP4,202.533,called_strike,0,0,0,0,0,reviewed
+GX080043.MP4,221.600,ball,0,0,0,0,0,reviewed
+GX080043.MP4,245.733,called_strike,0,0,0,0,0,reviewed
+GX080043.MP4,264.400,ball,0,0,0,0,0,reviewed
+GX080043.MP4,282.667,foul,0,0,0,0,0,reviewed
+GX080043.MP4,307.133,ball,0,0,0,0,0,reviewed
+GX080043.MP4,326.600,called_strike,0,0,0,0,0,reviewed
+GX080043.MP4,367.267,false_detection,0,0,0,0,0,reviewed

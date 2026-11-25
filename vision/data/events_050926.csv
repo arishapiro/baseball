@@ -21,16 +21,16 @@ id,game_time,raw_file,raw_start,raw_end,kind,side,player,events,main_camera,audi
 19,2171.84,GX050043.MP4,86.06,95.56,play,batting,P12,single reached_on_play,False,0.314,True,142.75,152.25,P12 reaches on infield single
 20,2449.56,GX050043.MP4,363.78,371.28,play,batting,P12,stolen_base,False,0.215,True,152.25,159.75,P12 steals 2nd
 21,2489.66,GX050043.MP4,403.88,417.63,play,batting,P03,hit_by_pitch,False,0.335,True,159.75,173.5,P03 takes one for the team
-22,2550.38,GX050043.MP4,464.6,474.1,play,batting,P11,walk,False,0.162,True,173.5,183.0,P11 walks
+22,,,,,play,batting,P11,walk,,,False,173.5,183.0,P11 walks
 23,,,,,play,batting,P04,double run_scored rbi,,,False,183.0,202.75,"P04 doubles to left P11 slides into home RBI, P04 takes"
-24,2504.54,GX050043.MP4,418.76,427.51,play,batting,P12,groundout ground_ball run_scored rbi,False,0.182,True,202.75,211.5,"P12 grounds to second, P04 scores, RBI"
+24,,,,,play,batting,P12,groundout ground_ball run_scored rbi,,,False,202.75,211.5,"P12 grounds to second, P04 scores, RBI"
 25,,,,,play,batting,P21,walk,,,False,211.5,223.5,P21 walks
 26,,,,,play,batting,P21,single,,,False,223.5,235.0,P21 and P03 safe on looper behind mound
 27,,,,,play,batting,P05,walk,,,False,235.0,245.75,P05 walks
 28,,,,,play,batting,P07,double,,,False,245.75,263.25,P07 doubles to left center
 29,,,,,pitch,,P02,,,,False,263.25,275.25,"P02, Pitch 2 1-1"
 30,,,,,pitch,,P02,foul,,,False,275.25,279.25,"P02, Pitch 4 1-2 Foul ball"
-31,,,,,pitch,,P02,,,,False,279.25,281.25,"P02, Pitch 5 2 -2"
+31,3410.6,GX080043.MP4,281.94,283.94,pitch,,P02,,False,0.283,True,279.25,281.25,"P02, Pitch 5 2 -2"
 32,,,,,pitch,,P02,stolen_base,,,False,281.25,288.25,"P02, Pitch 6 3 - 2 P07 steals 3rd"
 33,,,,,pitch,,P02,foul,,,False,288.25,300.75,"P02, Pitch 9 3 - 2 Foul"
 34,,,,,pitch,,P02,foul,,,False,300.75,306.5,"P02, Pitch 10 3 - 2 6 inches foul down left field line"
