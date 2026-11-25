@@ -62,6 +62,7 @@ games:
   "0043":
     name: Red Sox vs Dodgers 2026-05-09
     highlight_id: "050926"   # Playoff Game 1 highlight video: also game 050926
+    highlight_camera: other  # your clips are from the other camera
     # filmed 4K 4:3 (3840x2880); data/raw has 1080p copies cropped to 16:9 (rows 640-2800, sky only lost)
     raw_dir: data/raw
     files: [GX010043.MP4, GX020043.MP4, GX030043.MP4, GX040043.MP4, GX050043.MP4, GX060043.MP4, GX070043.MP4, GX080043.MP4]
