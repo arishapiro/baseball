@@ -10,6 +10,8 @@ Two targeted feature sets are added:
            plus the sharpest transient (bat contact is about twice as loud as a miss)
   umpire   the plate umpire's arm over +0.3 .. +3 s: a strike call points or
            punches to the umpire's right (image right, seen from behind)
+  call     how loud the voice band is +1 .. +3.6 s after release (the umpire calling
+           "strike!"), against the chapter's other pitches: umpires and mics differ
 A logistic regression on the combined features predicts the outcome.
 
 Usage:
@@ -17,6 +19,7 @@ Usage:
   python tools/outcome_model.py extra GAME[,GAME..] RAW_DIR    audio + umpire   -> data/outcome_extra.npz
   python tools/outcome_model.py swing GAME[,GAME..] RAW_DIR    batter swing     -> data/outcome_swing.npz
   python tools/outcome_model.py umpview GAME[,GAME..] RAW_DIR  umpire close-up  -> data/outcome_umpview.npz
+  python tools/outcome_model.py call GAME[,GAME..] RAW_DIR     umpire's call    -> data/outcome_call.npz
   python tools/outcome_model.py eval [chapter|game] [with|without] [video|all|invariant]
       leave-one-out evaluation, with or without highlight pitches, by feature set
 Pitches already in the output file are reused, so adding a game only computes the new ones.
@@ -183,6 +186,49 @@ def audio_features(a, t, fb):
     return np.concatenate([pooled.ravel(), prof, [z[k], k / 100 - 0.2]]).astype(np.float32)
 
 
+def voice_band(a, t0, t1, lo=300, hi=3000):
+    """Log energy per 10 ms frame in the voice band."""
+    x = a[int(max(t0, 0) * SR):int(max(t1, 0) * SR)]
+    n = (len(x) - NFFT) // AHOP
+    if n < 2:
+        return None
+    win = np.hanning(NFFT)
+    spec = np.abs(np.fft.rfft(np.stack([x[i * AHOP:i * AHOP + NFFT] * win for i in range(n)]), axis=1)) ** 2
+    f = np.fft.rfftfreq(NFFT, 1 / SR)
+    return np.log(spec[:, (f >= lo) & (f < hi)].sum(1) + 1e-9)
+
+
+CALL_BINS = 28                  # 100 ms bins from +0.8 s
+
+
+def call_profile(a, t):
+    """Loudest voice-band moment per 100 ms, +0.8 .. +3.6 s after release, relative to the
+    pre-pitch background (NaN where the audio ends). A strike call is loud; a ball mostly isn't."""
+    bg, cur = voice_band(a, t - 2.0, t - 0.3), voice_band(a, t + 0.8, t + 0.8 + CALL_BINS / 10)
+    out = np.full(CALL_BINS, np.nan, np.float32)
+    if bg is None or cur is None:
+        return out
+    rel = cur - np.median(bg)
+    for i in range(min(CALL_BINS, len(rel) // 10)):
+        out[i] = rel[i * 10:i * 10 + 10].max()
+    return out
+
+
+def call_summary(prof, stem):
+    """Loudest +1..+3 s and +1.5..+3.6 s, mean +1..+3 s, and when, each against the chapter's
+    other pitches (median and spread): the full profile overfits; raw loudness varies by game."""
+    p = np.where(np.isnan(prof), -99, prof)
+    heard = ~np.isnan(prof[:, 2:22])
+    mean = np.where(heard, prof[:, 2:22], 0).sum(1) / np.maximum(heard.sum(1), 1)
+    x = np.stack([p[:, 2:22].max(1), p[:, 7:].max(1), np.where(heard.any(1), mean, -99),
+                  p[:, 2:22].argmax(1) / 10], 1)
+    x = np.nan_to_num(np.where(x <= -99, np.nan, x))
+    for s in np.unique(stem):
+        m = stem == s
+        x[m] = (x[m] - np.median(x[m], 0)) / (x[m].std(0) + 1e-6)
+    return x
+
+
 def umpire_features(path, game, shift, t, det, pose):
     """Arm extension to image right (strike call) over +0.3 .. +3 s after release."""
     import cv2
@@ -264,6 +310,26 @@ def extra(game_ids, raw_dir):
     np.savez(out_path, audio=np.stack(audio), umpire=np.stack(ump), game=[p[0] for p in pitches],
              stem=[p[2] for p in pitches], t=[p[4] for p in pitches], y=[p[5] for p in pitches])
     print(f"audio + umpire features for {len(pitches)} pitches")
+
+
+def call_cmd(game_ids, raw_dir):
+    from align import load_audio
+    pitches = pitches_for(game_ids)
+    out_path = os.path.join(DATA, "outcome_call.npz")
+    index, old = cached(out_path)
+    prof, audio_cache = [], {}
+    for k, (gid, game, stem, name, t, outcome) in enumerate(pitches):
+        i = index.get((stem, round(t, 3)))
+        if i is not None:
+            prof.append(old["prof"][i])
+            continue
+        path = footage(game, raw_dir, name)
+        if path not in audio_cache:
+            audio_cache = {path: load_audio(path)}           # one chapter in memory at a time
+        prof.append(call_profile(audio_cache[path], t))
+    np.savez(out_path, prof=np.stack(prof), game=[p[0] for p in pitches],
+             stem=[p[2] for p in pitches], t=[p[4] for p in pitches], y=[p[5] for p in pitches])
+    print(f"umpire's call for {len(pitches)} pitches")
 
 
 def swing_cmd(game_ids, raw_dir):
@@ -381,9 +447,10 @@ def fit_partial(x, labels, c=0.1, epochs=400, proba=False):
 
 FEATURE_SETS = {
     "video": ["video", "umpire", "audio"],            # the model before swing features
-    "all": ["video", "umpire", "audio", "swing"],
+    "swing": ["video", "umpire", "audio", "swing"],  # before the umpire's call
+    "all": ["video", "umpire", "audio", "swing", "call"],   # called strikes 42% -> 56% right (943 pitches)
     "invariant": ["umpire", "audio", "swing"],       # only view-independent measurements
-    "umpview": ["video", "umpire", "audio", "swing", "umpview"],   # +1 point, within noise (559 pitches)
+    "umpview": ["video", "umpire", "audio", "swing", "call", "umpview"],   # no better with the call (943 pitches)
 }
 
 
@@ -415,6 +482,11 @@ def heldout(by="chapter", highlights="with", features="all", proba=False):
         uv = np.load(umpview_path)
         assert (uv["t"] == d["t"]).all(), "re-run umpview on the same labels"
         available["umpview"] = (uv["x"], 0.25)   # heavier overfits: 70% at 1.0, 72% at 0.25
+    call_path = os.path.join(DATA, "outcome_call.npz")
+    if os.path.exists(call_path):
+        ca = np.load(call_path)
+        assert (ca["t"] == d["t"]).all(), "re-run call on the same labels"
+        available["call"] = (call_summary(ca["prof"], ca["stem"]), 3.0)
     blocks = [available[n] for n in FEATURE_SETS[features]]
     testable = ~hl & np.isin(y, CLASSES)
     known = np.isin(y, CLASSES + list(PARTIAL))
@@ -456,4 +528,5 @@ def evaluate(by="chapter", highlights="with", features="all"):
 
 if __name__ == "__main__":
     cmd = sys.argv[1]
-    {"embed": embed, "extra": extra, "swing": swing_cmd, "umpview": umpview_cmd}.get(cmd, evaluate)(*sys.argv[2:])
+    {"embed": embed, "extra": extra, "swing": swing_cmd, "umpview": umpview_cmd,
+     "call": call_cmd}.get(cmd, evaluate)(*sys.argv[2:])
