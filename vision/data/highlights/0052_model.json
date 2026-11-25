@@ -2,6 +2,18 @@
   {
     "file": "GX010052.MP4",
     "stem": "GX010052",
+    "pitch_t": 165.533,
+    "start": 162.5,
+    "end": 173.5,
+    "kinds": [
+      "ball_in_play"
+    ],
+    "caption": "Ball in play, batter runs to first",
+    "count": "2-2"
+  },
+  {
+    "file": "GX010052.MP4",
+    "stem": "GX010052",
     "pitch_t": 198.333,
     "start": 195.3,
     "end": 206.3,
@@ -9,7 +21,7 @@
       "ball_in_play"
     ],
     "caption": "Ball in play",
-    "count": "2-2"
+    "count": "0-0"
   },
   {
     "file": "GX010052.MP4",
@@ -45,19 +57,19 @@
       "steal"
     ],
     "caption": "Runner takes second",
-    "count": "1-0"
+    "count": "0-1"
   },
   {
     "file": "GX010052.MP4",
     "stem": "GX010052",
     "pitch_t": 610.267,
     "start": 607.3,
-    "end": 618.3,
+    "end": 614.3,
     "kinds": [
-      "ball_in_play"
+      "strikeout"
     ],
-    "caption": "Ball in play",
-    "count": "3-1"
+    "caption": "Strikeout swinging",
+    "count": "2-3"
   },
   {
     "file": "GX010052.MP4",
@@ -110,6 +122,18 @@
   {
     "file": "GX020052.MP4",
     "stem": "GX020052",
+    "pitch_t": 489.733,
+    "start": 486.7,
+    "end": 493.7,
+    "kinds": [
+      "strikeout"
+    ],
+    "caption": "Strikeout swinging",
+    "count": "1-3"
+  },
+  {
+    "file": "GX020052.MP4",
+    "stem": "GX020052",
     "pitch_t": 643.133,
     "start": 640.1,
     "end": 651.1,
@@ -117,7 +141,7 @@
       "ball_in_play"
     ],
     "caption": "Ball in play",
-    "count": "3-2"
+    "count": "2-0"
   },
   {
     "file": "GX020052.MP4",
@@ -231,6 +255,18 @@
   {
     "file": "GX030052.MP4",
     "stem": "GX030052",
+    "pitch_t": 135.933,
+    "start": 132.9,
+    "end": 139.9,
+    "kinds": [
+      "strikeout"
+    ],
+    "caption": "Strikeout swinging",
+    "count": "0-3"
+  },
+  {
+    "file": "GX030052.MP4",
+    "stem": "GX030052",
     "pitch_t": 237.467,
     "start": 234.5,
     "end": 245.9,
@@ -239,7 +275,7 @@
       "run"
     ],
     "caption": "Ball in play, batter runs to first; Run scores",
-    "count": "2-2"
+    "count": "0-2"
   },
   {
     "file": "GX030052.MP4",
@@ -551,10 +587,10 @@
     "start": 1530.0,
     "end": 1541.0,
     "kinds": [
-      "ball_in_play"
+      "walk"
     ],
-    "caption": "Ball in play",
-    "count": "3-2"
+    "caption": "Walk",
+    "count": "4-2"
   },
   {
     "file": "GX050052.MP4",
@@ -566,7 +602,7 @@
       "ball_in_play"
     ],
     "caption": "Ball in play",
-    "count": "2-0"
+    "count": "1-1"
   },
   {
     "file": "GX050052.MP4",
@@ -636,10 +672,10 @@
     "start": 645.2,
     "end": 660.1,
     "kinds": [
-      "walk"
+      "strikeout"
     ],
-    "caption": "Walk",
-    "count": "2-2"
+    "caption": "Strikeout looking",
+    "count": "1-3"
   },
   {
     "file": "GX050052.MP4",
@@ -651,7 +687,19 @@
       "ball_in_play"
     ],
     "caption": "Ball in play, batter runs to first",
-    "count": "2-2"
+    "count": "0-0"
+  },
+  {
+    "file": "GX050052.MP4",
+    "stem": "GX050052",
+    "pitch_t": 720.5,
+    "start": 717.5,
+    "end": 724.6,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes second",
+    "count": "0-2"
   },
   {
     "file": "GX050052.MP4",
@@ -660,10 +708,11 @@
     "start": 746.2,
     "end": 753.7,
     "kinds": [
-      "steal"
+      "steal",
+      "strikeout"
     ],
-    "caption": "Runner takes second",
-    "count": "1-2"
+    "caption": "Strikeout looking; Runner takes second",
+    "count": "0-3"
   },
   {
     "file": "GX050052.MP4",
@@ -675,7 +724,7 @@
       "ball_in_play"
     ],
     "caption": "Ball in play, batter runs to first",
-    "count": "2-2"
+    "count": "1-2"
   },
   {
     "file": "GX050052.MP4",

@@ -62,6 +62,18 @@
   {
     "file": "GX040043.MP4",
     "stem": "GX040043",
+    "pitch_t": 146.333,
+    "start": 143.3,
+    "end": 154.3,
+    "kinds": [
+      "walk"
+    ],
+    "caption": "Walk",
+    "count": "4-1"
+  },
+  {
+    "file": "GX040043.MP4",
+    "stem": "GX040043",
     "pitch_t": 157.867,
     "start": 154.9,
     "end": 167.0,
@@ -69,7 +81,7 @@
       "walk"
     ],
     "caption": "Walk",
-    "count": "4-1"
+    "count": "1-0"
   },
   {
     "file": "GX040043.MP4",
@@ -81,7 +93,7 @@
       "steal"
     ],
     "caption": "Runner takes second",
-    "count": "0-2"
+    "count": "1-2"
   },
   {
     "file": "GX040043.MP4",
@@ -93,7 +105,7 @@
       "strikeout"
     ],
     "caption": "Strikeout looking",
-    "count": "1-3"
+    "count": "2-3"
   },
   {
     "file": "GX040043.MP4",
@@ -108,6 +120,18 @@
     "count": "0-0"
   },
   {
+    "file": "GX040043.MP4",
+    "stem": "GX040043",
+    "pitch_t": 409.467,
+    "start": 406.5,
+    "end": 413.5,
+    "kinds": [
+      "strikeout"
+    ],
+    "caption": "Strikeout looking",
+    "count": "0-3"
+  },
+  {
     "file": "GX050043.MP4",
     "stem": "GX050043",
     "pitch_t": 89.0,
@@ -117,7 +141,7 @@
       "ball_in_play"
     ],
     "caption": "Ball in play, batter runs to first",
-    "count": "1-1"
+    "count": "1-2"
   },
   {
     "file": "GX050043.MP4",
@@ -165,7 +189,7 @@
       "ball_in_play"
     ],
     "caption": "Ball in play, batter runs to first",
-    "count": "0-1"
+    "count": "0-2"
   },
   {
     "file": "GX060043.MP4",
@@ -218,14 +242,14 @@
   {
     "file": "GX060043.MP4",
     "stem": "GX060043",
-    "pitch_t": 466.933,
-    "start": 463.9,
-    "end": 470.9,
+    "pitch_t": 519.667,
+    "start": 516.7,
+    "end": 523.7,
     "kinds": [
       "strikeout"
     ],
     "caption": "Strikeout swinging",
-    "count": "3-3"
+    "count": "2-3"
   },
   {
     "file": "GX070043.MP4",
@@ -237,7 +261,7 @@
       "ball_in_play"
     ],
     "caption": "Ball in play, batter runs to first",
-    "count": "0-1"
+    "count": "0-0"
   },
   {
     "file": "GX070043.MP4",
@@ -263,6 +287,18 @@
     ],
     "caption": "Ball in play, batter runs to first; Run scores",
     "count": "0-1"
+  },
+  {
+    "file": "GX070043.MP4",
+    "stem": "GX070043",
+    "pitch_t": 378.2,
+    "start": 375.2,
+    "end": 386.2,
+    "kinds": [
+      "ball_in_play"
+    ],
+    "caption": "Ball in play",
+    "count": "2-2"
   },
   {
     "file": "GX070043.MP4",
