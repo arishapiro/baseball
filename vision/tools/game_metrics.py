@@ -82,13 +82,30 @@ def batter_colours(game_id, ps, tracks_by_stem, raw_dir):
     return np.array(out)
 
 
-def batting_sides(ps, colours):
-    """0/1 per pitch: which colour cluster is batting, decoded over the whole game."""
+def colour_clusters(ps, colours):
+    """Two colour clusters (-1: no batter seen). Clustered on the colour shares as they are, or
+    with each share standardized, whichever keeps pitches in a row (one half-inning) together:
+    standardized lets a small jersey difference count (0043: navy and royal blue, otherwise
+    swamped by the dirt's colour changing with the light), raw stops a minor one from
+    splitting the game (0058)."""
     from sklearn.cluster import KMeans
     ok = ~np.isnan(colours).any(1)
-    km = KMeans(2, n_init=10, random_state=0).fit(colours[ok])
-    seen = np.full(len(ps), -1)
-    seen[ok] = km.labels_
+    z = (colours[ok] - colours[ok].mean(0)) / (colours[ok].std(0) + 1e-9)
+    best = None
+    for x in (colours[ok], z):
+        seen = np.full(len(ps), -1)
+        seen[ok] = KMeans(2, n_init=10, random_state=0).fit(x).labels_
+        pairs = [(seen[i], seen[i + 1]) for i in range(len(ps) - 1) if seen[i] >= 0 and seen[i + 1] >= 0
+                 and ps[i]["stem"] == ps[i + 1]["stem"] and ps[i + 1]["t"] - ps[i]["t"] < PAUSE_S]
+        together = np.mean([a == b for a, b in pairs]) if pairs else 0
+        if best is None or together > best[0] + 0.01:
+            best = (together, seen)
+    return best[1]
+
+
+def batting_sides(ps, colours):
+    """0/1 per pitch: which colour cluster is batting, decoded over the whole game."""
+    seen = colour_clusters(ps, colours)
     emit = np.log(np.where(seen[:, None] < 0, 0.5,
                            np.where(seen[:, None] == np.arange(2), 1 - WRONG_COLOUR, WRONG_COLOUR)))
     score, back = emit[0].copy(), []
