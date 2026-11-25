@@ -64,8 +64,7 @@ games:
     highlight_id: "050926"   # Playoff Game 1 highlight video: also game 050926
     # filmed 4K 4:3 (3840x2880); data/raw has 1080p copies cropped to 16:9 (rows 640-2800, sky only lost)
     raw_dir: data/raw
-    # GX060043 in the shared folder is a different game (another field, 768x432, 26 min): a gap here
-    files: [GX010043.MP4, GX020043.MP4, GX030043.MP4, GX040043.MP4, GX050043.MP4, GX070043.MP4, GX080043.MP4]
+    files: [GX010043.MP4, GX020043.MP4, GX030043.MP4, GX040043.MP4, GX050043.MP4, GX060043.MP4, GX070043.MP4, GX080043.MP4]
     ref: {file: GX010043.MP4, time: 260.0}   # chapter 1 is before the game: empty field
     mound: [963, 452]
     plate: [1020, 722]
