@@ -10,7 +10,7 @@ GX060043.MP4,155.000,warmup,0,0,0,0,0,reviewed
 GX060043.MP4,166.867,warmup,0,0,0,0,0,reviewed
 GX060043.MP4,178.467,false_detection,0,0,0,0,0,reviewed
 GX060043.MP4,186.533,warmup,0,0,0,0,0,reviewed
-GX060043.MP4,189.733,false_detection,0,0,0,0,0,reviewed
+GX060043.MP4,189.733,false_detection,0,0,0,0,0,moved
 GX060043.MP4,199.667,warmup,0,0,0,0,0,reviewed
 GX060043.MP4,215.667,warmup,0,0,0,0,0,reviewed
 GX060043.MP4,232.667,false_detection,0,0,0,0,0,reviewed
@@ -22,7 +22,7 @@ GX060043.MP4,339.867,swinging_strike,0,0,0,0,0,reviewed
 GX060043.MP4,362.067,ball,1,0,0,1,0,reviewed
 GX060043.MP4,367.933,false_detection,0,0,0,0,0,reviewed
 GX060043.MP4,386.067,ball,0,0,0,0,0,reviewed
-GX060043.MP4,390.400,false_detection,0,0,0,0,0,reviewed
+GX060043.MP4,390.400,ball,0,0,0,0,0,reviewed
 GX060043.MP4,412.867,foul,0,0,0,0,0,reviewed
 GX060043.MP4,435.400,ball,0,0,0,0,0,reviewed
 GX060043.MP4,466.933,swinging_strike,0,0,0,0,0,reviewed
