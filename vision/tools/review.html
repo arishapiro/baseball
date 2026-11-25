@@ -76,6 +76,7 @@ li .p { color: var(--muted); font-size: 12px; }
       <button id="replay">Replay<kbd>R</kbd></button>
       <button data-speed="1">1×</button><button data-speed="0.5">½×</button><button data-speed="0.25">¼×<kbd>[ ]</kbd></button>
       <button id="view">Full field<kbd>V</kbd></button>
+      <button id="earlier">2.5 s earlier<kbd>E</kbd></button><button id="later">2.5 s later<kbd>L</kbd></button>
       <button id="prev">← Prev</button><button id="next">Next →</button>
     </div>
     <h2>Outcome</h2>
@@ -83,7 +84,8 @@ li .p { color: var(--muted); font-size: 12px; }
     <h2>Also happened</h2>
     <div class="flags" id="flags"></div>
     <p class="help">Pick an outcome to save and move on. <kbd>Space</kbd> play/pause ·
-      <kbd>Backspace</kbd> clear label · flags save with the outcome. The orange marker shows the detected release moment.</p>
+      <kbd>Backspace</kbd> clear label · flags save with the outcome. The orange marker shows the detected release moment.
+      Clip cut off mid-pitch? <kbd>L</kbd> / <kbd>E</kbd> moves it 2.5 s later / earlier, to label the pitch there.</p>
   </section>
   <aside>
     <div class="filter" id="filter"></div>
@@ -100,7 +102,7 @@ const OUT = {
 };
 const FLAG = { wild_pitch: ["Wild pitch", "W"], passed_ball: ["Passed ball", "P"],
   wp_pb_unknown: ["WP/PB unsure", "U"], stolen_base: ["Stolen base", "S"], runner_advances: ["Runner advances", "A"] };
-const FILTERS = { todo: "Needs review", all: "All", low: "Unsure (<0.5)", done: "Labeled" };
+const FILTERS = { todo: "Needs review", all: "All", low: "Unsure (<0.5)", done: "Labeled", rejected: "Not a pitch" };
 const CLIP_BEFORE = 2.5;
 let items = [], view = [], cur = 0, filter = "todo", zoom = true, speed = 1;
 const $ = id => document.getElementById(id);
@@ -110,7 +112,8 @@ const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2,
 const chap = it => it.stem.slice(0, 4);   // GX01 ...
 const clipUrl = (it, z = zoom) => `/clip?id=${encodeURIComponent(it.id)}&view=${z ? "zoom" : "full"}`;
 const keep = it => filter === "all" ? true : filter === "todo" ? !it.outcome
-  : filter === "done" ? !!it.outcome : (it.prob ?? 0) < 0.5;
+  : filter === "done" ? !!it.outcome : filter === "rejected" ? it.outcome === "false_detection" || (it.source === "added" && !it.outcome)
+  : (it.prob ?? 0) < 0.5;
 
 function tag(it) {
   if (!it.outcome) return `<span class="tag none">—</span>`;
@@ -136,7 +139,8 @@ function show(i, autoplay = true) {
   v.src = clipUrl(it);
   v.playbackRate = speed;
   if (autoplay) v.play().catch(() => {});
-  const src = it.source === "imported" ? "your earlier label" : it.source === "reviewed" ? "reviewed" : "detector only";
+  const src = it.source === "imported" ? "your earlier label" : it.source === "reviewed" ? "reviewed"
+    : it.source === "added" ? "moved here" : it.source === "moved" ? "moved: the pitch is nearby" : "detector only";
   $("meta").innerHTML = `<b>${it.video}</b> at <b>${fmt(it.t)}</b> (${it.t.toFixed(2)} s)` +
     `<span>detector ${it.prob == null ? "missed this one" : "confidence " + it.prob.toFixed(2)}</span><span>${src}</span>`;
   document.querySelectorAll("#outcomes button").forEach(b => b.classList.toggle("on", b.dataset.o === it.outcome));
@@ -152,13 +156,27 @@ async function save(it, outcome) {
   Object.assign(it, await r.json());
 }
 
+async function move(dt) {
+  const it = view[cur]; if (!it) return;
+  const res = await fetch("/api/move", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: it.id, dt }) });
+  if (!res.ok) { $("meta").insertAdjacentHTML("beforeend", `<span>${await res.text()}</span>`); return; }
+  const r = await res.json();
+  let at = items.indexOf(it);
+  if (r.old) Object.assign(it, r.old), at += 1;
+  else items.splice(at, 1);
+  if (!items.some(x => x.id === r.new.id)) items.splice(at, 0, r.new);
+  renderList();
+  show(view.findIndex(x => x.id === r.new.id));
+}
+
 async function setOutcome(o) {
   const it = view[cur]; if (!it) return;
   await save(it, o);
-  const wasTodo = filter === "todo";
   renderList();
-  // in "Needs review" the labeled item drops out, so the same index is already the next one
-  show(wasTodo ? cur : cur + 1);
+  // if the labeled item dropped out of this view, the same index is already the next one
+  const j = view.indexOf(it);
+  show(j >= 0 ? j + 1 : cur);
 }
 
 async function toggleFlag(f) {
@@ -192,6 +210,8 @@ document.addEventListener("click", e => {
   else if (b.dataset.speed) setSpeed(+b.dataset.speed);
   else if (b.id === "replay") { v.currentTime = 0; v.play(); }
   else if (b.id === "view") { zoom = !zoom; b.classList.toggle("on", !zoom); show(cur); }
+  else if (b.id === "earlier") move(-2.5);
+  else if (b.id === "later") move(2.5);
   else if (b.id === "prev") show(cur - 1);
   else if (b.id === "next") show(cur + 1);
   else if (b.tagName === "LI") show(+b.dataset.i);
@@ -207,6 +227,8 @@ document.addEventListener("keydown", e => {
   else if (f) toggleFlag(f[0]);
   else if (k === "R") { v.currentTime = 0; v.play(); }
   else if (k === "V") $("view").click();
+  else if (k === "L") move(2.5);
+  else if (k === "E") move(-2.5);
   else if (k === " ") { e.preventDefault(); v.paused ? v.play() : v.pause(); }
   else if (k === "[") setSpeed(Math.max(0.25, speed / 2));
   else if (k === "]") setSpeed(Math.min(1, speed * 2));
