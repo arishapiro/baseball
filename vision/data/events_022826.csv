@@ -1,0 +1,37 @@
+id,game_time,raw_file,raw_start,raw_end,kind,side,player,events,main_camera,audio_ncc,located,hl_start,hl_end,text
+0,24.54,Dodgers_RedSox2.mp4,24.54,26.54,empty,,,,False,0.498,True,0.0,2.0,
+1,206.52,Dodgers_RedSox2.mp4,206.52,211.02,play,fielding,P11,strikeout,False,0.0,True,2.0,6.5,P11 K #1
+2,311.02,Dodgers_RedSox2.mp4,311.02,315.02,play,fielding,P11,strikeout,False,0.0,True,6.5,10.5,P11 K #2
+3,531.02,Dodgers_RedSox3.mp4,9.58,14.83,play,fielding,P11,strikeout,False,0.0,True,10.5,15.75,P11 K #3. Strikes ut the side
+4,2434.27,Dodgers_RedSox6.mp4,348.49,351.74,play,fielding,P07,strikeout,False,0.0,True,15.75,19.0,P07 K #1
+5,2837.52,Dodgers_RedSox7.mp4,230.3,233.8,play,fielding,P07,strikeout,False,0.0,True,19.0,22.5,P07 K #2
+6,4150.02,Dodgers_RedSox9.mp4,499.9,509.4,play,fielding,P07,strikeout reached_on_play,False,0.0,True,22.5,32.0,P07 K #3. Batter reaches on dropped 3rd strike
+7,4813.52,Dodgers_RedSox11.mp4,120.52,125.77,play,fielding,P07,strikeout,False,0.0,True,32.0,37.25,P07 K #4
+8,,,,,play,fielding,P07,strikeout,,,False,37.25,44.0,"P07 K #5. Weird swing, P05 applies tag"
+9,,,,,play,fielding,P07,strikeout,,,False,44.0,47.75,P07 K #6
+10,,,,,play,fielding,P07,strikeout,,,False,47.75,55.25,P07 K #7 . P07 strikes out the side
+11,2575.77,Dodgers_RedSox6.mp4,489.99,496.49,play,fielding,P21,popup putout,False,0.0,True,55.25,61.75,P21 catches popup at first
+12,4245.27,Dodgers_RedSox10.mp4,73.71,82.21,play,fielding,P11,ground_ball putout,False,0.0,True,61.75,70.25,P11 throws out batter on grounder to short
+13,4517.77,Dodgers_RedSox10.mp4,346.21,353.96,play,fielding,P06,fly_ball putout,False,0.0,True,70.25,78.0,P06 the sub catches a fly to right
+14,750.52,Dodgers_RedSox3.mp4,229.08,238.08,play,batting,P14,single,False,0.0,True,78.0,87.0,P14 singles to center
+15,784.52,Dodgers_RedSox3.mp4,263.08,272.58,unparsed,,P14,,False,0.0,True,87.0,96.5,P14 goes to second on errant pickoff attempt
+16,825.02,Dodgers_RedSox3.mp4,303.58,313.83,play,batting,P14,stolen_base interference,False,0.0,True,96.5,106.75,P14 steals 3rd but called out on batter's interference
+17,1088.27,Dodgers_RedSox4.mp4,45.39,54.64,play,batting,P11,single,False,0.0,True,106.75,116.0,P11 singles to center
+18,1150.52,Dodgers_RedSox4.mp4,107.64,116.89,play,batting,P07,single,False,0.0,True,116.0,125.25,P07 pushes a single past short
+19,1239.77,Dodgers_RedSox4.mp4,196.89,213.39,play,batting,P03,double run_scored rbi,False,0.0,True,125.25,141.75,"P03 doubles to left center, P11 scores RBI"
+20,1325.27,Dodgers_RedSox4.mp4,282.39,289.14,play,batting,P21,walk,False,0.0,True,141.75,148.5,P21 walks loading the bases
+21,1538.02,Dodgers_RedSox4.mp4,495.14,503.64,play,batting,P18,walk run_scored rbi,False,0.0,True,148.5,157.0,"P18 walks, P07 scores, RBI"
+22,1606.52,Dodgers_RedSox5.mp4,42.18,51.68,play,batting,P20,single run_scored rbi,False,0.0,True,157.0,166.5,"P20 lines a single to left, P03 scores, RBI"
+23,1658.02,Dodgers_RedSox5.mp4,93.68,110.18,play,batting,P06,double run_scored rbi,False,0.0,True,166.5,183.0,"P06 the sub clears the bases with a double, 3 RBI P21, P18 and P20 score"
+24,1699.06,Dodgers_RedSox5.mp4,134.72,142.22,play,batting,P14,hit_by_pitch,False,0.191,True,183.0,190.5,P14 takes one for the team HBP
+25,3104.02,Dodgers_RedSox7.mp4,496.8,510.05,play,batting,P11,walk,False,0.0,True,190.5,203.75,P11 walks
+26,3280.27,Dodgers_RedSox8.mp4,151.59,158.84,play,batting,P03,walk,False,0.0,True,203.75,211.0,P03 walks
+27,3481.52,Dodgers_RedSox8.mp4,352.84,364.34,play,batting,P21,run_scored rbi,False,0.0,True,211.0,222.5,"P21 sdalden up the middle P11 and score, 2 RBI"
+28,3577.02,Dodgers_RedSox8.mp4,448.34,454.09,play,batting,P18,walk,False,0.0,True,222.5,228.25,P18 walks
+29,3774.77,Dodgers_RedSox9.mp4,124.65,156.9,play,batting,P06,double run_scored,False,0.0,True,228.25,260.5,"P06 the sub doubles, P21 scores, P18 slides into home Called out for sliding head first"
+30,5086.02,Dodgers_RedSox11.mp4,393.02,404.77,play,batting,P14,double,False,0.0,True,260.5,272.25,P14 manufactures a double with his speed from a hit to left
+31,,,,,play,batting,P14,stolen_base,,,False,272.25,278.25,P14 steals 3rd
+32,,,,,play,batting,P14,run_scored,,,False,278.25,284.25,P14 scores on WP
+33,,,,,play,batting,P11,single,,,False,284.25,294.5,P11 singles off 3rd base bag
+34,,,,,play,batting,P07,single reached_on_play,,,False,294.5,309.0,P07 reaches on infield hit
+35,,,,,empty,,,,,,False,309.0,328.55,

@@ -1,0 +1,895 @@
+{
+ "source": "/home/ari/shared/RedSox_vs_Padres_2026/RedSox_Padres_030726.mp4",
+ "duration": 313.35,
+ "caption_region": [
+  0,
+  0,
+  1270,
+  160
+ ],
+ "captions": [
+  {
+   "start": 0.0,
+   "end": 2.0,
+   "text": "",
+   "shots": [
+    [
+     0.0,
+     2.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 0.0,
+     "hl_end": 2.0,
+     "matched": false,
+     "raw_global_start": 137.1,
+     "raw_global_end": 139.1,
+     "raw_file": "RedSox_Padres_1.mp4",
+     "raw_local_start": 137.1,
+     "audio_ncc": 0.315,
+     "audio_runner_up": 0.308,
+     "reason": "no confident audio match",
+     "visual": 0.097,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": null
+  },
+  {
+   "start": 2.0,
+   "end": 11.0,
+   "text": "P04 K #1",
+   "shots": [
+    [
+     2.0,
+     11.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 2.0,
+     "hl_end": 11.0,
+     "matched": true,
+     "raw_global_start": 1322.91,
+     "raw_global_end": 1331.91,
+     "raw_file": "RedSox_Padres_3.mp4",
+     "raw_local_start": 73.81,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 1330.0
+  },
+  {
+   "start": 11.0,
+   "end": 18.25,
+   "text": "P04 K #2",
+   "shots": [
+    [
+     11.0,
+     18.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 11.0,
+     "hl_end": 18.25,
+     "matched": false,
+     "raw_global_start": 157.86,
+     "raw_global_end": 165.11,
+     "raw_file": "RedSox_Padres_1.mp4",
+     "raw_local_start": 157.86,
+     "audio_ncc": 0.077,
+     "audio_runner_up": 0.061,
+     "reason": "no confident audio match",
+     "visual": 0.024,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": null
+  },
+  {
+   "start": 18.25,
+   "end": 22.75,
+   "text": "P04 K #3",
+   "shots": [
+    [
+     18.25,
+     22.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 18.25,
+     "hl_end": 22.75,
+     "matched": false,
+     "raw_global_start": 172.92,
+     "raw_global_end": 177.42,
+     "raw_file": "RedSox_Padres_1.mp4",
+     "raw_local_start": 172.92,
+     "audio_ncc": 0.12,
+     "audio_runner_up": 0.111,
+     "reason": "no confident audio match",
+     "visual": 0.022,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": null
+  },
+  {
+   "start": 22.75,
+   "end": 34.25,
+   "text": "P07 K #1 dropped 3rd strike",
+   "shots": [
+    [
+     22.75,
+     34.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 22.75,
+     "hl_end": 34.25,
+     "matched": true,
+     "raw_global_start": 3373.66,
+     "raw_global_end": 3385.16,
+     "raw_file": "RedSox_Padres_6.mp4",
+     "raw_local_start": 250.9,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 3360.0
+  },
+  {
+   "start": 34.25,
+   "end": 44.0,
+   "text": "P07 K #2 dropped 3rd strike, out at first",
+   "shots": [
+    [
+     34.25,
+     44.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 34.25,
+     "hl_end": 44.0,
+     "matched": true,
+     "raw_global_start": 3687.16,
+     "raw_global_end": 3696.91,
+     "raw_file": "RedSox_Padres_6.mp4",
+     "raw_local_start": 564.4,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 3662.0
+  },
+  {
+   "start": 44.0,
+   "end": 49.5,
+   "text": "P21 K #1",
+   "shots": [
+    [
+     44.0,
+     49.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 44.0,
+     "hl_end": 49.5,
+     "matched": false,
+     "raw_global_start": 177.06,
+     "raw_global_end": 182.56,
+     "raw_file": "RedSox_Padres_1.mp4",
+     "raw_local_start": 177.06,
+     "audio_ncc": 0.225,
+     "audio_runner_up": 0.21,
+     "reason": "no confident audio match",
+     "visual": 0.006,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": null
+  },
+  {
+   "start": 49.5,
+   "end": 55.25,
+   "text": "P14 catches liner at 2nd",
+   "shots": [
+    [
+     49.5,
+     55.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 49.5,
+     "hl_end": 55.25,
+     "matched": true,
+     "raw_global_start": 1192.41,
+     "raw_global_end": 1198.16,
+     "raw_file": "RedSox_Padres_2.mp4",
+     "raw_local_start": 567.85,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 1152.0
+  },
+  {
+   "start": 55.25,
+   "end": 67.5,
+   "text": "Runner tagged out at home, P18 to P07",
+   "shots": [
+    [
+     55.25,
+     67.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 55.25,
+     "hl_end": 67.5,
+     "matched": true,
+     "raw_global_start": 3564.16,
+     "raw_global_end": 3576.41,
+     "raw_file": "RedSox_Padres_6.mp4",
+     "raw_local_start": 441.4,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 3518.0
+  },
+  {
+   "start": 67.5,
+   "end": 83.0,
+   "text": "P14 catches fly in center",
+   "shots": [
+    [
+     67.5,
+     83.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 67.5,
+     "hl_end": 83.0,
+     "matched": true,
+     "raw_global_start": 3773.41,
+     "raw_global_end": 3788.91,
+     "raw_file": "RedSox_Padres_7.mp4",
+     "raw_local_start": 26.11,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 3715.0
+  },
+  {
+   "start": 83.0,
+   "end": 93.25,
+   "text": "Runner tagged out at home P18 to P21",
+   "shots": [
+    [
+     83.0,
+     93.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 83.0,
+     "hl_end": 93.25,
+     "matched": false,
+     "raw_global_start": 136.68,
+     "raw_global_end": 146.93,
+     "raw_file": "RedSox_Padres_1.mp4",
+     "raw_local_start": 136.68,
+     "audio_ncc": 0.105,
+     "audio_runner_up": 0.102,
+     "reason": "no confident audio match",
+     "visual": 0.027,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": null
+  },
+  {
+   "start": 93.25,
+   "end": 100.75,
+   "text": "P14 beats out throw from short for an infield single",
+   "shots": [
+    [
+     93.25,
+     100.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 93.25,
+     "hl_end": 100.75,
+     "matched": true,
+     "raw_global_start": 189.16,
+     "raw_global_end": 196.66,
+     "raw_file": "RedSox_Padres_1.mp4",
+     "raw_local_start": 189.16,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 105.0
+  },
+  {
+   "start": 100.75,
+   "end": 106.25,
+   "text": "P14 steals second",
+   "shots": [
+    [
+     100.75,
+     106.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 100.75,
+     "hl_end": 106.25,
+     "matched": true,
+     "raw_global_start": 223.66,
+     "raw_global_end": 229.16,
+     "raw_file": "RedSox_Padres_1.mp4",
+     "raw_local_start": 223.66,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 132.0
+  },
+  {
+   "start": 106.25,
+   "end": 113.0,
+   "text": "P14 steals 3rd",
+   "shots": [
+    [
+     106.25,
+     113.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 106.25,
+     "hl_end": 113.0,
+     "matched": true,
+     "raw_global_start": 277.04,
+     "raw_global_end": 283.79,
+     "raw_file": "RedSox_Padres_1.mp4",
+     "raw_local_start": 277.04,
+     "audio_ncc": 0.286,
+     "audio_runner_up": 0.136,
+     "by_order": true,
+     "visual": 0.03,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": null
+  },
+  {
+   "start": 113.0,
+   "end": 122.25,
+   "text": "P12 gets to first on high throw, P14 scores RBI",
+   "shots": [
+    [
+     113.0,
+     122.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 113.0,
+     "hl_end": 122.25,
+     "matched": true,
+     "raw_global_start": 323.91,
+     "raw_global_end": 333.16,
+     "raw_file": "RedSox_Padres_1.mp4",
+     "raw_local_start": 323.91,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 220.0
+  },
+  {
+   "start": 122.25,
+   "end": 130.25,
+   "text": "P04 singles to center",
+   "shots": [
+    [
+     122.25,
+     130.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 122.25,
+     "hl_end": 130.25,
+     "matched": true,
+     "raw_global_start": 377.16,
+     "raw_global_end": 385.16,
+     "raw_file": "RedSox_Padres_1.mp4",
+     "raw_local_start": 377.16,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 264.0
+  },
+  {
+   "start": 130.25,
+   "end": 135.5,
+   "text": "P11 walks",
+   "shots": [
+    [
+     130.25,
+     135.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 130.25,
+     "hl_end": 135.5,
+     "matched": true,
+     "raw_global_start": 463.16,
+     "raw_global_end": 468.41,
+     "raw_file": "RedSox_Padres_1.mp4",
+     "raw_local_start": 463.16,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 342.0
+  },
+  {
+   "start": 135.5,
+   "end": 145.75,
+   "text": "P02 singles to left center",
+   "shots": [
+    [
+     135.5,
+     145.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 135.5,
+     "hl_end": 145.75,
+     "matched": true,
+     "raw_global_start": 3939.44,
+     "raw_global_end": 3949.69,
+     "raw_file": "RedSox_Padres_7.mp4",
+     "raw_local_start": 192.14,
+     "audio_ncc": 0.222,
+     "audio_runner_up": 0.141,
+     "by_order": true,
+     "visual": 0.024,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": null
+  },
+  {
+   "start": 145.75,
+   "end": 155.75,
+   "text": "P14 walks",
+   "shots": [
+    [
+     145.75,
+     155.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 145.75,
+     "hl_end": 155.75,
+     "matched": true,
+     "raw_global_start": 4027.28,
+     "raw_global_end": 4037.28,
+     "raw_file": "RedSox_Padres_7.mp4",
+     "raw_local_start": 279.98,
+     "audio_ncc": 0.226,
+     "audio_runner_up": 0.134,
+     "by_order": true,
+     "visual": 0.056,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": null
+  },
+  {
+   "start": 155.75,
+   "end": 173.25,
+   "text": "P04 doubles, P14 scores RBI",
+   "shots": [
+    [
+     155.75,
+     173.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 155.75,
+     "hl_end": 173.25,
+     "matched": true,
+     "raw_global_start": 4185.66,
+     "raw_global_end": 4203.16,
+     "raw_file": "RedSox_Padres_7.mp4",
+     "raw_local_start": 438.36,
+     "audio_ncc": 0.324,
+     "audio_runner_up": 0.114,
+     "by_order": true,
+     "visual": 0.077,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": null
+  },
+  {
+   "start": 173.25,
+   "end": 182.25,
+   "text": "P07 singles up the middle",
+   "shots": [
+    [
+     173.25,
+     182.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 173.25,
+     "hl_end": 182.25,
+     "matched": false,
+     "raw_global_start": 4214.42,
+     "raw_global_end": 4223.42,
+     "raw_file": "RedSox_Padres_7.mp4",
+     "raw_local_start": 467.12,
+     "audio_ncc": 0.096,
+     "audio_runner_up": 0.091,
+     "reason": "no confident audio match",
+     "visual": 0.056,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 5323.0
+  },
+  {
+   "start": 182.25,
+   "end": 204.5,
+   "text": "P21 gets a double on a ball past the outfield",
+   "shots": [
+    [
+     182.25,
+     204.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 182.25,
+     "hl_end": 204.5,
+     "matched": false,
+     "raw_global_start": 4310.9,
+     "raw_global_end": 4333.15,
+     "raw_file": "RedSox_Padres_7.mp4",
+     "raw_local_start": 563.6,
+     "audio_ncc": 0.057,
+     "audio_runner_up": 0.052,
+     "reason": "no confident audio match",
+     "visual": 0.04,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": null
+  },
+  {
+   "start": 204.5,
+   "end": 215.5,
+   "text": "P05 singles, P07 scores RBI'",
+   "shots": [
+    [
+     204.5,
+     215.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 204.5,
+     "hl_end": 215.5,
+     "matched": false,
+     "raw_global_start": 4303.78,
+     "raw_global_end": 4314.78,
+     "raw_file": "RedSox_Padres_7.mp4",
+     "raw_local_start": 556.48,
+     "audio_ncc": 0.081,
+     "audio_runner_up": 0.078,
+     "reason": "no confident audio match",
+     "visual": 0.059,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": null
+  },
+  {
+   "start": 215.5,
+   "end": 228.0,
+   "text": "P05 goes to second, P21 goes home on overthrow",
+   "shots": [
+    [
+     215.5,
+     228.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 215.5,
+     "hl_end": 228.0,
+     "matched": false,
+     "raw_global_start": 4247.86,
+     "raw_global_end": 4260.36,
+     "raw_file": "RedSox_Padres_7.mp4",
+     "raw_local_start": 500.56,
+     "audio_ncc": 0.046,
+     "audio_runner_up": 0.043,
+     "reason": "no confident audio match",
+     "visual": 0.061,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 5439.0
+  },
+  {
+   "start": 228.0,
+   "end": 236.5,
+   "text": "P18 infield hit, P05 scores, RBI",
+   "shots": [
+    [
+     228.0,
+     236.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 228.0,
+     "hl_end": 236.5,
+     "matched": false,
+     "raw_global_start": 4316.64,
+     "raw_global_end": 4325.14,
+     "raw_file": "RedSox_Padres_7.mp4",
+     "raw_local_start": 569.34,
+     "audio_ncc": 0.107,
+     "audio_runner_up": 0.096,
+     "reason": "no confident audio match",
+     "visual": 0.06,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 5439.0
+  },
+  {
+   "start": 236.5,
+   "end": 249.5,
+   "text": "P02 infield hit, P18 to third",
+   "shots": [
+    [
+     236.5,
+     249.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 236.5,
+     "hl_end": 249.5,
+     "matched": false,
+     "raw_global_start": 4253.02,
+     "raw_global_end": 4266.02,
+     "raw_file": "RedSox_Padres_7.mp4",
+     "raw_local_start": 505.72,
+     "audio_ncc": 0.07,
+     "audio_runner_up": 0.069,
+     "reason": "no confident audio match",
+     "visual": 0.053,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": null
+  },
+  {
+   "start": 249.5,
+   "end": 265.5,
+   "text": "P14 singles, P18 scores, RBI",
+   "shots": [
+    [
+     249.5,
+     265.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 249.5,
+     "hl_end": 265.5,
+     "matched": false,
+     "raw_global_start": 4253.44,
+     "raw_global_end": 4269.44,
+     "raw_file": "RedSox_Padres_7.mp4",
+     "raw_local_start": 506.14,
+     "audio_ncc": 0.094,
+     "audio_runner_up": 0.086,
+     "reason": "no confident audio match",
+     "visual": 0.072,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": null
+  },
+  {
+   "start": 265.5,
+   "end": 279.0,
+   "text": "P02 out at home, P14 to third",
+   "shots": [
+    [
+     265.5,
+     279.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 265.5,
+     "hl_end": 279.0,
+     "matched": false,
+     "raw_global_start": 4241.2,
+     "raw_global_end": 4254.7,
+     "raw_file": "RedSox_Padres_7.mp4",
+     "raw_local_start": 493.9,
+     "audio_ncc": 0.151,
+     "audio_runner_up": 0.126,
+     "reason": "no confident audio match",
+     "visual": 0.082,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": null
+  },
+  {
+   "start": 279.0,
+   "end": 289.25,
+   "text": "P12 singles part third, P14 scores, RBI",
+   "shots": [
+    [
+     279.0,
+     289.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 279.0,
+     "hl_end": 289.25,
+     "matched": false,
+     "raw_global_start": 4315.5,
+     "raw_global_end": 4325.75,
+     "raw_file": "RedSox_Padres_7.mp4",
+     "raw_local_start": 568.2,
+     "audio_ncc": 0.103,
+     "audio_runner_up": 0.103,
+     "reason": "no confident audio match",
+     "visual": 0.053,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": null
+  },
+  {
+   "start": 289.25,
+   "end": 298.25,
+   "text": "P12 steals Z2nd",
+   "shots": [
+    [
+     289.25,
+     298.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 289.25,
+     "hl_end": 298.25,
+     "matched": false,
+     "raw_global_start": 4235.36,
+     "raw_global_end": 4244.36,
+     "raw_file": "RedSox_Padres_7.mp4",
+     "raw_local_start": 488.06,
+     "audio_ncc": 0.067,
+     "audio_runner_up": 0.061,
+     "reason": "no confident audio match",
+     "visual": 0.048,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": null
+  },
+  {
+   "start": 298.25,
+   "end": 313.35,
+   "text": "",
+   "shots": [
+    [
+     298.25,
+     313.35
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 298.25,
+     "hl_end": 313.35,
+     "matched": false,
+     "raw_global_start": 4239.84,
+     "raw_global_end": 4254.94,
+     "raw_file": "RedSox_Padres_7.mp4",
+     "raw_local_start": 492.54,
+     "audio_ncc": 0.06,
+     "audio_runner_up": 0.055,
+     "reason": "no confident audio match",
+     "visual": 0.165,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": null
+  }
+ ],
+ "raw_chapters": [
+  {
+   "file": "RedSox_Padres_1.mp4",
+   "start": 0.0,
+   "duration": 624.56
+  },
+  {
+   "file": "RedSox_Padres_2.mp4",
+   "start": 624.56,
+   "duration": 624.54
+  },
+  {
+   "file": "RedSox_Padres_3.mp4",
+   "start": 1249.1,
+   "duration": 624.54
+  },
+  {
+   "file": "RedSox_Padres_4.mp4",
+   "start": 1873.6399999999999,
+   "duration": 624.56
+  },
+  {
+   "file": "RedSox_Padres_5.mp4",
+   "start": 2498.2,
+   "duration": 624.56
+  },
+  {
+   "file": "RedSox_Padres_6.mp4",
+   "start": 3122.7599999999998,
+   "duration": 624.54
+  },
+  {
+   "file": "RedSox_Padres_7.mp4",
+   "start": 3747.2999999999997,
+   "duration": 624.54
+  }
+ ]
+}

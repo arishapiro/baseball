@@ -91,6 +91,8 @@ def locate(path, reader, w, h):
         for box, text, conf in reader.readtext(f):
             if conf < 0.3 or len(text.split()) < 2:
                 continue
+            if re.search(r"\d\s*/\s*\d", text):     # a screen recording's playback clock ("54:48 / 2:00:01")
+                continue
             xs, ys = [p[0] * k for p in box], [p[1] * k for p in box]
             lines.append((t, (min(xs), min(ys), max(xs), max(ys)), text))
     if not lines:

@@ -1,0 +1,1024 @@
+{
+ "source": "/home/ari/shared/Dodgers_vs_RedSox_2026/Game1_Dodgers_RedSox_022826.mp4",
+ "duration": 328.55,
+ "caption_region": [
+  0,
+  0,
+  1298,
+  170
+ ],
+ "captions": [
+  {
+   "start": 0.0,
+   "end": 2.0,
+   "text": "",
+   "shots": [
+    [
+     0.0,
+     2.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 0.0,
+     "hl_end": 2.0,
+     "matched": true,
+     "raw_global_start": 24.54,
+     "raw_global_end": 26.54,
+     "raw_file": "Dodgers_RedSox2.mp4",
+     "raw_local_start": 24.54,
+     "audio_ncc": 0.498,
+     "audio_runner_up": 0.41,
+     "by_order": true,
+     "visual": 0.096,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": null
+  },
+  {
+   "start": 2.0,
+   "end": 6.5,
+   "text": "P11 K #1",
+   "shots": [
+    [
+     2.0,
+     6.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 2.0,
+     "hl_end": 6.5,
+     "matched": true,
+     "raw_global_start": 206.52,
+     "raw_global_end": 211.02,
+     "raw_file": "Dodgers_RedSox2.mp4",
+     "raw_local_start": 206.52,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 912.0
+  },
+  {
+   "start": 6.5,
+   "end": 10.5,
+   "text": "P11 K #2",
+   "shots": [
+    [
+     6.5,
+     10.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 6.5,
+     "hl_end": 10.5,
+     "matched": true,
+     "raw_global_start": 311.02,
+     "raw_global_end": 315.02,
+     "raw_file": "Dodgers_RedSox2.mp4",
+     "raw_local_start": 311.02,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 1012.0
+  },
+  {
+   "start": 10.5,
+   "end": 15.75,
+   "text": "P11 K #3. Strikes ut the side",
+   "shots": [
+    [
+     10.5,
+     15.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 10.5,
+     "hl_end": 15.75,
+     "matched": true,
+     "raw_global_start": 531.02,
+     "raw_global_end": 536.27,
+     "raw_file": "Dodgers_RedSox3.mp4",
+     "raw_local_start": 9.58,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 1228.0
+  },
+  {
+   "start": 15.75,
+   "end": 19.0,
+   "text": "P07 K #1",
+   "shots": [
+    [
+     15.75,
+     19.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 15.75,
+     "hl_end": 19.0,
+     "matched": true,
+     "raw_global_start": 2434.27,
+     "raw_global_end": 2437.52,
+     "raw_file": "Dodgers_RedSox6.mp4",
+     "raw_local_start": 348.49,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 3126.0
+  },
+  {
+   "start": 19.0,
+   "end": 22.5,
+   "text": "P07 K #2",
+   "shots": [
+    [
+     19.0,
+     22.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 19.0,
+     "hl_end": 22.5,
+     "matched": true,
+     "raw_global_start": 2837.52,
+     "raw_global_end": 2841.02,
+     "raw_file": "Dodgers_RedSox7.mp4",
+     "raw_local_start": 230.3,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 3526.0
+  },
+  {
+   "start": 22.5,
+   "end": 32.0,
+   "text": "P07 K #3. Batter reaches on dropped 3rd strike",
+   "shots": [
+    [
+     22.5,
+     32.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 22.5,
+     "hl_end": 32.0,
+     "matched": true,
+     "raw_global_start": 4150.02,
+     "raw_global_end": 4159.52,
+     "raw_file": "Dodgers_RedSox9.mp4",
+     "raw_local_start": 499.9,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 4835.0
+  },
+  {
+   "start": 32.0,
+   "end": 37.25,
+   "text": "P07 K #4",
+   "shots": [
+    [
+     32.0,
+     37.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 32.0,
+     "hl_end": 37.25,
+     "matched": true,
+     "raw_global_start": 4813.52,
+     "raw_global_end": 4818.77,
+     "raw_file": "Dodgers_RedSox11.mp4",
+     "raw_local_start": 120.52,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 5489.0
+  },
+  {
+   "start": 37.25,
+   "end": 44.0,
+   "text": "P07 K #5. Weird swing, P05 applies tag",
+   "shots": [
+    [
+     37.25,
+     44.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 37.25,
+     "hl_end": 44.0,
+     "matched": false,
+     "raw_global_start": 566.48,
+     "raw_global_end": 573.23,
+     "raw_file": "Dodgers_RedSox3.mp4",
+     "raw_local_start": 45.04,
+     "audio_ncc": 0.291,
+     "audio_runner_up": 0.256,
+     "reason": "no confident audio match",
+     "visual": 0.016,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 6468.0
+  },
+  {
+   "start": 44.0,
+   "end": 47.75,
+   "text": "P07 K #6",
+   "shots": [
+    [
+     44.0,
+     47.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 44.0,
+     "hl_end": 47.75,
+     "matched": false,
+     "raw_global_start": 722.82,
+     "raw_global_end": 726.57,
+     "raw_file": "Dodgers_RedSox3.mp4",
+     "raw_local_start": 201.38,
+     "audio_ncc": 0.12,
+     "audio_runner_up": 0.118,
+     "reason": "no confident audio match",
+     "visual": 0.046,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 14976.0
+  },
+  {
+   "start": 47.75,
+   "end": 55.25,
+   "text": "P07 K #7 . P07 strikes out the side",
+   "shots": [
+    [
+     47.75,
+     55.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 47.75,
+     "hl_end": 55.25,
+     "matched": false,
+     "raw_global_start": 587.72,
+     "raw_global_end": 595.22,
+     "raw_file": "Dodgers_RedSox3.mp4",
+     "raw_local_start": 66.28,
+     "audio_ncc": 0.069,
+     "audio_runner_up": 0.06,
+     "reason": "no confident audio match",
+     "visual": 0.024,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 497.0
+  },
+  {
+   "start": 55.25,
+   "end": 61.75,
+   "text": "P21 catches popup at first",
+   "shots": [
+    [
+     55.25,
+     61.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 55.25,
+     "hl_end": 61.75,
+     "matched": true,
+     "raw_global_start": 2575.77,
+     "raw_global_end": 2582.27,
+     "raw_file": "Dodgers_RedSox6.mp4",
+     "raw_local_start": 489.99,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 3228.0
+  },
+  {
+   "start": 61.75,
+   "end": 70.25,
+   "text": "P11 throws out batter on grounder to short",
+   "shots": [
+    [
+     61.75,
+     70.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 61.75,
+     "hl_end": 70.25,
+     "matched": true,
+     "raw_global_start": 4245.27,
+     "raw_global_end": 4253.77,
+     "raw_file": "Dodgers_RedSox10.mp4",
+     "raw_local_start": 73.71,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 4891.0
+  },
+  {
+   "start": 70.25,
+   "end": 78.0,
+   "text": "P06 the sub catches a fly to right",
+   "shots": [
+    [
+     70.25,
+     78.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 70.25,
+     "hl_end": 78.0,
+     "matched": true,
+     "raw_global_start": 4517.77,
+     "raw_global_end": 4525.52,
+     "raw_file": "Dodgers_RedSox10.mp4",
+     "raw_local_start": 346.21,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 5155.0
+  },
+  {
+   "start": 78.0,
+   "end": 87.0,
+   "text": "P14 singles to center",
+   "shots": [
+    [
+     78.0,
+     78.2
+    ],
+    [
+     78.2,
+     87.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 78.0,
+     "hl_end": 87.0,
+     "matched": true,
+     "raw_global_start": 750.52,
+     "raw_global_end": 759.52,
+     "raw_file": "Dodgers_RedSox3.mp4",
+     "raw_local_start": 229.08,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 1380.0
+  },
+  {
+   "start": 87.0,
+   "end": 96.5,
+   "text": "P14 goes to second on errant pickoff attempt",
+   "shots": [
+    [
+     87.0,
+     96.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 87.0,
+     "hl_end": 96.5,
+     "matched": true,
+     "raw_global_start": 784.52,
+     "raw_global_end": 794.02,
+     "raw_file": "Dodgers_RedSox3.mp4",
+     "raw_local_start": 263.08,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 1405.0
+  },
+  {
+   "start": 96.5,
+   "end": 106.75,
+   "text": "P14 steals 3rd but called out on batter's interference",
+   "shots": [
+    [
+     96.5,
+     106.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 96.5,
+     "hl_end": 106.75,
+     "matched": true,
+     "raw_global_start": 825.02,
+     "raw_global_end": 835.27,
+     "raw_file": "Dodgers_RedSox3.mp4",
+     "raw_local_start": 303.58,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 1436.0
+  },
+  {
+   "start": 106.75,
+   "end": 116.0,
+   "text": "P11 singles to center",
+   "shots": [
+    [
+     106.75,
+     116.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 106.75,
+     "hl_end": 116.0,
+     "matched": true,
+     "raw_global_start": 1088.27,
+     "raw_global_end": 1097.52,
+     "raw_file": "Dodgers_RedSox4.mp4",
+     "raw_local_start": 45.39,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 1689.0
+  },
+  {
+   "start": 116.0,
+   "end": 125.25,
+   "text": "P07 pushes a single past short",
+   "shots": [
+    [
+     116.0,
+     125.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 116.0,
+     "hl_end": 125.25,
+     "matched": true,
+     "raw_global_start": 1150.52,
+     "raw_global_end": 1159.77,
+     "raw_file": "Dodgers_RedSox4.mp4",
+     "raw_local_start": 107.64,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 1742.0
+  },
+  {
+   "start": 125.25,
+   "end": 141.75,
+   "text": "P03 doubles to left center, P11 scores RBI",
+   "shots": [
+    [
+     125.25,
+     141.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 125.25,
+     "hl_end": 141.75,
+     "matched": true,
+     "raw_global_start": 1239.77,
+     "raw_global_end": 1256.27,
+     "raw_file": "Dodgers_RedSox4.mp4",
+     "raw_local_start": 196.89,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 1822.0
+  },
+  {
+   "start": 141.75,
+   "end": 148.5,
+   "text": "P21 walks loading the bases",
+   "shots": [
+    [
+     141.75,
+     148.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 141.75,
+     "hl_end": 148.5,
+     "matched": true,
+     "raw_global_start": 1325.27,
+     "raw_global_end": 1332.02,
+     "raw_file": "Dodgers_RedSox4.mp4",
+     "raw_local_start": 282.39,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 1891.0
+  },
+  {
+   "start": 148.5,
+   "end": 157.0,
+   "text": "P18 walks, P07 scores, RBI",
+   "shots": [
+    [
+     148.5,
+     157.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 148.5,
+     "hl_end": 157.0,
+     "matched": true,
+     "raw_global_start": 1538.02,
+     "raw_global_end": 1546.52,
+     "raw_file": "Dodgers_RedSox4.mp4",
+     "raw_local_start": 495.14,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 2097.0
+  },
+  {
+   "start": 157.0,
+   "end": 166.5,
+   "text": "P20 lines a single to left, P03 scores, RBI",
+   "shots": [
+    [
+     157.0,
+     166.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 157.0,
+     "hl_end": 166.5,
+     "matched": true,
+     "raw_global_start": 1606.52,
+     "raw_global_end": 1616.02,
+     "raw_file": "Dodgers_RedSox5.mp4",
+     "raw_local_start": 42.18,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 2157.0
+  },
+  {
+   "start": 166.5,
+   "end": 183.0,
+   "text": "P06 the sub clears the bases with a double, 3 RBI P21, P18 and P20 score",
+   "shots": [
+    [
+     166.5,
+     183.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 166.5,
+     "hl_end": 183.0,
+     "matched": true,
+     "raw_global_start": 1658.02,
+     "raw_global_end": 1674.52,
+     "raw_file": "Dodgers_RedSox5.mp4",
+     "raw_local_start": 93.68,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 2199.0
+  },
+  {
+   "start": 183.0,
+   "end": 190.5,
+   "text": "P14 takes one for the team HBP",
+   "shots": [
+    [
+     183.0,
+     190.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 183.0,
+     "hl_end": 190.5,
+     "matched": true,
+     "raw_global_start": 1699.06,
+     "raw_global_end": 1706.56,
+     "raw_file": "Dodgers_RedSox5.mp4",
+     "raw_local_start": 134.72,
+     "audio_ncc": 0.191,
+     "audio_runner_up": 0.119,
+     "by_order": true,
+     "visual": 0.269,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": null
+  },
+  {
+   "start": 190.5,
+   "end": 203.75,
+   "text": "P11 walks",
+   "shots": [
+    [
+     190.5,
+     203.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 190.5,
+     "hl_end": 203.75,
+     "matched": true,
+     "raw_global_start": 3104.02,
+     "raw_global_end": 3117.27,
+     "raw_file": "Dodgers_RedSox7.mp4",
+     "raw_local_start": 496.8,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 3621.0
+  },
+  {
+   "start": 203.75,
+   "end": 211.0,
+   "text": "P03 walks",
+   "shots": [
+    [
+     203.75,
+     211.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 203.75,
+     "hl_end": 211.0,
+     "matched": true,
+     "raw_global_start": 3280.27,
+     "raw_global_end": 3287.52,
+     "raw_file": "Dodgers_RedSox8.mp4",
+     "raw_local_start": 151.59,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 3784.0
+  },
+  {
+   "start": 211.0,
+   "end": 222.5,
+   "text": "P21 sdalden up the middle P11 and score, 2 RBI",
+   "shots": [
+    [
+     211.0,
+     222.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 211.0,
+     "hl_end": 222.5,
+     "matched": true,
+     "raw_global_start": 3481.52,
+     "raw_global_end": 3493.02,
+     "raw_file": "Dodgers_RedSox8.mp4",
+     "raw_local_start": 352.84,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 3978.0
+  },
+  {
+   "start": 222.5,
+   "end": 228.25,
+   "text": "P18 walks",
+   "shots": [
+    [
+     222.5,
+     228.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 222.5,
+     "hl_end": 228.25,
+     "matched": true,
+     "raw_global_start": 3577.02,
+     "raw_global_end": 3582.77,
+     "raw_file": "Dodgers_RedSox8.mp4",
+     "raw_local_start": 448.34,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 4062.0
+  },
+  {
+   "start": 228.25,
+   "end": 260.5,
+   "text": "P06 the sub doubles, P21 scores, P18 slides into home Called out for sliding head first",
+   "shots": [
+    [
+     228.25,
+     260.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 228.25,
+     "hl_end": 260.5,
+     "matched": true,
+     "raw_global_start": 3774.77,
+     "raw_global_end": 3807.02,
+     "raw_file": "Dodgers_RedSox9.mp4",
+     "raw_local_start": 124.65,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 4254.0
+  },
+  {
+   "start": 260.5,
+   "end": 272.25,
+   "text": "P14 manufactures a double with his speed from a hit to left",
+   "shots": [
+    [
+     260.5,
+     272.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 260.5,
+     "hl_end": 272.25,
+     "matched": true,
+     "raw_global_start": 5086.02,
+     "raw_global_end": 5097.77,
+     "raw_file": "Dodgers_RedSox11.mp4",
+     "raw_local_start": 393.02,
+     "reason": "stream clock",
+     "audio_ncc": 0.0,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 5533.0
+  },
+  {
+   "start": 272.25,
+   "end": 278.25,
+   "text": "P14 steals 3rd",
+   "shots": [
+    [
+     272.25,
+     278.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 272.25,
+     "hl_end": 278.25,
+     "matched": false,
+     "raw_global_start": 3865.56,
+     "raw_global_end": 3871.56,
+     "raw_file": "Dodgers_RedSox9.mp4",
+     "raw_local_start": 215.44,
+     "audio_ncc": 0.068,
+     "audio_runner_up": 0.068,
+     "reason": "no confident audio match",
+     "visual": 0.104,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": null
+  },
+  {
+   "start": 278.25,
+   "end": 284.25,
+   "text": "P14 scores on WP",
+   "shots": [
+    [
+     278.25,
+     284.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 278.25,
+     "hl_end": 284.25,
+     "matched": false,
+     "raw_global_start": 4874.86,
+     "raw_global_end": 4880.86,
+     "raw_file": "Dodgers_RedSox11.mp4",
+     "raw_local_start": 181.86,
+     "audio_ncc": 0.261,
+     "audio_runner_up": 0.234,
+     "reason": "no confident audio match",
+     "visual": 0.082,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 5661.0
+  },
+  {
+   "start": 284.25,
+   "end": 294.5,
+   "text": "P11 singles off 3rd base bag",
+   "shots": [
+    [
+     284.25,
+     294.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 284.25,
+     "hl_end": 294.5,
+     "matched": false,
+     "raw_global_start": 5086.04,
+     "raw_global_end": 5096.29,
+     "raw_file": "Dodgers_RedSox11.mp4",
+     "raw_local_start": 393.04,
+     "audio_ncc": 0.102,
+     "audio_runner_up": 0.1,
+     "reason": "no confident audio match",
+     "visual": 0.077,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 5678.0
+  },
+  {
+   "start": 294.5,
+   "end": 309.0,
+   "text": "P07 reaches on infield hit",
+   "shots": [
+    [
+     294.5,
+     309.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 294.5,
+     "hl_end": 309.0,
+     "matched": false,
+     "raw_global_start": 5035.98,
+     "raw_global_end": 5050.48,
+     "raw_file": "Dodgers_RedSox11.mp4",
+     "raw_local_start": 342.98,
+     "audio_ncc": 0.072,
+     "audio_runner_up": 0.069,
+     "reason": "no confident audio match",
+     "visual": 0.079,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 5717.0
+  },
+  {
+   "start": 309.0,
+   "end": 328.55,
+   "text": "",
+   "shots": [
+    [
+     309.0,
+     328.55
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 309.0,
+     "hl_end": 328.55,
+     "matched": false,
+     "raw_global_start": 5058.82,
+     "raw_global_end": 5078.37,
+     "raw_file": "Dodgers_RedSox11.mp4",
+     "raw_local_start": 365.82,
+     "audio_ncc": 0.048,
+     "audio_runner_up": 0.045,
+     "reason": "no confident audio match",
+     "visual": 0.128,
+     "same_camera": false
+    }
+   ],
+   "stream_offset": 185.0
+  }
+ ],
+ "raw_chapters": [
+  {
+   "file": "Dodgers_RedSox2.mp4",
+   "start": 0.0,
+   "duration": 521.44
+  },
+  {
+   "file": "Dodgers_RedSox3.mp4",
+   "start": 521.44,
+   "duration": 521.44
+  },
+  {
+   "file": "Dodgers_RedSox4.mp4",
+   "start": 1042.88,
+   "duration": 521.46
+  },
+  {
+   "file": "Dodgers_RedSox5.mp4",
+   "start": 1564.3400000000001,
+   "duration": 521.44
+  },
+  {
+   "file": "Dodgers_RedSox6.mp4",
+   "start": 2085.78,
+   "duration": 521.44
+  },
+  {
+   "file": "Dodgers_RedSox7.mp4",
+   "start": 2607.2200000000003,
+   "duration": 521.46
+  },
+  {
+   "file": "Dodgers_RedSox8.mp4",
+   "start": 3128.6800000000003,
+   "duration": 521.44
+  },
+  {
+   "file": "Dodgers_RedSox9.mp4",
+   "start": 3650.1200000000003,
+   "duration": 521.44
+  },
+  {
+   "file": "Dodgers_RedSox10.mp4",
+   "start": 4171.56,
+   "duration": 521.44
+  },
+  {
+   "file": "Dodgers_RedSox11.mp4",
+   "start": 4693.0,
+   "duration": 418.36
+  }
+ ]
+}

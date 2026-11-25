@@ -1,0 +1,353 @@
+{
+  "source": "/home/ari/shared/RedSox_vs_Padres_2026/RedSox_Padres_030726.mp4",
+  "duration": 313.35,
+  "caption_region": [
+    0,
+    0,
+    1270,
+    160
+  ],
+  "captions": [
+    {
+      "start": 0.0,
+      "end": 2.0,
+      "text": "",
+      "shots": [
+        [
+          0.0,
+          2.0
+        ]
+      ]
+    },
+    {
+      "start": 2.0,
+      "end": 11.0,
+      "text": "P04 K #1",
+      "shots": [
+        [
+          2.0,
+          11.0
+        ]
+      ]
+    },
+    {
+      "start": 11.0,
+      "end": 18.25,
+      "text": "P04 K #2",
+      "shots": [
+        [
+          11.0,
+          18.25
+        ]
+      ]
+    },
+    {
+      "start": 18.25,
+      "end": 22.75,
+      "text": "P04 K #3",
+      "shots": [
+        [
+          18.25,
+          22.75
+        ]
+      ]
+    },
+    {
+      "start": 22.75,
+      "end": 34.25,
+      "text": "P07 K #1 dropped 3rd strike",
+      "shots": [
+        [
+          22.75,
+          34.25
+        ]
+      ]
+    },
+    {
+      "start": 34.25,
+      "end": 44.0,
+      "text": "P07 K #2 dropped 3rd strike, out at first",
+      "shots": [
+        [
+          34.25,
+          44.0
+        ]
+      ]
+    },
+    {
+      "start": 44.0,
+      "end": 49.5,
+      "text": "P21 K #1",
+      "shots": [
+        [
+          44.0,
+          49.5
+        ]
+      ]
+    },
+    {
+      "start": 49.5,
+      "end": 55.25,
+      "text": "P14 catches liner at 2nd",
+      "shots": [
+        [
+          49.5,
+          55.25
+        ]
+      ]
+    },
+    {
+      "start": 55.25,
+      "end": 67.5,
+      "text": "Runner tagged out at home, P18 to P07",
+      "shots": [
+        [
+          55.25,
+          67.5
+        ]
+      ]
+    },
+    {
+      "start": 67.5,
+      "end": 83.0,
+      "text": "P14 catches fly in center",
+      "shots": [
+        [
+          67.5,
+          83.0
+        ]
+      ]
+    },
+    {
+      "start": 83.0,
+      "end": 93.25,
+      "text": "Runner tagged out at home P18 to P21",
+      "shots": [
+        [
+          83.0,
+          93.25
+        ]
+      ]
+    },
+    {
+      "start": 93.25,
+      "end": 100.75,
+      "text": "P14 beats out throw from short for an infield single",
+      "shots": [
+        [
+          93.25,
+          100.75
+        ]
+      ]
+    },
+    {
+      "start": 100.75,
+      "end": 106.25,
+      "text": "P14 steals second",
+      "shots": [
+        [
+          100.75,
+          106.25
+        ]
+      ]
+    },
+    {
+      "start": 106.25,
+      "end": 113.0,
+      "text": "P14 steals 3rd",
+      "shots": [
+        [
+          106.25,
+          113.0
+        ]
+      ]
+    },
+    {
+      "start": 113.0,
+      "end": 122.25,
+      "text": "P12 gets to first on high throw, P14 scores RBI",
+      "shots": [
+        [
+          113.0,
+          122.25
+        ]
+      ]
+    },
+    {
+      "start": 122.25,
+      "end": 130.25,
+      "text": "P04 singles to center",
+      "shots": [
+        [
+          122.25,
+          130.25
+        ]
+      ]
+    },
+    {
+      "start": 130.25,
+      "end": 135.5,
+      "text": "P11 walks",
+      "shots": [
+        [
+          130.25,
+          135.5
+        ]
+      ]
+    },
+    {
+      "start": 135.5,
+      "end": 145.75,
+      "text": "P02 singles to left center",
+      "shots": [
+        [
+          135.5,
+          145.75
+        ]
+      ]
+    },
+    {
+      "start": 145.75,
+      "end": 155.75,
+      "text": "P14 walks",
+      "shots": [
+        [
+          145.75,
+          155.75
+        ]
+      ]
+    },
+    {
+      "start": 155.75,
+      "end": 173.25,
+      "text": "P04 doubles, P14 scores RBI",
+      "shots": [
+        [
+          155.75,
+          173.25
+        ]
+      ]
+    },
+    {
+      "start": 173.25,
+      "end": 182.25,
+      "text": "P07 singles up the middle",
+      "shots": [
+        [
+          173.25,
+          182.25
+        ]
+      ]
+    },
+    {
+      "start": 182.25,
+      "end": 204.5,
+      "text": "P21 gets a double on a ball past the outfield",
+      "shots": [
+        [
+          182.25,
+          204.5
+        ]
+      ]
+    },
+    {
+      "start": 204.5,
+      "end": 215.5,
+      "text": "P05 singles, P07 scores RBI'",
+      "shots": [
+        [
+          204.5,
+          215.5
+        ]
+      ]
+    },
+    {
+      "start": 215.5,
+      "end": 228.0,
+      "text": "P05 goes to second, P21 goes home on overthrow",
+      "shots": [
+        [
+          215.5,
+          228.0
+        ]
+      ]
+    },
+    {
+      "start": 228.0,
+      "end": 236.5,
+      "text": "P18 infield hit, P05 scores, RBI",
+      "shots": [
+        [
+          228.0,
+          236.5
+        ]
+      ]
+    },
+    {
+      "start": 236.5,
+      "end": 249.5,
+      "text": "P02 infield hit, P18 to third",
+      "shots": [
+        [
+          236.5,
+          249.5
+        ]
+      ]
+    },
+    {
+      "start": 249.5,
+      "end": 265.5,
+      "text": "P14 singles, P18 scores, RBI",
+      "shots": [
+        [
+          249.5,
+          265.5
+        ]
+      ]
+    },
+    {
+      "start": 265.5,
+      "end": 279.0,
+      "text": "P02 out at home, P14 to third",
+      "shots": [
+        [
+          265.5,
+          279.0
+        ]
+      ]
+    },
+    {
+      "start": 279.0,
+      "end": 289.25,
+      "text": "P12 singles part third, P14 scores, RBI",
+      "shots": [
+        [
+          279.0,
+          289.25
+        ]
+      ]
+    },
+    {
+      "start": 289.25,
+      "end": 298.25,
+      "text": "P12 steals Z2nd",
+      "shots": [
+        [
+          289.25,
+          298.25
+        ]
+      ]
+    },
+    {
+      "start": 298.25,
+      "end": 313.35,
+      "text": "",
+      "shots": [
+        [
+          298.25,
+          313.35
+        ]
+      ]
+    }
+  ]
+}

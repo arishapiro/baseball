@@ -1,0 +1,412 @@
+{
+  "source": "/home/ari/shared/Dodgers_vs_RedSox_2026/Game1_Dodgers_RedSox_022826.mp4",
+  "duration": 328.55,
+  "caption_region": [
+    0,
+    0,
+    1298,
+    170
+  ],
+  "captions": [
+    {
+      "start": 0.0,
+      "end": 2.0,
+      "text": "",
+      "shots": [
+        [
+          0.0,
+          2.0
+        ]
+      ]
+    },
+    {
+      "start": 2.0,
+      "end": 6.5,
+      "text": "P11 K #1",
+      "shots": [
+        [
+          2.0,
+          6.5
+        ]
+      ]
+    },
+    {
+      "start": 6.5,
+      "end": 10.5,
+      "text": "P11 K #2",
+      "shots": [
+        [
+          6.5,
+          10.5
+        ]
+      ]
+    },
+    {
+      "start": 10.5,
+      "end": 15.75,
+      "text": "P11 K #3. Strikes ut the side",
+      "shots": [
+        [
+          10.5,
+          15.75
+        ]
+      ]
+    },
+    {
+      "start": 15.75,
+      "end": 19.0,
+      "text": "P07 K #1",
+      "shots": [
+        [
+          15.75,
+          19.0
+        ]
+      ]
+    },
+    {
+      "start": 19.0,
+      "end": 22.5,
+      "text": "P07 K #2",
+      "shots": [
+        [
+          19.0,
+          22.5
+        ]
+      ]
+    },
+    {
+      "start": 22.5,
+      "end": 32.0,
+      "text": "P07 K #3. Batter reaches on dropped 3rd strike",
+      "shots": [
+        [
+          22.5,
+          32.0
+        ]
+      ]
+    },
+    {
+      "start": 32.0,
+      "end": 37.25,
+      "text": "P07 K #4",
+      "shots": [
+        [
+          32.0,
+          37.25
+        ]
+      ]
+    },
+    {
+      "start": 37.25,
+      "end": 44.0,
+      "text": "P07 K #5. Weird swing, P05 applies tag",
+      "shots": [
+        [
+          37.25,
+          44.0
+        ]
+      ]
+    },
+    {
+      "start": 44.0,
+      "end": 47.75,
+      "text": "P07 K #6",
+      "shots": [
+        [
+          44.0,
+          47.75
+        ]
+      ]
+    },
+    {
+      "start": 47.75,
+      "end": 55.25,
+      "text": "P07 K #7 . P07 strikes out the side",
+      "shots": [
+        [
+          47.75,
+          55.25
+        ]
+      ]
+    },
+    {
+      "start": 55.25,
+      "end": 61.75,
+      "text": "P21 catches popup at first",
+      "shots": [
+        [
+          55.25,
+          61.75
+        ]
+      ]
+    },
+    {
+      "start": 61.75,
+      "end": 70.25,
+      "text": "P11 throws out batter on grounder to short",
+      "shots": [
+        [
+          61.75,
+          70.25
+        ]
+      ]
+    },
+    {
+      "start": 70.25,
+      "end": 78.0,
+      "text": "P06 the sub catches a fly to right",
+      "shots": [
+        [
+          70.25,
+          78.0
+        ]
+      ]
+    },
+    {
+      "start": 78.0,
+      "end": 87.0,
+      "text": "P14 singles to center",
+      "shots": [
+        [
+          78.0,
+          78.2
+        ],
+        [
+          78.2,
+          87.0
+        ]
+      ]
+    },
+    {
+      "start": 87.0,
+      "end": 96.5,
+      "text": "P14 goes to second on errant pickoff attempt",
+      "shots": [
+        [
+          87.0,
+          96.5
+        ]
+      ]
+    },
+    {
+      "start": 96.5,
+      "end": 106.75,
+      "text": "P14 steals 3rd but called out on batter's interference",
+      "shots": [
+        [
+          96.5,
+          106.75
+        ]
+      ]
+    },
+    {
+      "start": 106.75,
+      "end": 116.0,
+      "text": "P11 singles to center",
+      "shots": [
+        [
+          106.75,
+          116.0
+        ]
+      ]
+    },
+    {
+      "start": 116.0,
+      "end": 125.25,
+      "text": "P07 pushes a single past short",
+      "shots": [
+        [
+          116.0,
+          125.25
+        ]
+      ]
+    },
+    {
+      "start": 125.25,
+      "end": 141.75,
+      "text": "P03 doubles to left center, P11 scores RBI",
+      "shots": [
+        [
+          125.25,
+          141.75
+        ]
+      ]
+    },
+    {
+      "start": 141.75,
+      "end": 148.5,
+      "text": "P21 walks loading the bases",
+      "shots": [
+        [
+          141.75,
+          148.5
+        ]
+      ]
+    },
+    {
+      "start": 148.5,
+      "end": 157.0,
+      "text": "P18 walks, P07 scores, RBI",
+      "shots": [
+        [
+          148.5,
+          157.0
+        ]
+      ]
+    },
+    {
+      "start": 157.0,
+      "end": 166.5,
+      "text": "P20 lines a single to left, P03 scores, RBI",
+      "shots": [
+        [
+          157.0,
+          166.5
+        ]
+      ]
+    },
+    {
+      "start": 166.5,
+      "end": 183.0,
+      "text": "P06 the sub clears the bases with a double, 3 RBI P21, P18 and P20 score",
+      "shots": [
+        [
+          166.5,
+          183.0
+        ]
+      ]
+    },
+    {
+      "start": 183.0,
+      "end": 190.5,
+      "text": "P14 takes one for the team HBP",
+      "shots": [
+        [
+          183.0,
+          190.5
+        ]
+      ]
+    },
+    {
+      "start": 190.5,
+      "end": 203.75,
+      "text": "P11 walks",
+      "shots": [
+        [
+          190.5,
+          203.75
+        ]
+      ]
+    },
+    {
+      "start": 203.75,
+      "end": 211.0,
+      "text": "P03 walks",
+      "shots": [
+        [
+          203.75,
+          211.0
+        ]
+      ]
+    },
+    {
+      "start": 211.0,
+      "end": 222.5,
+      "text": "P21 sdalden up the middle P11 and score, 2 RBI",
+      "shots": [
+        [
+          211.0,
+          222.5
+        ]
+      ]
+    },
+    {
+      "start": 222.5,
+      "end": 228.25,
+      "text": "P18 walks",
+      "shots": [
+        [
+          222.5,
+          228.25
+        ]
+      ]
+    },
+    {
+      "start": 228.25,
+      "end": 260.5,
+      "text": "P06 the sub doubles, P21 scores, P18 slides into home Called out for sliding head first",
+      "shots": [
+        [
+          228.25,
+          260.5
+        ]
+      ]
+    },
+    {
+      "start": 260.5,
+      "end": 272.25,
+      "text": "P14 manufactures a double with his speed from a hit to left",
+      "shots": [
+        [
+          260.5,
+          272.25
+        ]
+      ]
+    },
+    {
+      "start": 272.25,
+      "end": 278.25,
+      "text": "P14 steals 3rd",
+      "shots": [
+        [
+          272.25,
+          278.25
+        ]
+      ]
+    },
+    {
+      "start": 278.25,
+      "end": 284.25,
+      "text": "P14 scores on WP",
+      "shots": [
+        [
+          278.25,
+          284.25
+        ]
+      ]
+    },
+    {
+      "start": 284.25,
+      "end": 294.5,
+      "text": "P11 singles off 3rd base bag",
+      "shots": [
+        [
+          284.25,
+          294.5
+        ]
+      ]
+    },
+    {
+      "start": 294.5,
+      "end": 309.0,
+      "text": "P07 reaches on infield hit",
+      "shots": [
+        [
+          294.5,
+          309.0
+        ]
+      ]
+    },
+    {
+      "start": 309.0,
+      "end": 328.55,
+      "text": "",
+      "shots": [
+        [
+          309.0,
+          328.55
+        ]
+      ]
+    }
+  ]
+}

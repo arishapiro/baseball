@@ -1,0 +1,505 @@
+[
+  {
+    "id": 0,
+    "text": "",
+    "kind": "empty",
+    "events": [],
+    "player": null,
+    "side": null,
+    "hl_start": 0.0,
+    "hl_end": 2.0,
+    "located": false
+  },
+  {
+    "id": 1,
+    "text": "P04 K #1",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P04",
+    "side": "fielding",
+    "hl_start": 2.0,
+    "hl_end": 11.0,
+    "located": true,
+    "raw_file": "RedSox_Padres_3.mp4",
+    "raw_start": 73.81,
+    "raw_end": 82.81,
+    "game_time": 1322.91,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 2,
+    "text": "P04 K #2",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P04",
+    "side": "fielding",
+    "hl_start": 11.0,
+    "hl_end": 18.25,
+    "located": false
+  },
+  {
+    "id": 3,
+    "text": "P04 K #3",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P04",
+    "side": "fielding",
+    "hl_start": 18.25,
+    "hl_end": 22.75,
+    "located": false
+  },
+  {
+    "id": 4,
+    "text": "P07 K #1 dropped 3rd strike",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P07",
+    "side": "fielding",
+    "hl_start": 22.75,
+    "hl_end": 34.25,
+    "located": true,
+    "raw_file": "RedSox_Padres_6.mp4",
+    "raw_start": 250.9,
+    "raw_end": 262.4,
+    "game_time": 3373.66,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 5,
+    "text": "P07 K #2 dropped 3rd strike, out at first",
+    "kind": "play",
+    "events": [
+      "strikeout",
+      "runner_out"
+    ],
+    "player": "P07",
+    "side": "fielding",
+    "hl_start": 34.25,
+    "hl_end": 44.0,
+    "located": true,
+    "raw_file": "RedSox_Padres_6.mp4",
+    "raw_start": 564.4,
+    "raw_end": 574.15,
+    "game_time": 3687.16,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 6,
+    "text": "P21 K #1",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P21",
+    "side": "fielding",
+    "hl_start": 44.0,
+    "hl_end": 49.5,
+    "located": false
+  },
+  {
+    "id": 7,
+    "text": "P14 catches liner at 2nd",
+    "kind": "play",
+    "events": [
+      "line_drive",
+      "putout"
+    ],
+    "player": "P14",
+    "side": "fielding",
+    "hl_start": 49.5,
+    "hl_end": 55.25,
+    "located": true,
+    "raw_file": "RedSox_Padres_2.mp4",
+    "raw_start": 567.85,
+    "raw_end": 573.6,
+    "game_time": 1192.41,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 8,
+    "text": "Runner tagged out at home, P18 to P07",
+    "kind": "play",
+    "events": [
+      "runner_out"
+    ],
+    "player": null,
+    "side": null,
+    "hl_start": 55.25,
+    "hl_end": 67.5,
+    "located": true,
+    "raw_file": "RedSox_Padres_6.mp4",
+    "raw_start": 441.4,
+    "raw_end": 453.65,
+    "game_time": 3564.16,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 9,
+    "text": "P14 catches fly in center",
+    "kind": "play",
+    "events": [
+      "fly_ball",
+      "putout"
+    ],
+    "player": "P14",
+    "side": "fielding",
+    "hl_start": 67.5,
+    "hl_end": 83.0,
+    "located": true,
+    "raw_file": "RedSox_Padres_7.mp4",
+    "raw_start": 26.11,
+    "raw_end": 41.61,
+    "game_time": 3773.41,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 10,
+    "text": "Runner tagged out at home P18 to P21",
+    "kind": "play",
+    "events": [
+      "runner_out"
+    ],
+    "player": null,
+    "side": null,
+    "hl_start": 83.0,
+    "hl_end": 93.25,
+    "located": false
+  },
+  {
+    "id": 11,
+    "text": "P14 beats out throw from short for an infield single",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 93.25,
+    "hl_end": 100.75,
+    "located": true,
+    "raw_file": "RedSox_Padres_1.mp4",
+    "raw_start": 189.16,
+    "raw_end": 196.66,
+    "game_time": 189.16,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 12,
+    "text": "P14 steals second",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 100.75,
+    "hl_end": 106.25,
+    "located": true,
+    "raw_file": "RedSox_Padres_1.mp4",
+    "raw_start": 223.66,
+    "raw_end": 229.16,
+    "game_time": 223.66,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 13,
+    "text": "P14 steals 3rd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 106.25,
+    "hl_end": 113.0,
+    "located": true,
+    "raw_file": "RedSox_Padres_1.mp4",
+    "raw_start": 277.04,
+    "raw_end": 283.79,
+    "game_time": 277.04,
+    "main_camera": false,
+    "audio_ncc": 0.286
+  },
+  {
+    "id": 14,
+    "text": "P12 gets to first on high throw, P14 scores RBI",
+    "kind": "play",
+    "events": [
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P12",
+    "side": "batting",
+    "hl_start": 113.0,
+    "hl_end": 122.25,
+    "located": true,
+    "raw_file": "RedSox_Padres_1.mp4",
+    "raw_start": 323.91,
+    "raw_end": 333.16,
+    "game_time": 323.91,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 15,
+    "text": "P04 singles to center",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P04",
+    "side": "batting",
+    "hl_start": 122.25,
+    "hl_end": 130.25,
+    "located": true,
+    "raw_file": "RedSox_Padres_1.mp4",
+    "raw_start": 377.16,
+    "raw_end": 385.16,
+    "game_time": 377.16,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 16,
+    "text": "P11 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P11",
+    "side": "batting",
+    "hl_start": 130.25,
+    "hl_end": 135.5,
+    "located": true,
+    "raw_file": "RedSox_Padres_1.mp4",
+    "raw_start": 463.16,
+    "raw_end": 468.41,
+    "game_time": 463.16,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 17,
+    "text": "P02 singles to left center",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P02",
+    "side": "batting",
+    "hl_start": 135.5,
+    "hl_end": 145.75,
+    "located": true,
+    "raw_file": "RedSox_Padres_7.mp4",
+    "raw_start": 192.14,
+    "raw_end": 202.39,
+    "game_time": 3939.44,
+    "main_camera": false,
+    "audio_ncc": 0.222
+  },
+  {
+    "id": 18,
+    "text": "P14 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 145.75,
+    "hl_end": 155.75,
+    "located": true,
+    "raw_file": "RedSox_Padres_7.mp4",
+    "raw_start": 279.98,
+    "raw_end": 289.98,
+    "game_time": 4027.28,
+    "main_camera": false,
+    "audio_ncc": 0.226
+  },
+  {
+    "id": 19,
+    "text": "P04 doubles, P14 scores RBI",
+    "kind": "play",
+    "events": [
+      "double",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P04",
+    "side": "batting",
+    "hl_start": 155.75,
+    "hl_end": 173.25,
+    "located": true,
+    "raw_file": "RedSox_Padres_7.mp4",
+    "raw_start": 438.36,
+    "raw_end": 455.86,
+    "game_time": 4185.66,
+    "main_camera": false,
+    "audio_ncc": 0.324
+  },
+  {
+    "id": 20,
+    "text": "P07 singles up the middle",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P07",
+    "side": "batting",
+    "hl_start": 173.25,
+    "hl_end": 182.25,
+    "located": false
+  },
+  {
+    "id": 21,
+    "text": "P21 gets a double on a ball past the outfield",
+    "kind": "play",
+    "events": [
+      "double"
+    ],
+    "player": "P21",
+    "side": "batting",
+    "hl_start": 182.25,
+    "hl_end": 204.5,
+    "located": false
+  },
+  {
+    "id": 22,
+    "text": "P05 singles, P07 scores RBI'",
+    "kind": "play",
+    "events": [
+      "single",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P05",
+    "side": "batting",
+    "hl_start": 204.5,
+    "hl_end": 215.5,
+    "located": false
+  },
+  {
+    "id": 23,
+    "text": "P05 goes to second, P21 goes home on overthrow",
+    "kind": "play",
+    "events": [
+      "error"
+    ],
+    "player": "P05",
+    "side": "batting",
+    "hl_start": 215.5,
+    "hl_end": 228.0,
+    "located": false
+  },
+  {
+    "id": 24,
+    "text": "P18 infield hit, P05 scores, RBI",
+    "kind": "play",
+    "events": [
+      "single",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P18",
+    "side": "batting",
+    "hl_start": 228.0,
+    "hl_end": 236.5,
+    "located": false
+  },
+  {
+    "id": 25,
+    "text": "P02 infield hit, P18 to third",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P02",
+    "side": "batting",
+    "hl_start": 236.5,
+    "hl_end": 249.5,
+    "located": false
+  },
+  {
+    "id": 26,
+    "text": "P14 singles, P18 scores, RBI",
+    "kind": "play",
+    "events": [
+      "single",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 249.5,
+    "hl_end": 265.5,
+    "located": false
+  },
+  {
+    "id": 27,
+    "text": "P02 out at home, P14 to third",
+    "kind": "play",
+    "events": [
+      "runner_out"
+    ],
+    "player": "P02",
+    "side": null,
+    "hl_start": 265.5,
+    "hl_end": 279.0,
+    "located": false
+  },
+  {
+    "id": 28,
+    "text": "P12 singles part third, P14 scores, RBI",
+    "kind": "play",
+    "events": [
+      "single",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P12",
+    "side": "batting",
+    "hl_start": 279.0,
+    "hl_end": 289.25,
+    "located": false
+  },
+  {
+    "id": 29,
+    "text": "P12 steals Z2nd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P12",
+    "side": "batting",
+    "hl_start": 289.25,
+    "hl_end": 298.25,
+    "located": false
+  },
+  {
+    "id": 30,
+    "text": "",
+    "kind": "empty",
+    "events": [],
+    "player": null,
+    "side": null,
+    "hl_start": 298.25,
+    "hl_end": 313.35,
+    "located": false
+  }
+]

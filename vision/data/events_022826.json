@@ -1,0 +1,648 @@
+[
+  {
+    "id": 0,
+    "text": "",
+    "kind": "empty",
+    "events": [],
+    "player": null,
+    "side": null,
+    "hl_start": 0.0,
+    "hl_end": 2.0,
+    "located": true,
+    "raw_file": "Dodgers_RedSox2.mp4",
+    "raw_start": 24.54,
+    "raw_end": 26.54,
+    "game_time": 24.54,
+    "main_camera": false,
+    "audio_ncc": 0.498
+  },
+  {
+    "id": 1,
+    "text": "P11 K #1",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P11",
+    "side": "fielding",
+    "hl_start": 2.0,
+    "hl_end": 6.5,
+    "located": true,
+    "raw_file": "Dodgers_RedSox2.mp4",
+    "raw_start": 206.52,
+    "raw_end": 211.02,
+    "game_time": 206.52,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 2,
+    "text": "P11 K #2",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P11",
+    "side": "fielding",
+    "hl_start": 6.5,
+    "hl_end": 10.5,
+    "located": true,
+    "raw_file": "Dodgers_RedSox2.mp4",
+    "raw_start": 311.02,
+    "raw_end": 315.02,
+    "game_time": 311.02,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 3,
+    "text": "P11 K #3. Strikes ut the side",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P11",
+    "side": "fielding",
+    "hl_start": 10.5,
+    "hl_end": 15.75,
+    "located": true,
+    "raw_file": "Dodgers_RedSox3.mp4",
+    "raw_start": 9.58,
+    "raw_end": 14.83,
+    "game_time": 531.02,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 4,
+    "text": "P07 K #1",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P07",
+    "side": "fielding",
+    "hl_start": 15.75,
+    "hl_end": 19.0,
+    "located": true,
+    "raw_file": "Dodgers_RedSox6.mp4",
+    "raw_start": 348.49,
+    "raw_end": 351.74,
+    "game_time": 2434.27,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 5,
+    "text": "P07 K #2",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P07",
+    "side": "fielding",
+    "hl_start": 19.0,
+    "hl_end": 22.5,
+    "located": true,
+    "raw_file": "Dodgers_RedSox7.mp4",
+    "raw_start": 230.3,
+    "raw_end": 233.8,
+    "game_time": 2837.52,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 6,
+    "text": "P07 K #3. Batter reaches on dropped 3rd strike",
+    "kind": "play",
+    "events": [
+      "strikeout",
+      "reached_on_play"
+    ],
+    "player": "P07",
+    "side": "fielding",
+    "hl_start": 22.5,
+    "hl_end": 32.0,
+    "located": true,
+    "raw_file": "Dodgers_RedSox9.mp4",
+    "raw_start": 499.9,
+    "raw_end": 509.4,
+    "game_time": 4150.02,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 7,
+    "text": "P07 K #4",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P07",
+    "side": "fielding",
+    "hl_start": 32.0,
+    "hl_end": 37.25,
+    "located": true,
+    "raw_file": "Dodgers_RedSox11.mp4",
+    "raw_start": 120.52,
+    "raw_end": 125.77,
+    "game_time": 4813.52,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 8,
+    "text": "P07 K #5. Weird swing, P05 applies tag",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P07",
+    "side": "fielding",
+    "hl_start": 37.25,
+    "hl_end": 44.0,
+    "located": false
+  },
+  {
+    "id": 9,
+    "text": "P07 K #6",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P07",
+    "side": "fielding",
+    "hl_start": 44.0,
+    "hl_end": 47.75,
+    "located": false
+  },
+  {
+    "id": 10,
+    "text": "P07 K #7 . P07 strikes out the side",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P07",
+    "side": "fielding",
+    "hl_start": 47.75,
+    "hl_end": 55.25,
+    "located": false
+  },
+  {
+    "id": 11,
+    "text": "P21 catches popup at first",
+    "kind": "play",
+    "events": [
+      "popup",
+      "putout"
+    ],
+    "player": "P21",
+    "side": "fielding",
+    "hl_start": 55.25,
+    "hl_end": 61.75,
+    "located": true,
+    "raw_file": "Dodgers_RedSox6.mp4",
+    "raw_start": 489.99,
+    "raw_end": 496.49,
+    "game_time": 2575.77,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 12,
+    "text": "P11 throws out batter on grounder to short",
+    "kind": "play",
+    "events": [
+      "ground_ball",
+      "putout"
+    ],
+    "player": "P11",
+    "side": "fielding",
+    "hl_start": 61.75,
+    "hl_end": 70.25,
+    "located": true,
+    "raw_file": "Dodgers_RedSox10.mp4",
+    "raw_start": 73.71,
+    "raw_end": 82.21,
+    "game_time": 4245.27,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 13,
+    "text": "P06 the sub catches a fly to right",
+    "kind": "play",
+    "events": [
+      "fly_ball",
+      "putout"
+    ],
+    "player": "P06",
+    "side": "fielding",
+    "hl_start": 70.25,
+    "hl_end": 78.0,
+    "located": true,
+    "raw_file": "Dodgers_RedSox10.mp4",
+    "raw_start": 346.21,
+    "raw_end": 353.96,
+    "game_time": 4517.77,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 14,
+    "text": "P14 singles to center",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 78.0,
+    "hl_end": 87.0,
+    "located": true,
+    "raw_file": "Dodgers_RedSox3.mp4",
+    "raw_start": 229.08,
+    "raw_end": 238.08,
+    "game_time": 750.52,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 15,
+    "text": "P14 goes to second on errant pickoff attempt",
+    "kind": "unparsed",
+    "events": [],
+    "player": "P14",
+    "side": null,
+    "hl_start": 87.0,
+    "hl_end": 96.5,
+    "located": true,
+    "raw_file": "Dodgers_RedSox3.mp4",
+    "raw_start": 263.08,
+    "raw_end": 272.58,
+    "game_time": 784.52,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 16,
+    "text": "P14 steals 3rd but called out on batter's interference",
+    "kind": "play",
+    "events": [
+      "stolen_base",
+      "interference"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 96.5,
+    "hl_end": 106.75,
+    "located": true,
+    "raw_file": "Dodgers_RedSox3.mp4",
+    "raw_start": 303.58,
+    "raw_end": 313.83,
+    "game_time": 825.02,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 17,
+    "text": "P11 singles to center",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P11",
+    "side": "batting",
+    "hl_start": 106.75,
+    "hl_end": 116.0,
+    "located": true,
+    "raw_file": "Dodgers_RedSox4.mp4",
+    "raw_start": 45.39,
+    "raw_end": 54.64,
+    "game_time": 1088.27,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 18,
+    "text": "P07 pushes a single past short",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P07",
+    "side": "batting",
+    "hl_start": 116.0,
+    "hl_end": 125.25,
+    "located": true,
+    "raw_file": "Dodgers_RedSox4.mp4",
+    "raw_start": 107.64,
+    "raw_end": 116.89,
+    "game_time": 1150.52,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 19,
+    "text": "P03 doubles to left center, P11 scores RBI",
+    "kind": "play",
+    "events": [
+      "double",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P03",
+    "side": "batting",
+    "hl_start": 125.25,
+    "hl_end": 141.75,
+    "located": true,
+    "raw_file": "Dodgers_RedSox4.mp4",
+    "raw_start": 196.89,
+    "raw_end": 213.39,
+    "game_time": 1239.77,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 20,
+    "text": "P21 walks loading the bases",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P21",
+    "side": "batting",
+    "hl_start": 141.75,
+    "hl_end": 148.5,
+    "located": true,
+    "raw_file": "Dodgers_RedSox4.mp4",
+    "raw_start": 282.39,
+    "raw_end": 289.14,
+    "game_time": 1325.27,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 21,
+    "text": "P18 walks, P07 scores, RBI",
+    "kind": "play",
+    "events": [
+      "walk",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P18",
+    "side": "batting",
+    "hl_start": 148.5,
+    "hl_end": 157.0,
+    "located": true,
+    "raw_file": "Dodgers_RedSox4.mp4",
+    "raw_start": 495.14,
+    "raw_end": 503.64,
+    "game_time": 1538.02,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 22,
+    "text": "P20 lines a single to left, P03 scores, RBI",
+    "kind": "play",
+    "events": [
+      "single",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P20",
+    "side": "batting",
+    "hl_start": 157.0,
+    "hl_end": 166.5,
+    "located": true,
+    "raw_file": "Dodgers_RedSox5.mp4",
+    "raw_start": 42.18,
+    "raw_end": 51.68,
+    "game_time": 1606.52,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 23,
+    "text": "P06 the sub clears the bases with a double, 3 RBI P21, P18 and P20 score",
+    "kind": "play",
+    "events": [
+      "double",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P06",
+    "side": "batting",
+    "hl_start": 166.5,
+    "hl_end": 183.0,
+    "located": true,
+    "raw_file": "Dodgers_RedSox5.mp4",
+    "raw_start": 93.68,
+    "raw_end": 110.18,
+    "game_time": 1658.02,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 24,
+    "text": "P14 takes one for the team HBP",
+    "kind": "play",
+    "events": [
+      "hit_by_pitch"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 183.0,
+    "hl_end": 190.5,
+    "located": true,
+    "raw_file": "Dodgers_RedSox5.mp4",
+    "raw_start": 134.72,
+    "raw_end": 142.22,
+    "game_time": 1699.06,
+    "main_camera": false,
+    "audio_ncc": 0.191
+  },
+  {
+    "id": 25,
+    "text": "P11 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P11",
+    "side": "batting",
+    "hl_start": 190.5,
+    "hl_end": 203.75,
+    "located": true,
+    "raw_file": "Dodgers_RedSox7.mp4",
+    "raw_start": 496.8,
+    "raw_end": 510.05,
+    "game_time": 3104.02,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 26,
+    "text": "P03 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P03",
+    "side": "batting",
+    "hl_start": 203.75,
+    "hl_end": 211.0,
+    "located": true,
+    "raw_file": "Dodgers_RedSox8.mp4",
+    "raw_start": 151.59,
+    "raw_end": 158.84,
+    "game_time": 3280.27,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 27,
+    "text": "P21 sdalden up the middle P11 and score, 2 RBI",
+    "kind": "play",
+    "events": [
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P21",
+    "side": "batting",
+    "hl_start": 211.0,
+    "hl_end": 222.5,
+    "located": true,
+    "raw_file": "Dodgers_RedSox8.mp4",
+    "raw_start": 352.84,
+    "raw_end": 364.34,
+    "game_time": 3481.52,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 28,
+    "text": "P18 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P18",
+    "side": "batting",
+    "hl_start": 222.5,
+    "hl_end": 228.25,
+    "located": true,
+    "raw_file": "Dodgers_RedSox8.mp4",
+    "raw_start": 448.34,
+    "raw_end": 454.09,
+    "game_time": 3577.02,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 29,
+    "text": "P06 the sub doubles, P21 scores, P18 slides into home Called out for sliding head first",
+    "kind": "play",
+    "events": [
+      "double",
+      "run_scored"
+    ],
+    "player": "P06",
+    "side": "batting",
+    "hl_start": 228.25,
+    "hl_end": 260.5,
+    "located": true,
+    "raw_file": "Dodgers_RedSox9.mp4",
+    "raw_start": 124.65,
+    "raw_end": 156.9,
+    "game_time": 3774.77,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 30,
+    "text": "P14 manufactures a double with his speed from a hit to left",
+    "kind": "play",
+    "events": [
+      "double"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 260.5,
+    "hl_end": 272.25,
+    "located": true,
+    "raw_file": "Dodgers_RedSox11.mp4",
+    "raw_start": 393.02,
+    "raw_end": 404.77,
+    "game_time": 5086.02,
+    "main_camera": false,
+    "audio_ncc": 0.0
+  },
+  {
+    "id": 31,
+    "text": "P14 steals 3rd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 272.25,
+    "hl_end": 278.25,
+    "located": false
+  },
+  {
+    "id": 32,
+    "text": "P14 scores on WP",
+    "kind": "play",
+    "events": [
+      "run_scored"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 278.25,
+    "hl_end": 284.25,
+    "located": false
+  },
+  {
+    "id": 33,
+    "text": "P11 singles off 3rd base bag",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P11",
+    "side": "batting",
+    "hl_start": 284.25,
+    "hl_end": 294.5,
+    "located": false
+  },
+  {
+    "id": 34,
+    "text": "P07 reaches on infield hit",
+    "kind": "play",
+    "events": [
+      "single",
+      "reached_on_play"
+    ],
+    "player": "P07",
+    "side": "batting",
+    "hl_start": 294.5,
+    "hl_end": 309.0,
+    "located": false
+  },
+  {
+    "id": 35,
+    "text": "",
+    "kind": "empty",
+    "events": [],
+    "player": null,
+    "side": null,
+    "hl_start": 309.0,
+    "hl_end": 328.55,
+    "located": false
+  }
+]

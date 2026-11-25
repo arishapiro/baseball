@@ -75,6 +75,55 @@ games:
     base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
 
+  "0307":
+    name: Red Sox vs Padres 2026-03-07
+    highlight_id: "030726"   # your highlight video (RedSox_Padres_030726.mp4)
+    highlight_camera: other  # your clips are a screen recording of the field's elevated camera
+    # fisheye behind the plate, 1080p 30 fps, HandBrake re-encodes in 10.4-min chapters
+    raw_dir: /home/ari/shared/RedSox_vs_Padres_2026
+    files: [RedSox_Padres_1.mp4, RedSox_Padres_2.mp4, RedSox_Padres_3.mp4, RedSox_Padres_4.mp4,
+            RedSox_Padres_5.mp4, RedSox_Padres_6.mp4, RedSox_Padres_7.mp4]
+    ref: {file: RedSox_Padres_2.mp4, time: 300.0}
+    mound: [970, 597]
+    plate: [1045, 880]
+    bases: {home: [1045, 895], first: [1451, 569], second: [958, 551], third: [472, 607]}
+    pitcher_px: 63
+    plate_px: 225
+    base_ft: 80        # ELL Juniors, like 0043 (checked by the mound distance)
+    pitch_ft: 54
+
+  "0034":
+    name: Reds vs Red Sox 2026-04-13
+    # GoPro chapters as .m4v exports, 1080p 30 fps; no highlight video yet
+    raw_dir: /home/ari/shared/041326_Reds_vs_Red_Sox
+    files: [Gx010034-1.m4v, Gx020034-1.m4v, Gx030034-1.m4v, Gx040034-1.m4v, Gx050034-1.m4v, Gx060034-1.m4v,
+            Gx070034-1.m4v, Gx080034-1.m4v, Gx090034-1.m4v, Gx100034-1.m4v, Gx110034-1.m4v, Gx120034-1.m4v]
+    ref: {file: Gx030034-1.m4v, time: 300.0}
+    mound: [928, 617]
+    plate: [1003, 815]
+    bases: {home: [1003, 830], first: [1410, 606], second: [921, 582], third: [428, 608]}
+    pitcher_px: 48
+    plate_px: 234
+    base_ft: 80        # the mound maps to 47 ft (fisheye; 0052 / 0058 give 50-52): bases are exact
+    pitch_ft: 54
+
+  "0228":
+    name: Dodgers vs Red Sox 2026-02-28, Game 1
+    highlight_id: "022826"   # your highlight video (Game1_Dodgers_RedSox_022826.mp4)
+    highlight_camera: other  # a screen recording of the field's elevated camera (tools/align_clock.py)
+    # 1080p 30 fps re-encodes; chapter 1 is missing from the download
+    raw_dir: /home/ari/shared/Dodgers_vs_RedSox_2026
+    files: [Dodgers_RedSox2.mp4, Dodgers_RedSox3.mp4, Dodgers_RedSox4.mp4, Dodgers_RedSox5.mp4, Dodgers_RedSox6.mp4,
+            Dodgers_RedSox7.mp4, Dodgers_RedSox8.mp4, Dodgers_RedSox9.mp4, Dodgers_RedSox10.mp4, Dodgers_RedSox11.mp4]
+    ref: {file: Dodgers_RedSox3.mp4, time: 120.0}
+    mound: [877, 454]
+    plate: [958, 640]
+    bases: {home: [958, 655], first: [1355, 448], second: [860, 423], third: [372, 483]}
+    pitcher_px: 42
+    plate_px: 207
+    base_ft: 80        # the mound maps to 68 ft (strong fisheye, tilted camera): bases are exact, mid-infield is not
+    pitch_ft: 54
+
   # Highlight-only games: the highlight video is the only footage. Coordinates are in
   # 1920x1080 (720p videos are upscaled on decode). Clips cut every few seconds, so
   # camera shift is re-measured every second.

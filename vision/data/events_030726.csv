@@ -1,0 +1,32 @@
+id,game_time,raw_file,raw_start,raw_end,kind,side,player,events,main_camera,audio_ncc,located,hl_start,hl_end,text
+0,,,,,empty,,,,,,False,0.0,2.0,
+1,1322.91,RedSox_Padres_3.mp4,73.81,82.81,play,fielding,P04,strikeout,False,0.0,True,2.0,11.0,P04 K #1
+2,,,,,play,fielding,P04,strikeout,,,False,11.0,18.25,P04 K #2
+3,,,,,play,fielding,P04,strikeout,,,False,18.25,22.75,P04 K #3
+4,3373.66,RedSox_Padres_6.mp4,250.9,262.4,play,fielding,P07,strikeout,False,0.0,True,22.75,34.25,P07 K #1 dropped 3rd strike
+5,3687.16,RedSox_Padres_6.mp4,564.4,574.15,play,fielding,P07,strikeout runner_out,False,0.0,True,34.25,44.0,"P07 K #2 dropped 3rd strike, out at first"
+6,,,,,play,fielding,P21,strikeout,,,False,44.0,49.5,P21 K #1
+7,1192.41,RedSox_Padres_2.mp4,567.85,573.6,play,fielding,P14,line_drive putout,False,0.0,True,49.5,55.25,P14 catches liner at 2nd
+8,3564.16,RedSox_Padres_6.mp4,441.4,453.65,play,,,runner_out,False,0.0,True,55.25,67.5,"Runner tagged out at home, P18 to P07"
+9,3773.41,RedSox_Padres_7.mp4,26.11,41.61,play,fielding,P14,fly_ball putout,False,0.0,True,67.5,83.0,P14 catches fly in center
+10,,,,,play,,,runner_out,,,False,83.0,93.25,Runner tagged out at home P18 to P21
+11,189.16,RedSox_Padres_1.mp4,189.16,196.66,play,batting,P14,single,False,0.0,True,93.25,100.75,P14 beats out throw from short for an infield single
+12,223.66,RedSox_Padres_1.mp4,223.66,229.16,play,batting,P14,stolen_base,False,0.0,True,100.75,106.25,P14 steals second
+13,277.04,RedSox_Padres_1.mp4,277.04,283.79,play,batting,P14,stolen_base,False,0.286,True,106.25,113.0,P14 steals 3rd
+14,323.91,RedSox_Padres_1.mp4,323.91,333.16,play,batting,P12,run_scored rbi,False,0.0,True,113.0,122.25,"P12 gets to first on high throw, P14 scores RBI"
+15,377.16,RedSox_Padres_1.mp4,377.16,385.16,play,batting,P04,single,False,0.0,True,122.25,130.25,P04 singles to center
+16,463.16,RedSox_Padres_1.mp4,463.16,468.41,play,batting,P11,walk,False,0.0,True,130.25,135.5,P11 walks
+17,3939.44,RedSox_Padres_7.mp4,192.14,202.39,play,batting,P02,single,False,0.222,True,135.5,145.75,P02 singles to left center
+18,4027.28,RedSox_Padres_7.mp4,279.98,289.98,play,batting,P14,walk,False,0.226,True,145.75,155.75,P14 walks
+19,4185.66,RedSox_Padres_7.mp4,438.36,455.86,play,batting,P04,double run_scored rbi,False,0.324,True,155.75,173.25,"P04 doubles, P14 scores RBI"
+20,,,,,play,batting,P07,single,,,False,173.25,182.25,P07 singles up the middle
+21,,,,,play,batting,P21,double,,,False,182.25,204.5,P21 gets a double on a ball past the outfield
+22,,,,,play,batting,P05,single run_scored rbi,,,False,204.5,215.5,"P05 singles, P07 scores RBI'"
+23,,,,,play,batting,P05,error,,,False,215.5,228.0,"P05 goes to second, P21 goes home on overthrow"
+24,,,,,play,batting,P18,single run_scored rbi,,,False,228.0,236.5,"P18 infield hit, P05 scores, RBI"
+25,,,,,play,batting,P02,single,,,False,236.5,249.5,"P02 infield hit, P18 to third"
+26,,,,,play,batting,P14,single run_scored rbi,,,False,249.5,265.5,"P14 singles, P18 scores, RBI"
+27,,,,,play,,P02,runner_out,,,False,265.5,279.0,"P02 out at home, P14 to third"
+28,,,,,play,batting,P12,single run_scored rbi,,,False,279.0,289.25,"P12 singles part third, P14 scores, RBI"
+29,,,,,play,batting,P12,stolen_base,,,False,289.25,298.25,P12 steals Z2nd
+30,,,,,empty,,,,,,False,298.25,313.35,
