@@ -89,7 +89,7 @@ class Store:
         used = set()
         for r in rows:
             t = float(r["timestamp_seconds"])
-            prob = max([p for x, p in dets if abs(x - t) < MERGE_S], default=None)
+            prob = max([p for x, p in dets if abs(x - t) < MERGE_S and p is not None], default=None)   # moved clips have none
             used |= {i for i, (x, _) in enumerate(dets) if abs(x - t) < MERGE_S}
             self.items.append(self._item(stem, video, t, prob, r))
         for i, (t, p) in enumerate(dets):
