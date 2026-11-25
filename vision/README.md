@@ -35,8 +35,9 @@ Goals: (1) auto-generate highlights (strikeouts, hits, runs, steals, ...),
 then open http://localhost:8765. Keys: 1 ball, 2 called strike, 3 swinging strike,
 4 foul, 5 in play, 8 hit by pitch, 6 warmup, 7 other, 0/X not a pitch; W/P/U/S/A toggle flags;
 R replay, V full field, [ ] speed, arrows to move. Release not at the marker? Pause on it
-and press T; L / E first move the clip 2.5 s later / earlier if it's outside (the "Not a
-pitch" list is the place to look). Labels save to
+and press T, then pick the result: it's saved at the release. L / E slide the clip 2.5 s
+later / earlier first if the release is outside it (the "Not a pitch" list is the place
+to look). Labels save to
 `data/labels/pitches_<file>.csv`. Retrain with
 `tools/train_pitch.py train data/labels FILE ...`.
 

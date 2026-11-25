@@ -5,9 +5,9 @@ to confirm, correct or reject each pitch while watching a clip cut from the raw
 footage. Every change is saved at once to data/labels/pitches_<file>.csv, in the
 same columns as the original pitch_outcomes_<file>.csv files.
 
-A clip whose detected time is off can be moved: to the release you paused on, or a
-few seconds later or earlier when the release is outside the clip. The pitch then gets a
-new item at that time (kept in data/labels/added_<file>.csv), and the old time is saved
+A clip whose detected time is off can be moved to the release you pause on (the clip
+can be slid later or earlier first, when the release is outside it). The pitch then gets
+a new item at that time (kept in data/labels/added_<file>.csv), and the old time is saved
 as not a pitch.
 
 Usage: python tools/review_server.py GAME_ID RAW_DIR [--import LABEL_DIR] [--port 8765]
@@ -230,8 +230,9 @@ def handler(store):
                 if it is None:
                     return self._send(404, b"no such item", "text/plain")
                 view = q.get("view", ["zoom"])[0]
+                off = float(q.get("off", ["0"])[0])           # the clip slid later (+) or earlier (-)
                 try:
-                    path = make_clip(store, it["stem"], it["video"], it["t"], "full" if view == "full" else "zoom")
+                    path = make_clip(store, it["stem"], it["video"], it["t"] + off, "full" if view == "full" else "zoom")
                 except subprocess.CalledProcessError:
                     return self._send(500, b"clip failed", "text/plain")
                 self._send(200, open(path, "rb").read(), "video/mp4")

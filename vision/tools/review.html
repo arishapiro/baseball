@@ -87,7 +87,7 @@ li .p { color: var(--muted); font-size: 12px; }
     <p class="help">Pick an outcome to save and move on. <kbd>Space</kbd> play/pause ·
       <kbd>Backspace</kbd> clear label · flags save with the outcome. The orange marker shows the detected release moment.
       Release not at the marker? Pause on the release and press <kbd>T</kbd>; if it's outside the clip,
-      <kbd>L</kbd> / <kbd>E</kbd> first move the clip 2.5 s later / earlier.</p>
+      <kbd>L</kbd> / <kbd>E</kbd> first slide the clip 2.5 s later / earlier. Then pick the result: it's saved at the release you marked.</p>
   </section>
   <aside>
     <div class="filter" id="filter"></div>
@@ -107,12 +107,16 @@ const FLAG = { wild_pitch: ["Wild pitch", "W"], passed_ball: ["Passed ball", "P"
 const FILTERS = { todo: "Needs review", all: "All", low: "Unsure (<0.5)", done: "Labeled", rejected: "Not a pitch" };
 const CLIP_BEFORE = 2.5;
 let items = [], view = [], cur = 0, filter = "todo", zoom = true, speed = 1;
+let offset = 0, shownId = null;            // the clip slid this far from the item's time (L / E)
+let release = null;                        // the release marked with T, for this item
 const $ = id => document.getElementById(id);
 const v = $("v");
 
 const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 const chap = it => it.stem.slice(0, 4);   // GX01 ...
-const clipUrl = (it, z = zoom) => `/clip?id=${encodeURIComponent(it.id)}&view=${z ? "zoom" : "full"}`;
+const clipUrl = (it, z = zoom, off = 0) =>
+  `/clip?id=${encodeURIComponent(it.id)}&view=${z ? "zoom" : "full"}` + (off ? `&off=${off}` : "");
+const clipStart = it => Math.max(0, it.t + offset - CLIP_BEFORE);
 const keep = it => filter === "all" ? true : filter === "todo" ? !it.outcome
   : filter === "done" ? !!it.outcome : filter === "rejected" ? it.outcome === "false_detection" || (it.source === "added" && !it.outcome)
   : (it.prob ?? 0) < 0.5;
@@ -137,14 +141,17 @@ function show(i, autoplay = true) {
   if (!view.length) { $("meta").textContent = "Nothing to review in this view."; v.removeAttribute("src"); return; }
   cur = Math.max(0, Math.min(i, view.length - 1));
   const it = view[cur];
+  if (it.id !== shownId) { offset = 0; release = null; shownId = it.id; }
   $("loading").style.display = "grid";
-  v.src = clipUrl(it);
+  v.src = clipUrl(it, zoom, offset);
   v.playbackRate = speed;
   if (autoplay) v.play().catch(() => {});
   const src = it.source === "imported" ? "your earlier label" : it.source === "reviewed" ? "reviewed"
     : it.source === "added" ? "moved here" : it.source === "moved" ? "moved: the pitch is nearby" : "detector only";
   $("meta").innerHTML = `<b>${it.video}</b> at <b>${fmt(it.t)}</b> (${it.t.toFixed(2)} s)` +
-    `<span>detector ${it.prob == null ? "missed this one" : "confidence " + it.prob.toFixed(2)}</span><span>${src}</span>`;
+    `<span>detector ${it.prob == null ? "missed this one" : "confidence " + it.prob.toFixed(2)}</span><span>${src}</span>` +
+    (offset ? `<span>clip slid ${Math.abs(offset)} s ${offset > 0 ? "later" : "earlier"}</span>` : "");
+  note();
   document.querySelectorAll("#outcomes button").forEach(b => b.classList.toggle("on", b.dataset.o === it.outcome));
   document.querySelectorAll("#flags button").forEach(b => b.classList.toggle("on", !!it.flags[b.dataset.f]));
   document.querySelectorAll("#list li").forEach(li => li.classList.toggle("sel", +li.dataset.i === cur));
@@ -158,42 +165,65 @@ async function save(it, outcome) {
   Object.assign(it, await r.json());
 }
 
-// to = {dt: seconds from this item} or {t: the release, in the video}
-async function move(to) {
-  const it = view[cur]; if (!it) return;
-  const res = await fetch("/api/move", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id: it.id, ...to }) });
-  if (!res.ok) { $("meta").insertAdjacentHTML("beforeend", `<span>${await res.text()}</span>`); return; }
-  const r = await res.json();
-  let at = items.indexOf(it);
-  if (r.old) Object.assign(it, r.old), at += 1;
-  else items.splice(at, 1);
-  const existing = items.find(x => x.id === r.new.id);
-  if (!existing) items.splice(at, 0, r.new);
-  renderList();
-  const j = view.findIndex(x => x.id === r.new.id);
-  if (j >= 0) return show(j);
-  // that release is a pitch already on the list (in another view): stay here and say which
-  // (a clip moved here and now gone: back to the clip it was moved from, just before it)
-  show(r.old ? cur : Math.max(cur - 1, 0), false);
-  const p = existing || r.new;
-  $("meta").insertAdjacentHTML("beforeend", `<span>already a pitch at ${fmt(p.t)} ` +
-    `(${p.outcome ? OUT[p.outcome][0] : "not labeled yet"}): this clip was an early or late copy of it</span>`);
-}
-
+// T: the release is here (a time in the video); it's saved with the result you pick next
 function releaseHere() {
   const it = view[cur]; if (!it) return;
   v.pause();
-  move({ t: Math.max(0, it.t - CLIP_BEFORE) + v.currentTime });   // the clip starts CLIP_BEFORE before the item
+  release = clipStart(it) + v.currentTime;
+  note();
+}
+
+// the release you marked, under the clip
+function note(extra) {
+  $("marked")?.remove();
+  const text = extra ?? (release === null ? "" : `release marked at ${fmt(release)} (${release.toFixed(2)} s): now pick the result`);
+  if (text) $("meta").insertAdjacentHTML("beforeend", `<span id="marked">${text}</span>`);
+}
+
+// slide the clip later or earlier, same item, from the start; nothing is saved until you pick the result
+function slide(d) {
+  if (!view[cur]) return;
+  offset += d;
+  show(cur);
+}
+
+// the pitch is at t, not at it: the server makes (or finds) the item at t and saves it as not a pitch
+async function relocate(it, t) {
+  const res = await fetch("/api/move", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: it.id, t }) });
+  if (!res.ok) throw new Error(await res.text());
+  const r = await res.json();
+  let at = items.indexOf(it);
+  if (r.old) Object.assign(it, r.old), at += 1;
+  else items.splice(at, 1);                 // a clip moved here earlier and not labeled: gone
+  const existing = items.find(x => x.id === r.new.id);
+  if (!existing) items.splice(at, 0, r.new);
+  return existing || r.new;
 }
 
 async function setOutcome(o) {
   const it = view[cur]; if (!it) return;
-  await save(it, o);
+  const nextId = view[cur + 1]?.id;
+  let target = it;
+  if (release !== null && o !== "false_detection" && Math.abs(release - it.t) >= 0.1) {
+    const flags = { ...it.flags };
+    try { target = await relocate(it, release); }
+    catch (e) { note(e.message); return; }
+    if (target.outcome && target.outcome !== "false_detection") {
+      // that release is a pitch you already labeled: this clip was an early or late copy of it
+      release = null;
+      renderList();
+      show(Math.max(0, view.indexOf(it) >= 0 ? view.indexOf(it) : cur), false);
+      note(`already a pitch at ${fmt(target.t)} (${OUT[target.outcome][0]}): this clip was a copy of it, nothing changed`);
+      return;
+    }
+    target.flags = flags;
+  }
+  await save(target, o);
+  release = null;
   renderList();
-  // if the labeled item dropped out of this view, the same index is already the next one
-  const j = view.indexOf(it);
-  show(j >= 0 ? j + 1 : cur);
+  const j = view.findIndex(x => x.id === nextId);
+  show(j >= 0 ? j : Math.min(cur, view.length - 1));
 }
 
 async function toggleFlag(f) {
@@ -210,7 +240,8 @@ function setSpeed(s) {
 
 v.addEventListener("loadeddata", () => { $("loading").style.display = "none"; });
 v.addEventListener("timeupdate", () => {
-  $("release").classList.toggle("on", Math.abs(v.currentTime - CLIP_BEFORE) < 0.35);
+  const it = view[cur];
+  $("release").classList.toggle("on", !!it && Math.abs(clipStart(it) + v.currentTime - (release ?? it.t)) < 0.35);
 });
 
 $("outcomes").innerHTML = Object.entries(OUT).map(([k, [n, key, c]]) =>
@@ -228,8 +259,8 @@ document.addEventListener("click", e => {
   else if (b.id === "replay") { v.currentTime = 0; v.play(); }
   else if (b.id === "view") { zoom = !zoom; b.classList.toggle("on", !zoom); show(cur); }
   else if (b.id === "here") releaseHere();
-  else if (b.id === "earlier") move({ dt: -2.5 });
-  else if (b.id === "later") move({ dt: 2.5 });
+  else if (b.id === "earlier") slide(-2.5);
+  else if (b.id === "later") slide(2.5);
   else if (b.id === "prev") show(cur - 1);
   else if (b.id === "next") show(cur + 1);
   else if (b.tagName === "LI") show(+b.dataset.i);
@@ -246,8 +277,8 @@ document.addEventListener("keydown", e => {
   else if (k === "R") { v.currentTime = 0; v.play(); }
   else if (k === "V") $("view").click();
   else if (k === "T") releaseHere();
-  else if (k === "L") move({ dt: 2.5 });
-  else if (k === "E") move({ dt: -2.5 });
+  else if (k === "L") slide(2.5);
+  else if (k === "E") slide(-2.5);
   else if (k === " ") { e.preventDefault(); v.paused ? v.play() : v.pause(); }
   else if (k === "[") setSpeed(Math.max(0.25, speed / 2));
   else if (k === "]") setSpeed(Math.min(1, speed * 2));
