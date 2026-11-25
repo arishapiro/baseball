@@ -76,6 +76,7 @@ li .p { color: var(--muted); font-size: 12px; }
       <button id="replay">Replay<kbd>R</kbd></button>
       <button data-speed="1">1×</button><button data-speed="0.5">½×</button><button data-speed="0.25">¼×<kbd>[ ]</kbd></button>
       <button id="view">Full field<kbd>V</kbd></button>
+      <button id="here">Release is here<kbd>T</kbd></button>
       <button id="earlier">2.5 s earlier<kbd>E</kbd></button><button id="later">2.5 s later<kbd>L</kbd></button>
       <button id="prev">← Prev</button><button id="next">Next →</button>
     </div>
@@ -85,7 +86,8 @@ li .p { color: var(--muted); font-size: 12px; }
     <div class="flags" id="flags"></div>
     <p class="help">Pick an outcome to save and move on. <kbd>Space</kbd> play/pause ·
       <kbd>Backspace</kbd> clear label · flags save with the outcome. The orange marker shows the detected release moment.
-      Clip cut off mid-pitch? <kbd>L</kbd> / <kbd>E</kbd> moves it 2.5 s later / earlier, to label the pitch there.</p>
+      Release not at the marker? Pause on the release and press <kbd>T</kbd>; if it's outside the clip,
+      <kbd>L</kbd> / <kbd>E</kbd> first move the clip 2.5 s later / earlier.</p>
   </section>
   <aside>
     <div class="filter" id="filter"></div>
@@ -156,10 +158,11 @@ async function save(it, outcome) {
   Object.assign(it, await r.json());
 }
 
-async function move(dt) {
+// to = {dt: seconds from this item} or {t: the release, in the video}
+async function move(to) {
   const it = view[cur]; if (!it) return;
   const res = await fetch("/api/move", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id: it.id, dt }) });
+    body: JSON.stringify({ id: it.id, ...to }) });
   if (!res.ok) { $("meta").insertAdjacentHTML("beforeend", `<span>${await res.text()}</span>`); return; }
   const r = await res.json();
   let at = items.indexOf(it);
@@ -168,6 +171,12 @@ async function move(dt) {
   if (!items.some(x => x.id === r.new.id)) items.splice(at, 0, r.new);
   renderList();
   show(view.findIndex(x => x.id === r.new.id));
+}
+
+function releaseHere() {
+  const it = view[cur]; if (!it) return;
+  v.pause();
+  move({ t: Math.max(0, it.t - CLIP_BEFORE) + v.currentTime });   // the clip starts CLIP_BEFORE before the item
 }
 
 async function setOutcome(o) {
@@ -210,8 +219,9 @@ document.addEventListener("click", e => {
   else if (b.dataset.speed) setSpeed(+b.dataset.speed);
   else if (b.id === "replay") { v.currentTime = 0; v.play(); }
   else if (b.id === "view") { zoom = !zoom; b.classList.toggle("on", !zoom); show(cur); }
-  else if (b.id === "earlier") move(-2.5);
-  else if (b.id === "later") move(2.5);
+  else if (b.id === "here") releaseHere();
+  else if (b.id === "earlier") move({ dt: -2.5 });
+  else if (b.id === "later") move({ dt: 2.5 });
   else if (b.id === "prev") show(cur - 1);
   else if (b.id === "next") show(cur + 1);
   else if (b.tagName === "LI") show(+b.dataset.i);
@@ -227,8 +237,9 @@ document.addEventListener("keydown", e => {
   else if (f) toggleFlag(f[0]);
   else if (k === "R") { v.currentTime = 0; v.play(); }
   else if (k === "V") $("view").click();
-  else if (k === "L") move(2.5);
-  else if (k === "E") move(-2.5);
+  else if (k === "T") releaseHere();
+  else if (k === "L") move({ dt: 2.5 });
+  else if (k === "E") move({ dt: -2.5 });
   else if (k === " ") { e.preventDefault(); v.paused ? v.play() : v.pause(); }
   else if (k === "[") setSpeed(Math.max(0.25, speed / 2));
   else if (k === "]") setSpeed(Math.min(1, speed * 2));

@@ -5,9 +5,10 @@ to confirm, correct or reject each pitch while watching a clip cut from the raw
 footage. Every change is saved at once to data/labels/pitches_<file>.csv, in the
 same columns as the original pitch_outcomes_<file>.csv files.
 
-A clip that starts or ends mid-pitch can be moved a few seconds later or earlier: the
-pitch then gets a new item at that time (kept in data/labels/added_<file>.csv), and the
-old time is saved as not a pitch.
+A clip whose detected time is off can be moved: to the release you paused on, or a
+few seconds later or earlier when the release is outside the clip. The pitch then gets a
+new item at that time (kept in data/labels/added_<file>.csv), and the old time is saved
+as not a pitch.
 
 Usage: python tools/review_server.py GAME_ID RAW_DIR [--import LABEL_DIR] [--port 8765]
   --import seeds data/labels from LABEL_DIR/pitch_outcomes_<file>.csv the first time
@@ -139,15 +140,17 @@ class Store:
             self._label(it, outcome, flags)
             return it
 
-    def move(self, item_id, dt):
-        """The pitch is dt seconds from this item: a new item there; this time isn't a pitch
+    def move(self, item_id, t):
+        """The pitch is at t, not at this item: a new item there; this time isn't a pitch
         (or, if this item was itself moved here and not labeled, it just goes)."""
         with self.lock:
             it = next(i for i in self.items if i["id"] == item_id)
             if it["outcome"] not in (None, "false_detection", "warmup", "other"):
                 return None                    # a labeled pitch stays where it is
             stem, i = it["stem"], self.items.index(it)
-            t = round(it["t"] + dt, 3)
+            t = round(t, 3)
+            if abs(t - it["t"]) < 0.1:
+                return {"old": it, "removed": None, "new": it}   # already there
             if it["source"] == "added":
                 self.added[stem] = [x for x in self.added[stem] if abs(x - it["t"]) >= 1e-3]
                 self.items.remove(it)
@@ -241,7 +244,10 @@ def handler(store):
                 return self._send(404, b"not found", "text/plain")
             req = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             if path == "/api/move":
-                r = store.move(req["id"], float(req["dt"]))
+                it = next((i for i in store.items if i["id"] == req["id"]), None)
+                if it is None:
+                    return self._send(404, b"no such item", "text/plain")
+                r = store.move(req["id"], float(req["t"]) if "t" in req else it["t"] + float(req["dt"]))
                 if r is None:
                     return self._send(409, b"labeled as a pitch: clear it first (Backspace)", "text/plain")
                 return self._send(200, json.dumps(r).encode(), "application/json")

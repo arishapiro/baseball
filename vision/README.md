@@ -34,8 +34,9 @@ Goals: (1) auto-generate highlights (strikeouts, hits, runs, steals, ...),
     python tools/review_server.py 0052 /home/ari/shared --import /home/ari/shared
 then open http://localhost:8765. Keys: 1 ball, 2 called strike, 3 swinging strike,
 4 foul, 5 in play, 8 hit by pitch, 6 warmup, 7 other, 0/X not a pitch; W/P/U/S/A toggle flags;
-R replay, V full field, [ ] speed, arrows to move; L / E move a clip that cuts off
-mid-pitch 2.5 s later / earlier (the "Not a pitch" list is the place to look). Labels save to
+R replay, V full field, [ ] speed, arrows to move. Release not at the marker? Pause on it
+and press T; L / E first move the clip 2.5 s later / earlier if it's outside (the "Not a
+pitch" list is the place to look). Labels save to
 `data/labels/pitches_<file>.csv`. Retrain with
 `tools/train_pitch.py train data/labels FILE ...`.
 
