@@ -44,18 +44,20 @@ def batter_box(tracks, t):
 
 
 def torso_colour(img):
-    """Share of the torso in each of 12 hues (saturated pixels), plus white and dark."""
+    """Share of the torso in each of 12 hues, muted and vivid (saturated pixels), plus white and dark.
+    Muted and vivid apart: navy and royal blue are the same hue, royal far more saturated
+    (0043: Red Sox navy, saturation ~0.55; Dodgers royal, ~0.72)."""
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV).reshape(-1, 3).astype(float)
     hue, s, v = hsv[:, 0] * 2, hsv[:, 1] / 255, hsv[:, 2] / 255
     col = s > 0.35
-    hist = np.histogram(hue[col], 12, (0, 360))[0] / len(hsv)
+    hist = np.histogram2d(hue[col], s[col], (np.linspace(0, 360, 13), [0.35, 0.65, 1.0]))[0].ravel() / len(hsv)
     return np.r_[hist, [(~col & (v > 0.6)).mean(), (~col & (v < 0.35)).mean()]]
 
 
 def batter_colours(game_id, ps, tracks_by_stem, raw_dir):
     """Torso colour of the batter half a second before each pitch (NaN: no batter found).
     Cached in data/cache, since it reads a frame per pitch."""
-    path = os.path.join(DATA, "cache", f"batter_colour_{game_id}.json")
+    path = os.path.join(DATA, "cache", f"batter_colour2_{game_id}.json")
     cache = json.load(open(path)) if os.path.exists(path) else {}
     caps, out = {}, []
     for p in ps:
@@ -74,7 +76,7 @@ def batter_colours(game_id, ps, tracks_by_stem, raw_dir):
                     crop = frame[max(y0 + int(0.2 * h), 0):y0 + int(0.5 * h), max(x0 + q, 0):x1 - q]
                     d = torso_colour(crop).tolist() if crop.size else None
             cache[key] = d
-        out.append(cache[key] if cache[key] is not None else [np.nan] * 14)
+        out.append(cache[key] if cache[key] is not None else [np.nan] * 26)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     json.dump(cache, open(path, "w"))
     return np.array(out)
