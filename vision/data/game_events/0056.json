@@ -1,0 +1,1515 @@
+[
+  {
+    "stem": "GX010056",
+    "pitch_t": 0.067,
+    "outcome": null,
+    "from": "second",
+    "to": "third",
+    "id": 4,
+    "ids": [
+      4
+    ],
+    "t_start": 8.899999618530273,
+    "t_end": 11.300000190734863,
+    "speed_fts": 12.5,
+    "kind": "steal_or_advance",
+    "label_flags": null
+  },
+  {
+    "stem": "GX010056",
+    "pitch_t": 609.0,
+    "outcome": "ball",
+    "from": "home",
+    "to": "first",
+    "id": 1735,
+    "ids": [
+      1735
+    ],
+    "t_start": 614.2999877929688,
+    "t_end": 616.9000244140625,
+    "speed_fts": 11.6,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX010056",
+    "pitch_t": 1144.8,
+    "outcome": "ball_in_play",
+    "from": "home",
+    "to": "first",
+    "id": 3568,
+    "ids": [
+      3568,
+      3848,
+      3866,
+      3873,
+      3893
+    ],
+    "t_start": 1148.300048828125,
+    "t_end": 1149.699951171875,
+    "speed_fts": 21.0,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX010056",
+    "pitch_t": 1148.733,
+    "outcome": null,
+    "from": "home",
+    "to": "first",
+    "id": 3568,
+    "ids": [
+      3568,
+      3848,
+      3866,
+      3873,
+      3893
+    ],
+    "t_start": 1148.300048828125,
+    "t_end": 1149.699951171875,
+    "speed_fts": 21.0,
+    "kind": "batter_to_first",
+    "label_flags": null
+  },
+  {
+    "stem": "GX010056",
+    "pitch_t": 1184.75,
+    "outcome": "called_strike",
+    "from": "second",
+    "to": "third",
+    "id": 4047,
+    "ids": [
+      4047,
+      4071
+    ],
+    "t_start": 1200.4000244140625,
+    "t_end": 1202.199951171875,
+    "speed_fts": 16.9,
+    "kind": "steal_or_advance",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX010056",
+    "pitch_t": 1200.733,
+    "outcome": "called_strike",
+    "from": "second",
+    "to": "third",
+    "id": 4047,
+    "ids": [
+      4047,
+      4071,
+      4099
+    ],
+    "t_start": 1200.4000244140625,
+    "t_end": 1202.199951171875,
+    "speed_fts": 16.9,
+    "kind": "steal_or_advance",
+    "label_flags": {
+      "stolen_base": "1",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX010056",
+    "pitch_t": 1330.667,
+    "outcome": "ball",
+    "from": "third",
+    "to": "home",
+    "id": 2736,
+    "ids": [
+      2736,
+      4494,
+      4495
+    ],
+    "t_start": 1331.9000244140625,
+    "t_end": 1333.5999755859375,
+    "speed_fts": 16.8,
+    "home_ft": 0.2,
+    "kind": "run_scored",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "1",
+      "wild_pitch": "1",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX010056",
+    "pitch_t": 1369.75,
+    "outcome": "ball",
+    "from": "home",
+    "to": "first",
+    "id": 4591,
+    "ids": [
+      4591,
+      4681,
+      4751
+    ],
+    "t_start": 1374.300048828125,
+    "t_end": 1377.699951171875,
+    "speed_fts": 8.4,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "1",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX010056",
+    "pitch_t": 1426.867,
+    "outcome": "called_strike",
+    "from": "second",
+    "to": "third",
+    "id": 4835,
+    "ids": [
+      4835
+    ],
+    "t_start": 1433.0,
+    "t_end": 1435.5999755859375,
+    "speed_fts": 11.1,
+    "kind": "steal_or_advance",
+    "label_flags": {
+      "stolen_base": "1",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX010056",
+    "pitch_t": 1426.867,
+    "outcome": "called_strike",
+    "from": "first",
+    "to": "second",
+    "id": 4835,
+    "ids": [
+      4835
+    ],
+    "t_start": 1427.699951171875,
+    "t_end": 1429.4000244140625,
+    "speed_fts": 19.4,
+    "kind": "steal_or_advance",
+    "label_flags": {
+      "stolen_base": "1",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX020056",
+    "pitch_t": 126.667,
+    "outcome": "ball_in_play",
+    "from": "home",
+    "to": "first",
+    "id": 456,
+    "ids": [
+      456,
+      537,
+      540
+    ],
+    "t_start": 130.1999969482422,
+    "t_end": 132.0,
+    "speed_fts": 15.9,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX020056",
+    "pitch_t": 201.467,
+    "outcome": "ball_in_play",
+    "from": "home",
+    "to": "first",
+    "id": 298,
+    "ids": [
+      298,
+      737
+    ],
+    "t_start": 204.60000610351562,
+    "t_end": 206.10000610351562,
+    "speed_fts": 22.4,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX020056",
+    "pitch_t": 201.467,
+    "outcome": "ball_in_play",
+    "from": "first",
+    "to": "second",
+    "id": 298,
+    "ids": [
+      298,
+      737
+    ],
+    "t_start": 209.39999389648438,
+    "t_end": 210.8000030517578,
+    "speed_fts": 24.0,
+    "kind": "advance_on_batted_ball",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX020056",
+    "pitch_t": 314.6,
+    "outcome": "ball",
+    "from": "second",
+    "to": "third",
+    "id": 1145,
+    "ids": [
+      1145,
+      1230,
+      1231,
+      1234,
+      1262,
+      1286
+    ],
+    "t_start": 316.5,
+    "t_end": 318.20001220703125,
+    "speed_fts": 20.1,
+    "kind": "steal_or_advance",
+    "label_flags": {
+      "stolen_base": "1",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX020056",
+    "pitch_t": 314.6,
+    "outcome": "ball",
+    "from": "first",
+    "to": "second",
+    "id": 1134,
+    "ids": [
+      1134,
+      1336
+    ],
+    "t_start": 321.6000061035156,
+    "t_end": 324.8999938964844,
+    "speed_fts": 9.0,
+    "kind": "steal_or_advance",
+    "label_flags": {
+      "stolen_base": "1",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX020056",
+    "pitch_t": 377.133,
+    "outcome": "ball",
+    "from": "home",
+    "to": "first",
+    "id": 1191,
+    "ids": [
+      1191,
+      1481
+    ],
+    "t_start": 383.1000061035156,
+    "t_end": 385.3999938964844,
+    "speed_fts": 13.5,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX020056",
+    "pitch_t": 552.267,
+    "outcome": "ball_in_play",
+    "from": "first",
+    "to": "second",
+    "id": 1903,
+    "ids": [
+      1903,
+      2055
+    ],
+    "t_start": 554.7000122070312,
+    "t_end": 556.7000122070312,
+    "speed_fts": 15.4,
+    "kind": "advance_on_batted_ball",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX020056",
+    "pitch_t": 690.6,
+    "outcome": null,
+    "from": "home",
+    "to": "first",
+    "id": 2516,
+    "ids": [
+      2516
+    ],
+    "t_start": 695.7999877929688,
+    "t_end": 702.9000244140625,
+    "speed_fts": 4.0,
+    "kind": "batter_to_first",
+    "label_flags": null
+  },
+  {
+    "stem": "GX020056",
+    "pitch_t": 745.867,
+    "outcome": "ball_in_play",
+    "from": "home",
+    "to": "first",
+    "id": 2411,
+    "ids": [
+      2411,
+      2710,
+      2759,
+      2763
+    ],
+    "t_start": 749.2999877929688,
+    "t_end": 753.2999877929688,
+    "speed_fts": 8.3,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX020056",
+    "pitch_t": 815.933,
+    "outcome": "ball_in_play",
+    "from": "home",
+    "to": "first",
+    "id": 2714,
+    "ids": [
+      2714
+    ],
+    "t_start": 819.4000244140625,
+    "t_end": 821.4000244140625,
+    "speed_fts": 15.2,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX020056",
+    "pitch_t": 923.6,
+    "outcome": "ball",
+    "from": "home",
+    "to": "first",
+    "id": 2951,
+    "ids": [
+      2951
+    ],
+    "t_start": 929.2999877929688,
+    "t_end": 931.7999877929688,
+    "speed_fts": 11.4,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX020056",
+    "pitch_t": 992.267,
+    "outcome": "ball",
+    "from": "first",
+    "to": "second",
+    "id": 3390,
+    "ids": [
+      3390,
+      3425,
+      3440,
+      3457
+    ],
+    "t_start": 995.7999877929688,
+    "t_end": 997.7000122070312,
+    "speed_fts": 16.1,
+    "kind": "steal_or_advance",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "1",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX020056",
+    "pitch_t": 1051.133,
+    "outcome": "called_strike",
+    "from": "second",
+    "to": "third",
+    "id": 3256,
+    "ids": [
+      3256,
+      3645
+    ],
+    "t_start": 1065.0999755859375,
+    "t_end": 1067.0999755859375,
+    "speed_fts": 15.1,
+    "kind": "steal_or_advance",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX020056",
+    "pitch_t": 1053.533,
+    "outcome": "called_strike",
+    "from": "second",
+    "to": "third",
+    "id": 3256,
+    "ids": [
+      3256,
+      3645
+    ],
+    "t_start": 1065.0999755859375,
+    "t_end": 1067.0999755859375,
+    "speed_fts": 15.1,
+    "kind": "steal_or_advance",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX020056",
+    "pitch_t": 1399.533,
+    "outcome": "ball_in_play",
+    "from": "home",
+    "to": "first",
+    "id": 4882,
+    "ids": [
+      4882,
+      4977,
+      4987
+    ],
+    "t_start": 1402.300048828125,
+    "t_end": 1403.699951171875,
+    "speed_fts": 21.5,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX030056",
+    "pitch_t": 9.6,
+    "outcome": "called_strike",
+    "from": "first",
+    "to": "second",
+    "id": 5,
+    "ids": [
+      5,
+      77,
+      88
+    ],
+    "t_start": 11.199999809265137,
+    "t_end": 12.399999618530273,
+    "speed_fts": 24.9,
+    "kind": "steal_or_advance",
+    "label_flags": {
+      "stolen_base": "1",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX030056",
+    "pitch_t": 9.6,
+    "outcome": "called_strike",
+    "from": "second",
+    "to": "third",
+    "id": 5,
+    "ids": [
+      5,
+      77,
+      88
+    ],
+    "t_start": 17.600000381469727,
+    "t_end": 19.100000381469727,
+    "speed_fts": 20.4,
+    "kind": "steal_or_advance",
+    "label_flags": {
+      "stolen_base": "1",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX030056",
+    "pitch_t": 309.8,
+    "outcome": "ball_in_play",
+    "from": "home",
+    "to": "first",
+    "id": 831,
+    "ids": [
+      831
+    ],
+    "t_start": 313.29998779296875,
+    "t_end": 314.6000061035156,
+    "speed_fts": 23.5,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX030056",
+    "pitch_t": 355.8,
+    "outcome": "swinging_strike",
+    "from": "first",
+    "to": "second",
+    "id": 1163,
+    "ids": [
+      1163,
+      1241
+    ],
+    "t_start": 357.0,
+    "t_end": 358.3999938964844,
+    "speed_fts": 22.0,
+    "kind": "steal_or_advance",
+    "label_flags": {
+      "stolen_base": "1",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX030056",
+    "pitch_t": 546.0,
+    "outcome": "hit_by_pitch",
+    "from": "home",
+    "to": "first",
+    "id": 1583,
+    "ids": [
+      1583,
+      1750
+    ],
+    "t_start": 558.2999877929688,
+    "t_end": 564.5,
+    "speed_fts": 4.6,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX030056",
+    "pitch_t": 645.4,
+    "outcome": "ball_in_play",
+    "from": "home",
+    "to": "first",
+    "id": 1821,
+    "ids": [
+      1821,
+      2194,
+      2224
+    ],
+    "t_start": 649.2000122070312,
+    "t_end": 651.2000122070312,
+    "speed_fts": 15.6,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "1",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX030056",
+    "pitch_t": 645.4,
+    "outcome": "ball_in_play",
+    "from": "third",
+    "to": "home",
+    "id": 1977,
+    "ids": [
+      1977,
+      2193
+    ],
+    "t_start": 651.9000244140625,
+    "t_end": 653.2999877929688,
+    "speed_fts": 21.3,
+    "home_ft": 0.8,
+    "kind": "run_scored",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "1",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX030056",
+    "pitch_t": 822.133,
+    "outcome": "swinging_strike",
+    "from": "second",
+    "to": "third",
+    "id": 2655,
+    "ids": [
+      2655
+    ],
+    "t_start": 824.2000122070312,
+    "t_end": 827.7000122070312,
+    "speed_fts": 8.2,
+    "kind": "steal_or_advance",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX030056",
+    "pitch_t": 1065.2,
+    "outcome": "hit_by_pitch",
+    "from": "home",
+    "to": "first",
+    "id": 2964,
+    "ids": [
+      2964,
+      3433
+    ],
+    "t_start": 1071.0999755859375,
+    "t_end": 1073.9000244140625,
+    "speed_fts": 10.8,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX030056",
+    "pitch_t": 1187.4,
+    "outcome": "ball",
+    "from": "first",
+    "to": "second",
+    "id": 3545,
+    "ids": [
+      3545,
+      3568
+    ],
+    "t_start": 1189.199951171875,
+    "t_end": 1190.5999755859375,
+    "speed_fts": 27.1,
+    "kind": "steal_or_advance",
+    "label_flags": {
+      "stolen_base": "1",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX030056",
+    "pitch_t": 1326.667,
+    "outcome": "ball_in_play",
+    "from": "home",
+    "to": "first",
+    "id": 3475,
+    "ids": [
+      3475
+    ],
+    "t_start": 1330.4000244140625,
+    "t_end": 1332.4000244140625,
+    "speed_fts": 14.4,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX030056",
+    "pitch_t": 1326.667,
+    "outcome": "ball_in_play",
+    "from": "third",
+    "to": "home",
+    "id": 3955,
+    "ids": [
+      3955
+    ],
+    "t_start": 1334.699951171875,
+    "t_end": 1336.0999755859375,
+    "speed_fts": 22.0,
+    "home_ft": 0.4,
+    "kind": "run_scored",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX030056",
+    "pitch_t": 1414.267,
+    "outcome": "ball",
+    "from": "first",
+    "to": "second",
+    "id": 4240,
+    "ids": [
+      4240,
+      4309
+    ],
+    "t_start": 1417.5,
+    "t_end": 1419.300048828125,
+    "speed_fts": 17.4,
+    "kind": "steal_or_advance",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "1",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX030056",
+    "pitch_t": 1483.333,
+    "outcome": "ball",
+    "from": "home",
+    "to": "first",
+    "id": 4261,
+    "ids": [
+      4261,
+      4532,
+      4533,
+      4535
+    ],
+    "t_start": 1490.4000244140625,
+    "t_end": 1492.5,
+    "speed_fts": 14.6,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "1",
+      "wild_pitch": "1",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX030056",
+    "pitch_t": 1483.333,
+    "outcome": "ball",
+    "from": "second",
+    "to": "third",
+    "id": 4509,
+    "ids": [
+      4509,
+      4543
+    ],
+    "t_start": 1485.5,
+    "t_end": 1487.300048828125,
+    "speed_fts": 16.4,
+    "kind": "forced_by_walk",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "1",
+      "wild_pitch": "1",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX030056",
+    "pitch_t": 1487.533,
+    "outcome": null,
+    "from": "home",
+    "to": "first",
+    "id": 4261,
+    "ids": [
+      4261,
+      4532,
+      4533,
+      4535,
+      4581
+    ],
+    "t_start": 1490.4000244140625,
+    "t_end": 1492.5,
+    "speed_fts": 14.6,
+    "kind": "batter_to_first",
+    "label_flags": null
+  },
+  {
+    "stem": "GX030056",
+    "pitch_t": 1538.8,
+    "outcome": "ball",
+    "from": "first",
+    "to": "second",
+    "id": 4643,
+    "ids": [
+      4643,
+      4735
+    ],
+    "t_start": 1541.5,
+    "t_end": 1542.9000244140625,
+    "speed_fts": 21.4,
+    "kind": "steal_or_advance",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "1",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX040056",
+    "pitch_t": 96.933,
+    "outcome": "ball_in_play",
+    "from": "third",
+    "to": "home",
+    "id": 277,
+    "ids": [
+      277,
+      410,
+      416,
+      418,
+      422
+    ],
+    "t_start": 99.80000305175781,
+    "t_end": 102.0,
+    "speed_fts": 13.9,
+    "home_ft": 1.9,
+    "kind": "run_scored",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "1",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX040056",
+    "pitch_t": 96.933,
+    "outcome": "ball_in_play",
+    "from": "home",
+    "to": "first",
+    "id": 370,
+    "ids": [
+      370,
+      389
+    ],
+    "t_start": 100.80000305175781,
+    "t_end": 102.5,
+    "speed_fts": 17.1,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "1",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX040056",
+    "pitch_t": 270.533,
+    "outcome": "swinging_strike",
+    "from": "first",
+    "to": "second",
+    "id": 1016,
+    "ids": [
+      1016
+    ],
+    "t_start": 273.6000061035156,
+    "t_end": 275.0,
+    "speed_fts": 20.7,
+    "kind": "steal_or_advance",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "1",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX040056",
+    "pitch_t": 336.2,
+    "outcome": "ball_in_play",
+    "from": "home",
+    "to": "first",
+    "id": 1230,
+    "ids": [
+      1230,
+      1314
+    ],
+    "t_start": 339.3999938964844,
+    "t_end": 341.0,
+    "speed_fts": 18.4,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX040056",
+    "pitch_t": 336.2,
+    "outcome": "ball_in_play",
+    "from": "second",
+    "to": "third",
+    "id": 1262,
+    "ids": [
+      1262,
+      1312,
+      1329,
+      1351
+    ],
+    "t_start": 338.0,
+    "t_end": 340.0,
+    "speed_fts": 16.3,
+    "kind": "advance_on_batted_ball",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX040056",
+    "pitch_t": 504.267,
+    "outcome": "ball_in_play",
+    "from": "home",
+    "to": "first",
+    "id": 1613,
+    "ids": [
+      1613
+    ],
+    "t_start": 507.5,
+    "t_end": 508.79998779296875,
+    "speed_fts": 22.9,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX040056",
+    "pitch_t": 569.533,
+    "outcome": "ball_in_play",
+    "from": "home",
+    "to": "first",
+    "id": 1805,
+    "ids": [
+      1805,
+      1948,
+      2036
+    ],
+    "t_start": 573.5,
+    "t_end": 575.5,
+    "speed_fts": 16.3,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "1",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX040056",
+    "pitch_t": 569.533,
+    "outcome": "ball_in_play",
+    "from": "second",
+    "to": "third",
+    "id": 1834,
+    "ids": [
+      1834
+    ],
+    "t_start": 577.7000122070312,
+    "t_end": 580.0,
+    "speed_fts": 13.1,
+    "kind": "advance_on_batted_ball",
+    "label_flags": {
+      "stolen_base": "1",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX040056",
+    "pitch_t": 569.533,
+    "outcome": "ball_in_play",
+    "from": "first",
+    "to": "second",
+    "id": 1939,
+    "ids": [
+      1939,
+      1946,
+      1967,
+      1982,
+      1987,
+      2013
+    ],
+    "t_start": 571.0,
+    "t_end": 572.4000244140625,
+    "speed_fts": 21.8,
+    "kind": "advance_on_batted_ball",
+    "label_flags": {
+      "stolen_base": "1",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX040056",
+    "pitch_t": 569.533,
+    "outcome": "ball_in_play",
+    "from": "third",
+    "to": "home",
+    "id": 2001,
+    "ids": [
+      2001,
+      2029,
+      2030
+    ],
+    "t_start": 580.5999755859375,
+    "t_end": 582.2000122070312,
+    "speed_fts": 19.8,
+    "home_ft": 2.7,
+    "kind": "run_scored",
+    "label_flags": {
+      "stolen_base": "1",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX040056",
+    "pitch_t": 700.4,
+    "outcome": "ball",
+    "from": "home",
+    "to": "first",
+    "id": 2073,
+    "ids": [
+      2073,
+      2371
+    ],
+    "t_start": 705.5999755859375,
+    "t_end": 708.4000244140625,
+    "speed_fts": 10.3,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX040056",
+    "pitch_t": 727.2,
+    "outcome": "ball_in_play",
+    "from": "home",
+    "to": "first",
+    "id": 2360,
+    "ids": [
+      2360,
+      2496
+    ],
+    "t_start": 730.7000122070312,
+    "t_end": 732.2000122070312,
+    "speed_fts": 19.6,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "1",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX040056",
+    "pitch_t": 727.2,
+    "outcome": "ball_in_play",
+    "from": "first",
+    "to": "second",
+    "id": 2435,
+    "ids": [
+      2435,
+      2494
+    ],
+    "t_start": 731.0999755859375,
+    "t_end": 733.0999755859375,
+    "speed_fts": 16.3,
+    "kind": "advance_on_batted_ball",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "1",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX040056",
+    "pitch_t": 727.2,
+    "outcome": "ball_in_play",
+    "from": "second",
+    "to": "third",
+    "id": 2546,
+    "ids": [
+      2546,
+      2556,
+      2566,
+      2573,
+      2594,
+      2602
+    ],
+    "t_start": 735.7999877929688,
+    "t_end": 738.5999755859375,
+    "speed_fts": 19.4,
+    "kind": "advance_on_batted_ball",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "1",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX040056",
+    "pitch_t": 801.533,
+    "outcome": "ball_in_play",
+    "from": "second",
+    "to": "third",
+    "id": 2494,
+    "ids": [
+      2494,
+      2918
+    ],
+    "t_start": 815.0999755859375,
+    "t_end": 817.7999877929688,
+    "speed_fts": 10.5,
+    "kind": "advance_on_batted_ball",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX040056",
+    "pitch_t": 1139.4,
+    "outcome": "ball_in_play",
+    "from": "home",
+    "to": "first",
+    "id": 4238,
+    "ids": [
+      4238,
+      4430
+    ],
+    "t_start": 1142.9000244140625,
+    "t_end": 1144.5,
+    "speed_fts": 18.2,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX040056",
+    "pitch_t": 1297.0,
+    "outcome": "ball_in_play",
+    "from": "home",
+    "to": "first",
+    "id": 4866,
+    "ids": [
+      4866,
+      4969,
+      4974,
+      4994
+    ],
+    "t_start": 1300.5999755859375,
+    "t_end": 1302.0,
+    "speed_fts": 20.6,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX050056",
+    "pitch_t": 84.0,
+    "outcome": "ball_in_play",
+    "from": "home",
+    "to": "first",
+    "id": 2,
+    "ids": [
+      2,
+      273,
+      282
+    ],
+    "t_start": 87.5999984741211,
+    "t_end": 89.5,
+    "speed_fts": 16.2,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX050056",
+    "pitch_t": 265.2,
+    "outcome": "foul",
+    "from": "home",
+    "to": "first",
+    "id": 791,
+    "ids": [
+      791
+    ],
+    "t_start": 275.6000061035156,
+    "t_end": 280.6000061035156,
+    "speed_fts": 5.8,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX050056",
+    "pitch_t": 345.467,
+    "outcome": "ball_in_play",
+    "from": "home",
+    "to": "first",
+    "id": 1307,
+    "ids": [
+      1307,
+      1560
+    ],
+    "t_start": 349.20001220703125,
+    "t_end": 351.1000061035156,
+    "speed_fts": 15.5,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX050056",
+    "pitch_t": 345.467,
+    "outcome": "ball_in_play",
+    "from": "first",
+    "to": "second",
+    "id": 1406,
+    "ids": [
+      1406,
+      1495,
+      1496,
+      1507
+    ],
+    "t_start": 348.20001220703125,
+    "t_end": 349.8999938964844,
+    "speed_fts": 23.6,
+    "kind": "advance_on_batted_ball",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX050056",
+    "pitch_t": 468.867,
+    "outcome": "ball_in_play",
+    "from": "home",
+    "to": "first",
+    "id": 1256,
+    "ids": [
+      1256,
+      2134
+    ],
+    "t_start": 472.70001220703125,
+    "t_end": 474.29998779296875,
+    "speed_fts": 19.1,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "0",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX050056",
+    "pitch_t": 642.333,
+    "outcome": "ball_in_play",
+    "from": "first",
+    "to": "second",
+    "id": 2538,
+    "ids": [
+      2538,
+      2975
+    ],
+    "t_start": 645.9000244140625,
+    "t_end": 647.2999877929688,
+    "speed_fts": 21.4,
+    "kind": "advance_on_batted_ball",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "1",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX050056",
+    "pitch_t": 642.333,
+    "outcome": "ball_in_play",
+    "from": "home",
+    "to": "first",
+    "id": 2708,
+    "ids": [
+      2708,
+      2991
+    ],
+    "t_start": 646.5,
+    "t_end": 648.7999877929688,
+    "speed_fts": 13.0,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "1",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX050056",
+    "pitch_t": 775.0,
+    "outcome": "ball",
+    "from": "home",
+    "to": "first",
+    "id": 3410,
+    "ids": [
+      3410,
+      3531
+    ],
+    "t_start": 784.9000244140625,
+    "t_end": 787.5,
+    "speed_fts": 11.6,
+    "kind": "batter_to_first",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "1",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  },
+  {
+    "stem": "GX050056",
+    "pitch_t": 775.0,
+    "outcome": "ball",
+    "from": "third",
+    "to": "home",
+    "id": 3470,
+    "ids": [
+      3470
+    ],
+    "t_start": 777.2999877929688,
+    "t_end": 780.4000244140625,
+    "speed_fts": 9.6,
+    "home_ft": 1.2,
+    "kind": "run_scored",
+    "label_flags": {
+      "stolen_base": "0",
+      "runner_advances": "1",
+      "wild_pitch": "0",
+      "passed_ball": "0"
+    }
+  }
+]

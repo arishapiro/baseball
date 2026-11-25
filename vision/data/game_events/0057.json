@@ -123,6 +123,7 @@
     "t_start": 1058.699951171875,
     "t_end": 1060.199951171875,
     "speed_fts": 21.5,
+    "home_ft": 0.5,
     "kind": "run_scored",
     "label_flags": {
       "stolen_base": "0",
@@ -291,6 +292,7 @@
     "t_start": 274.29998779296875,
     "t_end": 275.70001220703125,
     "speed_fts": 20.7,
+    "home_ft": 0.2,
     "kind": "run_scored",
     "label_flags": {
       "stolen_base": "0",
@@ -355,6 +357,7 @@
     "t_start": 686.0999755859375,
     "t_end": 687.5999755859375,
     "speed_fts": 20.3,
+    "home_ft": 1.5,
     "kind": "run_scored",
     "label_flags": {
       "stolen_base": "0",
@@ -379,6 +382,7 @@
     "t_start": 1012.0,
     "t_end": 1015.2999877929688,
     "speed_fts": 14.6,
+    "home_ft": 1.3,
     "kind": "run_scored",
     "label_flags": {
       "stolen_base": "0",
@@ -580,6 +584,7 @@
     "t_start": 297.6000061035156,
     "t_end": 299.0,
     "speed_fts": 20.9,
+    "home_ft": 3.2,
     "kind": "run_scored",
     "label_flags": {
       "stolen_base": "0",
@@ -648,6 +653,7 @@
     "t_start": 501.79998779296875,
     "t_end": 503.5,
     "speed_fts": 17.4,
+    "home_ft": 2.2,
     "kind": "run_scored",
     "label_flags": {
       "stolen_base": "0",
@@ -989,6 +995,7 @@
     "t_start": 148.39999389648438,
     "t_end": 149.89999389648438,
     "speed_fts": 19.6,
+    "home_ft": 1.9,
     "kind": "run_scored",
     "label_flags": {
       "stolen_base": "0",
@@ -1498,6 +1505,7 @@
     "t_start": 441.70001220703125,
     "t_end": 443.20001220703125,
     "speed_fts": 19.3,
+    "home_ft": 4.5,
     "kind": "run_scored",
     "label_flags": {
       "stolen_base": "0",
@@ -1564,6 +1572,7 @@
     "t_start": 581.9000244140625,
     "t_end": 583.4000244140625,
     "speed_fts": 20.6,
+    "home_ft": 2.0,
     "kind": "run_scored",
     "label_flags": {
       "stolen_base": "0",
@@ -1726,6 +1735,7 @@
     "t_start": 876.5999755859375,
     "t_end": 878.2000122070312,
     "speed_fts": 19.6,
+    "home_ft": 1.0,
     "kind": "run_scored",
     "label_flags": {
       "stolen_base": "0",

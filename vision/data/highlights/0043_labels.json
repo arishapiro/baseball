@@ -258,9 +258,10 @@
     "start": 123.7,
     "end": 134.7,
     "kinds": [
-      "ball_in_play"
+      "ball_in_play",
+      "run"
     ],
-    "caption": "Ball in play, batter runs to first",
+    "caption": "Ball in play, batter runs to first; Run scores",
     "count": "0-1"
   },
   {

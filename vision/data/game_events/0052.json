@@ -400,6 +400,7 @@
     "t_start": 51.099998474121094,
     "t_end": 53.099998474121094,
     "speed_fts": 14.8,
+    "home_ft": 0.9,
     "kind": "run_scored",
     "label_flags": {
       "stolen_base": "0",
@@ -444,6 +445,7 @@
     "t_start": 239.8000030517578,
     "t_end": 241.5,
     "speed_fts": 17.3,
+    "home_ft": 4.1,
     "kind": "run_scored",
     "label_flags": {
       "stolen_base": "0",
@@ -698,6 +700,7 @@
     "t_start": 980.2999877929688,
     "t_end": 982.0,
     "speed_fts": 18.2,
+    "home_ft": 2.1,
     "kind": "run_scored",
     "label_flags": {
       "stolen_base": "0",
@@ -807,6 +810,7 @@
     "t_start": 986.5999755859375,
     "t_end": 988.2000122070312,
     "speed_fts": 18.4,
+    "home_ft": 1.6,
     "kind": "run_scored",
     "label_flags": null
   },
@@ -972,6 +976,7 @@
     "t_start": 341.70001220703125,
     "t_end": 343.3999938964844,
     "speed_fts": 18.9,
+    "home_ft": 2.6,
     "kind": "run_scored",
     "label_flags": {
       "stolen_base": "0",
@@ -1324,6 +1329,7 @@
     "t_start": 1222.4000244140625,
     "t_end": 1224.199951171875,
     "speed_fts": 17.7,
+    "home_ft": 1.5,
     "kind": "run_scored",
     "label_flags": {
       "stolen_base": "0",
@@ -1628,6 +1634,7 @@
     "t_start": 551.0,
     "t_end": 552.7000122070312,
     "speed_fts": 17.2,
+    "home_ft": 0.8,
     "kind": "run_scored",
     "label_flags": {
       "stolen_base": "0",
@@ -1763,6 +1770,7 @@
     "t_start": 995.4000244140625,
     "t_end": 997.0999755859375,
     "speed_fts": 17.0,
+    "home_ft": 2.0,
     "kind": "run_scored",
     "label_flags": {
       "stolen_base": "0",

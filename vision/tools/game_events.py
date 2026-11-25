@@ -37,7 +37,10 @@ SPEED_FTS = (8, 35)            # running: youth runners ~15-25 ft/s
 WALK_SPEED_FTS = 4             # home -> first may be a walk (ball four), and so may the runners
                                # it forces along (only when the batter walks too: after a ball in
                                # play, someone walking down the line is the umpire going back)
-HOME_REACH_FT = 5              # a run scores only if the runner's track gets this close to home
+HOME_REACH_FT = 5              # a run scores only if the runner's track gets this close to home ...
+HOME_HIDDEN_FT = 9             # ... or this close after a ball in play: the umpire hides runners' feet
+                               # at the plate, so they read a few feet short (0043, filmed closer: 7.5 ft);
+                               # without a batted ball, a runner stopping that short is likelier
 LINK_GAP_S = (-0.5, 2.0)       # track fragments are joined across gaps this long (a new id
                                # can appear just before the old one is dropped) ...
 LINK_FTS = 30                  # ... if the jump is no faster than this (plus 4 ft slack)
@@ -171,15 +174,18 @@ def _runs(tracks, t0, fp, m, forced):
             # into home: the runner must reach the plate (a chain that stops short has
             # picked up someone else on the way)
             if j == 3:
-                stays = np.linalg.norm(xy[i0:] - b, axis=1).min() < HOME_REACH_FT
+                home_ft = np.linalg.norm(xy[i0:] - b, axis=1).min()
+                stays = home_ft < HOME_HIDDEN_FT
             if stays and WALK_SPEED_FTS < speed < SPEED_FTS[1] and (walk or speed > SPEED_FTS[0] or forced):
                 found.append({"from": BASES[j], "to": BASES[(j + 1) % 4], "id": chain[0], "ids": chain,
-                              "t_start": float(ts[i0]), "t_end": float(ts[i1]), "speed_fts": round(speed, 1)})
+                              "t_start": float(ts[i0]), "t_end": float(ts[i1]), "speed_fts": round(speed, 1),
+                              **({"home_ft": round(float(home_ft), 1)} if j == 3 else {})})
     return found
 
 
 def classify(runs, outcome):
     """Name each run given the pitch outcome (None if unknown)."""
+    runs[:] = [r for r in runs if r.get("home_ft", 0) < HOME_REACH_FT or outcome == "ball_in_play"]
     walked = outcome != "ball_in_play" and any(r["from"] == "home" for r in runs)
     for r in runs:
         r["kind"] = ("batter_to_first" if r["from"] == "home" else
