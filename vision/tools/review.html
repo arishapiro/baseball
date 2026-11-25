@@ -118,7 +118,7 @@ const clipUrl = (it, z = zoom, off = 0) =>
   `/clip?id=${encodeURIComponent(it.id)}&view=${z ? "zoom" : "full"}` + (off ? `&off=${off}` : "");
 const clipStart = it => Math.max(0, it.t + offset - CLIP_BEFORE);
 const keep = it => filter === "all" ? true : filter === "todo" ? !it.outcome
-  : filter === "done" ? !!it.outcome : filter === "rejected" ? it.outcome === "false_detection" || (it.source === "added" && !it.outcome)
+  : filter === "done" ? !!it.outcome : filter === "rejected" ? (it.outcome === "false_detection" && it.source !== "moved") || (it.source === "added" && !it.outcome)
   : (it.prob ?? 0) < 0.5;
 
 function tag(it) {
