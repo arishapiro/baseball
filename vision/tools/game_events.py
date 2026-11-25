@@ -46,6 +46,13 @@ LINK_GAP_S = (-0.5, 2.0)       # track fragments are joined across gaps this lon
 LINK_FTS = 30                  # ... if the jump is no faster than this (plus 4 ft slack)
 MIN_PROB = 0.2                 # low: a missed pitch means its steal or run is missed too
 PITCH_GAP_S = 8                # pitches are never closer than this (a closer one is a stray detection)
+FATE_WINDOW = (5.0, 45.0)      # after a ball in play, where the batter-runner ends up in this window
+                               # (or until the next pitch): standing ...
+ON_BAG_FT = 7                  # ... this close to a base ...
+ON_BAG_S = 2.5                 # ... this long, or there when the track is lost, means safe ...
+FATE_SEEN_S = 8.0              # ... unless he then walks back toward home (out, back to the dugout:
+BACK_HOME_FT = 35              # this close to home, off the bases); in sight this long and never on
+                               # a base, or never running at all, is out; otherwise undecided
 
 
 def batter_up(tracks, t):
@@ -181,6 +188,38 @@ def _runs(tracks, t0, fp, m, forced):
                               "t_start": float(ts[i0]), "t_end": float(ts[i1]), "speed_fts": round(speed, 1),
                               **({"home_ft": round(float(home_ft), 1)} if j == 3 else {})})
     return found
+
+
+def batter_fate(tracks, t0, fp, runs, t_next=np.inf):
+    """Safe or out for the batter after a ball in play at t0, given runs_after() for it.
+    A batter who never runs to first was caught out (popups, liners back to the mound); one who
+    runs is followed (joining track fragments again over a longer stretch) and is safe if he then
+    stands on a base, out if he is still in sight but never does, or goes back to the dugout.
+    Returns (fate, base) with fate "safe" / "out" / None (track lost too soon)."""
+    b2f = [r for r in runs if r["from"] == "home"]
+    if not b2f:
+        return "out", None
+    m = (tracks["t"] >= t0) & (tracks["t"] <= min(t0 + FATE_WINDOW[1], t_next - 1))
+    ids = [i for c in chains(tracks, m) if set(c) & set(b2f[0]["ids"]) for i in c]
+    k = m & np.isin(tracks["id"], ids) & (tracks["t"] >= t0 + FATE_WINDOW[0])
+    if not k.any():
+        return None, None
+    ts, xy = tracks["t"][k], tracks["xy"][k]
+    o = np.argsort(ts, kind="stable")
+    ts, xy = ts[o], xy[o]
+    bases = BASES[1:]
+    d = np.stack([np.linalg.norm(xy - np.array(fp[b]), axis=1) for b in bases], 1)
+    on = d.min(1) < ON_BAG_FT
+    if not on.any():
+        return ("out" if ts[-1] >= t0 + FATE_SEEN_S else None), None
+    base = bases[int(np.bincount(d[on].argmin(1)).argmax())]
+    after = ts > ts[on][0]
+    back = after & (np.linalg.norm(xy, axis=1) < BACK_HOME_FT) & ~on
+    if back.any():
+        return "out", None
+    if len(np.unique(np.round(ts[on], 1))) * 0.1 >= ON_BAG_S or on[-3:].any():
+        return "safe", base
+    return ("out" if ts[-1] >= t0 + FATE_SEEN_S else None), None
 
 
 def classify(runs, outcome):

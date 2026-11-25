@@ -47,8 +47,9 @@ def load(game_id):
             truth = label["outcome"] if label else None
             if truth == "other":
                 continue
-            ps.append({"file": name, "stem": stem, "t": t, "truth": truth,
-                       "runs": game_events.runs_after(tracks, t, fp, game_events.next_pitch(pf, t))})
+            t_next = game_events.next_pitch(pf, t)
+            ps.append({"file": name, "stem": stem, "t": t, "truth": truth, "t_next": t_next,
+                       "runs": game_events.runs_after(tracks, t, fp, t_next)})
     return ps, tracks_by_stem
 
 
@@ -84,8 +85,12 @@ def pitches(game_id, source):
     known = atbat.reviewed(dec) if source != "model" else None    # model mode stays blind to this game
     for p, step in zip(dec, atbat.decode(dec, rows, tracks_by_stem, end_model, prior, known)):
         p.update(step)
+    fp = field_points(load_cal(game_id)["base_ft"])
     for p in ps:
         game_events.classify(p["runs"], p["outcome"])
+        # after a ball in play: did the batter reach base, or was he out?
+        p["fate"], p["fate_base"] = (game_events.batter_fate(tracks_by_stem[p["stem"]], p["t"], fp, p["runs"], p["t_next"])
+                                     if p["outcome"] == "ball_in_play" else (None, None))
     for p, nxt in zip(dec, dec[1:] + [None]):
         # a strikeout that ends the half-inning is the third out: nobody scores or advances on it,
         # and whoever is moving then is a fielder coming off the field

@@ -175,6 +175,9 @@ def tally(ps):
         "strike_pct": round(100 * sum(x in STRIKE_LIKE for x in o) / n) if n else None,
         "batters": sum(e != "unseen" for e in ends), "strikeouts": ends.count("strikeout"), "walks": ends.count("walk"), "hit_by_pitch": ends.count("hit_by_pitch"),
         "balls_in_play": ends.count("ball_in_play"),
+        # the batter's fate after the ball in play, from his track: reached base (a hit, an
+        # error or a fielder's choice) or out; undecided when he is lost from sight too soon
+        "reached_on_bip": sum(p.get("fate") == "safe" for p in ps), "out_on_bip": sum(p.get("fate") == "out" for p in ps),
         "ran_to_first": sum(r["kind"] == "batter_to_first" for r in runs),
         "steals": sum(r["kind"] == "steal_or_advance" for r in runs),
         "runs": sum(r["kind"] == "run_scored" for r in runs),
@@ -221,11 +224,13 @@ def show(m):
     print("\nhalf-innings")
     for h in m["half_innings"]:
         print(f"  {h['half']:6s} {h['inning']}  {h['batting'][:16]:16s} {h['from']:>14s} - {h['to']:14s} "
-              f"{h['pitches']:3d} pitches  K {h['strikeouts']}  BB {h['walks']}  in play {h['balls_in_play']}  "
+              f"{h['pitches']:3d} pitches  K {h['strikeouts']}  BB {h['walks']}  in play {h['balls_in_play']} "
+              f"(safe {h['reached_on_bip']}, out {h['out_on_bip']})  "
               f"SB {h['steals']}  R {h['runs']}")
     rows = [("pitches", "pitches"), ("strike %", "strike_pct"), ("balls", "balls"), ("called strikes", "called_strikes"),
             ("swinging strikes", "swinging_strikes"), ("fouls", "fouls"), ("batters", "batters"),
             ("strikeouts", "strikeouts"), ("walks", "walks"), ("hit by pitch", "hit_by_pitch"), ("balls in play", "balls_in_play"),
+            ("  reached base", "reached_on_bip"), ("  out", "out_on_bip"),
             ("ran to first", "ran_to_first"), ("steals, advances", "steals"), ("runs", "runs"),
             ("sprint to 1st mph", "sprint_to_first_mph")]
     for role in ("batting", "pitching"):
