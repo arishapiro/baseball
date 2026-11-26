@@ -30,7 +30,8 @@ BASES = ["home", "first", "second", "third"]
 PATH_WIDTH_FT = 16             # how far off the straight base path a runner may be: runners
 FAR_WIDTH_FT = 24              # round off the line, and 1st->2nd->3rd are far from the camera
                                # (a pixel of error there is a couple of feet)
-START_FRAC, END_FRAC = 0.4, 0.75  # start within the first 40% of the path, reach 75%
+START_FRAC, END_FRAC = 0.4, 0.7   # start within the first 40% of the path, reach 70% (75%: 1 steal and
+                                  # 2 batters to first fewer on 9 games; 60%: a short span makes the speed noisy)
 WINDOW = (-1.0, 12.0)          # seconds around release in which runs are looked for
 WALK_WINDOW = 20.0             # a walked batter can take this long to reach first
 SPEED_FTS = (8, 35)            # running: youth runners ~15-25 ft/s
@@ -162,6 +163,8 @@ def _runs(tracks, t0, fp, m, forced):
     for chain in chains(tracks, m):
         k = m & np.isin(tracks["id"], chain)
         ts, xy = tracks["t"][k], tracks["xy"][k]
+        o = np.argsort(ts, kind="stable")              # overlapping fragments interleave
+        ts, xy = ts[o], xy[o]
         if len(ts) < 5:
             continue
         for j in range(4):
