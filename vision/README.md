@@ -52,7 +52,7 @@ frame, plus `pitcher_px` / `plate_px` (player heights there, from
 ## Pitch outcomes (ball / called strike / swinging strike / foul / in play)
 - `tools/highlight_labels.py GAME ...` derives final-pitch outcomes from highlight
   captions (strikeout -> strike, walk -> ball, batted ball -> in play).
-- `tools/outcome_model.py embed|extra|swing|call GAMES RAW_DIR` computes video
+- `tools/outcome_model.py embed|extra|swing|call GAMES RAW_DIR` (and `tracks GAMES`, from the player tracks) computes video
   embeddings, umpire-signal and contact-sound features, batter swing features
   (`tools/swing.py`: bat speed, running after the pitch, pose), and how loud the
   umpire's call is 1-3.6 s after release.

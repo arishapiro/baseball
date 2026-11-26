@@ -2,21 +2,45 @@
   {
     "file": "RedSox_Padres_1.mp4",
     "stem": "RedSox_Padres_1",
-    "pitch_t": 186.533,
-    "start": 183.5,
-    "end": 196.3,
+    "pitch_t": 159.2,
+    "start": 156.2,
+    "end": 167.2,
     "kinds": [
       "walk"
     ],
     "caption": "Walk",
-    "count": "4-2"
+    "count": "4-0"
+  },
+  {
+    "file": "RedSox_Padres_1.mp4",
+    "stem": "RedSox_Padres_1",
+    "pitch_t": 172.667,
+    "start": 169.7,
+    "end": 180.7,
+    "kinds": [
+      "ball_in_play"
+    ],
+    "caption": "Ball in play",
+    "count": "0-0"
+  },
+  {
+    "file": "RedSox_Padres_1.mp4",
+    "stem": "RedSox_Padres_1",
+    "pitch_t": 186.533,
+    "start": 183.5,
+    "end": 196.2,
+    "kinds": [
+      "ball_in_play"
+    ],
+    "caption": "Ball in play, batter runs to first",
+    "count": "0-0"
   },
   {
     "file": "RedSox_Padres_1.mp4",
     "stem": "RedSox_Padres_1",
     "pitch_t": 224.267,
     "start": 221.3,
-    "end": 229.4,
+    "end": 229.0,
     "kinds": [
       "steal"
     ],
@@ -63,26 +87,38 @@
   {
     "file": "RedSox_Padres_1.mp4",
     "stem": "RedSox_Padres_1",
+    "pitch_t": 408.933,
+    "start": 405.9,
+    "end": 416.9,
+    "kinds": [
+      "ball_in_play"
+    ],
+    "caption": "Ball in play",
+    "count": "0-0"
+  },
+  {
+    "file": "RedSox_Padres_1.mp4",
+    "stem": "RedSox_Padres_1",
     "pitch_t": 423.067,
     "start": 420.1,
-    "end": 429.0,
+    "end": 431.1,
     "kinds": [
-      "steal"
+      "ball_in_play"
     ],
-    "caption": "Runner takes second; Runner takes third",
-    "count": "2-0"
+    "caption": "Ball in play",
+    "count": "0-0"
   },
   {
     "file": "RedSox_Padres_1.mp4",
     "stem": "RedSox_Padres_1",
     "pitch_t": 462.933,
     "start": 459.9,
-    "end": 472.5,
+    "end": 472.1,
     "kinds": [
-      "walk"
+      "ball_in_play"
     ],
-    "caption": "Walk",
-    "count": "4-0"
+    "caption": "Ball in play, batter runs to first",
+    "count": "1-0"
   },
   {
     "file": "RedSox_Padres_1.mp4",
@@ -101,7 +137,7 @@
     "stem": "RedSox_Padres_1",
     "pitch_t": 608.733,
     "start": 605.7,
-    "end": 624.1,
+    "end": 623.7,
     "kinds": [
       "ball_in_play"
     ],
@@ -113,7 +149,7 @@
     "stem": "RedSox_Padres_2",
     "pitch_t": 300.8,
     "start": 297.8,
-    "end": 316.7,
+    "end": 316.2,
     "kinds": [
       "walk"
     ],
@@ -125,7 +161,7 @@
     "stem": "RedSox_Padres_2",
     "pitch_t": 307.467,
     "start": 304.5,
-    "end": 316.7,
+    "end": 316.2,
     "kinds": [
       "walk"
     ],
@@ -174,7 +210,7 @@
     "stem": "RedSox_Padres_2",
     "pitch_t": 513.533,
     "start": 510.5,
-    "end": 519.7,
+    "end": 518.7,
     "kinds": [
       "steal"
     ],
@@ -210,7 +246,7 @@
     "stem": "RedSox_Padres_3",
     "pitch_t": 75.0,
     "start": 72.0,
-    "end": 83.2,
+    "end": 83.0,
     "kinds": [
       "run",
       "walk"
@@ -261,18 +297,18 @@
     "start": 379.9,
     "end": 390.9,
     "kinds": [
-      "run",
-      "walk"
+      "ball_in_play",
+      "run"
     ],
-    "caption": "Walk; Run scores",
-    "count": "4-2"
+    "caption": "Ball in play, batter runs to first; Run scores",
+    "count": "3-2"
   },
   {
     "file": "RedSox_Padres_3.mp4",
     "stem": "RedSox_Padres_3",
     "pitch_t": 452.933,
     "start": 449.9,
-    "end": 462.3,
+    "end": 462.0,
     "kinds": [
       "run",
       "steal"
@@ -283,21 +319,33 @@
   {
     "file": "RedSox_Padres_3.mp4",
     "stem": "RedSox_Padres_3",
-    "pitch_t": 551.333,
-    "start": 548.3,
-    "end": 559.3,
+    "pitch_t": 531.133,
+    "start": 528.1,
+    "end": 539.1,
     "kinds": [
       "walk"
     ],
     "caption": "Walk",
-    "count": "4-2"
+    "count": "4-1"
+  },
+  {
+    "file": "RedSox_Padres_3.mp4",
+    "stem": "RedSox_Padres_3",
+    "pitch_t": 551.333,
+    "start": 548.3,
+    "end": 559.3,
+    "kinds": [
+      "ball_in_play"
+    ],
+    "caption": "Ball in play, batter runs to first",
+    "count": "0-0"
   },
   {
     "file": "RedSox_Padres_4.mp4",
     "stem": "RedSox_Padres_4",
     "pitch_t": 27.067,
     "start": 24.1,
-    "end": 32.8,
+    "end": 32.5,
     "kinds": [
       "steal"
     ],
@@ -321,7 +369,7 @@
     "stem": "RedSox_Padres_4",
     "pitch_t": 113.267,
     "start": 110.3,
-    "end": 123.7,
+    "end": 123.4,
     "kinds": [
       "ball_in_play",
       "run"
@@ -334,7 +382,7 @@
     "stem": "RedSox_Padres_4",
     "pitch_t": 158.0,
     "start": 155.0,
-    "end": 163.1,
+    "end": 162.9,
     "kinds": [
       "steal"
     ],
@@ -358,7 +406,7 @@
     "stem": "RedSox_Padres_4",
     "pitch_t": 274.267,
     "start": 271.3,
-    "end": 283.0,
+    "end": 282.8,
     "kinds": [
       "run"
     ],
@@ -442,7 +490,7 @@
     "stem": "RedSox_Padres_6",
     "pitch_t": 9.333,
     "start": 6.3,
-    "end": 19.0,
+    "end": 18.7,
     "kinds": [
       "walk"
     ],
@@ -466,7 +514,7 @@
     "stem": "RedSox_Padres_6",
     "pitch_t": 68.333,
     "start": 65.3,
-    "end": 77.6,
+    "end": 77.4,
     "kinds": [
       "ball_in_play",
       "run"
@@ -479,7 +527,7 @@
     "stem": "RedSox_Padres_6",
     "pitch_t": 110.733,
     "start": 107.7,
-    "end": 115.3,
+    "end": 115.2,
     "kinds": [
       "steal"
     ],
@@ -491,7 +539,7 @@
     "stem": "RedSox_Padres_6",
     "pitch_t": 130.267,
     "start": 127.3,
-    "end": 144.2,
+    "end": 144.1,
     "kinds": [
       "ball_in_play",
       "run"
@@ -504,7 +552,7 @@
     "stem": "RedSox_Padres_6",
     "pitch_t": 188.533,
     "start": 185.5,
-    "end": 194.0,
+    "end": 193.8,
     "kinds": [
       "steal"
     ],
@@ -516,20 +564,20 @@
     "stem": "RedSox_Padres_6",
     "pitch_t": 251.933,
     "start": 248.9,
-    "end": 261.6,
+    "end": 261.5,
     "kinds": [
-      "run",
-      "walk"
+      "ball_in_play",
+      "run"
     ],
-    "caption": "Walk; Run scores",
-    "count": "4-0"
+    "caption": "Ball in play, batter runs to first; Run scores",
+    "count": "3-0"
   },
   {
     "file": "RedSox_Padres_6.mp4",
     "stem": "RedSox_Padres_6",
     "pitch_t": 292.067,
     "start": 289.1,
-    "end": 296.2,
+    "end": 296.1,
     "kinds": [
       "steal"
     ],
@@ -541,7 +589,7 @@
     "stem": "RedSox_Padres_6",
     "pitch_t": 330.8,
     "start": 327.8,
-    "end": 334.9,
+    "end": 334.8,
     "kinds": [
       "steal"
     ],
@@ -553,7 +601,7 @@
     "stem": "RedSox_Padres_6",
     "pitch_t": 372.333,
     "start": 369.3,
-    "end": 384.2,
+    "end": 383.8,
     "kinds": [
       "walk"
     ],
@@ -583,19 +631,19 @@
       "steal"
     ],
     "caption": "Run scores; Runner takes third",
-    "count": "1-1"
+    "count": "2-0"
   },
   {
     "file": "RedSox_Padres_6.mp4",
     "stem": "RedSox_Padres_6",
-    "pitch_t": 547.4,
-    "start": 544.4,
-    "end": 555.4,
+    "pitch_t": 505.733,
+    "start": 502.7,
+    "end": 513.7,
     "kinds": [
       "walk"
     ],
     "caption": "Walk",
-    "count": "4-2"
+    "count": "4-0"
   },
   {
     "file": "RedSox_Padres_6.mp4",
@@ -607,26 +655,26 @@
       "walk"
     ],
     "caption": "Walk",
-    "count": "1-0"
+    "count": "3-0"
   },
   {
     "file": "RedSox_Padres_7.mp4",
     "stem": "RedSox_Padres_7",
     "pitch_t": 2.333,
     "start": -0.7,
-    "end": 6.3,
+    "end": 10.3,
     "kinds": [
-      "strikeout"
+      "walk"
     ],
-    "caption": "Strikeout swinging",
-    "count": "1-3"
+    "caption": "Walk",
+    "count": "4-2"
   },
   {
     "file": "RedSox_Padres_7.mp4",
     "stem": "RedSox_Padres_7",
     "pitch_t": 26.6,
     "start": 23.6,
-    "end": 44.2,
+    "end": 37.9,
     "kinds": [
       "ball_in_play"
     ],
@@ -650,7 +698,7 @@
     "stem": "RedSox_Padres_7",
     "pitch_t": 259.0,
     "start": 256.0,
-    "end": 265.3,
+    "end": 265.1,
     "kinds": [
       "steal"
     ],
@@ -686,12 +734,12 @@
     "stem": "RedSox_Padres_7",
     "pitch_t": 443.0,
     "start": 440.0,
-    "end": 454.7,
+    "end": 454.4,
     "kinds": [
       "ball_in_play",
       "run"
     ],
     "caption": "Ball in play, batter runs to first; Run scores",
-    "count": "2-1"
+    "count": "3-0"
   }
 ]

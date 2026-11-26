@@ -13,6 +13,9 @@ Two targeted feature sets are added:
   call     how loud the voice band is +1 .. +3.6 s after release (the umpire calling
            "strike!"), against the chapter's other pitches: umpires and mics differ
   gesture  the umpire's strike signal from his arm movement (tools/umpire_gesture.py)
+  tracks   from the player tracks (tools/track_players.py): the batter running to first,
+           runners going, and fielders moving 0.5 .. 6 s after release (a ball in play
+           sends fielders after it; a foul mostly doesn't)
 A logistic regression on the combined features predicts the outcome.
 
 Usage:
@@ -21,6 +24,7 @@ Usage:
   python tools/outcome_model.py swing GAME[,GAME..] RAW_DIR    batter swing     -> data/outcome_swing.npz
   python tools/outcome_model.py umpview GAME[,GAME..] RAW_DIR  umpire close-up  -> data/outcome_umpview.npz
   python tools/outcome_model.py call GAME[,GAME..] RAW_DIR     umpire's call    -> data/outcome_call.npz
+  python tools/outcome_model.py tracks GAME[,GAME..]           player tracks    -> data/outcome_tracks.npz
   python tools/outcome_model.py eval [chapter|game] [with|without] [video|all|invariant]
       leave-one-out evaluation, with or without highlight pitches, by feature set
 Pitches already in the output file are reused, so adding a game only computes the new ones.
@@ -418,6 +422,48 @@ def umpview_cmd(game_ids, raw_dir):
     print(f"umpire close-ups for {len(pitches)} pitches")
 
 
+TRACK_WINDOWS = ((0.5, 3.0), (3.0, 6.0))   # s after release
+N_TRACK = 4 + 4 * len(TRACK_WINDOWS)
+
+
+def track_features(tracks, t, fp):
+    """Base running and fielder movement after the pitch at t, in feet (field_points fp)."""
+    from game_events import path_progress, runs_after
+    runs = runs_after(tracks, t, fp)
+    b2f = [r for r in runs if r["from"] == "home"]
+    f = [len(b2f) > 0, b2f[0]["speed_fts"] if b2f else 0, b2f[0]["t_start"] - t if b2f else 0,
+         sum(r["from"] != "home" for r in runs)]
+    home, first = np.array(fp["home"]), np.array(fp["first"])
+    for w0, w1 in TRACK_WINDOWS:
+        m = (tracks["t"] > t + w0) & (tracks["t"] < t + w1)
+        xy, ids = tracks["xy"][m], tracks["id"][m]
+        s, d = path_progress(xy, home, first)
+        f.append(s[d < 16].max() if (d < 16).any() else 0)       # furthest anyone gets toward first
+        far = np.linalg.norm(xy - home, axis=1) > 30                # fielders (and runners)
+        moved = sorted((np.linalg.norm(q[-1] - q[0]) for q in (xy[far & (ids == i)] for i in np.unique(ids[far]))
+                        if len(q) > 3), reverse=True) or [0.0]
+        f += [moved[0], sum(moved[:3]), sum(v > 10 for v in moved)]
+    return np.array(f, np.float32)
+
+
+def tracks_cmd(game_ids, raw_dir=None):
+    from calibrate import field_points, load as load_cal
+    pitches = pitches_for(game_ids)
+    feats, tracks, stem_loaded = [], None, None
+    for gid, game, stem, name, t, outcome in pitches:
+        path = os.path.join(DATA, "tracks", stem + ".npz")
+        if game.get("highlight_only") or not os.path.exists(path):
+            feats.append(np.zeros(N_TRACK + 1, np.float32))       # last column: found
+            continue
+        if stem != stem_loaded:
+            tracks, stem_loaded = dict(np.load(path)), stem
+        fp = field_points(load_cal(gid)["base_ft"])
+        feats.append(np.r_[track_features(tracks, t, fp), 1].astype(np.float32))
+    np.savez(os.path.join(DATA, "outcome_tracks.npz"), x=np.stack(feats), game=[p[0] for p in pitches],
+             stem=[p[2] for p in pitches], t=[p[4] for p in pitches], y=[p[5] for p in pitches])
+    print(f"track features for {len(pitches)} pitches ({sum(f[-1] for f in feats):.0f} with tracks)")
+
+
 def fit_partial(x, labels, c=0.1, epochs=400, proba=False):
     """Multinomial logistic regression where a label may be a set of classes.
 
@@ -453,7 +499,8 @@ def fit_partial(x, labels, c=0.1, epochs=400, proba=False):
 FEATURE_SETS = {
     "video": ["video", "umpire", "audio"],            # the model before swing features
     "swing": ["video", "umpire", "audio", "swing"],  # before the umpire's call
-    "all": ["video", "umpire", "audio", "swing", "call", "gesture"],
+    "all": ["video", "umpire", "audio", "swing", "call", "gesture", "tracks"],
+    "notracks": ["video", "umpire", "audio", "swing", "call", "gesture"],
     "nogesture": ["video", "umpire", "audio", "swing", "call"],   # called strikes 42% -> 56% right (943 pitches)
     "invariant": ["umpire", "audio", "swing"],       # only view-independent measurements
     "umpview": ["video", "umpire", "audio", "swing", "call", "umpview"],   # no better with the call (943 pitches)
@@ -505,6 +552,11 @@ def heldout(by="chapter", highlights="with", features="all", proba=False):
         ca = np.load(call_path)
         assert (ca["t"] == d["t"]).all(), "re-run call on the same labels"
         available["call"] = (call_summary(ca["prof"], ca["stem"]), 3.0)
+    tracks_path = os.path.join(DATA, "outcome_tracks.npz")
+    if os.path.exists(tracks_path):
+        tr = np.load(tracks_path)
+        assert (tr["t"] == d["t"]).all(), "re-run tracks on the same labels"
+        available["tracks"] = (tr["x"], 1.0)    # 1404 pitches: 77.4% -> 78.4% (3.0: 77.6%)
     if os.path.exists(os.path.join(DATA, "umpire_pose.npz")):
         available["gesture"] = (gesture_feature(d), GESTURE_W)
     blocks = [available[n] for n in FEATURE_SETS[features]]
@@ -568,4 +620,4 @@ def evaluate(by="chapter", highlights="with", features="all"):
 if __name__ == "__main__":
     cmd = sys.argv[1]
     {"embed": embed, "extra": extra, "swing": swing_cmd, "umpview": umpview_cmd,
-     "call": call_cmd}.get(cmd, evaluate)(*sys.argv[2:])
+     "call": call_cmd, "tracks": tracks_cmd}.get(cmd, evaluate)(*sys.argv[2:])

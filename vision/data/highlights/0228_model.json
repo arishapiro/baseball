@@ -4,7 +4,7 @@
     "stem": "Dodgers_RedSox2",
     "pitch_t": 0.533,
     "start": -2.5,
-    "end": 6.5,
+    "end": 6.3,
     "kinds": [
       "steal"
     ],
@@ -16,7 +16,7 @@
     "stem": "Dodgers_RedSox2",
     "pitch_t": 104.733,
     "start": 101.7,
-    "end": 119.3,
+    "end": 119.2,
     "kinds": [
       "walk"
     ],
@@ -52,7 +52,7 @@
     "stem": "Dodgers_RedSox2",
     "pitch_t": 415.533,
     "start": 412.5,
-    "end": 424.0,
+    "end": 423.7,
     "kinds": [
       "walk"
     ],
@@ -86,26 +86,14 @@
   {
     "file": "Dodgers_RedSox3.mp4",
     "stem": "Dodgers_RedSox3",
-    "pitch_t": 404.067,
-    "start": 401.1,
-    "end": 412.1,
-    "kinds": [
-      "ball_in_play"
-    ],
-    "caption": "Ball in play",
-    "count": "3-2"
-  },
-  {
-    "file": "Dodgers_RedSox3.mp4",
-    "stem": "Dodgers_RedSox3",
-    "pitch_t": 500.333,
-    "start": 497.3,
-    "end": 504.3,
+    "pitch_t": 428.2,
+    "start": 425.2,
+    "end": 432.2,
     "kinds": [
       "strikeout"
     ],
-    "caption": "Strikeout looking",
-    "count": "2-3"
+    "caption": "Strikeout swinging",
+    "count": "3-3"
   },
   {
     "file": "Dodgers_RedSox4.mp4",
@@ -117,7 +105,7 @@
       "ball_in_play"
     ],
     "caption": "Ball in play, batter runs to first",
-    "count": "1-1"
+    "count": "3-2"
   },
   {
     "file": "Dodgers_RedSox4.mp4",
@@ -134,9 +122,21 @@
   {
     "file": "Dodgers_RedSox4.mp4",
     "stem": "Dodgers_RedSox4",
+    "pitch_t": 186.0,
+    "start": 183.0,
+    "end": 190.0,
+    "kinds": [
+      "strikeout"
+    ],
+    "caption": "Strikeout looking",
+    "count": "1-3"
+  },
+  {
+    "file": "Dodgers_RedSox4.mp4",
+    "stem": "Dodgers_RedSox4",
     "pitch_t": 197.333,
     "start": 194.3,
-    "end": 210.9,
+    "end": 210.6,
     "kinds": [
       "run"
     ],
@@ -148,20 +148,20 @@
     "stem": "Dodgers_RedSox4",
     "pitch_t": 200.0,
     "start": 197.0,
-    "end": 210.9,
+    "end": 210.6,
     "kinds": [
       "ball_in_play",
       "run"
     ],
     "caption": "Ball in play, batter runs to first; Run scores",
-    "count": "2-2"
+    "count": "0-0"
   },
   {
     "file": "Dodgers_RedSox4.mp4",
     "stem": "Dodgers_RedSox4",
     "pitch_t": 283.867,
     "start": 280.9,
-    "end": 294.2,
+    "end": 293.7,
     "kinds": [
       "walk"
     ],
@@ -177,7 +177,7 @@
     "kinds": [
       "strikeout"
     ],
-    "caption": "Strikeout swinging",
+    "caption": "Strikeout looking",
     "count": "3-3"
   },
   {
@@ -185,7 +185,7 @@
     "stem": "Dodgers_RedSox4",
     "pitch_t": 496.733,
     "start": 493.7,
-    "end": 505.9,
+    "end": 505.4,
     "kinds": [
       "run",
       "walk"
@@ -235,7 +235,7 @@
     "stem": "Dodgers_RedSox5",
     "pitch_t": 459.6,
     "start": 456.6,
-    "end": 468.2,
+    "end": 467.9,
     "kinds": [
       "walk"
     ],
@@ -247,7 +247,7 @@
     "stem": "Dodgers_RedSox6",
     "pitch_t": 45.933,
     "start": 42.9,
-    "end": 54.6,
+    "end": 54.2,
     "kinds": [
       "walk"
     ],
@@ -259,7 +259,7 @@
     "stem": "Dodgers_RedSox6",
     "pitch_t": 91.0,
     "start": 88.0,
-    "end": 98.1,
+    "end": 97.9,
     "kinds": [
       "run",
       "steal"
@@ -369,7 +369,7 @@
     "stem": "Dodgers_RedSox7",
     "pitch_t": 497.467,
     "start": 494.5,
-    "end": 507.0,
+    "end": 506.6,
     "kinds": [
       "walk"
     ],
@@ -381,7 +381,7 @@
     "stem": "Dodgers_RedSox8",
     "pitch_t": 48.067,
     "start": 45.1,
-    "end": 56.6,
+    "end": 56.2,
     "kinds": [
       "walk"
     ],
@@ -393,7 +393,7 @@
     "stem": "Dodgers_RedSox8",
     "pitch_t": 153.667,
     "start": 150.7,
-    "end": 166.3,
+    "end": 165.9,
     "kinds": [
       "walk"
     ],
@@ -405,7 +405,7 @@
     "stem": "Dodgers_RedSox8",
     "pitch_t": 352.867,
     "start": 349.9,
-    "end": 364.6,
+    "end": 364.3,
     "kinds": [
       "ball_in_play",
       "run"
@@ -418,7 +418,7 @@
     "stem": "Dodgers_RedSox8",
     "pitch_t": 449.533,
     "start": 446.5,
-    "end": 460.6,
+    "end": 460.2,
     "kinds": [
       "walk"
     ],
@@ -442,7 +442,7 @@
     "stem": "Dodgers_RedSox9",
     "pitch_t": 124.267,
     "start": 121.3,
-    "end": 136.6,
+    "end": 136.1,
     "kinds": [
       "ball_in_play",
       "run"
@@ -472,14 +472,14 @@
       "ball_in_play"
     ],
     "caption": "Ball in play, batter runs to first",
-    "count": "2-1"
+    "count": "1-2"
   },
   {
     "file": "Dodgers_RedSox10.mp4",
     "stem": "Dodgers_RedSox10",
     "pitch_t": 159.0,
     "start": 156.0,
-    "end": 167.7,
+    "end": 167.3,
     "kinds": [
       "walk"
     ],
@@ -491,7 +491,7 @@
     "stem": "Dodgers_RedSox10",
     "pitch_t": 227.133,
     "start": 224.1,
-    "end": 232.2,
+    "end": 232.0,
     "kinds": [
       "steal"
     ],
@@ -515,7 +515,7 @@
     "stem": "Dodgers_RedSox10",
     "pitch_t": 512.267,
     "start": 509.3,
-    "end": 520.6,
+    "end": 520.3,
     "kinds": [
       "walk"
     ],
@@ -538,6 +538,18 @@
   {
     "file": "Dodgers_RedSox11.mp4",
     "stem": "Dodgers_RedSox11",
+    "pitch_t": 343.4,
+    "start": 340.4,
+    "end": 347.4,
+    "kinds": [
+      "strikeout"
+    ],
+    "caption": "Strikeout swinging",
+    "count": "1-3"
+  },
+  {
+    "file": "Dodgers_RedSox11.mp4",
+    "stem": "Dodgers_RedSox11",
     "pitch_t": 394.067,
     "start": 391.1,
     "end": 402.1,
@@ -545,6 +557,6 @@
       "ball_in_play"
     ],
     "caption": "Ball in play, batter runs to first",
-    "count": "3-2"
+    "count": "2-0"
   }
 ]

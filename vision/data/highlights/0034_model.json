@@ -28,7 +28,7 @@
     "stem": "Gx020034-1",
     "pitch_t": 402.267,
     "start": 399.3,
-    "end": 414.0,
+    "end": 413.6,
     "kinds": [
       "walk"
     ],
@@ -40,7 +40,7 @@
     "stem": "Gx020034-1",
     "pitch_t": 479.8,
     "start": 476.8,
-    "end": 494.7,
+    "end": 494.6,
     "kinds": [
       "ball_in_play",
       "run"
@@ -65,7 +65,7 @@
     "stem": "Gx030034-1",
     "pitch_t": 125.667,
     "start": 122.7,
-    "end": 138.7,
+    "end": 138.4,
     "kinds": [
       "ball_in_play"
     ],
@@ -77,7 +77,7 @@
     "stem": "Gx030034-1",
     "pitch_t": 149.133,
     "start": 146.1,
-    "end": 154.4,
+    "end": 154.1,
     "kinds": [
       "steal"
     ],
@@ -113,7 +113,7 @@
     "stem": "Gx040034-1",
     "pitch_t": 169.867,
     "start": 166.9,
-    "end": 178.7,
+    "end": 178.4,
     "kinds": [
       "walk"
     ],
@@ -137,7 +137,7 @@
     "stem": "Gx040034-1",
     "pitch_t": 298.8,
     "start": 295.8,
-    "end": 312.0,
+    "end": 311.8,
     "kinds": [
       "ball_in_play",
       "run"
@@ -174,7 +174,7 @@
     "stem": "Gx050034-1",
     "pitch_t": 42.667,
     "start": 39.7,
-    "end": 54.5,
+    "end": 54.4,
     "kinds": [
       "steal"
     ],
@@ -186,7 +186,7 @@
     "stem": "Gx050034-1",
     "pitch_t": 49.867,
     "start": 46.9,
-    "end": 54.5,
+    "end": 54.4,
     "kinds": [
       "steal"
     ],
@@ -223,12 +223,12 @@
     "stem": "Gx050034-1",
     "pitch_t": 419.267,
     "start": 416.3,
-    "end": 428.8,
+    "end": 428.3,
     "kinds": [
       "ball_in_play",
       "run"
     ],
-    "caption": "Ball in play; Run scores",
+    "caption": "Ball in play, batter runs to first; Run scores",
     "count": "3-2"
   },
   {
@@ -296,7 +296,7 @@
     "stem": "Gx070034-1",
     "pitch_t": 127.533,
     "start": 124.5,
-    "end": 136.8,
+    "end": 136.4,
     "kinds": [
       "walk"
     ],
@@ -381,7 +381,7 @@
     "stem": "Gx080034-1",
     "pitch_t": 114.333,
     "start": 111.3,
-    "end": 119.2,
+    "end": 118.8,
     "kinds": [
       "steal"
     ],
@@ -430,7 +430,7 @@
     "stem": "Gx080034-1",
     "pitch_t": 428.067,
     "start": 425.1,
-    "end": 438.6,
+    "end": 438.3,
     "kinds": [
       "ball_in_play"
     ],
@@ -455,7 +455,7 @@
     "stem": "Gx090034-1",
     "pitch_t": 62.6,
     "start": 59.6,
-    "end": 68.2,
+    "end": 68.0,
     "kinds": [
       "run"
     ],
@@ -467,19 +467,19 @@
     "stem": "Gx090034-1",
     "pitch_t": 122.0,
     "start": 119.0,
-    "end": 126.0,
+    "end": 134.3,
     "kinds": [
-      "strikeout"
+      "ball_in_play"
     ],
-    "caption": "Strikeout looking",
-    "count": "3-3"
+    "caption": "Ball in play, batter runs to first",
+    "count": "3-2"
   },
   {
     "file": "Gx090034-1.m4v",
     "stem": "Gx090034-1",
     "pitch_t": 246.4,
     "start": 243.4,
-    "end": 256.8,
+    "end": 256.0,
     "kinds": [
       "ball_in_play"
     ],
@@ -527,7 +527,7 @@
     "stem": "Gx100034-1",
     "pitch_t": 26.733,
     "start": 23.7,
-    "end": 31.9,
+    "end": 31.7,
     "kinds": [
       "steal"
     ],
@@ -539,7 +539,7 @@
     "stem": "Gx100034-1",
     "pitch_t": 59.467,
     "start": 56.5,
-    "end": 68.3,
+    "end": 68.1,
     "kinds": [
       "ball_in_play",
       "run"
@@ -552,12 +552,24 @@
     "stem": "Gx100034-1",
     "pitch_t": 61.8,
     "start": 58.8,
-    "end": 68.3,
+    "end": 68.1,
     "kinds": [
       "run"
     ],
     "caption": "Run scores",
     "count": ""
+  },
+  {
+    "file": "Gx100034-1.m4v",
+    "stem": "Gx100034-1",
+    "pitch_t": 149.867,
+    "start": 146.9,
+    "end": 154.6,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes second",
+    "count": "1-1"
   },
   {
     "file": "Gx100034-1.m4v",
@@ -581,7 +593,7 @@
       "ball_in_play"
     ],
     "caption": "Ball in play, batter runs to first",
-    "count": "2-0"
+    "count": "1-1"
   },
   {
     "file": "Gx110034-1.m4v",
@@ -600,7 +612,7 @@
     "stem": "Gx110034-1",
     "pitch_t": 50.6,
     "start": 47.6,
-    "end": 60.5,
+    "end": 60.2,
     "kinds": [
       "walk"
     ],
@@ -612,7 +624,7 @@
     "stem": "Gx110034-1",
     "pitch_t": 242.333,
     "start": 239.3,
-    "end": 250.7,
+    "end": 250.4,
     "kinds": [
       "walk"
     ],
@@ -634,46 +646,22 @@
   {
     "file": "Gx120034-1.m4v",
     "stem": "Gx120034-1",
-    "pitch_t": 0.933,
-    "start": -2.1,
-    "end": 8.9,
-    "kinds": [
-      "ball_in_play"
-    ],
-    "caption": "Ball in play",
-    "count": "1-0"
-  },
-  {
-    "file": "Gx120034-1.m4v",
-    "stem": "Gx120034-1",
-    "pitch_t": 49.6,
-    "start": 46.6,
-    "end": 57.6,
-    "kinds": [
-      "ball_in_play"
-    ],
-    "caption": "Ball in play",
-    "count": "1-0"
-  },
-  {
-    "file": "Gx120034-1.m4v",
-    "stem": "Gx120034-1",
     "pitch_t": 98.2,
     "start": 95.2,
-    "end": 109.2,
+    "end": 108.6,
     "kinds": [
       "ball_in_play",
       "run"
     ],
     "caption": "Ball in play, batter runs to first; Run scores",
-    "count": "1-0"
+    "count": "3-2"
   },
   {
     "file": "Gx120034-1.m4v",
     "stem": "Gx120034-1",
     "pitch_t": 276.667,
     "start": 273.7,
-    "end": 284.7,
+    "end": 286.4,
     "kinds": [
       "ball_in_play"
     ],
@@ -690,6 +678,6 @@
       "ball_in_play"
     ],
     "caption": "Ball in play, batter runs to first",
-    "count": "1-1"
+    "count": "0-2"
   }
 ]
