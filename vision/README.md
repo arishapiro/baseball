@@ -75,7 +75,7 @@ frame, plus `pitcher_px` / `plate_px` (player heights there, from
 - `tools/base_state.py GAME` says who is on first, second and third at every pitch:
   someone on or leading off a base, near the base path, off the bag or stepping
   toward the next base on the pitch, and dressed like the batter rather than the
-  pitcher (coaches stand still in foul ground). The states are decoded over each
+  pitcher (coaches stand still in foul ground). With your reviewed answers a model weighs these, plus where everyone stands around each bag: foul ground, the line or fair ground, and a grid along the line (a coach beside third in foul ground; a runner leading off third on the line or a step foul, off first in fair ground). The states are decoded over each
   half-inning (runners only move forward; a new half-inning when the other team
   bats), and a change between pitches is a steal or advance even if the runner's
   track was lost on the way. Highlights add those to the runs found above

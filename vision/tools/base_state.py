@@ -141,7 +141,9 @@ def base_features(tracks, t, fp, ppl, refs):
     for b in BASES:
         bag = np.array(fp[b], float)
         a, u, v = path_frame(fp, b)
-        d = np.array([np.linalg.norm(xy - bag) for xy, _ in ppl.values()])
+        side = {"first": 1.0, "third": -1.0}.get(b)
+        d = np.array([np.linalg.norm(xy - bag) for xy, _ in ppl.values()
+                      if not (b in BAG_FAIR and side and (side * xy[0] - xy[1]) / np.sqrt(2) > LINE_FT)])
         lead, step, bat = 0, 0.0, 0.0
         for i, (xy, lab) in ppl.items():
             s, q = (xy - a) @ u, (xy - a) @ v
@@ -162,7 +164,66 @@ MAP_BINS = (8, 6)              # where everyone stands: cells over x -1.4..1.4, 
 #   first, second: bag cues + the rules' call + the map (first 98/87%, second 81/95%):
 #     the first baseman leaving his spot, the field umpire moving into the infield
 #   third: bag cues + the rules' call (92/83%; the map drops the Dodgers to 76%)
-INPUTS = {"first": ("bag", "rule", "map"), "second": ("bag", "rule", "map"), "third": ("bag", "rule")}
+#   with five games: + the zones (foul ground / line / fair around the bag: the coach, the
+#     fielder holding the runner on or playing off the bag) 89.6 -> 92.6% of base states right
+#   with six: + the patch around each bag (the coach beside third in foul ground vs a runner
+#     leading off down the line) 86.7 -> 89.2%; Space Cowboys 78 -> 85%, Tides 73 -> 80%
+INPUTS = {"first": ("bag", "rule", "map", "zone", "patch"), "second": ("bag", "rule", "map", "zone", "patch"),
+          "third": ("bag", "rule", "zone", "patch")}
+
+
+BAG_FAIR = {"first"}           # bag counts leave out foul ground here (the coach; a runner on first is in fair
+                               # ground, but one on third leads off on the line or in foul ground)
+PATCH_ALONG = (-10, 25, 7)     # patch_features: ft from the bag toward home (first: from home toward the bag) ...
+PATCH_OFF = (-15, 15, 6)       # ... and ft into foul ground, bins
+ZONE_FT = 25                   # people this close to a bag are sorted into zones (zone_features)
+LINE_FT = 4                    # within this of the foul line: "on the line" (the runner leading off third)
+
+
+def zone_features(ppl, fp, refs):
+    """(3, 9) per base: the people within ZONE_FT of the bag, split into foul ground (the base
+    coach, often the umpire), on the line and fair ground (the fielder holding a runner on, or
+    playing deep and off the bag with nobody on): how many, how many dressed like the batter,
+    and how close the nearest is to the bag. Second base has no line: everyone counts as fair."""
+    out = []
+    for b in BASES:
+        bag = np.array(fp[b], float)
+        side = {"first": 1.0, "third": -1.0}.get(b)
+        f = np.zeros((3, 3), np.float32)
+        f[:, 2] = ZONE_FT
+        for xy, lab in ppl.values():
+            d = float(np.linalg.norm(xy - bag))
+            if d >= ZONE_FT:
+                continue
+            foul = (side * xy[0] - xy[1]) / np.sqrt(2) if side else -np.inf    # ft beyond the line
+            z = 0 if foul > LINE_FT else 1 if foul > -LINE_FT else 2
+            f[z, 0] += 1
+            if refs is not None:
+                c = colour(lab)
+                f[z, 1] += np.linalg.norm(c - refs[0]) < np.linalg.norm(c - refs[1])
+            f[z, 2] = min(f[z, 2], d)
+        out.append(f.ravel())
+    return np.array(out, np.float32)
+
+
+def patch_features(ppl, fp):
+    """(3, 42) per base: how many people stand in each cell of a grid around the bag, along the
+    foul line and off it (second: along the path to third and off it). Tells a runner leading off
+    third down the line from the coach beside the bag in foul ground."""
+    out = []
+    for b in BASES:
+        bag = np.array(fp[b], float)
+        if b == "second":
+            a, u, v = path_frame(fp, b)
+        else:
+            u = -bag / np.linalg.norm(bag)                          # toward home
+            side = 1.0 if b == "first" else -1.0
+            v = np.array([side, -1.0]) / np.sqrt(2)                 # into foul ground
+        xy = np.array([p for p, _ in ppl.values()]).reshape(-1, 2) - bag
+        h, _, _ = np.histogram2d(xy @ u, xy @ v, bins=(PATCH_ALONG[2], PATCH_OFF[2]),
+                                 range=[PATCH_ALONG[:2], PATCH_OFF[:2]])
+        out.append(h.ravel())
+    return np.array(out, np.float32)
 
 
 def field_map(ppl, fp):
@@ -174,7 +235,7 @@ def field_map(ppl, fp):
 
 
 def model_input(r, k):
-    parts = {"bag": r["x"][k], "rule": [r["rules"][BASES[k]]], "map": r["map"]}
+    parts = {"bag": r["x"][k], "rule": [r["rules"][BASES[k]]], "map": r["map"], "zone": r["zone"][k], "patch": r["patch"][k]}
     return np.concatenate([np.ravel(parts[n]) for n in INPUTS[BASES[k]]])
 
 
@@ -365,6 +426,8 @@ def game_rows(game_id, pitches=None, model=True):
         refs = references(r["colours"], centres, batting)
         r["seen"] = observe(candidates(tracks[r["stem"]], r["t"], fp, r["ppl"], refs))
         r["x"] = base_features(tracks[r["stem"]], r["t"], fp, r["ppl"], refs)
+        r["zone"] = zone_features(r["ppl"], fp, refs)
+        r["patch"] = patch_features(r["ppl"], fp)
         r["map"] = field_map(r.pop("ppl"), fp)
         r["rules"] = dict(r["seen"])
     obs = observation_model(game_id) if model else None
