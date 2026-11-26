@@ -1,0 +1,151 @@
+"""Who everyone on the field is at a pitch: batter, catcher, plate umpire, pitcher, the
+fielders by position, the field umpire, base coaches and runners.
+
+From the player tracks just before release (tools/track_players.py, field feet):
+  - the batter stands beside the plate, the catcher crouches right behind it and the
+    plate umpire stands behind the catcher; the pitcher is on the mound;
+  - fielders are dressed like the pitcher (jersey colour); the rest are told apart by where
+    they stand, since umpires' black and a navy batting team look alike on camera;
+  - fielders are matched to the usual spots (1B 2B SS 3B LF CF RF) by least total distance;
+  - on a base or its lead path: a runner; in foul ground by first or third: a coach; further
+    off in foul ground (dugouts, fences, on deck): outside the play; anyone else in fair
+    ground who isn't a fielder: the field umpire.
+Where the colours can't tell two groups apart, position alone decides.
+
+Usage: python tools/roles.py GAME FILE T OUT.jpg   the frame before the pitch, everyone labeled
+"""
+import os
+import subprocess
+import sys
+
+import cv2
+import numpy as np
+import yaml
+
+import base_state as bs
+import game_events as ge
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "..", "data")
+# usual fielder spots, in base-path lengths along x (first-base side +) and y (toward second)
+SPOTS = {"1B": (0.80, 0.95), "2B": (0.40, 1.35), "SS": (-0.40, 1.35), "3B": (-0.80, 0.95),
+         "LF": (-1.20, 2.10), "CF": (0.0, 2.60), "RF": (1.20, 2.10)}
+COACH_ALONG = (0.6, 1.3)       # coaches stand level with first or third: this far down the line (base paths) ...
+COACH_OFF_FT = 25              # ... and no further than this off it
+RUNNER_FT = 10                 # a runner stands on his base or on its lead path, this close
+
+
+def classify(ppl, fp, mound_ft):
+    """{id: role} for the people at a pitch (ppl from base_state.people)."""
+    L = float(np.linalg.norm(np.array(fp["first"], float)))       # base path length (ft)
+    role = {}
+    ids = list(ppl)
+    xy = {i: ppl[i][0] for i in ids}
+    col = {i: bs.colour(ppl[i][1]) for i in ids}
+    near_plate = [i for i in ids if abs(xy[i][0]) < 12 and -12 < xy[i][1] < 6]
+    beside = [i for i in near_plate if -1.5 < xy[i][1] < 6]
+    if beside:
+        role[min(beside, key=lambda i: abs(xy[i][1] - 1))] = "batter"
+    behind = sorted((i for i in near_plate if i not in role and xy[i][1] <= -1.5), key=lambda i: -xy[i][1])
+    if behind:
+        role[behind[0]] = "catcher"
+    if len(behind) > 1:
+        role[behind[1]] = "plate umpire"
+    centre = np.array([0, bs.MOUND_SCALE * mound_ft])
+    mound = [i for i in ids if i not in role and np.linalg.norm(xy[i] - centre) < 15]
+    if mound:
+        role[min(mound, key=lambda i: np.linalg.norm(xy[i] - centre))] = "pitcher"
+    # colour only separates the fielders (dressed like the pitcher) from everyone else: umpires'
+    # black and a navy batting team look alike on camera, so position sorts out the rest
+    ref = {r: col[i] for i, r in role.items() if r in ("batter", "pitcher", "plate umpire")}
+
+    def fielding(i):
+        if "pitcher" not in ref or len(ref) < 2:
+            return None
+        return min(ref, key=lambda r: np.linalg.norm(col[i] - ref[r])) == "pitcher"
+
+    rest = [i for i in ids if i not in role]
+    g = {i: fielding(i) for i in rest}
+    # fielders: the fielding-dressed people (or everyone, without colours) matched to the usual spots
+    from scipy.optimize import linear_sum_assignment
+    pool = [i for i in rest if g[i] in (True, None)]
+    spots = list(SPOTS)
+    if pool:
+        cost = np.array([[np.linalg.norm(xy[i] / L - np.array(SPOTS[s])) for s in spots] for i in pool])
+        for a, b in zip(*linear_sum_assignment(cost)):
+            if cost[a, b] < 0.6:                       # within ~half a base path of the spot
+                role[pool[a]] = spots[b]
+    umpires = []
+    for i in rest:
+        if i in role:
+            continue
+        x, y = xy[i]
+        foul = y < abs(x) - 3                          # beyond the first / third base line
+        on = {b: base_dist(xy[i], fp, b) for b in bs.BASES}
+        b = min(on, key=on.get)
+        if on[b] < RUNNER_FT and g[i] is not True and not (b == "third" and lead_off(xy[i], fp, b) < -bs.FOUL_FT):
+            role[i] = f"runner {b[0]}"
+        elif foul and coach_box(xy[i], L):
+            role[i] = "coach"
+        elif foul:
+            role[i] = "outside"                        # dugouts, fences, on deck, spectators
+        elif g[i] is not True:
+            umpires.append(i)                          # in fair ground, not a fielder, not on a base
+        else:
+            role[i] = "?"
+    # the field umpire: one of them; any others unexplained
+    for k, i in enumerate(sorted(umpires, key=lambda i: ppl[i][1][0])):     # darkest first (black)
+        role[i] = "field umpire" if k == 0 else "?"
+    return role
+
+
+def lead_off(p, fp, base):
+    """ft off the path from base to the next one (+ toward the infield side of travel)."""
+    a, u, v = bs.path_frame(fp, base)
+    return float((p - a) @ v)
+
+
+def coach_box(p, L):
+    """In foul ground level with first or third and near the line: where base coaches stand."""
+    d = np.array([1.0 if p[0] > 0 else -1.0, 1.0]) / np.sqrt(2)    # along the first / third base line
+    along = max(float(p @ d), 0.0)
+    off = abs(p[0] * d[1] - p[1] * d[0])
+    return COACH_ALONG[0] * L <= along <= COACH_ALONG[1] * L and off <= COACH_OFF_FT
+
+
+def base_dist(p, fp, base):
+    """ft from a base, measured along and off the path to the next base (a lead counts as close)."""
+    a, u, v = bs.path_frame(fp, base)
+    s, q = (p - a) @ u, (p - a) @ v
+    return float(np.hypot(max(-s, 0) + max(s - bs.LEAD_MAX, 0), q))
+
+
+COLOURS = {"batter": (0, 200, 255), "catcher": (255, 255, 0), "plate umpire": (160, 160, 160),
+           "field umpire": (160, 160, 160), "pitcher": (0, 0, 255), "coach": (255, 0, 255),
+           "?": (255, 255, 255)}
+
+
+def render(game_id, name, t, out):
+    game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
+    raw = os.path.join(HERE, "..", game["raw_dir"]) if game.get("raw_dir") else sys.argv[5]
+    stem = os.path.splitext(name)[0]
+    fp = ge.field_points(ge.load_cal(game_id)["base_ft"])
+    tracks = dict(np.load(os.path.join(DATA, "tracks", stem + ".npz")))
+    ppl = bs.people(tracks, t)
+    role = classify(ppl, fp, bs.mound_ft(fp, game))
+    png = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t - 0.5:.2f}", "-i", os.path.join(raw, name),
+                          "-frames:v", "1", "-vf", "scale=1920:1080", "-f", "image2pipe", "-vcodec", "png", "-"],
+                         capture_output=True, check=True).stdout
+    img = cv2.imdecode(np.frombuffer(png, np.uint8), 1)
+    k = np.abs(tracks["t"] - (t - 0.5)) < 0.06
+    for i, (x0, y0, x1, y1) in zip(tracks["id"][k], tracks["box"][k]):
+        r = role.get(int(i), "?")
+        c = COLOURS.get(r, (0, 255, 0) if r.startswith("runner") else (255, 160, 0))
+        cv2.rectangle(img, (int(x0), int(y0)), (int(x1), int(y1)), c, 2)
+        cv2.putText(img, r, (int(x0) - 10, int(y0) - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.6, c, 2)
+    cv2.imwrite(out, img)
+    return role
+
+
+if __name__ == "__main__":
+    print(render(sys.argv[1], sys.argv[2], float(sys.argv[3]), sys.argv[4]))
