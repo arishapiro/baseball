@@ -42,7 +42,7 @@ def load(game_id):
     for name in game["files"]:
         stem = os.path.splitext(name)[0]
         tracks = tracks_by_stem[stem] = dict(np.load(os.path.join(DATA, "tracks", stem + ".npz")))
-        pf = game_events.pitches_for(stem, tracks)
+        pf = game_events.pitches_for(stem, tracks, game.get("plate_px"))
         for t, label in pf:
             truth = label["outcome"] if label else None
             if truth == "other":

@@ -47,6 +47,7 @@ LINK_FTS = 30                  # ... if the jump is no faster than this (plus 4 
 MIN_PROB = 0.2                 # low: a missed pitch means its steal or run is missed too
 PITCH_GAP_S = 8                # pitches are never closer than this (a closer one is a stray detection)
 FRAME_BOTTOM_PX = 1070         # a box reaching this row (of 1080) is cut off by the frame
+UMPIRE_TALL = 0.9              # catcher + umpire as one box: this tall, in standing players (plate_px)
 FATE_WINDOW = (5.0, 45.0)      # after a ball in play, where the batter-runner ends up in this window
                                # (or until the next pitch): standing ...
 ON_BAG_FT = 7                  # ... this close to a base ...
@@ -56,21 +57,24 @@ BACK_HOME_FT = 35              # this close to home, off the bases); in sight th
                                # a base, or never running at all, is out; otherwise undecided
 
 
-def batter_up(tracks, t):
+def batter_up(tracks, t, plate_px=None):
     """A batter in or near a batter's box and an umpire behind the plate (with the catcher:
     two people) around the release. Warm-up pitches between innings have no umpire and
-    mostly no batter: on 8 labeled games this keeps 99% of pitches and 5% of warm-ups
-    (a batter alone: 26%). Where the camera cuts off whoever is behind the plate (0307),
-    catcher and umpire are one box at the frame's bottom edge, which counts as both."""
+    mostly no batter: on 8 labeled games this keeps 99.7% of pitches and 8% of warm-ups
+    (a batter alone: 26%). Catcher and umpire are often one box (the umpire right behind
+    the catcher, or both cut off by the frame's bottom edge, 0307): a box that reaches the
+    edge, or is as tall as a standing player (a crouched catcher alone is not), counts as both."""
     k = (tracks["t"] > t - 1.5) & (tracks["t"] < t + 0.5)
     x, y = tracks["xy"][k].T
     if not ((np.abs(x) > 1) & (np.abs(x) < 12) & (y > -6) & (y < 6)).any():
         return False
     behind = (np.abs(x) < 6) & (y < -1) & (y > -14)
-    return bool(len(set(tracks["id"][k][behind])) >= 2 or (tracks["box"][k][behind, 3] >= FRAME_BOTTOM_PX).any())
+    b = tracks["box"][k][behind]
+    return bool(len(set(tracks["id"][k][behind])) >= 2 or (b[:, 3] >= FRAME_BOTTOM_PX).any()
+                or (plate_px is not None and (b[:, 3] - b[:, 1] >= UMPIRE_TALL * plate_px).any()))
 
 
-def pitches_for(stem, tracks=None):
+def pitches_for(stem, tracks=None, plate_px=None):
     """Labeled pitches, plus detections nobody labeled (with tracks given: only those
     with a batter up)."""
     out = {}
@@ -85,7 +89,7 @@ def pitches_for(stem, tracks=None):
         for r in csv.DictReader(open(det)):
             t = float(r["timestamp_seconds"])
             if (float(r["prob"]) >= MIN_PROB and not any(abs(t - x) < 1.5 for x in out)
-                    and (tracks is None or batter_up(tracks, t))):
+                    and (tracks is None or batter_up(tracks, t, plate_px))):
                 out[t] = None                     # detected, not labeled
     return sorted(out.items())
 
@@ -252,7 +256,7 @@ def events_for_game(game_id):
         if not os.path.exists(tp):
             continue
         tracks = dict(np.load(tp))
-        ps = pitches_for(stem, tracks)
+        ps = pitches_for(stem, tracks, game.get("plate_px"))
         for t, label in ps:
             outcome = label["outcome"] if label else None
             for r in classify(runs_after(tracks, t, fp, next_pitch(ps, t)), outcome):

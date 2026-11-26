@@ -12,6 +12,7 @@ Two targeted feature sets are added:
            punches to the umpire's right (image right, seen from behind)
   call     how loud the voice band is +1 .. +3.6 s after release (the umpire calling
            "strike!"), against the chapter's other pitches: umpires and mics differ
+  gesture  the umpire's strike signal from his arm movement (tools/umpire_gesture.py)
 A logistic regression on the combined features predicts the outcome.
 
 Usage:
@@ -44,6 +45,10 @@ N_FRAMES, SIZE = 16, 224
 EMB = 768                      # MViT-v2-S embedding size per clip
 
 
+GESTURE_W = 10.0               # weight of the umpire's strike signal against the other feature blocks
+GESTURE_SPLIT = 0.7            # ... which then alone splits "no swing" into ball / called strike: the
+                               # video features learned on other cameras call a new game's strikes balls
+                               # (blind Reds game: called strikes 15/35 -> 30/35, all games 75% either way)
 UNKNOWN = "unknown"
 DETECTION_PROB = 0.5           # chapters without labels: detected pitches at least this likely
 
@@ -448,10 +453,23 @@ def fit_partial(x, labels, c=0.1, epochs=400, proba=False):
 FEATURE_SETS = {
     "video": ["video", "umpire", "audio"],            # the model before swing features
     "swing": ["video", "umpire", "audio", "swing"],  # before the umpire's call
-    "all": ["video", "umpire", "audio", "swing", "call"],   # called strikes 42% -> 56% right (943 pitches)
+    "all": ["video", "umpire", "audio", "swing", "call", "gesture"],
+    "nogesture": ["video", "umpire", "audio", "swing", "call"],   # called strikes 42% -> 56% right (943 pitches)
     "invariant": ["umpire", "audio", "swing"],       # only view-independent measurements
     "umpview": ["video", "umpire", "audio", "swing", "call", "umpview"],   # no better with the call (943 pitches)
 }
+
+
+def gesture_feature(d):
+    """(P(strike signal), P(strike-three signal), found) per pitch from
+    tools/umpire_gesture.py, from a gesture model that never saw the pitch's game;
+    0.5 / 0 where there's no pose (highlight-video pitches)."""
+    from umpire_gesture import heldout_signal
+    g, p = heldout_signal()
+    at = {(s, round(float(t), 3)): v for s, t, v in zip(g["stem"], g["t"], p)}
+    v = np.array([at.get((s, round(float(t), 3)), (np.nan, np.nan)) for s, t in zip(d["stem"], d["t"])], np.float32)
+    found = np.isfinite(v[:, 0])
+    return np.c_[np.where(found, v[:, 0], 0.5), np.where(found, v[:, 1], 0.0), found]
 
 
 def heldout(by="chapter", highlights="with", features="all", proba=False):
@@ -487,6 +505,8 @@ def heldout(by="chapter", highlights="with", features="all", proba=False):
         ca = np.load(call_path)
         assert (ca["t"] == d["t"]).all(), "re-run call on the same labels"
         available["call"] = (call_summary(ca["prof"], ca["stem"]), 3.0)
+    if os.path.exists(os.path.join(DATA, "umpire_pose.npz")):
+        available["gesture"] = (gesture_feature(d), GESTURE_W)
     blocks = [available[n] for n in FEATURE_SETS[features]]
     testable = ~hl & np.isin(y, CLASSES)
     known = np.isin(y, CLASSES + list(PARTIAL))
@@ -499,7 +519,26 @@ def heldout(by="chapter", highlights="with", features="all", proba=False):
         xtr = np.hstack([sc.transform(b[train]) * w for sc, b, w in scaled])
         xte = np.hstack([sc.transform(b[test]) * w for sc, b, w in scaled])
         pred[test] = fit_partial(xtr, y[train], proba=proba)(xte)
+    if "gesture" in FEATURE_SETS[features]:
+        split_by_gesture(pred, available["gesture"][0], proba)
     return d, testable, target, pred, hl & use_hl
+
+
+def split_by_gesture(pred, gesture, proba):
+    """Ball vs called strike from the umpire's strike signal, where there is a pose:
+    the model's no-swing share is split by P(strike signal) (in place)."""
+    found = gesture[:, 2] > 0
+    p = np.clip(gesture[:, 0], 1e-4, 1 - 1e-4)
+    if proba:
+        z = np.log(p / (1 - p)) - np.log(GESTURE_SPLIT / (1 - GESTURE_SPLIT))
+        called = 1 / (1 + np.exp(-z))
+        b, c = CLASSES.index("ball"), CLASSES.index("called_strike")
+        no_swing = pred[:, b] + pred[:, c]
+        pred[found, c] = (no_swing * called)[found]
+        pred[found, b] = (no_swing * (1 - called))[found]
+    else:
+        m = found & np.isin(pred, ["ball", "called_strike"])
+        pred[m] = np.where(p[m] > GESTURE_SPLIT, "called_strike", "ball")
 
 
 def heldout_predictions(by="game", features="all", proba=False):
