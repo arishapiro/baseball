@@ -46,6 +46,7 @@ LINK_GAP_S = (-0.5, 2.0)       # track fragments are joined across gaps this lon
 LINK_FTS = 30                  # ... if the jump is no faster than this (plus 4 ft slack)
 MIN_PROB = 0.2                 # low: a missed pitch means its steal or run is missed too
 PITCH_GAP_S = 8                # pitches are never closer than this (a closer one is a stray detection)
+FRAME_BOTTOM_PX = 1070         # a box reaching this row (of 1080) is cut off by the frame
 FATE_WINDOW = (5.0, 45.0)      # after a ball in play, where the batter-runner ends up in this window
                                # (or until the next pitch): standing ...
 ON_BAG_FT = 7                  # ... this close to a base ...
@@ -56,11 +57,17 @@ BACK_HOME_FT = 35              # this close to home, off the bases); in sight th
 
 
 def batter_up(tracks, t):
-    """Someone in or near a batter's box around the release. Warm-up pitches between
-    innings have nobody there (on game 0052: every labeled pitch has, half the warm-ups don't)."""
+    """A batter in or near a batter's box and an umpire behind the plate (with the catcher:
+    two people) around the release. Warm-up pitches between innings have no umpire and
+    mostly no batter: on 8 labeled games this keeps 99% of pitches and 5% of warm-ups
+    (a batter alone: 26%). Where the camera cuts off whoever is behind the plate (0307),
+    catcher and umpire are one box at the frame's bottom edge, which counts as both."""
     k = (tracks["t"] > t - 1.5) & (tracks["t"] < t + 0.5)
     x, y = tracks["xy"][k].T
-    return bool(((np.abs(x) > 1) & (np.abs(x) < 12) & (y > -6) & (y < 6)).any())
+    if not ((np.abs(x) > 1) & (np.abs(x) < 12) & (y > -6) & (y < 6)).any():
+        return False
+    behind = (np.abs(x) < 6) & (y < -1) & (y > -14)
+    return bool(len(set(tracks["id"][k][behind])) >= 2 or (tracks["box"][k][behind, 3] >= FRAME_BOTTOM_PX).any())
 
 
 def pitches_for(stem, tracks=None):
