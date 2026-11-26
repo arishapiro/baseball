@@ -127,6 +127,23 @@ games:
     base_ft: 80        # the mound maps to 68 ft (strong fisheye, tilted camera): bases are exact, mid-infield is not
     pitch_ft: 54
 
+  "0037":
+    name: Orioles vs Red Sox 2026-04-25 (camera behind the plate)
+    # the GoPro was moved 12:35 into chapter 3 to behind a fence, tilted up: home plate, batter,
+    # catcher and umpire are below the frame from there on (Gx030037-1b, Gx04-06), so only this
+    # part is a game here. data/raw/0037 has chapter 3 split at the move (-1a / -1b) and links
+    # to the other chapters in /home/ari/shared/042526_Orioles_vs_Red_Sox
+    raw_dir: data/raw/0037
+    files: [Gx010037-1.mp4, Gx020037-1.mp4, Gx030037-1a.mp4]
+    ref: {file: Gx010037-1.mp4, time: 60.0}   # before the game: empty field
+    mound: [985, 515]
+    plate: [1052, 783]
+    bases: {home: [1057, 797], first: [1475, 498], second: [975, 473], third: [486, 536]}
+    pitcher_px: 63
+    plate_px: 290
+    base_ft: 80        # the mound maps to 61 ft (fisheye; others 47-68): bases are exact
+    pitch_ft: 54
+
   # Highlight-only games: the highlight video is the only footage. Coordinates are in
   # 1920x1080 (720p videos are upscaled on decode). Clips cut every few seconds, so
   # camera shift is re-measured every second.
