@@ -96,18 +96,6 @@
     "count": "3-3"
   },
   {
-    "file": "Dodgers_RedSox3.mp4",
-    "stem": "Dodgers_RedSox3",
-    "pitch_t": 454.067,
-    "start": 451.1,
-    "end": 460.1,
-    "kinds": [
-      "steal"
-    ],
-    "caption": "Runner takes second",
-    "count": "1-0"
-  },
-  {
     "file": "Dodgers_RedSox4.mp4",
     "stem": "Dodgers_RedSox4",
     "pitch_t": 46.533,
@@ -253,6 +241,18 @@
     ],
     "caption": "Walk",
     "count": "4-1"
+  },
+  {
+    "file": "Dodgers_RedSox6.mp4",
+    "stem": "Dodgers_RedSox6",
+    "pitch_t": 2.133,
+    "start": -0.9,
+    "end": 8.1,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes second",
+    "count": "2-1"
   },
   {
     "file": "Dodgers_RedSox6.mp4",
@@ -432,9 +432,10 @@
     "start": 446.5,
     "end": 460.2,
     "kinds": [
+      "steal",
       "walk"
     ],
-    "caption": "Walk",
+    "caption": "Walk; Runner takes second",
     "count": "4-0"
   },
   {
@@ -473,6 +474,18 @@
     ],
     "caption": "Ball in play, batter runs to first",
     "count": "2-2"
+  },
+  {
+    "file": "Dodgers_RedSox10.mp4",
+    "stem": "Dodgers_RedSox10",
+    "pitch_t": 29.667,
+    "start": 26.7,
+    "end": 35.7,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes second",
+    "count": "1-1"
   },
   {
     "file": "Dodgers_RedSox10.mp4",

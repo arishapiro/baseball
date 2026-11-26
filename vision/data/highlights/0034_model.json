@@ -26,6 +26,18 @@
   {
     "file": "Gx020034-1.m4v",
     "stem": "Gx020034-1",
+    "pitch_t": 286.733,
+    "start": 283.7,
+    "end": 292.7,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes home",
+    "count": "0-1"
+  },
+  {
+    "file": "Gx020034-1.m4v",
+    "stem": "Gx020034-1",
     "pitch_t": 402.267,
     "start": 399.3,
     "end": 413.6,
@@ -678,30 +690,6 @@
     ],
     "caption": "Strikeout looking",
     "count": "3-3"
-  },
-  {
-    "file": "Gx110034-1.m4v",
-    "stem": "Gx110034-1",
-    "pitch_t": 503.533,
-    "start": 500.5,
-    "end": 509.5,
-    "kinds": [
-      "steal"
-    ],
-    "caption": "Runner takes third",
-    "count": "1-0"
-  },
-  {
-    "file": "Gx120034-1.m4v",
-    "stem": "Gx120034-1",
-    "pitch_t": 49.6,
-    "start": 46.6,
-    "end": 55.6,
-    "kinds": [
-      "steal"
-    ],
-    "caption": "Runner takes home",
-    "count": "2-2"
   },
   {
     "file": "Gx120034-1.m4v",

@@ -670,6 +670,30 @@
   {
     "file": "GX050057.MP4",
     "stem": "GX050057",
+    "pitch_t": 267.067,
+    "start": 264.1,
+    "end": 273.1,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes third",
+    "count": "2-0"
+  },
+  {
+    "file": "GX050057.MP4",
+    "stem": "GX050057",
+    "pitch_t": 291.467,
+    "start": 288.5,
+    "end": 297.5,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes home",
+    "count": "3-0"
+  },
+  {
+    "file": "GX050057.MP4",
+    "stem": "GX050057",
     "pitch_t": 318.0,
     "start": 315.0,
     "end": 326.0,

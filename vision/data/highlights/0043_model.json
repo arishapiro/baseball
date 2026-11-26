@@ -86,6 +86,18 @@
   {
     "file": "GX040043.MP4",
     "stem": "GX040043",
+    "pitch_t": 102.533,
+    "start": 99.5,
+    "end": 108.5,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes second",
+    "count": "1-2"
+  },
+  {
+    "file": "GX040043.MP4",
+    "stem": "GX040043",
     "pitch_t": 157.867,
     "start": 154.9,
     "end": 166.5,

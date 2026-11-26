@@ -499,6 +499,18 @@
     "count": "1-0"
   },
   {
+    "file": "RedSox_Padres_5.mp4",
+    "stem": "RedSox_Padres_5",
+    "pitch_t": 548.133,
+    "start": 545.1,
+    "end": 554.1,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes third",
+    "count": "2-0"
+  },
+  {
     "file": "RedSox_Padres_6.mp4",
     "stem": "RedSox_Padres_6",
     "pitch_t": 9.333,
@@ -517,10 +529,9 @@
     "start": 30.5,
     "end": 53.1,
     "kinds": [
-      "steal",
       "walk"
     ],
-    "caption": "Walk; Runner takes second",
+    "caption": "Walk",
     "count": "1-0"
   },
   {

@@ -135,18 +135,6 @@
   {
     "file": "GX020052.MP4",
     "stem": "GX020052",
-    "pitch_t": 875.2,
-    "start": 872.2,
-    "end": 881.2,
-    "kinds": [
-      "steal"
-    ],
-    "caption": "Runner takes home",
-    "count": "3-2"
-  },
-  {
-    "file": "GX020052.MP4",
-    "stem": "GX020052",
     "pitch_t": 898.4,
     "start": 895.4,
     "end": 907.5,
@@ -207,6 +195,18 @@
   {
     "file": "GX020052.MP4",
     "stem": "GX020052",
+    "pitch_t": 1510.267,
+    "start": 1507.3,
+    "end": 1516.3,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes third",
+    "count": "0-2"
+  },
+  {
+    "file": "GX020052.MP4",
+    "stem": "GX020052",
     "pitch_t": 1529.6,
     "start": 1526.6,
     "end": 1533.6,
@@ -240,6 +240,18 @@
     ],
     "caption": "Ball in play, batter runs to first; Run scores",
     "count": "0-0"
+  },
+  {
+    "file": "GX030052.MP4",
+    "stem": "GX030052",
+    "pitch_t": 184.533,
+    "start": 181.5,
+    "end": 190.5,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes third",
+    "count": "2-2"
   },
   {
     "file": "GX030052.MP4",
@@ -382,9 +394,10 @@
     "start": 1513.1,
     "end": 1535.4,
     "kinds": [
+      "steal",
       "walk"
     ],
-    "caption": "Walk",
+    "caption": "Walk; Runner takes second",
     "count": "1-0"
   },
   {
@@ -398,6 +411,18 @@
     ],
     "caption": "Ball in play, batter runs to first",
     "count": "1-0"
+  },
+  {
+    "file": "GX040052.MP4",
+    "stem": "GX040052",
+    "pitch_t": 73.875,
+    "start": 70.9,
+    "end": 79.9,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes third",
+    "count": "2-0"
   },
   {
     "file": "GX040052.MP4",
