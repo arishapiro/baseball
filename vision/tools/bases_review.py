@@ -104,13 +104,13 @@ img { width:min(1400px, 100%); border-radius:6px; display:block; }
 .keys span { display:inline-block; border:1px solid #555; border-radius:4px; padding:2px 8px; margin-right:8px; }
 .done { color:#7c7; } .mute { color:var(--mute); } .half { color:var(--acc); }
 </style></head><body>
-<div id="info"></div>
 <div class="bases"><button id="b0">1st</button><button id="b1">2nd</button><button id="b2">3rd</button>
 <button id="unsure">can't see</button></div>
 <div id="flash" class="done"></div>
+<img id="img">
+<div id="info"></div>
 <p class="keys"><span>1</span><span>2</span><span>3</span>toggle a base <span>0</span>bases empty
 <span>Enter</span>/<span>Space</span>/<span>U</span>save what's shown and next <span>?</span>can't see <span>&larr; &rarr;</span>move <span>J</span>next unanswered or can't see</p>
-<img id="img">
 <p class="mute">A runner is anyone of the batting team on or leading off a base as the pitch is thrown
 (not the fielder holding him on, not a coach).</p>
 <script>
