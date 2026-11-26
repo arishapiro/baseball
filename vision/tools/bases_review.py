@@ -97,7 +97,8 @@ PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>Base review</t
 body { background:var(--bg); color:var(--fg); font:15px system-ui, sans-serif; margin:16px; }
 img { width:min(1400px, 100%); border-radius:6px; display:block; }
 #info { margin:10px 0; } #info b { color:var(--acc); }
-.bases { display:flex; gap:10px; margin:10px 0; align-items:center; }
+.bases { display:flex; gap:10px; margin:10px 0; align-items:center; justify-content:center; }
+#flash { text-align:center; min-height:1.3em; margin-top:-4px; }
 .bases button { font:inherit; padding:8px 18px; border-radius:6px; border:1px solid #555; background:#222; color:var(--fg); cursor:pointer; }
 .bases button.on { background:var(--on); border-color:var(--on); color:#000; font-weight:600; }
 .keys span { display:inline-block; border:1px solid #555; border-radius:4px; padding:2px 8px; margin-right:8px; }
@@ -105,7 +106,8 @@ img { width:min(1400px, 100%); border-radius:6px; display:block; }
 </style></head><body>
 <div id="info"></div>
 <div class="bases"><button id="b0">1st</button><button id="b1">2nd</button><button id="b2">3rd</button>
-<button id="unsure">can't see</button> <span id="flash" class="done"></span></div>
+<button id="unsure">can't see</button></div>
+<div id="flash" class="done"></div>
 <p class="keys"><span>1</span><span>2</span><span>3</span>toggle a base <span>0</span>bases empty
 <span>Enter</span>/<span>Space</span>/<span>U</span>save what's shown and next <span>?</span>can't see <span>&larr; &rarr;</span>move <span>J</span>next unanswered or can't see</p>
 <img id="img">
