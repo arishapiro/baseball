@@ -192,6 +192,7 @@ def labeled_bases():
 
 
 _MODELS = {}
+C_FIT = 1.0                    # regularization: 0.3 -> 1 with four games labeled, 87 -> 89% of base states right
 
 
 def observation_model(exclude):
@@ -216,7 +217,7 @@ def observation_model(exclude):
     model = None
     if len(Y) >= 50:
         Y = np.array(Y)
-        fits = [LogisticRegression(C=0.3, max_iter=3000).fit(np.array([model_input(r, k) for r in X]), Y[:, k])
+        fits = [LogisticRegression(C=C_FIT, max_iter=3000).fit(np.array([model_input(r, k) for r in X]), Y[:, k])
                 for k in range(3)]
         model = lambda r: np.array([f.predict_proba(model_input(r, k)[None])[0, 1] for k, f in enumerate(fits)])
     _MODELS[exclude] = model
