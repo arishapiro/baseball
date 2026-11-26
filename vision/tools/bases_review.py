@@ -2,7 +2,7 @@
 
 Shows the infield just before each pitch, in game order, with the base state that
 tools/base_state.py decoded filled in. Toggle a base with 1 / 2 / 3 (or click it),
-Enter saves and moves on, 0 clears all bases, U marks it can't tell. Answers save at once to
+0 clears all bases; Enter, Space or U saves what's shown and moves on; ? saves "can't see". Answers save at once to
 data/labels/bases_<file>.csv: they check base_state.py and are its training data.
 
 A runner is anyone of the batting team on or leading off a base when the pitch is thrown.
@@ -112,9 +112,9 @@ figcaption { color:var(--mute); font-size:13px; }
 <figure><img id="second"><figcaption>2nd</figcaption></figure>
 <figure><img id="first"><figcaption>1st</figcaption></figure></div>
 <div class="bases"><button id="b0">1st</button><button id="b1">2nd</button><button id="b2">3rd</button>
-<span class="mute" id="state"></span></div>
+<button id="unsure">can't see</button> <span id="flash" class="done"></span></div>
 <p class="keys"><span>1</span><span>2</span><span>3</span>toggle a base <span>0</span>bases empty
-<span>Enter</span>save and next <span>U</span>can't tell <span>&larr; &rarr;</span>move <span>J</span>next unanswered</p>
+<span>Enter</span>/<span>Space</span>/<span>U</span>save what's shown and next <span>?</span>can't see <span>&larr; &rarr;</span>move <span>J</span>next unanswered</p>
 <p class="mute">A runner is anyone of the batting team on or leading off a base as the pitch is thrown
 (not the fielder holding him on, not a coach).</p>
 <script>
@@ -142,16 +142,20 @@ function show() {
 function paint() { cur.forEach((v, k) => document.getElementById("b" + k).className = v ? "on" : ""); }
 function toggle(k) { cur[k] = cur[k] ? 0 : 1; paint(); }
 async function save(b) {
-  await fetch("/label", {method: "POST", body: JSON.stringify({i, bases: b})});
-  items[i].bases = b; if (i < items.length - 1) i++; show();
+  const r = await fetch("/label", {method: "POST", body: JSON.stringify({i, bases: b})});
+  if (!r.ok) { document.getElementById("flash").textContent = "not saved!"; return; }
+  items[i].bases = b;
+  document.getElementById("flash").textContent = `saved pitch ${i + 1}: ${fmt(b)}`;
+  if (i < items.length - 1) i++; show();
 }
-[0, 1, 2].forEach(k => document.getElementById("b" + k).onclick = () => toggle(k));
+document.getElementById("unsure").onclick = () => save([null, null, null]);
+[0, 1, 2].forEach(k => document.getElementById("b" + k).onclick = e => { e.target.blur(); toggle(k); });
 document.addEventListener("keydown", e => {
   const k = e.key.toLowerCase();
   if ("123".includes(k) && k) toggle(+k - 1);
   else if (k === "0") { cur = [0, 0, 0]; paint(); }
-  else if (e.key === "Enter") save([...cur]);
-  else if (k === "u") save([null, null, null]);
+  else if (e.key === "Enter" || e.key === " " || k === "u") { e.preventDefault(); save([...cur]); }
+  else if (e.key === "?" || e.key === "/") save([null, null, null]);
   else if (e.key === "ArrowRight" && i < items.length - 1) { i++; show(); }
   else if (e.key === "ArrowLeft" && i > 0) { i--; show(); }
   else if (k === "j") { const j = items.findIndex((x, k2) => k2 > i && !x.bases); if (j >= 0) { i = j; show(); } }
