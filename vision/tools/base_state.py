@@ -169,7 +169,9 @@ MAP_BINS = (8, 6)              # where everyone stands: cells over x -1.4..1.4, 
 #   with six: + the patch around each bag (the coach beside third in foul ground vs a runner
 #     leading off down the line) 86.7 -> 89.2%; Space Cowboys 78 -> 85%, Tides 73 -> 80%
 INPUTS = {"first": ("bag", "rule", "map", "zone", "patch"), "second": ("bag", "rule", "map", "zone", "patch"),
-          "third": ("bag", "rule", "zone", "patch")}
+          "third": ("bag", "rule", "zone", "patch", "corner")}
+#   + the third-base corner count (third: three people there means a runner) 89.2 -> 91.3%. Not at
+#     first: with nobody on, first baseman, umpire and coach are three there too
 
 
 BAG_FAIR = {"first"}           # bag counts leave out foul ground here (the coach; a runner on first is in fair
@@ -226,6 +228,21 @@ def patch_features(ppl, fp):
     return np.array(out, np.float32)
 
 
+CORNER_ALONG = (-10, 22)       # corner_features: ft from third toward home ...
+CORNER_FOUL = (-15, 12)        # ... and into foul ground (further out: on deck, the fence)
+
+
+def corner_features(ppl, fp):
+    """How many people stand in the third-base corner, and whether three or more: with a runner
+    on third there are three (third baseman, coach, runner), with nobody on two. On its own right
+    89-98% of the time on the six games labeled."""
+    bag = np.array(fp["third"], float)
+    u, v = -bag / np.linalg.norm(bag), np.array([-1.0, -1.0]) / np.sqrt(2)
+    n = sum(CORNER_ALONG[0] <= (xy - bag) @ u <= CORNER_ALONG[1] and CORNER_FOUL[0] <= (xy - bag) @ v <= CORNER_FOUL[1]
+            for xy, _ in ppl.values())
+    return np.array([n, n >= 3], np.float32)
+
+
 def field_map(ppl, fp):
     """How many people stand in each cell of a coarse grid over the infield, in base paths."""
     L = float(np.linalg.norm(np.array(fp["first"], float)))
@@ -235,7 +252,7 @@ def field_map(ppl, fp):
 
 
 def model_input(r, k):
-    parts = {"bag": r["x"][k], "rule": [r["rules"][BASES[k]]], "map": r["map"], "zone": r["zone"][k], "patch": r["patch"][k]}
+    parts = {"bag": r["x"][k], "rule": [r["rules"][BASES[k]]], "map": r["map"], "zone": r["zone"][k], "patch": r["patch"][k], "corner": r["corner"]}
     return np.concatenate([np.ravel(parts[n]) for n in INPUTS[BASES[k]]])
 
 
@@ -428,6 +445,7 @@ def game_rows(game_id, pitches=None, model=True):
         r["x"] = base_features(tracks[r["stem"]], r["t"], fp, r["ppl"], refs)
         r["zone"] = zone_features(r["ppl"], fp, refs)
         r["patch"] = patch_features(r["ppl"], fp)
+        r["corner"] = corner_features(r["ppl"], fp)
         r["map"] = field_map(r.pop("ppl"), fp)
         r["rules"] = dict(r["seen"])
     obs = observation_model(game_id) if model else None
