@@ -123,6 +123,18 @@
   {
     "file": "Gx040034-1.m4v",
     "stem": "Gx040034-1",
+    "pitch_t": 196.2,
+    "start": 193.2,
+    "end": 202.2,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes second",
+    "count": "0-1"
+  },
+  {
+    "file": "Gx040034-1.m4v",
+    "stem": "Gx040034-1",
     "pitch_t": 267.176,
     "start": 264.2,
     "end": 275.2,
@@ -217,6 +229,18 @@
     ],
     "caption": "Ball in play, batter runs to first; Run scores",
     "count": "0-0"
+  },
+  {
+    "file": "Gx050034-1.m4v",
+    "stem": "Gx050034-1",
+    "pitch_t": 287.667,
+    "start": 284.7,
+    "end": 293.7,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes second",
+    "count": "1-0"
   },
   {
     "file": "Gx050034-1.m4v",
@@ -622,6 +646,18 @@
   {
     "file": "Gx110034-1.m4v",
     "stem": "Gx110034-1",
+    "pitch_t": 80.0,
+    "start": 77.0,
+    "end": 86.0,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes second",
+    "count": "1-0"
+  },
+  {
+    "file": "Gx110034-1.m4v",
+    "stem": "Gx110034-1",
     "pitch_t": 242.333,
     "start": 239.3,
     "end": 250.4,
@@ -642,6 +678,30 @@
     ],
     "caption": "Strikeout looking",
     "count": "3-3"
+  },
+  {
+    "file": "Gx110034-1.m4v",
+    "stem": "Gx110034-1",
+    "pitch_t": 503.533,
+    "start": 500.5,
+    "end": 509.5,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes third",
+    "count": "1-0"
+  },
+  {
+    "file": "Gx120034-1.m4v",
+    "stem": "Gx120034-1",
+    "pitch_t": 49.6,
+    "start": 46.6,
+    "end": 55.6,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes home",
+    "count": "2-2"
   },
   {
     "file": "Gx120034-1.m4v",

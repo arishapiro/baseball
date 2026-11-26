@@ -135,6 +135,18 @@
   {
     "file": "GX020052.MP4",
     "stem": "GX020052",
+    "pitch_t": 875.2,
+    "start": 872.2,
+    "end": 881.2,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes home",
+    "count": "3-2"
+  },
+  {
+    "file": "GX020052.MP4",
+    "stem": "GX020052",
     "pitch_t": 898.4,
     "start": 895.4,
     "end": 907.5,
@@ -654,6 +666,18 @@
     ],
     "caption": "Ball in play, batter runs to first; Run scores",
     "count": "2-2"
+  },
+  {
+    "file": "GX050052.MP4",
+    "stem": "GX050052",
+    "pitch_t": 609.875,
+    "start": 606.9,
+    "end": 615.9,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes second",
+    "count": "1-1"
   },
   {
     "file": "GX050052.MP4",

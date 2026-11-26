@@ -90,9 +90,10 @@
     "start": 154.9,
     "end": 166.5,
     "kinds": [
+      "steal",
       "walk"
     ],
-    "caption": "Walk",
+    "caption": "Walk; Runner takes third",
     "count": "4-2"
   },
   {

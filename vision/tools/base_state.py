@@ -1,0 +1,347 @@
+"""Who is on base at every pitch, from the player tracks (tools/track_players.py).
+
+At release a runner stands on his base or a few feet off it toward the next one, near
+the base path, and steps further on the pitch (his secondary lead, or the steal).
+Infielders also stand near the paths and creep in on the pitch, so the jersey decides:
+a runner is dressed like the batter, a fielder like the pitcher (the game's two team
+colours are learned from all its batters and pitchers). Coaches stand in foul ground, kept out at third
+(the runner leads off in foul ground there too, but on the line) by FOUL_FT.
+So, per base, a runner is someone who at release is
+  -3 .. LEAD_MAX ft along the path to the next base, within PATH_FT of it,
+off the bag by LEAD_MIN ft or moving toward the next base on the pitch, and not dressed
+like the pitcher (when the two teams' colours can be told apart). A coach in a team shirt
+reads like a runner by colour, but stands still in foul ground.
+
+Observations at single pitches are noisy (a runner hidden behind a fielder, a fielder
+on the path), so the base state is then decoded over the whole chapter: runners only
+leave a base by advancing, scoring or being put out, and only appear at first when the
+batter reaches base (tools/game_events.py).
+
+Usage: python tools/base_state.py GAME_ID      prints the base state at every pitch
+"""
+import json
+import os
+import sys
+
+import numpy as np
+import yaml
+
+import game_events as ge
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "..", "data")
+BASES = ["first", "second", "third"]
+NEXT = {"first": "second", "second": "third", "third": "home"}
+SET = (-1.0, -0.2)             # s before release: where people stand
+GO = (0.0, 1.5)                # s after release: the secondary lead
+LEAD_MIN, LEAD_MAX = 4, 22     # ft off the bag toward the next base
+PATH_FT = 9                    # ft off the base path (far bases: field positions are a few ft off)
+FOUL_FT = 3                    # at third, no further than this into foul ground (the coach: 4-7 ft)
+STEP_FT = 3                    # moving this far toward the next base on the pitch
+SAME_TEAMS = 12                # the two teams' jersey colours closer than this: can't tell
+L_WEIGHT = 0.0                 # lightness against a*/b* in jersey colour
+MOUND_SCALE = 0.85             # the pitcher's feet land short of the mound (fisheye; 0034, 0052)
+
+
+def path_frame(fp, base):
+    a, c = np.array(fp[base], float), np.array(fp[NEXT[base]], float)
+    u = (c - a) / np.linalg.norm(c - a)
+    return a, u, np.array([-u[1], u[0]])
+
+
+def people(tracks, t):
+    """{id: (field xy, jersey Lab)} of everyone in sight just before release."""
+    m = (tracks["t"] > t + SET[0]) & (tracks["t"] < t + SET[1])
+    return {int(i): (tracks["xy"][k].mean(0), np.median(tracks["lab"][k], 0))
+            for i in np.unique(tracks["id"][m]) for k in [m & (tracks["id"] == i)]}
+
+
+def colour(lab):
+    """Jersey colour for telling teams apart: Lab with L at half weight (lighting changes L
+    the most, but white and grey uniforms differ only in L)."""
+    return np.array([lab[0] * L_WEIGHT, lab[1], lab[2]], np.float32)
+
+
+def batter_pitcher(ppl, mound_ft):
+    """Jersey colours of the batter (standing beside the plate, level with it) and the pitcher
+    (nearest the mound), or None where not found."""
+    bat = [(abs(xy[1] - 1), lab) for xy, lab in ppl.values() if abs(xy[0]) < 12 and -1.5 < xy[1] < 6]
+    centre = np.array([0, MOUND_SCALE * mound_ft])
+    pit = [(np.linalg.norm(xy - centre), lab) for xy, lab in ppl.values() if np.linalg.norm(xy - centre) < 15]
+    return (colour(min(bat, key=lambda v: v[0])[1]) if bat else None,
+            colour(min(pit, key=lambda v: v[0])[1]) if pit else None)
+
+
+def team_centres(samples):
+    """Two jersey colours (k-means on every batter's and pitcher's colour in the game), or None
+    when they're too alike to tell the teams apart."""
+    x = np.array([c for c in samples if c is not None])
+    if len(x) < 10:
+        return None
+    d = np.linalg.norm(x[:, None] - x[None], axis=2)
+    i, j = np.unravel_index(d.argmax(), d.shape)
+    c = x[[i, j]].astype(np.float64)
+    for _ in range(20):
+        k = np.linalg.norm(x[:, None] - c[None], axis=2).argmin(1)
+        c = np.array([np.median(x[k == n], 0) if (k == n).any() else c[n] for n in (0, 1)])
+    return c if np.linalg.norm(c[0] - c[1]) >= SAME_TEAMS else None
+
+
+def team_of(col, centres):
+    return int(np.linalg.norm(centres - col, axis=1).argmin())
+
+
+def references(colours, centres, batting):
+    """(batting team's, fielding team's) jersey colour at a pitch: the batter's and pitcher's own
+    (same light), else the game's team colours; None when the teams can't be told apart."""
+    bat, pit = colours
+    if centres is not None and batting is not None:
+        bat = bat if bat is not None else centres[batting]
+        pit = pit if pit is not None else centres[1 - batting]
+    if bat is None or pit is None or np.linalg.norm(bat - pit) < SAME_TEAMS:
+        return None
+    return bat, pit
+
+
+def candidates(tracks, t, fp, ppl, refs):
+    """{base: [(along_ft, off_ft, step_ft, team, id), ...]} for the people near each base path
+    at release; team is "bat" / "field" by jersey, or None when the colours can't tell."""
+    g = (tracks["t"] > t + GO[0]) & (tracks["t"] < t + GO[1])
+    out = {b: [] for b in BASES}
+    for i, (xy, lab) in ppl.items():
+        later = tracks["xy"][g & (tracks["id"] == i)]
+        for b in BASES:
+            a, u, v = path_frame(fp, b)
+            s, q = (xy - a) @ u, (xy - a) @ v
+            if not (-3 <= s <= LEAD_MAX and abs(q) <= PATH_FT) or (b == "third" and q < -FOUL_FT):
+                continue
+            step = ((later - a) @ u).max() - s if len(later) else 0.0
+            team = None
+            if refs is not None:
+                c = colour(lab)
+                team = "bat" if np.linalg.norm(c - refs[0]) < np.linalg.norm(c - refs[1]) else "field"
+            out[b].append((float(s), float(q), float(step), team, i))
+    return out
+
+
+def observe(c):
+    """Runner seen on each base (1 / 0)."""
+    return {b: int(any(team != "field" and (s >= LEAD_MIN or step >= STEP_FT)
+                       for s, q, step, team, i in c[b])) for b in BASES}
+
+
+P_SEEN = (0.07, 0.8)           # P(runner seen | base empty), P(runner seen | occupied)
+P_STAY = 0.9                   # base state unchanged over a pitch without a ball in play
+P_WALK = 0.05                  # ... after a ball: the batter walked (forcing runners)
+HALF_GAP_S = 100               # no pitch for this long (same chapter): between half-innings
+PITCH_OUTCOMES = {"ball", "called_strike", "swinging_strike", "foul", "ball_in_play", "hit_by_pitch"}
+STATES = [(a, b, c) for a in (0, 1) for b in (0, 1) for c in (0, 1)]   # (first, second, third)
+
+
+def forward(a, b):
+    """Can base state a become b with runners only advancing, scoring or put out (no new runner)?
+    Each runner in b must come from a runner in a on the same or an earlier base, one to one."""
+    src = [i for i in range(3) if a[i]]
+    for j in [i for i in range(3) if b[i]]:
+        took = [i for i in src if i <= j]
+        if not took:
+            return False
+        src.remove(max(took))
+    return True
+
+
+def walked(a):
+    """Base state after a walk: the batter to first, forced runners up one."""
+    s = list(a)
+    if s[0]:
+        if s[1]:
+            s[2] = 1
+        s[1] = 1
+    s[0] = 1
+    return tuple(s)
+
+
+def transition(outcome):
+    """(8, 8) P(state after | state before) over one pitch with this outcome (None: unknown)."""
+    T = np.zeros((8, 8))
+    for i, a in enumerate(STATES):
+        if outcome in (None, "ball_in_play"):        # anything: hits, outs, runners going
+            T[i] = 0.3 / 7
+            T[i, i] = 0.7 if outcome is None else 0.3 / 7
+            continue
+        moves = [j for j, b in enumerate(STATES) if j != i and forward(a, b)]
+        T[i, i] = P_STAY
+        for j in moves:
+            T[i, j] = (1 - P_STAY) / len(moves)
+        if outcome == "ball":
+            T[i] *= 1 - P_WALK
+            T[i, STATES.index(walked(a))] += P_WALK
+        T[i] /= T[i].sum()
+    return T
+
+
+def decode(rows):
+    """Viterbi over each half-inning's pitches: rows[k]["state"] = (first, second, third)."""
+    def emit(r):
+        return np.array([np.prod([P_SEEN[o] if r["seen"][b] else 1 - P_SEEN[o] for b, o in zip(BASES, st)])
+                         for st in STATES])
+    k = 0
+    while k < len(rows):
+        e = k + 1
+        while e < len(rows) and not rows[e]["new_half"]:
+            e += 1
+        prior = np.array([0.7 if st == (0, 0, 0) else 0.3 / 7 for st in STATES])
+        lp = np.log(prior * emit(rows[k]))
+        back = []
+        for r_prev, r in zip(rows[k:e - 1], rows[k + 1:e]):
+            cand = lp[:, None] + np.log(transition(r_prev["outcome"]) + 1e-12)
+            back.append(cand.argmax(0))
+            lp = cand.max(0) + np.log(emit(r))
+        j = int(lp.argmax())
+        for n in range(e - 1, k - 1, -1):
+            rows[n]["state"] = STATES[j]
+            if n > k:
+                j = int(back[n - k - 1][j])
+        k = e
+    return rows
+
+
+def mound_ft(fp, game):
+    """Where the mound lands in field feet: pitch_ft along home -> second, scaled like the bases
+    (the calibration is fitted to the bases; the fisheye bends the mound's distance)."""
+    return float(np.hypot(*fp["second"])) * game["pitch_ft"] / (game["base_ft"] * np.sqrt(2))
+
+
+def game_rows(game_id, pitches=None):
+    """Every pitch of the game in order, with what's seen on the bases, decoded into base states.
+    pitches: [(stem, t, outcome)] to decode (outcomes from the model, say); by default the
+    labeled pitches with their labels."""
+    game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
+    fp = ge.field_points(ge.load_cal(game_id)["base_ft"])
+    mound = mound_ft(fp, game)
+    tracks = {}
+    if pitches is None:
+        pitches = []
+        for name in game["files"]:
+            stem = os.path.splitext(name)[0]
+            path = os.path.join(DATA, "tracks", stem + ".npz")
+            if not os.path.exists(path):
+                continue
+            tracks[stem] = dict(np.load(path))
+            labeled = os.path.exists(os.path.join(DATA, "labels", f"pitches_{stem}.csv"))
+            for t, label in ge.pitches_for(stem, tracks[stem], game.get("plate_px")):
+                if labeled and not (label and label["outcome"] in PITCH_OUTCOMES):
+                    continue                              # warm-ups, false detections
+                pitches.append((stem, t, label["outcome"] if label else None, label))
+    else:
+        pitches = [(stem, t, outcome, None) for stem, t, outcome in pitches]
+    rows = []
+    for stem, t, outcome, label in pitches:
+        if stem not in tracks:
+            tracks[stem] = dict(np.load(os.path.join(DATA, "tracks", stem + ".npz")))
+        ppl = people(tracks[stem], t)
+        rows.append({"stem": stem, "t": t, "outcome": outcome, "label": label, "ppl": ppl,
+                     "colours": batter_pitcher(ppl, mound)})
+    centres = team_centres([c for r in rows for c in r["colours"]])
+    batting = None
+    for k, r in enumerate(rows):
+        bat, pit = r["colours"]
+        prev = batting
+        if centres is not None and bat is not None:
+            batting = team_of(bat, centres)
+        elif centres is not None and pit is not None:
+            batting = 1 - team_of(pit, centres)
+        # the other team at bat, or a long break (same chapter): a new half-inning
+        gap = k > 0 and rows[k - 1]["stem"] == r["stem"] and r["t"] - rows[k - 1]["t"] > HALF_GAP_S
+        r["new_half"] = k == 0 or gap or (prev is not None and batting != prev)
+        r["batting"] = batting
+        r["seen"] = observe(candidates(tracks[r["stem"]], r["t"], fp, r.pop("ppl"),
+                                       references(r["colours"], centres, batting)))
+    return decode(rows)
+
+
+def moves(before, after):
+    """Runner moves turning base state before into after, runners keeping their order:
+    [(from, to)] with bases 1-3, 4 = home (scored) and 0 = gone (out or scored)."""
+    src = [i + 1 for i in range(3) if before[i]]
+    dst = [i + 1 for i in range(3) if after[i]]
+    out = []
+    # the lead runners go furthest: match from the back of the line
+    while src and dst:
+        a, b = src.pop(), dst.pop()
+        while b < a and src:                          # this runner is gone; try the next one
+            out.append((a, 0))
+            a = src.pop()
+        if b < a:
+            out.append((a, 0))
+            dst.append(b)
+            break
+        if b != a:
+            out.append((a, b))
+    out += [(a, 0) for a in src]
+    out += [(None, b) for b in dst]               # new runners (the batter)
+    return out
+
+
+def events(rows):
+    """Base running on each pitch from the change to the next pitch's base state (same half-inning):
+    rows[k]["running"] = "steal_or_advance" / "walk" / "batted_ball" / None and rows[k]["moves"]."""
+    for k, r in enumerate(rows):
+        n = rows[k + 1] if k + 1 < len(rows) else None
+        r["running"], r["moves"] = None, []
+        if n is None or n["new_half"] or n["state"] == r["state"]:
+            continue
+        out = r["outcome"]
+        r["moves"] = moves(r["state"], n["state"])
+        if out == "ball_in_play":
+            r["running"] = "batted_ball"
+        elif out == "ball" and n["state"] == walked(r["state"]):
+            r["running"] = "walk"
+        elif any(a and b and b > a for a, b in r["moves"]) or any(a == 3 and b == 0 for a, b in r["moves"]):
+            r["running"] = "steal_or_advance"
+        else:
+            r["running"] = "runner_out"                # a runner gone without advancing: picked off, caught
+    return rows
+
+
+def score(game_id, rows):
+    """Against the pitch-label flags and the highlight captions."""
+    game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
+    real = [r for r in rows if r["label"] and r["label"]["outcome"] != "ball_in_play"]
+    flag = np.array([any(r["label"][k] == "1" for k in ("stolen_base", "runner_advances")) for r in real])
+    got = np.array([r["running"] == "steal_or_advance" for r in real])
+    print(f"runner advances without a batted ball: {(flag & got).sum()} of {flag.sum()} you flagged; "
+          f"{(got & ~flag).sum()} on pitches you didn't flag")
+    cap_path = os.path.join(DATA, f"events_{game.get('highlight_id', '')}.json")
+    if not os.path.exists(cap_path):
+        return
+    for e in json.load(open(cap_path)):
+        if not e["located"] or "stolen_base" not in e["events"]:
+            continue
+        stem = os.path.splitext(e["raw_file"])[0]
+        near = [r for r in rows if r["stem"] == stem and e["raw_start"] - 8 <= r["t"] <= e["raw_end"] + 3]
+        hit = [r for r in near if r["running"] == "steal_or_advance"]
+        found = ", ".join(f"{r['t']:.0f}s {r['moves']}" for r in hit) or "-"
+        print(f"  {'OK  ' if hit else 'MISS'} {stem} {e['raw_start']:5.0f}s  {found}  | {e['text'][:50]}")
+
+
+def main(game_id):
+    rows = events(game_rows(game_id))
+    stem = None
+    for r in rows:
+        if r["stem"] != stem:
+            stem = r["stem"]
+            print(f"== {stem}")
+        if r["new_half"]:
+            print("  ---- half-inning")
+        lab = r["label"]
+        flags = "".join(k[0].upper() for k in ("stolen_base", "runner_advances") if lab and lab[k] == "1")
+        seen = "".join(b[0] if r["seen"][b] else "-" for b in BASES)
+        st = "".join(b[0] if o else "-" for b, o in zip(BASES, r["state"]))
+        print(f"  {r['t']:7.1f} {lab['outcome'] if lab else '?':15s} {flags:2s} seen [{seen}] => [{st}]"
+              f"  {r['running'] or ''} {r['moves'] or ''}")
+    score(game_id, rows)
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

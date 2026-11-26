@@ -50,6 +50,18 @@
   {
     "file": "RedSox_Padres_1.mp4",
     "stem": "RedSox_Padres_1",
+    "pitch_t": 278.067,
+    "start": 275.1,
+    "end": 284.1,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes third",
+    "count": "3-1"
+  },
+  {
+    "file": "RedSox_Padres_1.mp4",
+    "stem": "RedSox_Padres_1",
     "pitch_t": 325.467,
     "start": 322.5,
     "end": 333.5,
@@ -261,9 +273,10 @@
     "start": 119.3,
     "end": 130.3,
     "kinds": [
+      "steal",
       "walk"
     ],
-    "caption": "Walk",
+    "caption": "Walk; Runner takes second",
     "count": "4-2"
   },
   {
@@ -504,9 +517,10 @@
     "start": 30.5,
     "end": 53.1,
     "kinds": [
+      "steal",
       "walk"
     ],
-    "caption": "Walk",
+    "caption": "Walk; Runner takes second",
     "count": "1-0"
   },
   {
@@ -632,6 +646,18 @@
     ],
     "caption": "Run scores; Runner takes third",
     "count": "2-0"
+  },
+  {
+    "file": "RedSox_Padres_6.mp4",
+    "stem": "RedSox_Padres_6",
+    "pitch_t": 477.733,
+    "start": 474.7,
+    "end": 483.7,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes home",
+    "count": "3-0"
   },
   {
     "file": "RedSox_Padres_6.mp4",

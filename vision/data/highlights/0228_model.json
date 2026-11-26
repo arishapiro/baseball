@@ -96,6 +96,18 @@
     "count": "3-3"
   },
   {
+    "file": "Dodgers_RedSox3.mp4",
+    "stem": "Dodgers_RedSox3",
+    "pitch_t": 454.067,
+    "start": 451.1,
+    "end": 460.1,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes second",
+    "count": "1-0"
+  },
+  {
     "file": "Dodgers_RedSox4.mp4",
     "stem": "Dodgers_RedSox4",
     "pitch_t": 46.533,
@@ -508,6 +520,18 @@
       "ball_in_play"
     ],
     "caption": "Ball in play, batter runs to first",
+    "count": "3-2"
+  },
+  {
+    "file": "Dodgers_RedSox10.mp4",
+    "stem": "Dodgers_RedSox10",
+    "pitch_t": 475.067,
+    "start": 472.1,
+    "end": 481.1,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes home",
     "count": "3-2"
   },
   {

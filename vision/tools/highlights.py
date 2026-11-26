@@ -18,6 +18,7 @@ import numpy as np
 import yaml
 
 import atbat
+import base_state
 import game_events
 from calibrate import field_points, load as load_cal
 
@@ -27,6 +28,7 @@ PRE_S = 3.0                     # clip starts this long before the release
 LABEL_CONF = 0.95               # how sure a labeled outcome is when decoding the count
 HALF_PAUSE_S = 100              # a pause in pitching this long (or a new chapter): the half-inning is over
 # caption events -> highlight kinds
+BASE_NAMES = ["home", "first", "second", "third", "home"]
 CAPTION_KINDS = {
     "strikeout": "strikeout", "walk": "walk", "hit_by_pitch": "walk", "stolen_base": "steal",
     "run_scored": "run", **{k: "ball_in_play" for k in (
@@ -91,6 +93,14 @@ def pitches(game_id, source):
         # after a ball in play: did the batter reach base, or was he out?
         p["fate"], p["fate_base"] = (game_events.batter_fate(tracks_by_stem[p["stem"]], p["t"], fp, p["runs"], p["t_next"])
                                      if p["outcome"] == "ball_in_play" else (None, None))
+    # runners who moved up without a batted ball, from who's on base at each pitch: catches
+    # steals whose runner the tracker lost on the way (tools/base_state.py)
+    rows = base_state.events(base_state.game_rows(game_id, [(p["stem"], p["t"], p["outcome"]) for p in dec]))
+    for p, r in zip(dec, rows):
+        if r["running"] == "steal_or_advance" and not any(x["kind"] == "steal_or_advance" for x in p["runs"]):
+            to = max([b for a, b in r["moves"] if a and b and b > a] or [4])   # 3 -> gone: scored
+            p["runs"].append({"kind": "steal_or_advance", "from": BASE_NAMES[to - 1], "to": BASE_NAMES[to],
+                              "t_start": p["t"], "t_end": p["t"] + 4, "source": "bases"})
     for p, nxt in zip(dec, dec[1:] + [None]):
         # a strikeout that ends the half-inning is the third out: nobody scores or advances on it,
         # and whoever is moving then is a fielder coming off the field

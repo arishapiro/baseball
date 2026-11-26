@@ -72,6 +72,17 @@ frame, plus `pitcher_px` / `plate_px` (player heights there, from
   A run counts only if the runner gets within 5 ft of home; on a walk the forced
   runners may walk too; a run that starts after the next pitch belongs to that pitch. Nobody scores or
   advances on a strikeout that ends the half-inning (third out).
+- `tools/base_state.py GAME` says who is on first, second and third at every pitch:
+  someone on or leading off a base, near the base path, off the bag or stepping
+  toward the next base on the pitch, and dressed like the batter rather than the
+  pitcher (coaches stand still in foul ground). The states are decoded over each
+  half-inning (runners only move forward; a new half-inning when the other team
+  bats), and a change between pitches is a steal or advance even if the runner's
+  track was lost on the way. Highlights add those to the runs found above
+  (highlight steals found: 16 -> 19 of 20).
+- `tools/bases_review.py GAME [RAW_DIR]` (port 8775) shows the infield and each base
+  close up just before every pitch, with the decoded state filled in: 1 / 2 / 3
+  toggle a base, Enter saves. Answers save to `data/labels/bases_<file>.csv`.
 - `tools/replay.py GAME RAW_DIR FILE START END OUT.mp4` renders video beside a
   top-down field with every player as a dot.
 

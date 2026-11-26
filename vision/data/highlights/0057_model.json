@@ -355,6 +355,18 @@
   {
     "file": "GX030057.MP4",
     "stem": "GX030057",
+    "pitch_t": 1451.867,
+    "start": 1448.9,
+    "end": 1457.9,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes second",
+    "count": "2-0"
+  },
+  {
+    "file": "GX030057.MP4",
+    "stem": "GX030057",
     "pitch_t": 1476.333,
     "start": 1473.3,
     "end": 1483.5,
@@ -629,6 +641,18 @@
       "ball_in_play"
     ],
     "caption": "Ball in play, batter runs to first",
+    "count": "1-2"
+  },
+  {
+    "file": "GX050057.MP4",
+    "stem": "GX050057",
+    "pitch_t": 193.067,
+    "start": 190.1,
+    "end": 199.1,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes second",
     "count": "1-2"
   },
   {

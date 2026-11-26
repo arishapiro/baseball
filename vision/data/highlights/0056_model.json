@@ -38,6 +38,18 @@
   {
     "file": "GX010056.MP4",
     "stem": "GX010056",
+    "pitch_t": 690.867,
+    "start": 687.9,
+    "end": 696.9,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes second",
+    "count": "0-2"
+  },
+  {
+    "file": "GX010056.MP4",
+    "stem": "GX010056",
     "pitch_t": 728.933,
     "start": 725.9,
     "end": 732.9,
@@ -46,6 +58,18 @@
     ],
     "caption": "Strikeout swinging",
     "count": "0-3"
+  },
+  {
+    "file": "GX010056.MP4",
+    "stem": "GX010056",
+    "pitch_t": 779.625,
+    "start": 776.6,
+    "end": 785.6,
+    "kinds": [
+      "steal"
+    ],
+    "caption": "Runner takes third",
+    "count": "1-1"
   },
   {
     "file": "GX010056.MP4",
@@ -476,9 +500,10 @@
     "start": 1480.3,
     "end": 1494.2,
     "kinds": [
+      "steal",
       "walk"
     ],
-    "caption": "Walk",
+    "caption": "Walk; Runner takes third",
     "count": "4-2"
   },
   {
