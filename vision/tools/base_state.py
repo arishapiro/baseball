@@ -232,6 +232,7 @@ def observe(c):
 P_SEEN = (0.07, 0.8)           # P(runner seen | base empty), P(runner seen | occupied)
 P_STAY = 0.9                   # base state unchanged over a pitch without a ball in play
 P_WALK = 0.05                  # ... after a ball: the batter walked (forcing runners)
+P_ANY = 0.1                    # any change at all (see transition): Padres 76 -> 88% of base states right
 HALF_GAP_S = 100               # no pitch for this long (same chapter): between half-innings
 PITCH_OUTCOMES = {"ball", "called_strike", "swinging_strike", "foul", "ball_in_play", "hit_by_pitch"}
 STATES = [(a, b, c) for a in (0, 1) for b in (0, 1) for c in (0, 1)]   # (first, second, third)
@@ -276,6 +277,9 @@ def transition(outcome):
             T[i] *= 1 - P_WALK
             T[i, STATES.index(walked(a))] += P_WALK
         T[i] /= T[i].sum()
+        # anything else, rarely: several things on one pitch (a runner scores on a wild pitch as
+        # the batter walks), a dropped third strike, a pitch the detector missed in between
+        T[i] = (1 - P_ANY) * T[i] + P_ANY / 8
     return T
 
 
