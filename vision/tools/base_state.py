@@ -14,7 +14,9 @@ reads like a runner by colour, but stands still in foul ground.
 
 With reviewed base states (tools/bases_review.py) these cues, plus how many people stand
 on and around each bag (a runner on first or third brings the fielder to the bag to hold
-him on), are weighed by a model trained on the other games' answers (observation_model).
+him on) and where everyone stands on the infield (the first baseman leaves his spot, the
+field umpire moves in), are weighed by a model trained on the other games' answers
+(observation_model).
 
 Observations at single pitches are noisy (a runner hidden behind a fielder, a fielder
 on the path), so the base state is then decoded over the whole chapter: runners only
@@ -155,6 +157,27 @@ def base_features(tracks, t, fp, ppl, refs):
     return np.array(out, np.float32)
 
 
+MAP_BINS = (8, 6)              # where everyone stands: cells over x -1.4..1.4, y 0.1..1.7 base paths
+# inputs per base (tried with one labeled game trained, the other tested, Reds / Dodgers):
+#   first, second: bag cues + the rules' call + the map (first 98/87%, second 81/95%):
+#     the first baseman leaving his spot, the field umpire moving into the infield
+#   third: bag cues + the rules' call (92/83%; the map drops the Dodgers to 76%)
+INPUTS = {"first": ("bag", "rule", "map"), "second": ("bag", "rule", "map"), "third": ("bag", "rule")}
+
+
+def field_map(ppl, fp):
+    """How many people stand in each cell of a coarse grid over the infield, in base paths."""
+    L = float(np.linalg.norm(np.array(fp["first"], float)))
+    xy = np.array([p for p, _ in ppl.values()]).reshape(-1, 2) / L
+    h, _, _ = np.histogram2d(xy[:, 0], xy[:, 1], bins=MAP_BINS, range=[[-1.4, 1.4], [0.1, 1.7]])
+    return h.ravel().astype(np.float32)
+
+
+def model_input(r, k):
+    parts = {"bag": r["x"][k], "rule": [r["rules"][BASES[k]]], "map": r["map"]}
+    return np.concatenate([np.ravel(parts[n]) for n in INPUTS[BASES[k]]])
+
+
 def labeled_bases():
     """{(stem, pitch_t rounded): (first, second, third)} from data/labels/bases_*.csv (can't-see left out)."""
     import csv
@@ -188,13 +211,14 @@ def observation_model(exclude):
         for r in game_rows(g, model=False):
             y = lab.get((r["stem"], round(r["t"], 2)))
             if y is not None:
-                X.append(r["x"])
+                X.append(r)
                 Y.append(y)
     model = None
     if len(Y) >= 50:
-        X, Y = np.array(X), np.array(Y)
-        fits = [LogisticRegression(C=1.0, max_iter=1000).fit(X[:, k], Y[:, k]) for k in range(3)]
-        model = lambda x: np.array([f.predict_proba(x[k][None])[0, 1] for k, f in enumerate(fits)])
+        Y = np.array(Y)
+        fits = [LogisticRegression(C=0.3, max_iter=3000).fit(np.array([model_input(r, k) for r in X]), Y[:, k])
+                for k in range(3)]
+        model = lambda r: np.array([f.predict_proba(model_input(r, k)[None])[0, 1] for k, f in enumerate(fits)])
     _MODELS[exclude] = model
     return model
 
@@ -335,11 +359,13 @@ def game_rows(game_id, pitches=None, model=True):
         r["batting"] = batting
         refs = references(r["colours"], centres, batting)
         r["seen"] = observe(candidates(tracks[r["stem"]], r["t"], fp, r["ppl"], refs))
-        r["x"] = base_features(tracks[r["stem"]], r["t"], fp, r.pop("ppl"), refs)
+        r["x"] = base_features(tracks[r["stem"]], r["t"], fp, r["ppl"], refs)
+        r["map"] = field_map(r.pop("ppl"), fp)
+        r["rules"] = dict(r["seen"])
     obs = observation_model(game_id) if model else None
     if obs is not None:
         for r in rows:
-            r["p"] = obs(r["x"])
+            r["p"] = obs(r)
             r["seen"] = {b: int(p > 0.5) for b, p in zip(BASES, r["p"])}
     return decode(rows)
 
