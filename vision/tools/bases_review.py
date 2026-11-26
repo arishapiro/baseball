@@ -1,6 +1,6 @@
 """Review page for who's on base at each pitch.
 
-Shows the infield just before each pitch, in game order, with the base state that
+Shows the whole infield just before each pitch, in game order, with the base state that
 tools/base_state.py decoded filled in. Toggle a base with 1 / 2 / 3 (or click it),
 0 clears all bases; Enter, Space or U saves what's shown and moves on; ? saves "can't see". Answers save at once to
 data/labels/bases_<file>.csv: they check base_state.py and are its training data.
@@ -96,9 +96,6 @@ PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>Base review</t
 :root { --bg:#111; --fg:#eee; --mute:#999; --acc:#ffd23f; --on:#3fa7ff; }
 body { background:var(--bg); color:var(--fg); font:15px system-ui, sans-serif; margin:16px; }
 img { width:min(1400px, 100%); border-radius:6px; display:block; }
-.close { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
-.close figure { margin:0; flex:1 1 300px; max-width:460px; } .close img { width:100%; }
-figcaption { color:var(--mute); font-size:13px; }
 #info { margin:10px 0; } #info b { color:var(--acc); }
 .bases { display:flex; gap:10px; margin:10px 0; align-items:center; }
 .bases button { font:inherit; padding:8px 18px; border-radius:6px; border:1px solid #555; background:#222; color:var(--fg); cursor:pointer; }
@@ -110,34 +107,32 @@ figcaption { color:var(--mute); font-size:13px; }
 <div class="bases"><button id="b0">1st</button><button id="b1">2nd</button><button id="b2">3rd</button>
 <button id="unsure">can't see</button> <span id="flash" class="done"></span></div>
 <p class="keys"><span>1</span><span>2</span><span>3</span>toggle a base <span>0</span>bases empty
-<span>Enter</span>/<span>Space</span>/<span>U</span>save what's shown and next <span>?</span>can't see <span>&larr; &rarr;</span>move <span>J</span>next unanswered</p>
+<span>Enter</span>/<span>Space</span>/<span>U</span>save what's shown and next <span>?</span>can't see <span>&larr; &rarr;</span>move <span>J</span>next unanswered or can't see</p>
 <img id="img">
-<div class="close"><figure><img id="third"><figcaption>3rd</figcaption></figure>
-<figure><img id="second"><figcaption>2nd</figcaption></figure>
-<figure><img id="first"><figcaption>1st</figcaption></figure></div>
 <p class="mute">A runner is anyone of the batting team on or leading off a base as the pitch is thrown
 (not the fielder holding him on, not a coach).</p>
 <script>
 let items = [], i = 0, cur = [0, 0, 0];
 const names = ["1st", "2nd", "3rd"];
 const fmt = b => b.some(x => x === null) ? "can't tell" : (b.map((x, k) => x ? names[k] : null).filter(x => x).join(", ") || "bases empty");
-async function load() { items = await (await fetch("/items")).json(); i = items.findIndex(x => !x.bases); if (i < 0) i = 0; show(); }
+// not yet answered, or answered "can't see" (those are worth another look)
+const open_ = x => !x.bases || x.bases.some(v => v === null);
+async function load() { items = await (await fetch("/items")).json(); i = items.findIndex(open_); if (i < 0) i = 0; show(); }
 function show() {
-  const it = items[i], n = items.filter(x => x.bases).length;
+  const it = items[i], n = items.filter(x => !open_(x)).length;
   // start from your answer, else the previous pitch's answer if nothing moved, else what was decoded
   const prev = items[i - 1];
   cur = it.bases && !it.bases.some(x => x === null) ? [...it.bases]
       : (prev && prev.bases && !prev.running && !it.new_half && !prev.bases.some(x => x === null) && prev.outcome !== "ball_in_play")
         ? [...prev.bases] : [...it.decoded];
   document.getElementById("img").src = `/img?i=${i}&v=infield`;
-  for (const v of ["first", "second", "third"]) document.getElementById(v).src = `/img?i=${i}&v=${v}`;
   document.getElementById("info").innerHTML =
     `<b>${i + 1} / ${items.length}</b> &middot; ${n} answered &middot; ${it.video} ${it.t}s &middot; pitch: ${it.outcome || "?"}` +
     (it.new_half ? ` &middot; <span class="half">new half-inning?</span>` : "") +
     (it.bases ? ` &middot; <span class="done">saved: ${fmt(it.bases)}</span>` : "") +
     ` <span class="mute">&middot; decoded: ${fmt(it.decoded)}${it.running ? " (" + it.running.replaceAll("_", " ") + " on this pitch)" : ""}</span>`;
   paint();
-  if (items[i + 1]) for (const v of ["infield", "first", "second", "third"]) new Image().src = `/img?i=${i + 1}&v=${v}`;
+  if (items[i + 1]) new Image().src = `/img?i=${i + 1}&v=infield`;
 }
 function paint() { cur.forEach((v, k) => document.getElementById("b" + k).className = v ? "on" : ""); }
 function toggle(k) { cur[k] = cur[k] ? 0 : 1; paint(); }
@@ -158,7 +153,7 @@ document.addEventListener("keydown", e => {
   else if (e.key === "?" || e.key === "/") save([null, null, null]);
   else if (e.key === "ArrowRight" && i < items.length - 1) { i++; show(); }
   else if (e.key === "ArrowLeft" && i > 0) { i--; show(); }
-  else if (k === "j") { const j = items.findIndex((x, k2) => k2 > i && !x.bases); if (j >= 0) { i = j; show(); } }
+  else if (k === "j") { const j = items.findIndex((x, k2) => k2 > i && open_(x)); if (j >= 0) { i = j; show(); } }
 });
 load();
 </script></body></html>"""
