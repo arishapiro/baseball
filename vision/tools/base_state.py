@@ -12,6 +12,10 @@ off the bag by LEAD_MIN ft or moving toward the next base on the pitch, and not 
 like the pitcher (when the two teams' colours can be told apart). A coach in a team shirt
 reads like a runner by colour, but stands still in foul ground.
 
+With reviewed base states (tools/bases_review.py) these cues, plus how many people stand
+on and around each bag (a runner on first or third brings the fielder to the bag to hold
+him on), are weighed by a model trained on the other games' answers (observation_model).
+
 Observations at single pitches are noisy (a runner hidden behind a fielder, a fielder
 on the path), so the base state is then decoded over the whole chapter: runners only
 leave a base by advancing, scoring or being put out, and only appear at first when the
@@ -124,6 +128,77 @@ def candidates(tracks, t, fp, ppl, refs):
     return out
 
 
+def base_features(tracks, t, fp, ppl, refs):
+    """(3, N_FEATURES) per base at release: how many people stand on the bag, near it and around
+    it (with a runner on, the fielder holds him on at the bag: first and third have a third person
+    there besides fielder and coach), how many stand on the lead path, how far the furthest of
+    them steps toward the next base on the pitch, and how much more like the batter than the
+    pitcher the most batter-like of them is dressed."""
+    g = (tracks["t"] > t + GO[0]) & (tracks["t"] < t + GO[1])
+    out = []
+    for b in BASES:
+        bag = np.array(fp[b], float)
+        a, u, v = path_frame(fp, b)
+        d = np.array([np.linalg.norm(xy - bag) for xy, _ in ppl.values()])
+        lead, step, bat = 0, 0.0, 0.0
+        for i, (xy, lab) in ppl.items():
+            s, q = (xy - a) @ u, (xy - a) @ v
+            if not (2 <= s <= LEAD_MAX and abs(q) <= PATH_FT) or (b == "third" and q < -FOUL_FT):
+                continue
+            lead += 1
+            later = tracks["xy"][g & (tracks["id"] == i)]
+            step = max(step, ((later - a) @ u).max() - s if len(later) else 0.0)
+            if refs is not None:
+                c = colour(lab)
+                bat = max(bat, float(np.linalg.norm(c - refs[1]) - np.linalg.norm(c - refs[0])) / 20)
+        out.append([(d < 5).sum(), (d < 12).sum(), (d < 25).sum(), lead, min(step, 15), bat, refs is not None])
+    return np.array(out, np.float32)
+
+
+def labeled_bases():
+    """{(stem, pitch_t rounded): (first, second, third)} from data/labels/bases_*.csv (can't-see left out)."""
+    import csv
+    import glob
+    out = {}
+    for path in glob.glob(os.path.join(DATA, "labels", "bases_*.csv")):
+        stem = os.path.basename(path)[len("bases_"):-len(".csv")]
+        for r in csv.DictReader(open(path)):
+            if r["first"] != "?":
+                out[(stem, round(float(r["pitch_t"]), 2))] = tuple(int(r[b]) for b in BASES)
+    return out
+
+
+_MODELS = {}
+
+
+def observation_model(exclude):
+    """P(runner on each base) from base_features(): one logistic regression per base, trained on
+    every game with reviewed base states except `exclude` (the game being decoded). None without
+    training data."""
+    if exclude in _MODELS:
+        return _MODELS[exclude]
+    from sklearn.linear_model import LogisticRegression
+    lab = labeled_bases()
+    games = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"]
+    stems = {s for s, _ in lab}
+    X, Y = [], []
+    for g, v in games.items():
+        if g == exclude or not stems & {os.path.splitext(f)[0] for f in v["files"]}:
+            continue
+        for r in game_rows(g, model=False):
+            y = lab.get((r["stem"], round(r["t"], 2)))
+            if y is not None:
+                X.append(r["x"])
+                Y.append(y)
+    model = None
+    if len(Y) >= 50:
+        X, Y = np.array(X), np.array(Y)
+        fits = [LogisticRegression(C=1.0, max_iter=1000).fit(X[:, k], Y[:, k]) for k in range(3)]
+        model = lambda x: np.array([f.predict_proba(x[k][None])[0, 1] for k, f in enumerate(fits)])
+    _MODELS[exclude] = model
+    return model
+
+
 def observe(c):
     """Runner seen on each base (1 / 0)."""
     return {b: int(any(team != "field" and (s >= LEAD_MIN or step >= STEP_FT)
@@ -183,6 +258,9 @@ def transition(outcome):
 def decode(rows):
     """Viterbi over each half-inning's pitches: rows[k]["state"] = (first, second, third)."""
     def emit(r):
+        if "p" in r:                             # the observation model's P(runner on base)
+            p = np.clip(r["p"], 0.02, 0.98)
+            return np.array([np.prod([p[k] if o else 1 - p[k] for k, o in enumerate(st)]) for st in STATES])
         return np.array([np.prod([P_SEEN[o] if r["seen"][b] else 1 - P_SEEN[o] for b, o in zip(BASES, st)])
                          for st in STATES])
     k = 0
@@ -212,7 +290,7 @@ def mound_ft(fp, game):
     return float(np.hypot(*fp["second"])) * game["pitch_ft"] / (game["base_ft"] * np.sqrt(2))
 
 
-def game_rows(game_id, pitches=None):
+def game_rows(game_id, pitches=None, model=True):
     """Every pitch of the game in order, with what's seen on the bases, decoded into base states.
     pitches: [(stem, t, outcome)] to decode (outcomes from the model, say); by default the
     labeled pitches with their labels."""
@@ -255,8 +333,14 @@ def game_rows(game_id, pitches=None):
         gap = k > 0 and rows[k - 1]["stem"] == r["stem"] and r["t"] - rows[k - 1]["t"] > HALF_GAP_S
         r["new_half"] = k == 0 or gap or (prev is not None and batting != prev)
         r["batting"] = batting
-        r["seen"] = observe(candidates(tracks[r["stem"]], r["t"], fp, r.pop("ppl"),
-                                       references(r["colours"], centres, batting)))
+        refs = references(r["colours"], centres, batting)
+        r["seen"] = observe(candidates(tracks[r["stem"]], r["t"], fp, r["ppl"], refs))
+        r["x"] = base_features(tracks[r["stem"]], r["t"], fp, r.pop("ppl"), refs)
+    obs = observation_model(game_id) if model else None
+    if obs is not None:
+        for r in rows:
+            r["p"] = obs(r["x"])
+            r["seen"] = {b: int(p > 0.5) for b, p in zip(BASES, r["p"])}
     return decode(rows)
 
 
