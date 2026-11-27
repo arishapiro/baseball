@@ -71,6 +71,13 @@ frame, plus `pitcher_px` / `plate_px` (player heights there, from
   A bumped camera turns, which a plain shift can't follow: after a bump in the Tides game
   players near the bags were placed 6-12 ft off. Then `tools/track_players.py GAME --refield`
   re-places everyone from the stored boxes.
+- `tools/infield_detect.py GAME [RAW_DIR]` detects people again around each pitch (1.2 s before
+  the release to 1.7 s after) on the infield band of the frame only, enlarged 2x, into
+  data/tracks_hr/. On the whole shrunk frame infielders are 20-35 px tall and two people
+  overlapping (the field umpire in front of the second baseman, a runner leading off past the
+  shortstop) come out as one. base_state.py sees second and third with these: 76 -> 62 of 1410
+  pitches wrong (phantom runners at second 15 -> 7, missed at third 13 -> 5). At first they miss
+  more runners (16 -> 27), so first keeps the regular tracks. About 3 h for the nine games.
 - `tools/game_events.py GAME` finds runners going base to base after each pitch
   (steals, walks, batter to first, runs scored), joining broken track fragments,
   and scores the result against your pitch-label flags and the highlight captions.

@@ -47,7 +47,28 @@ FIRST_FOUL_FT = 1              # at first, none: a runner on first is never in f
 STEP_FT = 3                    # moving this far toward the next base on the pitch
 SAME_TEAMS = 12                # the two teams' jersey colours closer than this: can't tell
 L_WEIGHT = 0.0                 # lightness against a*/b* in jersey colour
+HIGH_RES = {"second", "third"}  # bases seen with tools/infield_detect.py's detections where made:
+                               # 76 -> 62 of 1410 pitches wrong; at first they miss more runners (16 -> 27)
 MOUND_SCALE = 0.85             # the pitcher's feet land short of the mound (fisheye; 0034, 0052)
+
+
+def tracks_for(stem, high_res=True):
+    """A chapter's player tracks; with high_res (and HIGH_RES), inside each pitch's clip the infield
+    band comes from tools/infield_detect.py (detected at high resolution: overlapping people kept apart)."""
+    t = dict(np.load(os.path.join(DATA, "tracks", stem + ".npz")))
+    path = os.path.join(DATA, "tracks_hr", stem + ".npz")
+    if not (high_res and HIGH_RES) or not os.path.exists(path):
+        return t
+    import track_players
+    h = dict(np.load(path))
+    st, sh = track_players.shift_lookup(stem)
+    dy = sh[np.minimum(np.searchsorted(st, t["t"]), len(st) - 1), 1]
+    cy = (t["box"][:, 1] + t["box"][:, 3]) / 2 - dy
+    inclip = np.zeros(len(t["t"]), bool)
+    for c0, c1 in h["clips"]:
+        inclip |= (t["t"] >= c0) & (t["t"] <= c1)
+    keep = ~(inclip & (cy >= h["band"][0]) & (cy <= h["band"][1]))
+    return {k: np.concatenate([t[k][keep].astype(h[k].dtype), h[k]]) for k in ("t", "id", "box", "conf", "xy", "lab")}
 
 
 def foul_ft(xy, base):
@@ -274,6 +295,8 @@ def field_map(ppl, fp):
 
 
 def model_input(r, k):
+    if BASES[k] not in HIGH_RES and "low" in r:
+        r = r["low"]
     parts = {"bag": r["x"][k], "rule": [r["rules"][BASES[k]]], "map": r["map"], "zone": r["zone"][k], "patch": r["patch"][k], "corner": r["corner"]}
     return np.concatenate([np.ravel(parts[n]) for n in INPUTS[BASES[k]]])
 
@@ -455,6 +478,14 @@ def batting_sides(rows, centres):
     return side[::-1]
 
 
+def seen_features(tracks, t, fp, ppl, refs):
+    """What's seen on the bases at a pitch: base_state rows' seen, x, zone, patch, corner, map."""
+    seen = observe(candidates(tracks, t, fp, ppl, refs))
+    return {"seen": seen, "rules": dict(seen), "x": base_features(tracks, t, fp, ppl, refs),
+            "zone": zone_features(ppl, fp, refs), "patch": patch_features(ppl, fp),
+            "corner": corner_features(ppl, fp), "map": field_map(ppl, fp)}
+
+
 def game_rows(game_id, pitches=None, model=True):
     """Every pitch of the game in order, with what's seen on the bases, decoded into base states.
     pitches: [(stem, t, outcome)] to decode (outcomes from the model, say); by default the
@@ -470,7 +501,7 @@ def game_rows(game_id, pitches=None, model=True):
             path = os.path.join(DATA, "tracks", stem + ".npz")
             if not os.path.exists(path):
                 continue
-            tracks[stem] = dict(np.load(path))
+            tracks[stem] = tracks_for(stem)
             labeled = os.path.exists(os.path.join(DATA, "labels", f"pitches_{stem}.csv"))
             for t, label in ge.pitches_for(stem, tracks[stem], game.get("plate_px")):
                 if labeled and not (label and label["outcome"] in PITCH_OUTCOMES):
@@ -481,12 +512,13 @@ def game_rows(game_id, pitches=None, model=True):
     rows = []
     for stem, t, outcome, label in pitches:
         if stem not in tracks:
-            tracks[stem] = dict(np.load(os.path.join(DATA, "tracks", stem + ".npz")))
+            tracks[stem] = tracks_for(stem)
         ppl = people(tracks[stem], t)
         rows.append({"stem": stem, "t": t, "outcome": outcome, "label": label, "ppl": ppl,
                      "colours": batter_pitcher(ppl, mound)})
     centres = team_centres([c for r in rows for c in r["colours"]])
     sides = batting_sides(rows, centres)
+    low = {}
     for k, r in enumerate(rows):
         batting = sides[k]
         # the other team at bat, or a long break (same chapter): a new half-inning
@@ -494,12 +526,13 @@ def game_rows(game_id, pitches=None, model=True):
         r["new_half"] = k == 0 or gap or (batting is not None and sides[k - 1] is not None and batting != sides[k - 1])
         r["batting"] = batting
         refs = references(r["colours"], centres, batting)
-        r["seen"] = observe(candidates(tracks[r["stem"]], r["t"], fp, r["ppl"], refs))
-        r["x"] = base_features(tracks[r["stem"]], r["t"], fp, r["ppl"], refs)
-        r["zone"] = zone_features(r["ppl"], fp, refs)
-        r["patch"] = patch_features(r["ppl"], fp)
-        r["corner"] = corner_features(r["ppl"], fp)
-        r["map"] = field_map(r.pop("ppl"), fp)
+        r.update(seen_features(tracks[r["stem"]], r["t"], fp, r.pop("ppl"), refs))
+        if HIGH_RES and set(BASES) - HIGH_RES:
+            if r["stem"] not in low:
+                low[r["stem"]] = tracks_for(r["stem"], high_res=False)
+            lo = seen_features(low[r["stem"]], r["t"], fp, people(low[r["stem"]], r["t"]), refs)
+            r["low"] = lo                                 # the bases not in HIGH_RES: model_input
+            r["seen"] = {b: (r if b in HIGH_RES else lo)["seen"][b] for b in BASES}
         r["rules"] = dict(r["seen"])
     obs = observation_model(game_id) if model else None
     if obs is not None:
