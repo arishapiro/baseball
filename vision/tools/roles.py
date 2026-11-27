@@ -37,7 +37,8 @@ SPOTS = {"1B": (0.80, 0.95), "2B": (0.40, 1.35), "SS": (-0.40, 1.35), "3B": (-0.
 COACH_ALONG = (0.6, 1.3)       # coaches stand level with first or third: this far down the line (base paths) ...
 COACH_OFF_FT = 25              # ... and no further than this off it
 RUNNER_FT = 10                 # a runner stands on his base or on its lead path, this close
-UMP_LINE = (1.0, 1.5)          # the field umpire down the first-base line: this far along it (base paths) ...
+UMP_LINE = (1.1, 1.6)          # the field umpire down the first-base line: this far along it (base paths;
+                               # past the bag: a runner leading off first is level with it) ...
 UMP_LINE_FT = 12               # ... within this of it
 FAIR_FT = 1                    # within this of the foul line still counts as fair ground
 OUTFIELD_L = 1.65              # further than this from home (base paths) in fair ground: the outfield grass
