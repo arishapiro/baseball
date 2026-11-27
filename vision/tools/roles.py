@@ -9,9 +9,9 @@ From the player tracks just before release (tools/track_players.py, field feet):
     are told apart by where they stand;
   - anyone on the outfield grass is an outfielder (LF CF RF); infielders are matched to the
     usual spots (1B 2B SS 3B) by least total distance, and are never in foul ground;
-  - the field umpire, found first, the darker of: down the first-base line past the bag (nobody
-    on first) and on the infield grass behind the pitcher in front of the second baseman or the
-    shortstop (with a runner on; not on their spots); never in the outfield;
+  - the field umpire, found first, the bigger (an adult) of: down the first-base line past the bag
+    (nobody on first) and on the infield grass behind the pitcher in front of the second baseman or
+    the shortstop (with a runner on; not on their spots); never in the outfield;
   - on a base or its lead path: a runner (one per base: of two, the one leading off; the other
     the fielder holding him on), never in foul ground at first; at third the runner
     leads off on the line or a step foul and the one coach stands further out, so of two
@@ -57,8 +57,24 @@ ON_SECOND_FT = 8               # ... nor anyone this close to second just before
                                # (fielders are in position by then): missed at second 156 -> 129, phantoms 20 -> 20
 
 
-def classify(ppl, fp, mound_ft):
-    """{id: role} for the people at a pitch (ppl from base_state.people)."""
+def sizes(tracks, t, ppl):
+    """{id: how tall each person stands for his place in the picture}: box height over the height
+    expected at that image row (a line fit over everyone tracked in the chapter). Players 0.9-1.1,
+    umpires 1.15-1.3 (adults; ELL Juniors are 12-14)."""
+    h, y = tracks["box"][:, 3] - tracks["box"][:, 1], tracks["box"][:, 3]
+    fit = np.polyfit(y, h, 1)
+    m = (tracks["t"] > t + bs.SET[0]) & (tracks["t"] < t + bs.SET[1])
+    out = {}
+    for i in ppl:
+        k = m & (tracks["id"] == i)
+        if k.any():
+            b = np.median(tracks["box"][k], 0)
+            out[i] = float((b[3] - b[1]) / max(np.polyval(fit, b[3]), 1))
+    return out
+
+
+def classify(ppl, fp, mound_ft, size=None):
+    """{id: role} for the people at a pitch (ppl from base_state.people; size from sizes())."""
     L = float(np.linalg.norm(np.array(fp["first"], float)))       # base path length (ft)
     role = {}
     ids = list(ppl)
@@ -98,7 +114,11 @@ def classify(ppl, fp, mound_ft):
     grass = [i for i in rest if ump_grass(xy[i], L) is not None
              and min(np.linalg.norm(xy[i] / L - np.array(SPOTS[s])) for s in ("2B", "SS")) > UMP_SPOT_L]
     u = None
-    if grass or line:
+    if (grass or line) and size:
+        u = max(grass + line, key=lambda i: size.get(i, 0))  # the biggest: an adult among 12-14 year olds
+        # (umpires' shirts are black, navy or light blue; by darkness a fielder playing in got taken for him:
+        # runners missed at second by role 158 -> 62 of 1633 pitches). A rare big kid standing there fools it
+    elif grass or line:
         u = min(grass + line, key=lambda i: ppl[i][1][0])   # darkest: umpires wear black or navy (in shade,
                                                             # a team colour can read like it)
     if u is not None:
@@ -233,7 +253,7 @@ def render(game_id, name, t, out):
     fp = ge.field_points(ge.load_cal(game_id)["base_ft"])
     tracks = dict(np.load(os.path.join(DATA, "tracks", stem + ".npz")))
     ppl = bs.people(tracks, t)
-    role = classify(ppl, fp, bs.mound_ft(fp, game))
+    role = classify(ppl, fp, bs.mound_ft(fp, game), sizes(tracks, t, ppl))
     png = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t - 0.5:.2f}", "-i", os.path.join(raw, name),
                           "-frames:v", "1", "-vf", "scale=1920:1080", "-f", "image2pipe", "-vcodec", "png", "-"],
                          capture_output=True, check=True).stdout
