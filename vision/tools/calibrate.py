@@ -8,8 +8,8 @@ only needs to be roughly where the foul lines meet, behind the catcher):
   2. field: a homography from the lens-corrected bases to a diamond of the game's
      base distance (`base_ft`); field coords in feet, home at (0, 0), second base
      straight out along +y, first base on the +x side
-Camera drift is handled by shifting pixels with the per-frame shift from
-pitch_features before mapping.
+Camera drift is handled by the camera's measured motion (camera_motion.py) where it has
+been measured, else by shifting pixels with the per-frame shift from pitch_features.
 
 As a check, the mound (`mound`) is mapped too: its distance from home divided by
 the base distance should match a standard field (46/60, 50/70, 54/80, 60.5/90).
@@ -136,10 +136,19 @@ def fit(game, ref_img):
             "line_residual_raw_px": [round(fit_line(l)[2], 2) for l in lines]}
 
 
-def to_field(cal, px, shift=(0, 0)):
-    """Pixel positions (current frame) -> field feet. shift: camera shift vs reference."""
-    p = np.atleast_2d(np.asarray(px, float)) - np.asarray(shift, float)
-    u = undistort(p, cal["lambda"]).astype(np.float32).reshape(-1, 1, 2)
+def to_field(cal, px, shift=(0, 0), motion=None):
+    """Pixel positions (current frame) -> field feet. shift: camera shift vs reference;
+    motion: instead, the camera's motion (camera_motion.py: lens-corrected current -> reference
+    px), one 3x3 or one per point."""
+    if motion is None:
+        p = np.atleast_2d(np.asarray(px, float)) - np.asarray(shift, float)
+        u = undistort(p, cal["lambda"])
+    else:
+        u = undistort(np.atleast_2d(np.asarray(px, float)), cal["lambda"])
+        M = np.broadcast_to(np.asarray(motion, float), (len(u), 3, 3))
+        h = np.einsum("nij,nj->ni", M, np.hstack([u, np.ones((len(u), 1))]))
+        u = h[:, :2] / h[:, 2:]
+    u = u.astype(np.float32).reshape(-1, 1, 2)
     return cv2.perspectiveTransform(u, np.array(cal["homography"], np.float32)).reshape(-1, 2)
 
 

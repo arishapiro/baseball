@@ -66,6 +66,11 @@ frame, plus `pitcher_px` / `plate_px` (player heights there, from
 - `tools/track_players.py GAME RAW_DIR` tracks every person at 10 fps (YOLO +
   ByteTrack) into data/tracks/<file>.npz: field position (ft) and jersey colour.
   About 14 min per 25-min chapter.
+- `tools/camera_motion.py GAME [RAW_DIR]` measures how the camera has turned and slid since the
+  reference frame (every 10 s, matched on fences, trees and the outfield), into data/camera/.
+  A bumped camera turns, which a plain shift can't follow: after a bump in the Tides game
+  players near the bags were placed 6-12 ft off. Then `tools/track_players.py GAME --refield`
+  re-places everyone from the stored boxes.
 - `tools/game_events.py GAME` finds runners going base to base after each pitch
   (steals, walks, batter to first, runs scored), joining broken track fragments,
   and scores the result against your pitch-label flags and the highlight captions.
@@ -75,9 +80,9 @@ frame, plus `pitcher_px` / `plate_px` (player heights there, from
 - `tools/base_state.py GAME` says who is on first, second and third at every pitch:
   someone on or leading off a base, near the base path, off the bag or stepping
   toward the next base on the pitch, and dressed like the batter rather than the
-  pitcher (coaches stand still in foul ground). With your reviewed answers a model weighs these, plus where everyone stands around each bag: foul ground, the line or fair ground, and a grid along the line (a coach beside third in foul ground; a runner leading off third on the line or a step foul, off first in fair ground). The states are decoded over each
+  pitcher (coaches stand still in foul ground). With your reviewed answers a model weighs these, plus where everyone stands around each bag: foul ground, the line or fair ground, and a grid along the line (a coach beside third in foul ground; a runner leading off third on the line or a step foul, off first in fair ground; there's only one third-base coach, so two people just foul of the third-base line means a runner). The states are decoded over each
   half-inning (runners only move forward; a new half-inning when the other team
-  bats), and a change between pitches is a steal or advance even if the runner's
+  bats, decided over the whole game from batters' and pitchers' jerseys), and a change between pitches is a steal or advance even if the runner's
   track was lost on the way. Highlights add those to the runs found above
   (highlight steals found: 16 -> 19 of 20).
 - `tools/bases_review.py GAME [RAW_DIR]` (port 8775) shows the infield and each base

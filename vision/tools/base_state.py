@@ -172,6 +172,9 @@ INPUTS = {"first": ("bag", "rule", "map", "zone", "patch"), "second": ("bag", "r
           "third": ("bag", "rule", "zone", "patch", "corner")}
 #   + the third-base corner count (third: three people there means a runner) 89.2 -> 91.3%. Not at
 #     first: with nobody on, first baseman, umpire and coach are three there too
+#   with nine: + people just foul of the third-base line (one coach; two means a runner), players
+#     placed by the camera's measured motion, the batting team decoded over the game: 93.1 -> 94.0%,
+#     Tides 81 -> 94% (a bumped camera; phantom runners at third 7 -> 0, missed 8 -> 1)
 
 
 BAG_FAIR = {"first"}           # bag counts leave out foul ground here (the coach; a runner on first is in fair
@@ -232,15 +235,23 @@ CORNER_ALONG = (-10, 22)       # corner_features: ft from third toward home ...
 CORNER_FOUL = (-15, 12)        # ... and into foul ground (further out: on deck, the fence)
 
 
+FOUL_BAND = ((-10, 30), (-2, 12))   # ... and the foul side of the line near it: ft along toward home, ft foul
+
+
 def corner_features(ppl, fp):
-    """How many people stand in the third-base corner, and whether three or more: with a runner
-    on third there are three (third baseman, coach, runner), with nobody on two. On its own right
-    89-98% of the time on the six games labeled."""
+    """The third-base corner: how many people stand there and whether three or more (with a runner
+    on third there are three - third baseman, coach, runner - with nobody on two), and how many
+    stand along the foul side of the line and whether two or more: there's only one third-base
+    coach, so a second person there is the runner (on the line or a step foul, the coach further
+    out; on deck and the fence are further still). Alone right 89-98% and 92-100% of the time."""
     bag = np.array(fp["third"], float)
     u, v = -bag / np.linalg.norm(bag), np.array([-1.0, -1.0]) / np.sqrt(2)
-    n = sum(CORNER_ALONG[0] <= (xy - bag) @ u <= CORNER_ALONG[1] and CORNER_FOUL[0] <= (xy - bag) @ v <= CORNER_FOUL[1]
-            for xy, _ in ppl.values())
-    return np.array([n, n >= 3], np.float32)
+    n, foul = 0, 0
+    for xy, _ in ppl.values():
+        a, f = (xy - bag) @ u, (xy - bag) @ v
+        n += CORNER_ALONG[0] <= a <= CORNER_ALONG[1] and CORNER_FOUL[0] <= f <= CORNER_FOUL[1]
+        foul += FOUL_BAND[0][0] <= a <= FOUL_BAND[0][1] and FOUL_BAND[1][0] <= f <= FOUL_BAND[1][1]
+    return np.array([n, n >= 3, foul, foul >= 2], np.float32)
 
 
 def field_map(ppl, fp):
@@ -397,6 +408,38 @@ def mound_ft(fp, game):
     return float(np.hypot(*fp["second"])) * game["pitch_ft"] / (game["base_ft"] * np.sqrt(2))
 
 
+WRONG_COLOUR = 0.15            # a batter's or pitcher's jersey read as the other team's (as in game_metrics)
+SWITCH_P = 0.003               # the batting team changes between two pitches without a pause ...
+PAUSE_S, PAUSE_SWITCH_P = 40, 0.25   # ... and after a pause this long (or a new chapter)
+
+
+def batting_sides(rows, centres):
+    """Which team (colour cluster 0 / 1) is batting at each pitch, decoded over the whole game:
+    the batter's and pitcher's jerseys say, and the batting team changes almost only after a
+    pause (one misread jersey used to start a false half-inning, emptying the bases: Tides).
+    None everywhere when the teams can't be told apart."""
+    if centres is None:
+        return [None] * len(rows)
+    emit = np.zeros((len(rows), 2))
+    for k, r in enumerate(rows):
+        bat, pit = r["colours"]
+        for col, is_bat in ((bat, True), (pit, False)):
+            if col is not None:
+                says = team_of(col, centres) if is_bat else 1 - team_of(col, centres)
+                emit[k] += np.log(np.where(np.arange(2) == says, 1 - WRONG_COLOUR, WRONG_COLOUR))
+    score, back = emit[0].copy(), []
+    for k in range(1, len(rows)):
+        a, b = rows[k - 1], rows[k]
+        sw = PAUSE_SWITCH_P if a["stem"] != b["stem"] or b["t"] - a["t"] > PAUSE_S else SWITCH_P
+        cand = score[:, None] + np.log([[1 - sw, sw], [sw, 1 - sw]])
+        back.append(cand.argmax(0))
+        score = cand.max(0) + emit[k]
+    side = [int(score.argmax())]
+    for bp in reversed(back):
+        side.append(int(bp[side[-1]]))
+    return side[::-1]
+
+
 def game_rows(game_id, pitches=None, model=True):
     """Every pitch of the game in order, with what's seen on the bases, decoded into base states.
     pitches: [(stem, t, outcome)] to decode (outcomes from the model, say); by default the
@@ -428,17 +471,12 @@ def game_rows(game_id, pitches=None, model=True):
         rows.append({"stem": stem, "t": t, "outcome": outcome, "label": label, "ppl": ppl,
                      "colours": batter_pitcher(ppl, mound)})
     centres = team_centres([c for r in rows for c in r["colours"]])
-    batting = None
+    sides = batting_sides(rows, centres)
     for k, r in enumerate(rows):
-        bat, pit = r["colours"]
-        prev = batting
-        if centres is not None and bat is not None:
-            batting = team_of(bat, centres)
-        elif centres is not None and pit is not None:
-            batting = 1 - team_of(pit, centres)
+        batting = sides[k]
         # the other team at bat, or a long break (same chapter): a new half-inning
         gap = k > 0 and rows[k - 1]["stem"] == r["stem"] and r["t"] - rows[k - 1]["t"] > HALF_GAP_S
-        r["new_half"] = k == 0 or gap or (prev is not None and batting != prev)
+        r["new_half"] = k == 0 or gap or (batting is not None and sides[k - 1] is not None and batting != sides[k - 1])
         r["batting"] = batting
         refs = references(r["colours"], centres, batting)
         r["seen"] = observe(candidates(tracks[r["stem"]], r["t"], fp, r["ppl"], refs))

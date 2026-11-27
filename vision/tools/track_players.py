@@ -8,7 +8,8 @@ in feet (feet point -> calibration, after removing camera drift).
 Usage: python tools/track_players.py GAME_ID RAW_DIR [FILE ...]
   writes data/tracks/<file>.npz
        python tools/track_players.py GAME_ID --refield
-  after recalibrating (e.g. new field dimensions): recomputes the field positions only
+  after recalibrating (e.g. new field dimensions) or measuring the camera's motion
+  (tools/camera_motion.py): recomputes the field positions only
 """
 import os
 import subprocess
@@ -19,6 +20,7 @@ import numpy as np
 import yaml
 
 import calibrate
+import camera_motion
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -87,13 +89,18 @@ def refield(game_id):
         stem = os.path.splitext(name)[0]
         path = os.path.join(DATA, "tracks", stem + ".npz")
         out = dict(np.load(path))
-        st, sh = shift_lookup(stem)
-        shift = sh[np.minimum(np.searchsorted(st, out["t"]), len(st) - 1)]
         b = out["box"]
         feet = np.stack([(b[:, 0] + b[:, 2]) / 2, b[:, 3]], 1)
-        out["xy"] = calibrate.to_field(cal, feet, shift).astype(np.float32)   # per-row shift broadcasts
+        motion = camera_motion.load(stem)
+        if motion is not None:                    # the camera's measured turn and slide
+            out["xy"] = calibrate.to_field(cal, feet, motion=camera_motion.at(motion, out["t"])).astype(np.float32)
+        else:
+            st, sh = shift_lookup(stem)
+            shift = sh[np.minimum(np.searchsorted(st, out["t"]), len(st) - 1)]
+            out["xy"] = calibrate.to_field(cal, feet, shift).astype(np.float32)   # per-row shift broadcasts
         np.savez_compressed(path, **out)
-        print(f"{name}: field positions recomputed with {cal['base_ft']} ft bases", flush=True)
+        print(f"{name}: field positions recomputed with {cal['base_ft']} ft bases"
+              f"{', camera motion' if motion is not None else ', camera shift'}", flush=True)
 
 
 def main(game_id, raw_dir=None, *files):
