@@ -144,6 +144,27 @@ games:
     base_ft: 80        # the mound maps to 61 ft (fisheye; others 47-68): bases are exact
     pitch_ft: 54
 
+  "0328":
+    name: Red Sox at Pirates 2026-03-28
+    highlight_id: "032826"   # your highlight video (ELL_Juniors_RedSox_Pirates_032826.mp4): the same camera
+    # the field's elevated camera, as one 2:15 replay (Red_Sox_@_Pirates_-_Replay.mp4 in
+    # /home/ari/shared/RedSox_vs_Pirates_Spring_2026), 1080p 30 fps; data/raw/0328 has it split
+    # into 10-min chapters (stream copy). Third base sits at the left edge of the frame
+    raw_dir: data/raw/0328
+    files: [Pirates_01.mp4, Pirates_02.mp4, Pirates_03.mp4, Pirates_04.mp4, Pirates_05.mp4, Pirates_06.mp4,
+            Pirates_07.mp4, Pirates_08.mp4, Pirates_09.mp4, Pirates_10.mp4, Pirates_11.mp4, Pirates_12.mp4,
+            Pirates_13.mp4, Pirates_14.mp4]
+    ref: {file: Pirates_01.mp4, time: 300.0}   # before the game: empty infield
+    mound: [873, 416]
+    plate: [833, 983]
+    bases: {home: [835, 1005], first: [1747, 443], second: [882, 325], third: [27, 428]}
+    pitcher_px: 108
+    plate_px: 340
+    base_ft: 80        # ELL Juniors
+    pitch_ft: 54
+    lens_lambda: -0.2  # strong fisheye: straightens both chalk foul lines (traced: 4-5 px rms bow -> 2-3)
+    bases_as_marked: true   # the straightened lines still meet 35 px left of the plate: use the marks
+
   # Highlight-only games: the highlight video is the only footage. Coordinates are in
   # 1920x1080 (720p videos are upscaled on decode). Clips cut every few seconds, so
   # camera shift is re-measured every second.

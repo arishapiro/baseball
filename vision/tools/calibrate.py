@@ -124,6 +124,8 @@ def fit(game, ref_img):
     snap = lambda p, f: f[0] + ((p - f[0]) @ f[1]) * f[1]
     first_u = snap(undistort(bases["first"], lam)[0], fits[0])
     third_u = snap(undistort(bases["third"], lam)[0], fits[1])
+    if game.get("bases_as_marked"):                  # chalk too broken up by the batter's boxes to place home
+        home_u, first_u, third_u = (undistort(bases[n], lam)[0] for n in ("home", "first", "third"))
     base_ft = game.get("base_ft") or DEFAULT_BASE_FT
     names = ["home", "first", "second", "third"]
     src = np.array([home_u, first_u, undistort(bases["second"], lam)[0], third_u], np.float32)
