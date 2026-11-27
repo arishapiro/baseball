@@ -1,0 +1,968 @@
+{
+ "source": "/home/ari/shared/RedSox_vs_Pirates_Spring_2026/ELL_Juniors_RedSox_Pirates_032826.mp4",
+ "duration": 332.83,
+ "caption_region": [
+  0,
+  0,
+  1256,
+  160
+ ],
+ "captions": [
+  {
+   "start": 0.0,
+   "end": 2.0,
+   "text": "",
+   "shots": [
+    [
+     0.0,
+     2.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 0.0,
+     "hl_end": 2.0,
+     "matched": true,
+     "raw_global_start": 1494.96,
+     "raw_global_end": 1496.96,
+     "raw_file": "Pirates_03.mp4",
+     "raw_local_start": 295.04,
+     "audio_ncc": 0.834,
+     "audio_runner_up": 0.776,
+     "by_order": true,
+     "visual": -0.007,
+     "same_camera": false
+    }
+   ]
+  },
+  {
+   "start": 2.0,
+   "end": 11.0,
+   "text": "P07 K #1, P11 throws out batter",
+   "shots": [
+    [
+     2.0,
+     11.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 2.0,
+     "hl_end": 11.0,
+     "matched": true,
+     "raw_global_start": 1545.02,
+     "raw_global_end": 1554.02,
+     "raw_file": "Pirates_03.mp4",
+     "raw_local_start": 345.1,
+     "audio_ncc": 0.715,
+     "audio_runner_up": 0.48,
+     "visual": 0.865,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 11.0,
+   "end": 16.25,
+   "text": "P07 K #2",
+   "shots": [
+    [
+     11.0,
+     16.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 11.0,
+     "hl_end": 16.25,
+     "matched": true,
+     "raw_global_start": 2488.8,
+     "raw_global_end": 2494.05,
+     "raw_file": "Pirates_05.mp4",
+     "raw_local_start": 89.0,
+     "reason": "picture",
+     "audio_ncc": 0.0,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 16.25,
+   "end": 21.5,
+   "text": "P11 K #1",
+   "shots": [
+    [
+     16.25,
+     21.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 16.25,
+     "hl_end": 21.5,
+     "matched": true,
+     "raw_global_start": 4614.87,
+     "raw_global_end": 4620.12,
+     "raw_file": "Pirates_08.mp4",
+     "raw_local_start": 415.25,
+     "reason": "picture",
+     "audio_ncc": 0.0,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 21.5,
+   "end": 28.5,
+   "text": "P11 K #2",
+   "shots": [
+    [
+     21.5,
+     28.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 21.5,
+     "hl_end": 28.5,
+     "matched": true,
+     "raw_global_start": 4725.12,
+     "raw_global_end": 4732.12,
+     "raw_file": "Pirates_08.mp4",
+     "raw_local_start": 525.5,
+     "reason": "picture",
+     "audio_ncc": 0.0,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 28.5,
+   "end": 32.5,
+   "text": "P11 K #3",
+   "shots": [
+    [
+     28.5,
+     32.4
+    ],
+    [
+     32.4,
+     32.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 28.5,
+     "hl_end": 32.5,
+     "matched": true,
+     "raw_global_start": 4843.06,
+     "raw_global_end": 4847.06,
+     "raw_file": "Pirates_09.mp4",
+     "raw_local_start": 43.5,
+     "reason": "picture",
+     "audio_ncc": 0.0,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 32.5,
+   "end": 39.25,
+   "text": "P11 K #4",
+   "shots": [
+    [
+     32.5,
+     39.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 32.5,
+     "hl_end": 39.25,
+     "matched": true,
+     "raw_global_start": 1602.0,
+     "raw_global_end": 1608.75,
+     "raw_file": "Pirates_03.mp4",
+     "raw_local_start": 402.08,
+     "audio_ncc": 0.151,
+     "audio_runner_up": 0.097,
+     "by_order": true,
+     "visual": 0.628,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 39.25,
+   "end": 43.75,
+   "text": "P11 K #5",
+   "shots": [
+    [
+     39.25,
+     43.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 39.25,
+     "hl_end": 43.75,
+     "matched": true,
+     "raw_global_start": 6233.19,
+     "raw_global_end": 6237.69,
+     "raw_file": "Pirates_11.mp4",
+     "raw_local_start": 233.75,
+     "reason": "picture",
+     "audio_ncc": 0.0,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 43.75,
+   "end": 49.5,
+   "text": "P11 K #6",
+   "shots": [
+    [
+     43.75,
+     49.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 43.75,
+     "hl_end": 49.5,
+     "matched": true,
+     "raw_global_start": 1601.94,
+     "raw_global_end": 1607.69,
+     "raw_file": "Pirates_03.mp4",
+     "raw_local_start": 402.02,
+     "audio_ncc": 0.193,
+     "audio_runner_up": 0.085,
+     "by_order": true,
+     "visual": 0.639,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 49.5,
+   "end": 58.5,
+   "text": "P03 catches popup to third",
+   "shots": [
+    [
+     49.5,
+     58.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 49.5,
+     "hl_end": 58.5,
+     "matched": true,
+     "raw_global_start": 1903.0,
+     "raw_global_end": 1912.0,
+     "raw_file": "Pirates_04.mp4",
+     "raw_local_start": 103.14,
+     "audio_ncc": 0.971,
+     "audio_runner_up": 0.174,
+     "visual": 0.906,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 58.5,
+   "end": 66.5,
+   "text": "P20 running catch of fly ball to right",
+   "shots": [
+    [
+     58.5,
+     66.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 58.5,
+     "hl_end": 66.5,
+     "matched": true,
+     "raw_global_start": 3331.6,
+     "raw_global_end": 3339.6,
+     "raw_file": "Pirates_06.mp4",
+     "raw_local_start": 331.86,
+     "audio_ncc": 0.715,
+     "audio_runner_up": 0.198,
+     "visual": 0.891,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 66.5,
+   "end": 76.5,
+   "text": "P14 catches shot to right center",
+   "shots": [
+    [
+     66.5,
+     76.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 66.5,
+     "hl_end": 76.5,
+     "matched": true,
+     "raw_global_start": 3419.34,
+     "raw_global_end": 3429.34,
+     "raw_file": "Pirates_06.mp4",
+     "raw_local_start": 419.6,
+     "audio_ncc": 0.778,
+     "audio_runner_up": 0.189,
+     "visual": 0.9,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 76.5,
+   "end": 84.0,
+   "text": "P07 handles grounder to pitcher",
+   "shots": [
+    [
+     76.5,
+     84.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 76.5,
+     "hl_end": 84.0,
+     "matched": true,
+     "raw_global_start": 3487.3,
+     "raw_global_end": 3494.8,
+     "raw_file": "Pirates_06.mp4",
+     "raw_local_start": 487.56,
+     "audio_ncc": 0.714,
+     "audio_runner_up": 0.175,
+     "visual": 0.906,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 84.0,
+   "end": 92.75,
+   "text": "P11 walks",
+   "shots": [
+    [
+     84.0,
+     92.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 84.0,
+     "hl_end": 92.75,
+     "matched": true,
+     "raw_global_start": 929.48,
+     "raw_global_end": 938.23,
+     "raw_file": "Pirates_02.mp4",
+     "raw_local_start": 329.5,
+     "reason": "picture",
+     "audio_ncc": 0.0,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 92.75,
+   "end": 105.0,
+   "text": "P11 steals 2nd, takes 3rd on overthrow",
+   "shots": [
+    [
+     92.75,
+     105.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 92.75,
+     "hl_end": 105.0,
+     "matched": true,
+     "raw_global_start": 1061.73,
+     "raw_global_end": 1073.98,
+     "raw_file": "Pirates_02.mp4",
+     "raw_local_start": 461.75,
+     "reason": "picture",
+     "audio_ncc": 0.0,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 105.0,
+   "end": 123.5,
+   "text": "P11 scores on balk (pitcher needs to come set before pitching)",
+   "shots": [
+    [
+     105.0,
+     123.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 105.0,
+     "hl_end": 123.5,
+     "matched": true,
+     "raw_global_start": 1126.98,
+     "raw_global_end": 1145.48,
+     "raw_file": "Pirates_02.mp4",
+     "raw_local_start": 527.0,
+     "reason": "picture",
+     "audio_ncc": 0.0,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 123.5,
+   "end": 132.5,
+   "text": "P02 walks",
+   "shots": [
+    [
+     123.5,
+     132.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 123.5,
+     "hl_end": 132.5,
+     "matched": true,
+     "raw_global_start": 3700.76,
+     "raw_global_end": 3709.76,
+     "raw_file": "Pirates_07.mp4",
+     "raw_local_start": 101.08,
+     "audio_ncc": 0.747,
+     "audio_runner_up": 0.516,
+     "visual": 0.463,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 132.5,
+   "end": 143.5,
+   "text": "P14 hit by pitch",
+   "shots": [
+    [
+     132.5,
+     143.5
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 132.5,
+     "hl_end": 143.5,
+     "matched": true,
+     "raw_global_start": 3810.0,
+     "raw_global_end": 3821.0,
+     "raw_file": "Pirates_07.mp4",
+     "raw_local_start": 210.32,
+     "audio_ncc": 0.709,
+     "audio_runner_up": 0.321,
+     "visual": 0.904,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 143.5,
+   "end": 154.0,
+   "text": "P14 slides under tag",
+   "shots": [
+    [
+     143.5,
+     154.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 143.5,
+     "hl_end": 154.0,
+     "matched": true,
+     "raw_global_start": 3842.8,
+     "raw_global_end": 3853.3,
+     "raw_file": "Pirates_07.mp4",
+     "raw_local_start": 243.12,
+     "audio_ncc": 0.986,
+     "audio_runner_up": 0.629,
+     "visual": 0.912,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 154.0,
+   "end": 169.25,
+   "text": "P11 doubles to left center, P02 and P14 score,2 RBI",
+   "shots": [
+    [
+     154.0,
+     169.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 154.0,
+     "hl_end": 169.25,
+     "matched": true,
+     "raw_global_start": 3948.28,
+     "raw_global_end": 3963.53,
+     "raw_file": "Pirates_07.mp4",
+     "raw_local_start": 348.6,
+     "audio_ncc": 0.849,
+     "audio_runner_up": 0.124,
+     "visual": 0.891,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 169.25,
+   "end": 185.25,
+   "text": "P11 tagged out after pickoff and overthrow going to third",
+   "shots": [
+    [
+     169.25,
+     185.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 169.25,
+     "hl_end": 185.25,
+     "matched": true,
+     "raw_global_start": 4032.66,
+     "raw_global_end": 4048.66,
+     "raw_file": "Pirates_07.mp4",
+     "raw_local_start": 432.98,
+     "audio_ncc": 0.849,
+     "audio_runner_up": 0.19,
+     "visual": 0.905,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 185.25,
+   "end": 196.25,
+   "text": "P07 walks",
+   "shots": [
+    [
+     185.25,
+     196.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 185.25,
+     "hl_end": 196.25,
+     "matched": true,
+     "raw_global_start": 4139.76,
+     "raw_global_end": 4150.76,
+     "raw_file": "Pirates_07.mp4",
+     "raw_local_start": 540.08,
+     "audio_ncc": 0.762,
+     "audio_runner_up": 0.108,
+     "visual": 0.914,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 196.25,
+   "end": 208.25,
+   "text": "P08 singles to center",
+   "shots": [
+    [
+     196.25,
+     208.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 196.25,
+     "hl_end": 208.25,
+     "matched": true,
+     "raw_global_start": 5152.94,
+     "raw_global_end": 5164.94,
+     "raw_file": "Pirates_09.mp4",
+     "raw_local_start": 353.38,
+     "audio_ncc": 0.637,
+     "audio_runner_up": 0.164,
+     "visual": 0.879,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 208.25,
+   "end": 216.75,
+   "text": "P05 infield hit between short and third",
+   "shots": [
+    [
+     208.25,
+     216.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 208.25,
+     "hl_end": 216.75,
+     "matched": true,
+     "raw_global_start": 5190.92,
+     "raw_global_end": 5199.42,
+     "raw_file": "Pirates_09.mp4",
+     "raw_local_start": 391.36,
+     "audio_ncc": 0.83,
+     "audio_runner_up": 0.269,
+     "visual": 0.896,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 216.75,
+   "end": 225.0,
+   "text": "Double steal, P08 to 3rd, P05 to 2nd",
+   "shots": [
+    [
+     216.75,
+     225.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 216.75,
+     "hl_end": 225.0,
+     "matched": true,
+     "raw_global_start": 5217.16,
+     "raw_global_end": 5225.41,
+     "raw_file": "Pirates_09.mp4",
+     "raw_local_start": 417.6,
+     "audio_ncc": 0.633,
+     "audio_runner_up": 0.1,
+     "visual": 0.91,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 225.0,
+   "end": 237.25,
+   "text": "P20 infield hit, P08 scores, RBI",
+   "shots": [
+    [
+     225.0,
+     237.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 225.0,
+     "hl_end": 237.25,
+     "matched": true,
+     "raw_global_start": 5280.52,
+     "raw_global_end": 5292.77,
+     "raw_file": "Pirates_09.mp4",
+     "raw_local_start": 480.96,
+     "audio_ncc": 0.836,
+     "audio_runner_up": 0.18,
+     "visual": 0.891,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 237.25,
+   "end": 245.75,
+   "text": "P20 steals 2nd",
+   "shots": [
+    [
+     237.25,
+     245.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 237.25,
+     "hl_end": 245.75,
+     "matched": true,
+     "raw_global_start": 5356.04,
+     "raw_global_end": 5364.54,
+     "raw_file": "Pirates_09.mp4",
+     "raw_local_start": 556.48,
+     "audio_ncc": 0.875,
+     "audio_runner_up": 0.657,
+     "visual": 0.906,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 245.75,
+   "end": 255.75,
+   "text": "P14 walks",
+   "shots": [
+    [
+     245.75,
+     255.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 245.75,
+     "hl_end": 255.75,
+     "matched": true,
+     "raw_global_start": 5557.24,
+     "raw_global_end": 5567.24,
+     "raw_file": "Pirates_10.mp4",
+     "raw_local_start": 157.74,
+     "audio_ncc": 0.698,
+     "audio_runner_up": 0.179,
+     "visual": 0.91,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 255.75,
+   "end": 274.0,
+   "text": "P03 walks",
+   "shots": [
+    [
+     255.75,
+     274.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 255.75,
+     "hl_end": 274.0,
+     "matched": true,
+     "raw_global_start": 7106.26,
+     "raw_global_end": 7124.51,
+     "raw_file": "Pirates_12.mp4",
+     "raw_local_start": 506.88,
+     "audio_ncc": 0.46,
+     "audio_runner_up": 0.407,
+     "by_order": true,
+     "visual": 0.904,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 274.0,
+   "end": 283.75,
+   "text": "P18 walks",
+   "shots": [
+    [
+     274.0,
+     283.75
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 274.0,
+     "hl_end": 283.75,
+     "matched": true,
+     "raw_global_start": 7292.22,
+     "raw_global_end": 7301.97,
+     "raw_file": "Pirates_13.mp4",
+     "raw_local_start": 92.9,
+     "audio_ncc": 0.904,
+     "audio_runner_up": 0.086,
+     "visual": 0.908,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 283.75,
+   "end": 304.0,
+   "text": "P08 singles to center, P07 and P03 score, P18 to 3rd, P08 to 2nd",
+   "shots": [
+    [
+     283.75,
+     304.0
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 283.75,
+     "hl_end": 304.0,
+     "matched": true,
+     "raw_global_start": 7365.66,
+     "raw_global_end": 7385.91,
+     "raw_file": "Pirates_13.mp4",
+     "raw_local_start": 166.34,
+     "audio_ncc": 0.843,
+     "audio_runner_up": 0.274,
+     "visual": 0.903,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 304.0,
+   "end": 313.25,
+   "text": "P05 walks",
+   "shots": [
+    [
+     304.0,
+     313.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 304.0,
+     "hl_end": 313.25,
+     "matched": true,
+     "raw_global_start": 7548.9,
+     "raw_global_end": 7558.15,
+     "raw_file": "Pirates_13.mp4",
+     "raw_local_start": 349.58,
+     "audio_ncc": 0.862,
+     "audio_runner_up": 0.09,
+     "visual": 0.909,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 313.25,
+   "end": 324.25,
+   "text": "P14 walks, P18 scores, RBI",
+   "shots": [
+    [
+     313.25,
+     324.25
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 313.25,
+     "hl_end": 324.25,
+     "matched": true,
+     "raw_global_start": 8009.24,
+     "raw_global_end": 8020.24,
+     "raw_file": "Pirates_14.mp4",
+     "raw_local_start": 209.98,
+     "audio_ncc": 0.815,
+     "audio_runner_up": 0.223,
+     "visual": 0.915,
+     "same_camera": true
+    }
+   ]
+  },
+  {
+   "start": 324.25,
+   "end": 332.83,
+   "text": "",
+   "shots": [
+    [
+     324.25,
+     332.83
+    ]
+   ],
+   "matches": [
+    {
+     "hl_start": 324.25,
+     "hl_end": 332.83,
+     "matched": true,
+     "raw_global_start": 8090.7,
+     "raw_global_end": 8099.28,
+     "raw_file": "Pirates_14.mp4",
+     "raw_local_start": 291.44,
+     "audio_ncc": 0.964,
+     "audio_runner_up": 0.145,
+     "visual": 0.906,
+     "same_camera": true
+    }
+   ]
+  }
+ ],
+ "raw_chapters": [
+  {
+   "file": "Pirates_01.mp4",
+   "start": 0.0,
+   "duration": 599.98
+  },
+  {
+   "file": "Pirates_02.mp4",
+   "start": 599.98,
+   "duration": 599.94
+  },
+  {
+   "file": "Pirates_03.mp4",
+   "start": 1199.92,
+   "duration": 599.94
+  },
+  {
+   "file": "Pirates_04.mp4",
+   "start": 1799.8600000000001,
+   "duration": 599.94
+  },
+  {
+   "file": "Pirates_05.mp4",
+   "start": 2399.8,
+   "duration": 599.94
+  },
+  {
+   "file": "Pirates_06.mp4",
+   "start": 2999.7400000000002,
+   "duration": 599.94
+  },
+  {
+   "file": "Pirates_07.mp4",
+   "start": 3599.6800000000003,
+   "duration": 599.94
+  },
+  {
+   "file": "Pirates_08.mp4",
+   "start": 4199.620000000001,
+   "duration": 599.94
+  },
+  {
+   "file": "Pirates_09.mp4",
+   "start": 4799.560000000001,
+   "duration": 599.94
+  },
+  {
+   "file": "Pirates_10.mp4",
+   "start": 5399.500000000002,
+   "duration": 599.94
+  },
+  {
+   "file": "Pirates_11.mp4",
+   "start": 5999.440000000002,
+   "duration": 599.94
+  },
+  {
+   "file": "Pirates_12.mp4",
+   "start": 6599.380000000003,
+   "duration": 599.94
+  },
+  {
+   "file": "Pirates_13.mp4",
+   "start": 7199.320000000003,
+   "duration": 599.94
+  },
+  {
+   "file": "Pirates_14.mp4",
+   "start": 7799.260000000004,
+   "duration": 300.04
+  }
+ ]
+}

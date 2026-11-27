@@ -602,8 +602,8 @@ def score(game_id, rows):
     """Against the pitch-label flags and the highlight captions."""
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
     real = [r for r in rows if r["label"] and r["label"]["outcome"] != "ball_in_play"]
-    flag = np.array([any(r["label"][k] == "1" for k in ("stolen_base", "runner_advances")) for r in real])
-    got = np.array([r["running"] == "steal_or_advance" for r in real])
+    flag = np.array([any(r["label"][k] == "1" for k in ("stolen_base", "runner_advances")) for r in real], bool)
+    got = np.array([r["running"] == "steal_or_advance" for r in real], bool)
     print(f"runner advances without a batted ball: {(flag & got).sum()} of {flag.sum()} you flagged; "
           f"{(got & ~flag).sum()} on pitches you didn't flag")
     cap_path = os.path.join(DATA, f"events_{game.get('highlight_id', '')}.json")

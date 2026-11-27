@@ -1,0 +1,390 @@
+{
+  "source": "/home/ari/shared/RedSox_vs_Pirates_Spring_2026/ELL_Juniors_RedSox_Pirates_032826.mp4",
+  "duration": 332.83,
+  "caption_region": [
+    0,
+    0,
+    1256,
+    160
+  ],
+  "captions": [
+    {
+      "start": 0.0,
+      "end": 2.0,
+      "text": "",
+      "shots": [
+        [
+          0.0,
+          2.0
+        ]
+      ]
+    },
+    {
+      "start": 2.0,
+      "end": 11.0,
+      "text": "P07 K #1, P11 throws out batter",
+      "shots": [
+        [
+          2.0,
+          11.0
+        ]
+      ]
+    },
+    {
+      "start": 11.0,
+      "end": 16.25,
+      "text": "P07 K #2",
+      "shots": [
+        [
+          11.0,
+          16.25
+        ]
+      ]
+    },
+    {
+      "start": 16.25,
+      "end": 21.5,
+      "text": "P11 K #1",
+      "shots": [
+        [
+          16.25,
+          21.5
+        ]
+      ]
+    },
+    {
+      "start": 21.5,
+      "end": 28.5,
+      "text": "P11 K #2",
+      "shots": [
+        [
+          21.5,
+          28.5
+        ]
+      ]
+    },
+    {
+      "start": 28.5,
+      "end": 32.5,
+      "text": "P11 K #3",
+      "shots": [
+        [
+          28.5,
+          32.4
+        ],
+        [
+          32.4,
+          32.5
+        ]
+      ]
+    },
+    {
+      "start": 32.5,
+      "end": 39.25,
+      "text": "P11 K #4",
+      "shots": [
+        [
+          32.5,
+          39.25
+        ]
+      ]
+    },
+    {
+      "start": 39.25,
+      "end": 43.75,
+      "text": "P11 K #5",
+      "shots": [
+        [
+          39.25,
+          43.75
+        ]
+      ]
+    },
+    {
+      "start": 43.75,
+      "end": 49.5,
+      "text": "P11 K #6",
+      "shots": [
+        [
+          43.75,
+          49.5
+        ]
+      ]
+    },
+    {
+      "start": 49.5,
+      "end": 58.5,
+      "text": "P03 catches popup to third",
+      "shots": [
+        [
+          49.5,
+          58.5
+        ]
+      ]
+    },
+    {
+      "start": 58.5,
+      "end": 66.5,
+      "text": "P20 running catch of fly ball to right",
+      "shots": [
+        [
+          58.5,
+          66.5
+        ]
+      ]
+    },
+    {
+      "start": 66.5,
+      "end": 76.5,
+      "text": "P14 catches shot to right center",
+      "shots": [
+        [
+          66.5,
+          76.5
+        ]
+      ]
+    },
+    {
+      "start": 76.5,
+      "end": 84.0,
+      "text": "P07 handles grounder to pitcher",
+      "shots": [
+        [
+          76.5,
+          84.0
+        ]
+      ]
+    },
+    {
+      "start": 84.0,
+      "end": 92.75,
+      "text": "P11 walks",
+      "shots": [
+        [
+          84.0,
+          92.75
+        ]
+      ]
+    },
+    {
+      "start": 92.75,
+      "end": 105.0,
+      "text": "P11 steals 2nd, takes 3rd on overthrow",
+      "shots": [
+        [
+          92.75,
+          105.0
+        ]
+      ]
+    },
+    {
+      "start": 105.0,
+      "end": 123.5,
+      "text": "P11 scores on balk (pitcher needs to come set before pitching)",
+      "shots": [
+        [
+          105.0,
+          123.5
+        ]
+      ]
+    },
+    {
+      "start": 123.5,
+      "end": 132.5,
+      "text": "P02 walks",
+      "shots": [
+        [
+          123.5,
+          132.5
+        ]
+      ]
+    },
+    {
+      "start": 132.5,
+      "end": 143.5,
+      "text": "P14 hit by pitch",
+      "shots": [
+        [
+          132.5,
+          143.5
+        ]
+      ]
+    },
+    {
+      "start": 143.5,
+      "end": 154.0,
+      "text": "P14 slides under tag",
+      "shots": [
+        [
+          143.5,
+          154.0
+        ]
+      ]
+    },
+    {
+      "start": 154.0,
+      "end": 169.25,
+      "text": "P11 doubles to left center, P02 and P14 score,2 RBI",
+      "shots": [
+        [
+          154.0,
+          169.25
+        ]
+      ]
+    },
+    {
+      "start": 169.25,
+      "end": 185.25,
+      "text": "P11 tagged out after pickoff and overthrow going to third",
+      "shots": [
+        [
+          169.25,
+          185.25
+        ]
+      ]
+    },
+    {
+      "start": 185.25,
+      "end": 196.25,
+      "text": "P07 walks",
+      "shots": [
+        [
+          185.25,
+          196.25
+        ]
+      ]
+    },
+    {
+      "start": 196.25,
+      "end": 208.25,
+      "text": "P08 singles to center",
+      "shots": [
+        [
+          196.25,
+          208.25
+        ]
+      ]
+    },
+    {
+      "start": 208.25,
+      "end": 216.75,
+      "text": "P05 infield hit between short and third",
+      "shots": [
+        [
+          208.25,
+          216.75
+        ]
+      ]
+    },
+    {
+      "start": 216.75,
+      "end": 225.0,
+      "text": "Double steal, P08 to 3rd, P05 to 2nd",
+      "shots": [
+        [
+          216.75,
+          225.0
+        ]
+      ]
+    },
+    {
+      "start": 225.0,
+      "end": 237.25,
+      "text": "P20 infield hit, P08 scores, RBI",
+      "shots": [
+        [
+          225.0,
+          237.25
+        ]
+      ]
+    },
+    {
+      "start": 237.25,
+      "end": 245.75,
+      "text": "P20 steals 2nd",
+      "shots": [
+        [
+          237.25,
+          245.75
+        ]
+      ]
+    },
+    {
+      "start": 245.75,
+      "end": 255.75,
+      "text": "P14 walks",
+      "shots": [
+        [
+          245.75,
+          255.75
+        ]
+      ]
+    },
+    {
+      "start": 255.75,
+      "end": 274.0,
+      "text": "P03 walks",
+      "shots": [
+        [
+          255.75,
+          274.0
+        ]
+      ]
+    },
+    {
+      "start": 274.0,
+      "end": 283.75,
+      "text": "P18 walks",
+      "shots": [
+        [
+          274.0,
+          283.75
+        ]
+      ]
+    },
+    {
+      "start": 283.75,
+      "end": 304.0,
+      "text": "P08 singles to center, P07 and P03 score, P18 to 3rd, P08 to 2nd",
+      "shots": [
+        [
+          283.75,
+          304.0
+        ]
+      ]
+    },
+    {
+      "start": 304.0,
+      "end": 313.25,
+      "text": "P05 walks",
+      "shots": [
+        [
+          304.0,
+          313.25
+        ]
+      ]
+    },
+    {
+      "start": 313.25,
+      "end": 324.25,
+      "text": "P14 walks, P18 scores, RBI",
+      "shots": [
+        [
+          313.25,
+          324.25
+        ]
+      ]
+    },
+    {
+      "start": 324.25,
+      "end": 332.83,
+      "text": "",
+      "shots": [
+        [
+          324.25,
+          332.83
+        ]
+      ]
+    }
+  ]
+}
