@@ -50,6 +50,7 @@ OUTFIELD_L = 1.1               # further than this from the mound (base paths) i
 UMP_GRASS = ((0.0, 0.55), (0.68, 1.3))    # ... or on the infield grass behind the pitcher, off to the
                                # second-base or shortstop side: |x|, y in base paths (to the front of the dirt)
 UMP_SPOT_L = 0.2               # ... in front of the second baseman or shortstop: this far (base paths) off their spots
+SS_ALONG_FT, SS_BEHIND_FT = 17, 4   # see classify: the shortstop playing in, not a runner on second
 COLOUR_COST = 0.3              # fielder matching: base paths added for a jersey unlike the pitcher's
 BAG_FT = 6                     # ... and left out of it: not dressed like a fielder, this close to second or third or
                                # their lead (a runner; at first, with nobody on, the first baseman: 18 -> 187 phantoms)
@@ -170,6 +171,15 @@ def classify(ppl, fp, mound_ft, size=None):
     for k, i in enumerate(side):
         runner = (len(side) >= 2 and k == 0) or (bs.foul_ft(xy[i], "third") <= FAIR_FT and base_dist(xy[i], fp, "third") < RUNNER_FT)
         role[i] = "runner t" if runner else "coach"
+    # a shortstop playing in can stand where a runner on second leads off: with no shortstop found,
+    # the one "runner" there is him when he's well along the path and behind it (outfield side); a
+    # runner leads off on the path or a step inside it
+    on2 = [i for i in rest if role.get(i) == "runner s"]
+    if len(on2) == 1 and "SS" not in role.values():
+        a, u_, v_ = bs.path_frame(fp, "second")
+        inside = float((xy[on2[0]] - a) @ v_) * (1 if float((-a) @ v_) > 0 else -1)
+        if float((xy[on2[0]] - a) @ u_) >= SS_ALONG_FT and inside <= -SS_BEHIND_FT:
+            role[on2[0]] = "SS"
     # one runner on a base: the one furthest toward the next base (leading off); the others are the
     # fielder holding him on (if not found) or unknown
     for b, fielders in (("first", ["1B"]), ("second", ["2B", "SS"])):
