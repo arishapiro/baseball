@@ -8,10 +8,11 @@ From the player tracks just before release (tools/track_players.py, field feet):
     they stand, since umpires' black and a navy batting team look alike on camera;
   - anyone on the outfield grass is an outfielder (LF CF RF); infielders are matched to the
     usual spots (1B 2B SS 3B) by least total distance, and are never in foul ground;
-  - the field umpire, found first: down the first-base line past the bag (nobody on first),
-    or else on the infield grass behind the pitcher in front of the second baseman or the
-    shortstop; never in the outfield;
-  - on a base or its lead path: a runner, never in foul ground at first; at third the runner
+  - the field umpire, found first, the darker of: down the first-base line past the bag (nobody
+    on first) and on the infield grass behind the pitcher in front of the second baseman or the
+    shortstop (with a runner on; not on their spots); never in the outfield;
+  - on a base or its lead path: a runner (one per base: of two, the one leading off; the other
+    the fielder holding him on), never in foul ground at first; at third the runner
     leads off on the line or a step foul and the one coach stands further out, so of two
     people there the one closer to the line is the runner; in foul ground by first: a coach; further
     off in foul ground (dugouts, fences, on deck): outside the play.
@@ -46,6 +47,7 @@ OUTFIELD_L = 1.1               # further than this from the mound (base paths) i
                                # infield dirt's curve (outfielders almost never stand on the dirt)
 UMP_GRASS = ((0.0, 0.55), (0.68, 1.3))    # ... or on the infield grass behind the pitcher, off to the
                                # second-base or shortstop side: |x|, y in base paths (to the front of the dirt)
+UMP_SPOT_L = 0.2               # ... in front of the second baseman or shortstop: this far (base paths) off their spots
 
 
 def classify(ppl, fp, mound_ft):
@@ -80,16 +82,18 @@ def classify(ppl, fp, mound_ft):
     rest = [i for i in ids if i not in role]
     g = {i: fielding(i) for i in rest}
     # the field umpire first, before the fielders take him: down the first-base line past the
-    # bag with nobody on first; else, with a runner on, on the infield grass behind the pitcher in
-    # front of the second baseman or the shortstop
+    # bag with nobody on first; with a runner on, on the infield grass behind the pitcher in front
+    # of the second baseman or the shortstop (off their spots: when he hides behind one, that
+    # fielder was taken for him). The darker of the two: the first baseman holding a runner on
+    # stands a step past the bag, where the umpire would with nobody on (runner on first: the
+    # umpire put on the line 58 -> 17 of 499 pitches; nobody on: 335 -> 299 of 479 still there)
     line = [i for i in rest if g[i] is not True and ump_line(xy[i], L)]
-    grass = [i for i in rest if ump_grass(xy[i], L) is not None]
+    grass = [i for i in rest if ump_grass(xy[i], L) is not None
+             and min(np.linalg.norm(xy[i] / L - np.array(SPOTS[s])) for s in ("2B", "SS")) > UMP_SPOT_L]
     u = None
-    if line:
-        u = min(line, key=lambda i: ppl[i][1][0])                       # darkest (black)
-    elif grass:
-        u = min(grass, key=lambda i: ppl[i][1][0])  # darkest: umpires wear black or navy (in shade, a team
-                                                    # colour can read like it; fielders stand on the dirt)
+    if grass or line:
+        u = min(grass + line, key=lambda i: ppl[i][1][0])   # darkest: umpires wear black or navy (in shade,
+                                                            # a team colour can read like it)
     if u is not None:
         role[u] = "field umpire"
         rest.remove(u)
@@ -133,6 +137,17 @@ def classify(ppl, fp, mound_ft):
     for k, i in enumerate(side):
         runner = (len(side) >= 2 and k == 0) or (bs.foul_ft(xy[i], "third") <= FAIR_FT and base_dist(xy[i], fp, "third") < RUNNER_FT)
         role[i] = "runner t" if runner else "coach"
+    # one runner on a base: the one furthest toward the next base (leading off); the others are the
+    # fielder holding him on (if not found) or unknown
+    for b, fielders in (("first", ["1B"]), ("second", ["2B", "SS"])):
+        on = [i for i in rest if role.get(i) == f"runner {b[0]}"]
+        if len(on) < 2:
+            continue
+        a, u_, _ = bs.path_frame(fp, b)
+        on.sort(key=lambda i: -float((xy[i] - a) @ u_))
+        free = [f for f in fielders if f not in role.values()]
+        for i in on[1:]:
+            role[i] = free.pop(0) if free else "?"
     return role
 
 

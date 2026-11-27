@@ -207,6 +207,13 @@ INPUTS = {"first": ("bag", "rule", "map", "zone", "patch"), "second": ("bag", "r
 #     Tides 81 -> 94% (a bumped camera; phantom runners at third 7 -> 0, missed 8 -> 1)
 #   tried: where the field umpire stands (never down the first-base line with a runner on first;
 #     roles.py): no help, even found reliably (77 -> 79 pitches wrong): the map already has him
+#   tried, against overlapping people at first (62 of 1410 pitches wrong): how wide the widest box
+#     by the bag is (wider than 0.6 of its height: 45% of pitches with a runner on, 1% without):
+#     62; people counted frame by frame from 2 s before to 1.5 s after the release: 63-64; someone
+#     hidden behind another at the release but seen beside him around it, added: 64-69 at every
+#     base, 61-65 at first only; up to 3-5 ft into foul ground still a runner at first: 62-64.
+#     Where the runner and first baseman stand in one box the whole time (half the misses), no
+#     view of the tracks splits them
 
 
 BAG_FAIR = {"first"}           # bag counts leave out foul ground here (the coach; a runner on first is in fair
