@@ -185,7 +185,7 @@ INPUTS = {"first": ("bag", "rule", "map", "zone", "patch"), "second": ("bag", "r
 #     placed by the camera's measured motion, the batting team decoded over the game: 93.1 -> 94.0%,
 #     Tides 81 -> 94% (a bumped camera; phantom runners at third 7 -> 0, missed 8 -> 1)
 #   tried: where the field umpire stands (never down the first-base line with a runner on first;
-#     roles.py): 94.7 -> 94.8%, but runners missed at first 24 -> 31 (he's misidentified too often)
+#     roles.py): no help, even found reliably (77 -> 79 pitches wrong): the map already has him
 
 
 BAG_FAIR = {"first"}           # bag counts leave out foul ground here (the coach; a runner on first is in fair
