@@ -1,0 +1,13 @@
+video,timestamp_seconds,outcome,wild_pitch,passed_ball,wp_pb_unknown,stolen_base,runner_advances,source
+Pirates_14.mp4,8.067,ball,0,0,0,0,0,reviewed
+Pirates_14.mp4,29.000,ball,0,0,0,0,0,reviewed
+Pirates_14.mp4,50.733,called_strike,0,0,0,0,0,reviewed
+Pirates_14.mp4,71.000,ball,1,0,0,0,0,reviewed
+Pirates_14.mp4,100.067,called_strike,0,0,0,0,0,reviewed
+Pirates_14.mp4,126.067,ball,0,0,0,0,0,reviewed
+Pirates_14.mp4,153.733,ball,0,0,0,0,0,reviewed
+Pirates_14.mp4,172.200,ball,0,0,0,0,0,reviewed
+Pirates_14.mp4,192.667,called_strike,0,0,0,0,0,reviewed
+Pirates_14.mp4,210.933,ball,0,0,0,0,0,reviewed
+Pirates_14.mp4,240.733,false_detection,0,0,0,0,0,reviewed
+Pirates_14.mp4,253.667,foul,0,0,0,0,0,reviewed

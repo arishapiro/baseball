@@ -164,6 +164,7 @@ games:
     pitch_ft: 54
     lens_lambda: -0.2  # strong fisheye: straightens both chalk foul lines (traced: 4-5 px rms bow -> 2-3)
     bases_as_marked: true   # the straightened lines still meet 35 px left of the plate: use the marks
+    third_coach_unseen: true   # third base at the frame's left edge: the coach's box is out of the picture
 
   # Highlight-only games: the highlight video is the only footage. Coordinates are in
   # 1920x1080 (720p videos are upscaled on decode). Clips cut every few seconds, so

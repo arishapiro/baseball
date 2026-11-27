@@ -490,6 +490,23 @@ def batting_sides(rows, centres):
     return side[::-1]
 
 
+UNSEEN_COACH = (10, 9)         # the third-base coach (median of 1028 with nobody on, nine games): ft from the bag
+                               # toward home, ft into foul ground
+
+
+def unseen(game, ppl, fp, refs):
+    """ppl plus the third-base coach where the camera can't see his box (third_coach_unseen in
+    data/games.yaml: third base at the edge of the frame), so two people by third means a runner
+    there as in other games, where the coach makes the second (0328: nobody on third, one person
+    by the bag 150 of 150 pitches)."""
+    if not game.get("third_coach_unseen"):
+        return ppl
+    bag = np.array(fp["third"], float)
+    xy = bag + UNSEEN_COACH[0] * -bag / np.linalg.norm(bag) + UNSEEN_COACH[1] * np.array([-1.0, -1.0]) / np.sqrt(2)
+    lab = np.array([50.0, refs[0][1], refs[0][2]] if refs is not None else [50.0, 0, 0], np.float32)
+    return {**ppl, -1: (xy, lab)}                   # dressed like the batting team
+
+
 def seen_features(tracks, t, fp, ppl, refs):
     """What's seen on the bases at a pitch: base_state rows' seen, x, zone, patch, corner, map."""
     seen = observe(candidates(tracks, t, fp, ppl, refs))
@@ -538,11 +555,11 @@ def game_rows(game_id, pitches=None, model=True):
         r["new_half"] = k == 0 or gap or (batting is not None and sides[k - 1] is not None and batting != sides[k - 1])
         r["batting"] = batting
         refs = references(r["colours"], centres, batting)
-        r.update(seen_features(tracks[r["stem"]], r["t"], fp, r.pop("ppl"), refs))
+        r.update(seen_features(tracks[r["stem"]], r["t"], fp, unseen(game, r.pop("ppl"), fp, refs), refs))
         if HIGH_RES and set(BASES) - HIGH_RES:
             if r["stem"] not in low:
                 low[r["stem"]] = tracks_for(r["stem"], high_res=False)
-            lo = seen_features(low[r["stem"]], r["t"], fp, people(low[r["stem"]], r["t"]), refs)
+            lo = seen_features(low[r["stem"]], r["t"], fp, unseen(game, people(low[r["stem"]], r["t"]), fp, refs), refs)
             r["low"] = lo                                 # the bases not in HIGH_RES: model_input
             r["seen"] = {b: (r if b in HIGH_RES else lo)["seen"][b] for b in BASES}
         r["rules"] = dict(r["seen"])

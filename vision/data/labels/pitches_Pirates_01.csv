@@ -1,0 +1,5 @@
+video,timestamp_seconds,outcome,wild_pitch,passed_ball,wp_pb_unknown,stolen_base,runner_advances,source
+Pirates_01.mp4,246.133,false_detection,0,0,0,0,0,reviewed
+Pirates_01.mp4,250.267,false_detection,0,0,0,0,0,reviewed
+Pirates_01.mp4,435.667,false_detection,0,0,0,0,0,reviewed
+Pirates_01.mp4,536.467,false_detection,0,0,0,0,0,reviewed
