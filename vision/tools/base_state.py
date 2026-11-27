@@ -43,10 +43,17 @@ GO = (0.0, 1.5)                # s after release: the secondary lead
 LEAD_MIN, LEAD_MAX = 4, 22     # ft off the bag toward the next base
 PATH_FT = 9                    # ft off the base path (far bases: field positions are a few ft off)
 FOUL_FT = 3                    # at third, no further than this into foul ground (the coach: 4-7 ft)
+FIRST_FOUL_FT = 1              # at first, none: a runner on first is never in foul ground (the coach is)
 STEP_FT = 3                    # moving this far toward the next base on the pitch
 SAME_TEAMS = 12                # the two teams' jersey colours closer than this: can't tell
 L_WEIGHT = 0.0                 # lightness against a*/b* in jersey colour
 MOUND_SCALE = 0.85             # the pitcher's feet land short of the mound (fisheye; 0034, 0052)
+
+
+def foul_ft(xy, base):
+    """ft beyond the foul line by first or third (negative: fair ground)."""
+    side = 1.0 if base == "first" else -1.0
+    return float((side * xy[0] - xy[1]) / np.sqrt(2))
 
 
 def path_frame(fp, base):
@@ -119,7 +126,8 @@ def candidates(tracks, t, fp, ppl, refs):
         for b in BASES:
             a, u, v = path_frame(fp, b)
             s, q = (xy - a) @ u, (xy - a) @ v
-            if not (-3 <= s <= LEAD_MAX and abs(q) <= PATH_FT) or (b == "third" and q < -FOUL_FT):
+            if not (-3 <= s <= LEAD_MAX and abs(q) <= PATH_FT) or (b == "third" and q < -FOUL_FT) \
+                    or (b == "first" and foul_ft(xy, b) > FIRST_FOUL_FT):
                 continue
             step = ((later - a) @ u).max() - s if len(later) else 0.0
             team = None
@@ -147,7 +155,8 @@ def base_features(tracks, t, fp, ppl, refs):
         lead, step, bat = 0, 0.0, 0.0
         for i, (xy, lab) in ppl.items():
             s, q = (xy - a) @ u, (xy - a) @ v
-            if not (2 <= s <= LEAD_MAX and abs(q) <= PATH_FT) or (b == "third" and q < -FOUL_FT):
+            if not (2 <= s <= LEAD_MAX and abs(q) <= PATH_FT) or (b == "third" and q < -FOUL_FT) \
+                    or (b == "first" and foul_ft(xy, b) > FIRST_FOUL_FT):
                 continue
             lead += 1
             later = tracks["xy"][g & (tracks["id"] == i)]
@@ -321,7 +330,8 @@ def observe(c):
 
 P_SEEN = (0.07, 0.8)           # P(runner seen | base empty), P(runner seen | occupied)
 P_STAY = 0.9                   # base state unchanged over a pitch without a ball in play
-P_WALK = 0.05                  # ... after a ball: the batter walked (forcing runners)
+P_WALK = 0.2                   # ... after a ball: the batter walked (forcing runners); 0.05 -> 0.2: 94.3 -> 94.7%
+P_HBP = 0.9                    # ... after a hit by pitch: the batter to first
 P_ANY = 0.1                    # any change at all (see transition): Padres 76 -> 88% of base states right
 HALF_GAP_S = 100               # no pitch for this long (same chapter): between half-innings
 PITCH_OUTCOMES = {"ball", "called_strike", "swinging_strike", "foul", "ball_in_play", "hit_by_pitch"}
@@ -366,6 +376,9 @@ def transition(outcome):
         if outcome == "ball":
             T[i] *= 1 - P_WALK
             T[i, STATES.index(walked(a))] += P_WALK
+        elif outcome == "hit_by_pitch":                # the batter to first, forced runners up
+            T[i] *= 1 - P_HBP
+            T[i, STATES.index(walked(a))] += P_HBP
         T[i] /= T[i].sum()
         # anything else, rarely: several things on one pitch (a runner scores on a wild pitch as
         # the batter walks), a dropped third strike, a pitch the detector missed in between

@@ -6,10 +6,13 @@ From the player tracks just before release (tools/track_players.py, field feet):
     plate umpire stands behind the catcher; the pitcher is on the mound;
   - fielders are dressed like the pitcher (jersey colour); the rest are told apart by where
     they stand, since umpires' black and a navy batting team look alike on camera;
-  - fielders are matched to the usual spots (1B 2B SS 3B LF CF RF) by least total distance;
+  - anyone on the outfield grass is an outfielder (LF CF RF); infielders are matched to the
+    usual spots (1B 2B SS 3B) by least total distance, and are never in foul ground;
   - the field umpire is never in the outfield: he stands down the first-base line past the
     bag, or around the second baseman or the shortstop;
-  - on a base or its lead path: a runner; in foul ground by first or third: a coach; further
+  - on a base or its lead path: a runner, never in foul ground at first; at third the runner
+    leads off on the line or a step foul and the one coach stands further out, so of two
+    people there the one closer to the line is the runner; in foul ground by first: a coach; further
     off in foul ground (dugouts, fences, on deck): outside the play.
 Where the colours can't tell two groups apart, position alone decides.
 
@@ -36,6 +39,8 @@ COACH_OFF_FT = 25              # ... and no further than this off it
 RUNNER_FT = 10                 # a runner stands on his base or on its lead path, this close
 UMP_LINE = (1.0, 1.5)          # the field umpire down the first-base line: this far along it (base paths) ...
 UMP_LINE_FT = 12               # ... within this of it
+FAIR_FT = 1                    # within this of the foul line still counts as fair ground
+OUTFIELD_L = 1.65              # further than this from home (base paths) in fair ground: the outfield grass
 UMP_NEAR = 0.45                # ... or this near the second baseman's or shortstop's spot (base paths)
 
 
@@ -70,15 +75,22 @@ def classify(ppl, fp, mound_ft):
 
     rest = [i for i in ids if i not in role]
     g = {i: fielding(i) for i in rest}
-    # fielders: the fielding-dressed people (or everyone, without colours) matched to the usual spots
+    # fielders: everyone on the outfield grass is an outfielder; in the infield, the
+    # fielding-dressed people (or everyone, without colours) in fair ground matched to the usual spots
     from scipy.optimize import linear_sum_assignment
-    pool = [i for i in rest if g[i] in (True, None)]
-    spots = list(SPOTS)
-    if pool:
-        cost = np.array([[np.linalg.norm(xy[i] / L - np.array(SPOTS[s])) for s in spots] for i in pool])
+    fair = {i: max(bs.foul_ft(xy[i], "first"), bs.foul_ft(xy[i], "third")) <= FAIR_FT for i in rest}
+    outfield = [i for i in rest if fair[i] and np.linalg.norm(xy[i]) > OUTFIELD_L * L]
+    for group, spots in ((outfield, ["LF", "CF", "RF"]),
+                         ([i for i in rest if fair[i] and i not in outfield and g[i] in (True, None)],
+                          ["1B", "2B", "SS", "3B"])):
+        if not group:
+            continue
+        cost = np.array([[np.linalg.norm(xy[i] / L - np.array(SPOTS[s])) for s in spots] for i in group])
         for a, b in zip(*linear_sum_assignment(cost)):
-            if cost[a, b] < 0.6:                       # within ~half a base path of the spot
-                role[pool[a]] = spots[b]
+            if group is outfield or cost[a, b] < 0.6:  # infield: within ~half a base path of the spot
+                role[group[a]] = spots[b]
+    for i in outfield:
+        role.setdefault(i, "outfield")
     # the field umpire stands in one of three places, never in the outfield: down the first-base
     # line past the bag, or behind the second baseman or the shortstop (with runners on)
     ump = [i for i in rest if i not in role and g[i] is not True and ump_spot(xy[i], L)]
@@ -91,15 +103,32 @@ def classify(ppl, fp, mound_ft):
         foul = y < abs(x) - 3                          # beyond the first / third base line
         on = {b: base_dist(xy[i], fp, b) for b in bs.BASES}
         b = min(on, key=on.get)
-        if on[b] < RUNNER_FT and g[i] is not True and not (b == "third" and lead_off(xy[i], fp, b) < -bs.FOUL_FT):
-            role[i] = f"runner {b[0]}"
+        if b == "third" and third_side(xy[i], fp):
+            continue                                   # sorted out below: runner or coach
+        if on[b] < RUNNER_FT and g[i] is not True and fair[i]:
+            role[i] = f"runner {b[0]}"                 # first and second: never in foul ground
         elif foul and coach_box(xy[i], L):
             role[i] = "coach"
         elif foul:
             role[i] = "outside"                        # dugouts, fences, on deck, spectators
         else:
             role[i] = "?"
+    # third: the runner leads off on the line or a step foul, the one coach stands further out;
+    # so of two people there, the one closer to the line is the runner
+    side = sorted((i for i in rest if i not in role and g[i] is not True and third_side(xy[i], fp)),
+                  key=lambda i: bs.foul_ft(xy[i], "third"))
+    for k, i in enumerate(side):
+        runner = (len(side) >= 2 and k == 0) or (bs.foul_ft(xy[i], "third") <= FAIR_FT and base_dist(xy[i], fp, "third") < RUNNER_FT)
+        role[i] = "runner t" if runner else "coach"
     return role
+
+
+def third_side(p, fp):
+    """By third, from a few ft behind the bag to down the line toward home, from on the line to
+    a little way into foul ground: where the runner and the third-base coach stand."""
+    bag = np.array(fp["third"], float)
+    a = float((p - bag) @ (-bag / np.linalg.norm(bag)))
+    return bs.FOUL_BAND[0][0] <= a <= bs.FOUL_BAND[0][1] and bs.FOUL_BAND[1][0] <= bs.foul_ft(p, "third") <= bs.FOUL_BAND[1][1]
 
 
 def ump_spot(p, L):
