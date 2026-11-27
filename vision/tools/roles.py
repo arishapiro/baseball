@@ -49,10 +49,12 @@ OUTFIELD_L = 1.1               # further than this from the mound (base paths) i
                                # infield dirt's curve (outfielders almost never stand on the dirt)
 UMP_GRASS = ((0.0, 0.55), (0.68, 1.3))    # ... or on the infield grass behind the pitcher, off to the
                                # second-base or shortstop side: |x|, y in base paths (to the front of the dirt)
+UMP_SPOT_L = 0.2               # ... in front of the second baseman or shortstop: this far (base paths) off their spots
 COLOUR_COST = 0.3              # fielder matching: base paths added for a jersey unlike the pitcher's
 BAG_FT = 6                     # ... and left out of it: not dressed like a fielder, this close to second or third or
                                # their lead (a runner; at first, with nobody on, the first baseman: 18 -> 187 phantoms)
-UMP_SPOT_L = 0.2               # ... in front of the second baseman or shortstop: this far (base paths) off their spots
+ON_SECOND_FT = 8               # ... nor anyone this close to second just before the pitch: a runner, whatever his colours
+                               # (fielders are in position by then): missed at second 156 -> 129, phantoms 20 -> 20
 
 
 def classify(ppl, fp, mound_ft):
@@ -112,7 +114,8 @@ def classify(ppl, fp, mound_ft):
     for group, spots in ((outfield, ["LF", "CF", "RF"]),
                          ([i for i in rest if fair[i] and i not in outfield
                            and not (g[i] is not True and (third_side(xy[i], fp)     # runners: leading off third,
-                                                          or min(base_dist(xy[i], fp, b) for b in ("second", "third")) < BAG_FT))],
+                                                          or min(base_dist(xy[i], fp, b) for b in ("second", "third")) < BAG_FT))
+                           and np.linalg.norm(xy[i] - np.array(fp["second"], float)) >= ON_SECOND_FT],
                           ["1B", "2B", "SS", "3B"])):
         if not group:
             continue
@@ -192,7 +195,7 @@ def inside_lead(p, fp):
     a, u, v = bs.path_frame(fp, "second")
     s, q = float((p - a) @ u), float((p - a) @ v)
     inward = float((-a) @ v) > 0                       # home on the +v side of the path
-    if not (0 <= s <= bs.LEAD_MAX) or (q > 0) != inward:
+    if not (0 <= s <= bs.lead_max("second")) or (q > 0) != inward:
         return np.inf
     return abs(q)
 
@@ -215,7 +218,7 @@ def base_dist(p, fp, base):
     """ft from a base, measured along and off the path to the next base (a lead counts as close)."""
     a, u, v = bs.path_frame(fp, base)
     s, q = (p - a) @ u, (p - a) @ v
-    return float(np.hypot(max(-s, 0) + max(s - bs.LEAD_MAX, 0), q))
+    return float(np.hypot(max(-s, 0) + max(s - bs.lead_max(base), 0), q))
 
 
 COLOURS = {"batter": (0, 200, 255), "catcher": (255, 255, 0), "plate umpire": (160, 160, 160),

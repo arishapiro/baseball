@@ -7,7 +7,7 @@ a runner is dressed like the batter, a fielder like the pitcher (the game's two 
 colours are learned from all its batters and pitchers). Coaches stand in foul ground, kept out at third
 (the runner leads off in foul ground there too, but on the line) by FOUL_FT.
 So, per base, a runner is someone who at release is
-  -3 .. LEAD_MAX ft along the path to the next base, within PATH_FT of it,
+  -3 .. LEAD_MAX ft (second: LEAD_MAX_SECOND) along the path to the next base, within PATH_FT of it,
 off the bag by LEAD_MIN ft or moving toward the next base on the pitch, and not dressed
 like the pitcher (when the two teams' colours can be told apart). A coach in a team shirt
 reads like a runner by colour, but stands still in foul ground.
@@ -41,6 +41,7 @@ NEXT = {"first": "second", "second": "third", "third": "home"}
 SET = (-1.0, -0.2)             # s before release: where people stand
 GO = (0.0, 1.5)                # s after release: the secondary lead
 LEAD_MIN, LEAD_MAX = 4, 22     # ft off the bag toward the next base
+LEAD_MAX_SECOND = 28           # ... at second: nobody holds the runner on, he leads off 25-30 ft (60 -> 57 pitches wrong)
 PATH_FT = 9                    # ft off the base path (far bases: field positions are a few ft off)
 FOUL_FT = 3                    # at third, no further than this into foul ground (the coach: 4-7 ft)
 FIRST_FOUL_FT = 1              # at first, none: a runner on first is never in foul ground (the coach is)
@@ -69,6 +70,10 @@ def tracks_for(stem, high_res=True):
         inclip |= (t["t"] >= c0) & (t["t"] <= c1)
     keep = ~(inclip & (cy >= h["band"][0]) & (cy <= h["band"][1]))
     return {k: np.concatenate([t[k][keep].astype(h[k].dtype), h[k]]) for k in ("t", "id", "box", "conf", "xy", "lab")}
+
+
+def lead_max(base):
+    return LEAD_MAX_SECOND if base == "second" else LEAD_MAX
 
 
 def foul_ft(xy, base):
@@ -147,7 +152,7 @@ def candidates(tracks, t, fp, ppl, refs):
         for b in BASES:
             a, u, v = path_frame(fp, b)
             s, q = (xy - a) @ u, (xy - a) @ v
-            if not (-3 <= s <= LEAD_MAX and abs(q) <= PATH_FT) or (b == "third" and q < -FOUL_FT) \
+            if not (-3 <= s <= lead_max(b) and abs(q) <= PATH_FT) or (b == "third" and q < -FOUL_FT) \
                     or (b == "first" and foul_ft(xy, b) > FIRST_FOUL_FT):
                 continue
             step = ((later - a) @ u).max() - s if len(later) else 0.0
@@ -176,7 +181,7 @@ def base_features(tracks, t, fp, ppl, refs):
         lead, step, bat = 0, 0.0, 0.0
         for i, (xy, lab) in ppl.items():
             s, q = (xy - a) @ u, (xy - a) @ v
-            if not (2 <= s <= LEAD_MAX and abs(q) <= PATH_FT) or (b == "third" and q < -FOUL_FT) \
+            if not (2 <= s <= lead_max(b) and abs(q) <= PATH_FT) or (b == "third" and q < -FOUL_FT) \
                     or (b == "first" and foul_ft(xy, b) > FIRST_FOUL_FT):
                 continue
             lead += 1
