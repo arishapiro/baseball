@@ -40,6 +40,7 @@ SPOTS = {"1B": (0.80, 0.95), "2B": (0.40, 1.35), "SS": (-0.40, 1.35), "3B": (-0.
 COACH_ALONG = (0.6, 1.3)       # coaches stand level with first or third: this far down the line (base paths) ...
 COACH_OFF_FT = 25              # ... and no further than this off it
 RUNNER_FT = 10                 # a runner stands on his base or on its lead path, this close
+RUNNER_FT_SECOND = 13          # ... at second, on the infield side of the lead (inside_lead): 155 -> 154 missed, no phantoms
 UMP_LINE = (1.1, 1.6)          # the field umpire down the first-base line: this far along it (base paths;
                                # past the bag: a runner leading off first is level with it) ...
 UMP_LINE_FT = 12               # ... within this of it
@@ -131,7 +132,7 @@ def classify(ppl, fp, mound_ft):
         b = min(on, key=on.get)
         if b == "third" and third_side(xy[i], fp):
             continue                                   # sorted out below: runner or coach
-        if on[b] < RUNNER_FT and fair[i]:              # the fielders are matched: colour can be wrong
+        if (on[b] < RUNNER_FT or (b == "second" and inside_lead(xy[i], fp) < RUNNER_FT_SECOND)) and fair[i]:              # the fielders are matched: colour can be wrong
             role[i] = f"runner {b[0]}"                 # first and second: never in foul ground
         elif foul and coach_box(xy[i], L):
             role[i] = "coach"
@@ -183,6 +184,17 @@ def ump_line(p, L):
     d = np.array([1.0, 1.0]) / np.sqrt(2)
     along, off = float(p @ d), abs(p[0] * d[1] - p[1] * d[0])
     return UMP_LINE[0] * L <= along <= UMP_LINE[1] * L and off <= UMP_LINE_FT
+
+
+def inside_lead(p, fp):
+    """ft from second's lead path, counting only the infield side (toward home): a runner on
+    second often leads off a few steps inside the path. inf off the lead or on the outfield side."""
+    a, u, v = bs.path_frame(fp, "second")
+    s, q = float((p - a) @ u), float((p - a) @ v)
+    inward = float((-a) @ v) > 0                       # home on the +v side of the path
+    if not (0 <= s <= bs.LEAD_MAX) or (q > 0) != inward:
+        return np.inf
+    return abs(q)
 
 
 def lead_off(p, fp, base):
