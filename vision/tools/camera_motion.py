@@ -94,6 +94,7 @@ def chapter(path, matcher):
     return {"t": ts.astype(np.float32), "H": Hs, "inliers": np.array([n for _, n in fits], np.int32)}
 
 
+BUMP_DEG, BUMP_PX = 0.5, 10    # samples this far apart: a bump between them (else the nearer one)
 SMOOTH = 7                     # samples: running median of the turn, zoom and slide (one fit's
                                # turn wobbles ~0.3 deg, 8-10 px at the far bases; a bump is a step)
 
@@ -121,10 +122,25 @@ def load(stem):
     return d["t"], smooth(d["H"])
 
 
-def at(motion, t):
-    """H at each time in t (nearest sample)."""
+def at(motion, t, shift=None):
+    """H at each time in t: the nearer sample, or with shift (pitch_features' (t, shift), measured
+    more often), whichever of the samples before and after agrees with the camera's shift at t,
+    so a moment just before a bump isn't placed with the camera already bumped."""
     ts, Hs = motion
-    k = np.clip(np.searchsorted(ts, np.asarray(t) - STEP_S / 2), 0, len(ts) - 1)
+    t = np.atleast_1d(np.asarray(t, float))
+    k = np.clip(np.searchsorted(ts, t - STEP_S / 2), 0, len(ts) - 1)
+    if shift is not None:
+        st, sh = shift
+        at_t = sh[np.clip(np.searchsorted(st, t), 0, len(st) - 1)]
+        lo = np.clip(np.searchsorted(ts, t) - 1, 0, len(ts) - 1)
+        hi = np.clip(lo + 1, 0, len(ts) - 1)
+        s_lo = sh[np.clip(np.searchsorted(st, ts[lo]), 0, len(st) - 1)]
+        s_hi = sh[np.clip(np.searchsorted(st, ts[hi]), 0, len(st) - 1)]
+        side = np.where(np.linalg.norm(s_lo - at_t, axis=1) <= np.linalg.norm(s_hi - at_t, axis=1), lo, hi)
+        turn = np.abs(np.arctan2(Hs[lo, 1, 0], Hs[lo, 0, 0]) - np.arctan2(Hs[hi, 1, 0], Hs[hi, 0, 0]))
+        slide = np.hypot(*(Hs[lo, :2, 2] - Hs[hi, :2, 2]).T)
+        bump = (np.degrees(turn) > BUMP_DEG) | (slide > BUMP_PX)
+        k = np.where(bump, side, k)                      # elsewhere the shift's own jitter would mislead
     return Hs[k]
 
 

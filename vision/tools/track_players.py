@@ -93,7 +93,8 @@ def refield(game_id):
         feet = np.stack([(b[:, 0] + b[:, 2]) / 2, b[:, 3]], 1)
         motion = camera_motion.load(stem)
         if motion is not None:                    # the camera's measured turn and slide
-            out["xy"] = calibrate.to_field(cal, feet, motion=camera_motion.at(motion, out["t"])).astype(np.float32)
+            H = camera_motion.at(motion, out["t"], shift_lookup(stem))   # the right side of a bump
+            out["xy"] = calibrate.to_field(cal, feet, motion=H).astype(np.float32)
         else:
             st, sh = shift_lookup(stem)
             shift = sh[np.minimum(np.searchsorted(st, out["t"]), len(st) - 1)]
