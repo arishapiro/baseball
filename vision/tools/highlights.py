@@ -26,11 +26,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 PRE_S = 3.0                     # clip starts this long before the release
 LABEL_CONF = 0.95               # how sure a labeled outcome is when decoding the count
+BASES_STEAL_FT = 10            # base-state runs: a steal if the runner stepped this far on the pitch
 HALF_PAUSE_S = 100              # a pause in pitching this long (or a new chapter): the half-inning is over
 # caption events -> highlight kinds
 BASE_NAMES = ["home", "first", "second", "third", "home"]
 CAPTION_KINDS = {
-    "strikeout": "strikeout", "walk": "walk", "hit_by_pitch": "walk", "stolen_base": "steal",
+    "strikeout": "strikeout", "walk": "walk", "hit_by_pitch": "walk", "stolen_base": "steal", "runner_advances": "advance",
     "run_scored": "run", **{k: "ball_in_play" for k in (
         "single", "double", "triple", "home_run", "groundout", "ground_ball", "popup", "fly_ball",
         "line_drive", "reached_on_play", "putout", "double_play", "error")}}
@@ -97,10 +98,12 @@ def pitches(game_id, source):
     # steals whose runner the tracker lost on the way (tools/base_state.py)
     rows = base_state.events(base_state.game_rows(game_id, [(p["stem"], p["t"], p["outcome"]) for p in dec]))
     for p, r in zip(dec, rows):
-        if r["running"] == "steal_or_advance" and not any(x["kind"] == "steal_or_advance" for x in p["runs"]):
+        if r["running"] == "steal_or_advance" and not any(x["kind"] in game_events.ADVANCES for x in p["runs"]):
             to = max([b for a, b in r["moves"] if a and b and b > a] or [4])   # 3 -> gone: scored
-            p["runs"].append({"kind": "steal_or_advance", "from": BASE_NAMES[to - 1], "to": BASE_NAMES[to],
-                              "t_start": p["t"], "t_end": p["t"] + 4, "source": "bases"})
+            # a steal if he was going on the pitch: how far he stepped toward the next base by 1.5 s
+            going = r["x"][to - 2][4] >= BASES_STEAL_FT
+            p["runs"].append({"kind": "stolen_base" if going else "advance_on_wp_pb", "from": BASE_NAMES[to - 1],
+                              "to": BASE_NAMES[to], "t_start": p["t"], "t_end": p["t"] + 4, "source": "bases"})
     for p, nxt in zip(dec, dec[1:] + [None]):
         # a strikeout that ends the half-inning is the third out: nobody scores or advances on it,
         # and whoever is moving then is a fielder coming off the field
@@ -129,8 +132,10 @@ def highlights(ps):
         for r in p["runs"]:
             if r["kind"] == "run_scored":
                 what.append(("run", "Run scores"))
-            elif r["kind"] == "steal_or_advance":
-                what.append(("steal", f"Runner takes {r['to']}"))
+            elif r["kind"] == "stolen_base":
+                what.append(("steal", f"Steal of {r['to']}"))
+            elif r["kind"] == "advance_on_wp_pb":
+                what.append(("advance", f"Runner takes {r['to']} on a wild pitch or passed ball"))
         if not what:
             continue
         if p["runs"]:
@@ -165,7 +170,7 @@ def score(game_id, hl):
     print("\n".join(rows))
     print(f"\nyour {n} highlight clips: {found} overlap a generated highlight, {agree} with the same kind of play")
     print(f"generated {len(hl)} highlights (both teams): " +
-          ", ".join(f"{k} {sum(k in h['kinds'] for h in hl)}" for k in ("strikeout", "walk", "ball_in_play", "steal", "run")))
+          ", ".join(f"{k} {sum(k in h['kinds'] for h in hl)}" for k in ("strikeout", "walk", "ball_in_play", "steal", "advance", "run")))
 
 
 def main(game_id, source="labels"):

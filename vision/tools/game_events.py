@@ -35,6 +35,13 @@ START_FRAC, END_FRAC = 0.4, 0.7   # start within the first 40% of the path, reac
 WINDOW = (-1.0, 12.0)          # seconds around release in which runs are looked for
 WALK_WINDOW = 20.0             # a walked batter can take this long to reach first
 SPEED_FTS = (8, 35)            # running: youth runners ~15-25 ft/s
+# a stolen base: the runner is going before the ball reaches the catcher (~0.8 s after release);
+# on a wild pitch or passed ball he takes his secondary lead and goes only once it gets by.
+# By your flags: steals had gone 11-31 ft by 1.2 s, wild-pitch / passed-ball advances <= 9 ft
+JUMP_S = ((0.7, 0.9), (1.1, 1.3))   # the catch, and a little after (s after release)
+JUMP_FT = (6, 10)              # a steal: this far toward the next base by then
+JUMP_START_S = 2.2             # without the runner in sight then: at full speed this soon after release
+ADVANCES = ("stolen_base", "advance_on_wp_pb")   # a runner moving up without a batted ball or a walk
 WALK_SPEED_FTS = 4             # home -> first may be a walk (ball four), and so may the runners
                                # it forces along (only when the batter walks too: after a ball in
                                # play, someone walking down the line is the umpire going back)
@@ -154,7 +161,34 @@ def runs_after(tracks, t0, fp, t_next=np.inf):
         key = (f["from"], f["to"])
         if key not in best or f["t_start"] < best[key]["t_start"]:
             best[key] = f
+    for f in best.values():
+        if f["from"] != "home":
+            f["jump_ft"] = jump(tracks, t0, fp, f)
+            f["stolen"] = stolen(f, t0)
     return list(best.values())
+
+
+def jump(tracks, t0, fp, run):
+    """ft the runner has gone toward the next base by the catch and a little after (JUMP_S),
+    from where he stood at release; None where he's out of sight."""
+    a, b = np.array(fp[run["from"]], float), np.array(fp[run["to"]], float)
+    u = (b - a) / np.linalg.norm(b - a)
+    m = np.isin(tracks["id"], run["ids"])
+
+    def along(t_lo, t_hi):
+        k = m & (tracks["t"] >= t0 + t_lo) & (tracks["t"] <= t0 + t_hi)
+        return float(np.median((tracks["xy"][k] - a) @ u)) if k.any() else None
+    s0 = along(-0.6, -0.2)
+    return [None if s0 is None or s is None else round(s - s0, 1) for s in (along(*w) for w in JUMP_S)]
+
+
+def stolen(run, t0):
+    """A steal (going before the ball reaches the catcher) rather than an advance on a wild
+    pitch or passed ball."""
+    gone = run.get("jump_ft") or [None, None]
+    if any(g is not None for g in gone):
+        return any(g is not None and g >= f for g, f in zip(gone, JUMP_FT))
+    return run["t_start"] - t0 <= JUMP_START_S
 
 
 def _runs(tracks, t0, fp, m, forced):
@@ -245,7 +279,8 @@ def classify(runs, outcome):
                      "run_scored" if r["to"] == "home" and outcome != "foul" else
                      "advance_on_batted_ball" if outcome == "ball_in_play" else
                      "runner_going_on_foul" if outcome == "foul" else       # sent back
-                     "forced_by_walk" if walked else "steal_or_advance")
+                     "forced_by_walk" if walked else
+                     "stolen_base" if r.get("stolen", True) else "advance_on_wp_pb")
     return runs
 
 
@@ -289,7 +324,7 @@ def score(game_id, events):
                 continue
             # wild_pitch / passed_ball alone don't mean anyone moved
             truth = any(label[k] == "1" for k in ("stolen_base", "runner_advances"))
-            got = any(e["stem"] == stem and e["pitch_t"] == t and e["kind"] in ("steal_or_advance", "forced_by_walk")
+            got = any(e["stem"] == stem and e["pitch_t"] == t and e["kind"] in ADVANCES + ("forced_by_walk",)
                       for e in events)
             tp += truth and got
             fp_ += got and not truth
@@ -300,6 +335,17 @@ def score(game_id, events):
                 extra.append(f"{stem} {t:.0f}s")
     print(f"runner advances without a batted ball: found {tp} of {tp + fn} you flagged; "
           f"{fp_} detections on pitches you didn't flag")
+    # steal or wild pitch / passed ball, where you flagged which
+    split = [[0, 0], [0, 0]]
+    for e in events:
+        f = e.get("label_flags")
+        if not f or e["kind"] not in ADVANCES:
+            continue
+        truth = 0 if f["stolen_base"] == "1" else 1 if f["runner_advances"] == "1" and "1" in (f["wild_pitch"], f["passed_ball"]) else None
+        if truth is not None:
+            split[truth][int(e["kind"] == "advance_on_wp_pb")] += 1
+    print(f"  steals called steals {split[0][0]} of {sum(split[0])}; wild-pitch / passed-ball advances "
+          f"called so {split[1][1]} of {sum(split[1])}")
     print(f"batter running to first after a ball in play: {bip[1]} of {bip[0]}")
     print("  missed:", ", ".join(missed) or "-")
     print("  extra: ", ", ".join(extra) or "-")
@@ -309,7 +355,7 @@ def score(game_id, events):
         for e in json.load(open(cap_path)):
             if not e["located"]:
                 continue
-            want = [k for k, ev in (("steal_or_advance", "stolen_base"), ("run_scored", "run_scored"),
+            want = [k for k, ev in (("stolen_base", "stolen_base"), ("advance_on_wp_pb", "runner_advances"), ("run_scored", "run_scored"),
                                     ("batter_to_first", "single"), ("batter_to_first", "walk"),
                                     ("batter_to_first", "reached_on_play"))
                     if ev in e["events"]]

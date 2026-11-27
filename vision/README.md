@@ -74,6 +74,9 @@ frame, plus `pitcher_px` / `plate_px` (player heights there, from
 - `tools/game_events.py GAME` finds runners going base to base after each pitch
   (steals, walks, batter to first, runs scored), joining broken track fragments,
   and scores the result against your pitch-label flags and the highlight captions.
+  A runner moving up without a batted ball is a stolen base if he was going before the ball
+  reached the catcher (6 ft gone by 0.8 s, or 10 ft by 1.2 s), else an advance on a wild pitch
+  or passed ball (42 of 50 of your flagged ones right).
   A run counts only if the runner gets within 5 ft of home; on a walk the forced
   runners may walk too; a run that starts after the next pitch belongs to that pitch. Nobody scores or
   advances on a strikeout that ends the half-inning (third out).

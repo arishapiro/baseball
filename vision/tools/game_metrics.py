@@ -179,7 +179,8 @@ def tally(ps):
         # error or a fielder's choice) or out; undecided when he is lost from sight too soon
         "reached_on_bip": sum(p.get("fate") == "safe" for p in ps), "out_on_bip": sum(p.get("fate") == "out" for p in ps),
         "ran_to_first": sum(r["kind"] == "batter_to_first" for r in runs),
-        "steals": sum(r["kind"] == "steal_or_advance" for r in runs),
+        "steals": sum(r["kind"] == "stolen_base" for r in runs),
+        "advances_on_wp_pb": sum(r["kind"] == "advance_on_wp_pb" for r in runs),
         "runs": sum(r["kind"] == "run_scored" for r in runs),
         "sprint_to_first_mph": round(float(np.mean(sprint)) * 0.6818, 1) if sprint else None,
     }
@@ -231,7 +232,7 @@ def show(m):
             ("swinging strikes", "swinging_strikes"), ("fouls", "fouls"), ("batters", "batters"),
             ("strikeouts", "strikeouts"), ("walks", "walks"), ("hit by pitch", "hit_by_pitch"), ("balls in play", "balls_in_play"),
             ("  reached base", "reached_on_bip"), ("  out", "out_on_bip"),
-            ("ran to first", "ran_to_first"), ("steals, advances", "steals"), ("runs", "runs"),
+            ("ran to first", "ran_to_first"), ("steals", "steals"), ("WP / PB advances", "advances_on_wp_pb"), ("runs", "runs"),
             ("sprint to 1st mph", "sprint_to_first_mph")]
     for role in ("batting", "pitching"):
         print(f"\n{role:18s}" + "".join(f"{n[:16]:>18s}" for n in names))
