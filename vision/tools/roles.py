@@ -50,7 +50,7 @@ OUTFIELD_L = 1.1               # further than this from the mound (base paths) i
 UMP_GRASS = ((0.0, 0.55), (0.68, 1.3))    # ... or on the infield grass behind the pitcher, off to the
                                # second-base or shortstop side: |x|, y in base paths (to the front of the dirt)
 UMP_SPOT_L = 0.2               # ... in front of the second baseman or shortstop: this far (base paths) off their spots
-SS_ALONG_FT, SS_BEHIND_FT = 17, 4   # see classify: the shortstop playing in, not a runner on second
+SS_ALONG_FT, SS_BEHIND_FT = 17, 3   # see classify: the shortstop playing in, not a runner on second
 COLOUR_COST = 0.3              # fielder matching: base paths added for a jersey unlike the pitcher's
 BAG_FT = 6                     # ... and left out of it: not dressed like a fielder, this close to second or third or
                                # their lead (a runner; at first, with nobody on, the first baseman: 18 -> 187 phantoms)
