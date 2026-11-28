@@ -31,7 +31,7 @@ import reel
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 PREVIEWS = os.path.join(DATA, "review_clips", "clips_app")
-KINDS = ["strikeout", "walk", "hit_by_pitch", "hit", "ball_in_play", "defensive_play", "steal", "advance", "run", "other"]
+KINDS = ["strikeout", "walk", "hit_by_pitch", "hit", "ball_in_play", "defensive_play", "steal", "advance", "run", "game_end", "other"]
 BEFORE_S, AFTER_S = 12, 25      # preview window around the pitch: room to move the clip's start and end
 SAME_S = 1.0                    # a candidate this close to a clip's pitch is that clip
 NEW_LEN = (3, 8)                # an added clip: this long before and after where you add it

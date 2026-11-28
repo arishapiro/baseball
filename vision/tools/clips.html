@@ -106,7 +106,7 @@ const $ = id => document.getElementById(id);
 const v = $("v");
 const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60); return m + ":" + (s - 60 * m).toFixed(1).padStart(4, "0"); };
 const NAMES = { strikeout:"Strikeout", walk:"Walk", hit_by_pitch:"Hit by pitch", hit:"Hit", ball_in_play:"Ball in play",
-  defensive_play:"Defensive play", steal:"Steal", advance:"Advance (WP/PB)", run:"Run scores", other:"Other" };
+  defensive_play:"Defensive play", steal:"Steal", advance:"Advance (WP/PB)", run:"Run scores", game_end:"Game over", other:"Other" };
 
 async function api(path, body) {
   const r = await fetch(path, body ? { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body) } : {});

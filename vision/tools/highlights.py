@@ -28,6 +28,8 @@ PRE_S = 3.0                     # clip starts this long before the release
 LABEL_CONF = 0.95               # how sure a labeled outcome is when decoding the count
 BASES_STEAL_FT = 10            # base-state runs: a steal if the runner stepped this far on the pitch
 HALF_PAUSE_S = 100              # a pause in pitching this long (or a new chapter): the half-inning is over
+GAME_END_S = (8, 25)            # the game-end clip: from this long after the last pitch, at most this long, up to
+                                # the end of the recording (the teams' handshake line, if the camera caught it)
 # caption events -> highlight kinds
 BASE_NAMES = ["home", "first", "second", "third", "home"]
 CAPTION_KINDS = {
@@ -148,6 +150,17 @@ def highlights(ps):
     return hl
 
 
+def game_end(ps):
+    """The end of the game: the last chapter after its last pitch, to the end of the recording."""
+    last = ps[-1]
+    t_end = float(np.load(os.path.join(DATA, "tracks", last["stem"] + ".npz"))["t"].max())
+    start = max(last["t"] + GAME_END_S[0], t_end - GAME_END_S[1])
+    if start >= t_end - 3:
+        return []
+    return [{"file": last["file"], "stem": last["stem"], "pitch_t": round(start, 1), "start": round(start, 1),
+             "end": round(t_end, 1), "kinds": ["game_end"], "caption": "Game over: handshake line", "count": ""}]
+
+
 def score(game_id, hl):
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
     path = os.path.join(DATA, f"events_{game.get('highlight_id')}.json")
@@ -185,7 +198,7 @@ def main(game_id, source="labels"):
         print(f"pitch outcomes on {len(known)} labeled pitches: model alone "
               f"{np.mean([p['model'] == p['truth'] for p in known]):.0%}, with tracking "
               f"{np.mean([p['outcome'] == p['truth'] for p in known]):.0%}")
-    hl = highlights(ps)
+    hl = highlights(ps) + game_end(ps)
     os.makedirs(os.path.join(DATA, "highlights"), exist_ok=True)
     json.dump(hl, open(os.path.join(DATA, "highlights", f"{game_id}_{source}.json"), "w"), indent=2)
     score(game_id, hl)
