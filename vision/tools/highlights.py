@@ -150,7 +150,11 @@ def highlights(ps):
 
 def score(game_id, hl):
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
-    caps = json.load(open(os.path.join(DATA, f"events_{game['highlight_id']}.json")))
+    path = os.path.join(DATA, f"events_{game.get('highlight_id')}.json")
+    if not os.path.exists(path):
+        print(f"generated {len(hl)} highlights; no {os.path.basename(path)} (the highlight captions' plays) to score them against")
+        return
+    caps = json.load(open(path))
     other_cam = game.get("highlight_camera") == "other"   # the whole highlight video is from another camera
     caps = [c for c in caps if c["located"] and (other_cam or c.get("main_camera", True))]
     found = agree = n = 0
