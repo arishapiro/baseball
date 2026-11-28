@@ -1,0 +1,284 @@
+"""Browse, correct and title a game's highlight clips, then export them.
+
+Starts from the candidates tools/highlights.py found (data/highlights/<game>_<source>.json)
+and keeps your edits in data/clips/<game>.json: the kind of play, the title, when the clip
+starts and ends, and whether it's kept. Running highlights.py again adds only candidates
+that aren't there yet; nothing you edited is overwritten. The automatic kinds and times
+stay with each clip (auto_*) so corrections can be compared against them later.
+
+Export cuts each kept clip at 720p with its title burned in, into data/<game>_clips/
+(one file per clip plus the whole reel).
+
+Usage: python tools/clips_app.py GAME_ID [--source mixed|labels|model] [--raw RAW_DIR] [--port 8780]
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import threading
+import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+import yaml
+
+import reel
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "..", "data")
+PREVIEWS = os.path.join(DATA, "review_clips", "clips_app")
+KINDS = ["strikeout", "walk", "hit_by_pitch", "hit", "ball_in_play", "defensive_play", "steal", "advance", "run", "other"]
+BEFORE_S, AFTER_S = 12, 25      # preview window around the pitch: room to move the clip's start and end
+SAME_S = 1.0                    # a candidate this close to a clip's pitch is that clip
+NEW_LEN = (3, 8)                # an added clip: this long before and after where you add it
+
+
+def slug(s):
+    return re.sub(r"[^A-Za-z0-9]+", "_", s).strip("_")[:60] or "clip"
+
+
+class Store:
+    def __init__(self, game_id, source, raw_dir):
+        self.game_id, self.source = game_id, source
+        self.game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
+        rd = raw_dir or self.game.get("raw_dir")
+        if not rd:
+            raise SystemExit("this game has no raw_dir in games.yaml: pass --raw RAW_DIR")
+        self.raw_dir = rd if os.path.isabs(rd) else os.path.join(HERE, "..", rd)
+        self.path = os.path.join(DATA, "clips", f"{game_id}.json")
+        self.lock = threading.Lock()
+        self.clips = json.load(open(self.path))["clips"] if os.path.exists(self.path) else []
+        self.added = self.merge()
+        self.save()
+        self.export = {"running": False, "done": 0, "total": 0, "out": None, "error": None}
+
+    def merge(self):
+        """Add the candidates from highlights.py that aren't clips yet."""
+        hp = os.path.join(DATA, "highlights", f"{self.game_id}_{self.source}.json")
+        if not os.path.exists(hp):
+            print(f"no {hp}: run tools/highlights.py {self.game_id} {self.source} first for candidates", flush=True)
+            return 0
+        n = 0
+        for h in json.load(open(hp)):
+            if any(c["stem"] == h["stem"] and abs(c["pitch_t"] - h["pitch_t"]) < SAME_S for c in self.clips):
+                continue
+            self.clips.append({
+                "id": uuid.uuid4().hex[:8], "file": h["file"], "stem": h["stem"], "pitch_t": h["pitch_t"],
+                "start": h["start"], "end": h["end"], "kinds": h["kinds"], "title": h["caption"],
+                "count": h["count"], "keep": True, "edited": False, "origin": self.source,
+                "auto_kinds": h["kinds"], "auto_caption": h["caption"], "auto_start": h["start"], "auto_end": h["end"]})
+            n += 1
+        self.sort()
+        return n
+
+    def sort(self):
+        order = {f: i for i, f in enumerate(self.game["files"])}
+        self.clips.sort(key=lambda c: (order.get(c["file"], 999), c["pitch_t"]))
+
+    def save(self):
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        tmp = self.path + ".tmp"
+        json.dump({"game": self.game_id, "clips": self.clips}, open(tmp, "w"), indent=1)
+        os.replace(tmp, self.path)
+
+    def get(self, cid):
+        return next((c for c in self.clips if c["id"] == cid), None)
+
+    def update(self, cid, req):
+        with self.lock:
+            c = self.get(cid)
+            if c is None:
+                return None
+            if "kinds" in req:
+                c["kinds"] = [k for k in KINDS if k in req["kinds"]]
+            if "title" in req:
+                c["title"] = str(req["title"])[:200]
+            if "keep" in req:
+                c["keep"] = bool(req["keep"])
+            for k in ("start", "end"):
+                if k in req:
+                    c[k] = round(max(0.0, float(req[k])), 2)
+            if c["end"] < c["start"] + 1:
+                c["end"] = c["start"] + 1
+            c["edited"] = True
+            self.save()
+            return c
+
+    def add(self, file, t):
+        with self.lock:
+            if file not in self.game["files"]:
+                return None
+            t = max(0.0, float(t))
+            c = {"id": uuid.uuid4().hex[:8], "file": file, "stem": os.path.splitext(file)[0], "pitch_t": round(t, 2),
+                 "start": round(max(0.0, t - NEW_LEN[0]), 2), "end": round(t + NEW_LEN[1], 2), "kinds": [],
+                 "title": "", "count": "", "keep": True, "edited": True, "origin": "added"}
+            self.clips.append(c)
+            self.sort()
+            self.save()
+            return c
+
+    def delete(self, cid):
+        """Only clips you added are deleted; a candidate is dropped (keep off) so it doesn't come back."""
+        with self.lock:
+            c = self.get(cid)
+            if c is None or c["origin"] != "added":
+                return False
+            self.clips.remove(c)
+            self.save()
+            return True
+
+    def window(self, c):
+        """The preview's span in the raw video: around the pitch, widened to cover the clip."""
+        w0 = max(0.0, min(c["pitch_t"] - BEFORE_S, c["start"] - 3))
+        w1 = max(c["pitch_t"] + AFTER_S, c["end"] + 3)
+        return int(w0), int(w1 + 0.999)
+
+    def run_export(self, show_count):
+        keep = [c for c in self.clips if c["keep"]]
+        out_dir = os.path.join(DATA, f"{self.game_id}_clips")
+        os.makedirs(out_dir, exist_ok=True)
+        for f in os.listdir(out_dir):                # an earlier export's clips: titles and numbering change
+            if re.match(r"\d\d_.*\.mp4$", f):
+                os.remove(os.path.join(out_dir, f))
+        self.export.update(running=True, done=0, total=len(keep) + 1, out=os.path.abspath(out_dir), error=None)
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                parts = []
+                for i, c in enumerate(keep):
+                    title = c["title"].strip() or c.get("auto_caption", "")
+                    p = os.path.join(out_dir, f"{i + 1:02d}_{slug(title)}.mp4")
+                    reel.clip(self.raw_dir, {"file": c["file"], "start": c["start"], "end": c["end"],
+                                             "caption": title, "count": c["count"] if show_count else ""}, p, tmp)
+                    parts.append(p)
+                    self.export["done"] = i + 1
+                lst = os.path.join(tmp, "list.txt")
+                open(lst, "w").write("".join(f"file '{os.path.abspath(p)}'\n" for p in parts))
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy",
+                                "-write_tmcd", "0", "-movflags", "+faststart",
+                                os.path.join(out_dir, f"{self.game_id}_reel.mp4")], check=True)
+                self.export["done"] += 1
+        except Exception as e:                       # shown on the page
+            self.export["error"] = str(e)
+        self.export["running"] = False
+
+
+_locks, _locks_guard = {}, threading.Lock()
+
+
+def preview(store, file, w0, w1):
+    """The raw video from w0 to w1 s at 540p, cut once and cached."""
+    os.makedirs(PREVIEWS, exist_ok=True)
+    out = os.path.join(PREVIEWS, f"{os.path.splitext(file)[0]}_{w0}_{w1}.mp4")
+    with _locks_guard:
+        lock = _locks.setdefault(out, threading.Lock())
+    with lock:
+        if not os.path.exists(out):
+            tmp = out + ".tmp.mp4"
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(w0), "-i", os.path.join(store.raw_dir, file),
+                            "-t", str(w1 - w0), "-map", "0:v:0", "-map", "0:a:0?", "-dn", "-vf", "scale=960:540",
+                            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", "-g", "15",
+                            "-c:a", "aac", "-movflags", "+faststart", tmp], check=True)
+            os.replace(tmp, out)
+    return out
+
+
+def handler(store):
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def _send(self, code, body, ctype):
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _json(self, obj, code=200):
+            self._send(code, json.dumps(obj).encode(), "application/json")
+
+        def _video(self, path):
+            """With byte ranges, so the player can seek."""
+            size = os.path.getsize(path)
+            m = re.match(r"bytes=(\d*)-(\d*)", self.headers.get("Range", ""))
+            a, b = 0, size - 1
+            if m and (m.group(1) or m.group(2)):
+                a = int(m.group(1)) if m.group(1) else size - int(m.group(2))
+                b = min(int(m.group(2)), size - 1) if m.group(1) and m.group(2) else size - 1
+            self.send_response(206 if m else 200)
+            self.send_header("Content-Type", "video/mp4")
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Length", str(b - a + 1))
+            if m:
+                self.send_header("Content-Range", f"bytes {a}-{b}/{size}")
+            self.send_header("Cache-Control", "max-age=3600")
+            self.end_headers()
+            with open(path, "rb") as f:
+                f.seek(a)
+                left = b - a + 1
+                try:
+                    while left > 0:
+                        chunk = f.read(min(1 << 20, left))
+                        self.wfile.write(chunk)
+                        left -= len(chunk)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+
+        def do_GET(self):
+            u = urlparse(self.path)
+            q = parse_qs(u.query)
+            if u.path == "/":
+                self._send(200, open(os.path.join(HERE, "clips.html"), "rb").read(), "text/html; charset=utf-8")
+            elif u.path == "/api/clips":
+                self._json({"game": store.game.get("name", store.game_id), "kinds": KINDS, "files": store.game["files"],
+                            "clips": [{**c, "window": store.window(c)} for c in store.clips],
+                            "export": store.export})
+            elif u.path == "/api/export":
+                self._json(store.export)
+            elif u.path == "/video":
+                file, w0, w1 = q["file"][0], int(q["w0"][0]), int(q["w1"][0])
+                if file not in store.game["files"] or not 0 <= w0 < w1 <= w0 + 600:
+                    return self._send(400, b"bad window", "text/plain")
+                try:
+                    path = preview(store, file, w0, w1)
+                except subprocess.CalledProcessError:
+                    return self._send(500, b"cut failed", "text/plain")
+                self._video(path)
+            else:
+                self._send(404, b"not found", "text/plain")
+
+        def do_POST(self):
+            path = urlparse(self.path).path
+            req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+            if path == "/api/update":
+                c = store.update(req.get("id"), req)
+                return self._json({**c, "window": store.window(c)}) if c else self._send(404, b"no such clip", "text/plain")
+            if path == "/api/add":
+                c = store.add(req.get("file"), req.get("t", 0))
+                return self._json({**c, "window": store.window(c)}) if c else self._send(400, b"bad file", "text/plain")
+            if path == "/api/delete":
+                return self._json({"ok": store.delete(req.get("id"))})
+            if path == "/api/export":
+                if store.export["running"]:
+                    return self._json(store.export, 409)
+                threading.Thread(target=store.run_export, args=(bool(req.get("count")),), daemon=True).start()
+                return self._json({"started": True})
+            self._send(404, b"not found", "text/plain")
+    return H
+
+
+def main(argv):
+    game_id = argv[0]
+    opt = lambda k, d: argv[argv.index(k) + 1] if k in argv else d
+    store = Store(game_id, opt("--source", "mixed"), opt("--raw", None))
+    port = int(opt("--port", 8780))
+    kept = sum(c["keep"] for c in store.clips)
+    print(f"{len(store.clips)} clips ({store.added} new candidates, {kept} kept) at http://localhost:{port}", flush=True)
+    ThreadingHTTPServer(("127.0.0.1", port), handler(store)).serve_forever()
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
