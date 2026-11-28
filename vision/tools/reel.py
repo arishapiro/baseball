@@ -20,13 +20,25 @@ def clip(raw_dir, h, out, tmp):
     text = os.path.join(tmp, os.path.basename(out) + ".txt")
     with open(text, "w") as f:                       # textfile: no escaping of , ; : in captions
         f.write(f"{h['caption']}  ({h['count']})" if h["count"] else h["caption"])
-    vf = (f"scale=1280:720,drawtext=fontfile={FONT}:textfile={text}:fontsize=34:fontcolor=white:"
+    # optional framing (zoom >= 1; x, y: where the zoomed view sits, 0 left/top .. 1 right/bottom)
+    # and speed (0.5: half speed)
+    v = h.get("view") or {}
+    z, speed = float(v.get("zoom", 1)), float(h.get("speed", 1))
+    crop = f"crop=iw/{z}:ih/{z}:(iw-ow)*{v.get('x', 0.5)}:(ih-oh)*{v.get('y', 0.5)}," if z > 1 else ""
+    slow = f"setpts=PTS/{speed}," if speed != 1 else ""
+    vf = (f"{crop}scale=1280:720,{slow}drawtext=fontfile={FONT}:textfile={text}:fontsize=34:fontcolor=white:"
           f"box=1:boxcolor=black@0.55:boxborderw=12:x=(w-tw)/2:y=h-th-40")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{h['start']:.2f}", "-i", os.path.join(raw_dir, h["file"]),
-                    "-t", f"{h['end'] - h['start']:.2f}",
+    tempo, a = [], speed                             # atempo takes 0.5-2 per step
+    while a < 0.5 or a > 2:
+        tempo.append("0.5" if a < 0.5 else "2.0")
+        a /= float(tempo[-1])
+    af = ",".join(f"atempo={t}" for t in tempo + [f"{a:.4f}"]) if speed != 1 else "anull"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{h['start']:.2f}",
+                    "-t", f"{h['end'] - h['start']:.2f}",        # of the input: a slowed clip runs longer
+                    "-i", os.path.join(raw_dir, h["file"]),
                     "-map", "0:v:0", "-map", "0:a:0", "-dn",     # no GoPro telemetry or timecode track:
                     "-map_metadata", "-1", "-write_tmcd", "0",   # they trip players up
-                    "-vf", vf, "-r", "30", "-c:v", "libx264", "-crf", "23",
+                    "-vf", vf, "-af", af, "-r", "30", "-c:v", "libx264", "-crf", "23",
                     "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000", "-ac", "2", out],
                    check=True)
 

@@ -3,7 +3,9 @@
 Starts from the candidates tools/highlights.py found (data/highlights/<game>_<source>.json)
 and keeps your edits in data/clips/<game>.json: the kind of play, the title, when the clip
 starts and ends, and whether it's kept. Running highlights.py again adds only candidates
-that aren't there yet; nothing you edited is overwritten. The automatic kinds and times
+that aren't there yet; nothing you edited is overwritten. Framing (zoom and position) is
+set for all clips and can be overridden per clip; each clip can also be slowed down or sped
+up, and duplicated (a slowed close-up replay after the play at full speed). The automatic kinds and times
 stay with each clip (auto_*) so corrections can be compared against them later.
 
 Export cuts each kept clip at 720p with its title burned in, into data/<game>_clips/
@@ -33,6 +35,15 @@ KINDS = ["strikeout", "walk", "hit_by_pitch", "hit", "ball_in_play", "defensive_
 BEFORE_S, AFTER_S = 12, 25      # preview window around the pitch: room to move the clip's start and end
 SAME_S = 1.0                    # a candidate this close to a clip's pitch is that clip
 NEW_LEN = (3, 8)                # an added clip: this long before and after where you add it
+NO_VIEW = {"zoom": 1.0, "x": 0.5, "y": 0.5}    # framing: zoom, and where the zoomed view sits (0 left/top .. 1 right/bottom)
+ZOOM_MAX = 4.0
+SPEED = (0.1, 4.0)              # playback speed limits (1 = real time)
+
+
+def clean_view(v):
+    clip01 = lambda a: min(1.0, max(0.0, float(a)))
+    return {"zoom": round(min(ZOOM_MAX, max(1.0, float(v.get("zoom", 1)))), 3),
+            "x": round(clip01(v.get("x", 0.5)), 4), "y": round(clip01(v.get("y", 0.5)), 4)}
 
 
 def slug(s):
@@ -49,7 +60,9 @@ class Store:
         self.raw_dir = rd if os.path.isabs(rd) else os.path.join(HERE, "..", rd)
         self.path = os.path.join(DATA, "clips", f"{game_id}.json")
         self.lock = threading.Lock()
-        self.clips = json.load(open(self.path))["clips"] if os.path.exists(self.path) else []
+        saved = json.load(open(self.path)) if os.path.exists(self.path) else {}
+        self.clips = saved.get("clips", [])
+        self.view = saved.get("view") or dict(NO_VIEW)
         self.added = self.merge()
         self.save()
         self.export = {"running": False, "done": 0, "total": 0, "out": None, "error": None}
@@ -80,7 +93,7 @@ class Store:
     def save(self):
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
         tmp = self.path + ".tmp"
-        json.dump({"game": self.game_id, "clips": self.clips}, open(tmp, "w"), indent=1)
+        json.dump({"game": self.game_id, "view": self.view, "clips": self.clips}, open(tmp, "w"), indent=1)
         os.replace(tmp, self.path)
 
     def get(self, cid):
@@ -97,6 +110,10 @@ class Store:
                 c["title"] = str(req["title"])[:200]
             if "keep" in req:
                 c["keep"] = bool(req["keep"])
+            if "view" in req:                        # None: back to the framing of all clips
+                c["view"] = clean_view(req["view"]) if req["view"] else None
+            if "speed" in req:
+                c["speed"] = min(SPEED[1], max(SPEED[0], round(float(req["speed"]), 3)))
             for k in ("start", "end"):
                 if k in req:
                     c[k] = round(max(0.0, float(req[k])), 2)
@@ -118,6 +135,24 @@ class Store:
             self.sort()
             self.save()
             return c
+
+    def set_view(self, view):
+        with self.lock:
+            self.view = clean_view(view)
+            self.save()
+            return self.view
+
+    def duplicate(self, cid):
+        """A copy right after the clip, e.g. for a slowed-down close-up replay of the play."""
+        with self.lock:
+            c = self.get(cid)
+            if c is None:
+                return None
+            d = {**json.loads(json.dumps(c)), "id": uuid.uuid4().hex[:8], "origin": "added", "edited": True,
+                 "copy_of": c["id"]}
+            self.clips.insert(self.clips.index(c) + 1, d)
+            self.save()
+            return d
 
     def delete(self, cid):
         """Only clips you added are deleted; a candidate is dropped (keep off) so it doesn't come back."""
@@ -150,7 +185,8 @@ class Store:
                     title = c["title"].strip() or c.get("auto_caption", "")
                     p = os.path.join(out_dir, f"{i + 1:02d}_{slug(title)}.mp4")
                     reel.clip(self.raw_dir, {"file": c["file"], "start": c["start"], "end": c["end"],
-                                             "caption": title, "count": c["count"] if show_count else ""}, p, tmp)
+                                             "caption": title, "count": c["count"] if show_count else "",
+                                             "view": c.get("view") or self.view, "speed": c.get("speed", 1)}, p, tmp)
                     parts.append(p)
                     self.export["done"] = i + 1
                 lst = os.path.join(tmp, "list.txt")
@@ -234,6 +270,7 @@ def handler(store):
                 self._send(200, open(os.path.join(HERE, "clips.html"), "rb").read(), "text/html; charset=utf-8")
             elif u.path == "/api/clips":
                 self._json({"game": store.game.get("name", store.game_id), "kinds": KINDS, "files": store.game["files"],
+                            "view": store.view, "speed": SPEED,
                             "clips": [{**c, "window": store.window(c)} for c in store.clips],
                             "export": store.export})
             elif u.path == "/api/export":
@@ -259,6 +296,11 @@ def handler(store):
             if path == "/api/add":
                 c = store.add(req.get("file"), req.get("t", 0))
                 return self._json({**c, "window": store.window(c)}) if c else self._send(400, b"bad file", "text/plain")
+            if path == "/api/duplicate":
+                c = store.duplicate(req.get("id"))
+                return self._json({**c, "window": store.window(c)}) if c else self._send(404, b"no such clip", "text/plain")
+            if path == "/api/view":
+                return self._json(store.set_view(req))
             if path == "/api/delete":
                 return self._json({"ok": store.delete(req.get("id"))})
             if path == "/api/export":
