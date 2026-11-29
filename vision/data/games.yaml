@@ -229,3 +229,9 @@ games:
     pitcher_px: 95
     plate_px: 405
     shift_every_s: 1
+  "0059":
+    name: Grizzlies vs River Bandits 2026-11-29
+    # GoPro chapters, 1080p 30 fps; the first half-inning wasn't filmed. Clips only so far
+    # (tools/clips_app.py): not calibrated or tracked yet
+    raw_dir: /home/ari/shared/Grizzlies_vs_RiverBandits_112926
+    files: [GX010059.MP4, GX020059.MP4, GX030059.MP4, GX040059.MP4, GX050059.MP4]

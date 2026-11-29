@@ -77,18 +77,21 @@ class Store:
         for h in json.load(open(hp)):
             if any(c["stem"] == h["stem"] and abs(c["pitch_t"] - h["pitch_t"]) < SAME_S for c in self.clips):
                 continue
-            self.clips.append({
+            self.place({
                 "id": uuid.uuid4().hex[:8], "file": h["file"], "stem": h["stem"], "pitch_t": h["pitch_t"],
                 "start": h["start"], "end": h["end"], "kinds": h["kinds"], "title": h["caption"],
                 "count": h["count"], "keep": True, "edited": False, "origin": self.source,
                 "auto_kinds": h["kinds"], "auto_caption": h["caption"], "auto_start": h["start"], "auto_end": h["end"]})
             n += 1
-        self.sort()
         return n
 
-    def sort(self):
+    def place(self, c):
+        """Into the reel in game order: before the first clip later in the game. The list is the
+        reel's order, so clips you moved stay where you put them."""
         order = {f: i for i, f in enumerate(self.game["files"])}
-        self.clips.sort(key=lambda c: (order.get(c["file"], 999), c["pitch_t"]))
+        when = lambda x: (order.get(x["file"], 999), x["pitch_t"])
+        i = next((i for i, x in enumerate(self.clips) if when(x) > when(c)), len(self.clips))
+        self.clips.insert(i, c)
 
     def save(self):
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
@@ -107,7 +110,7 @@ class Store:
             if "kinds" in req:
                 c["kinds"] = [k for k in KINDS if k in req["kinds"]]
             if "title" in req:
-                c["title"] = str(req["title"])[:200]
+                c["title"] = str(req["title"])[:500]
             if "keep" in req:
                 c["keep"] = bool(req["keep"])
             if "view" in req:                        # None: back to the framing of all clips
@@ -131,10 +134,20 @@ class Store:
             c = {"id": uuid.uuid4().hex[:8], "file": file, "stem": os.path.splitext(file)[0], "pitch_t": round(t, 2),
                  "start": round(max(0.0, t - NEW_LEN[0]), 2), "end": round(t + NEW_LEN[1], 2), "kinds": [],
                  "title": "", "count": "", "keep": True, "edited": True, "origin": "added"}
-            self.clips.append(c)
-            self.sort()
+            self.place(c)
             self.save()
             return c
+
+    def move(self, cid, d):
+        """Earlier (d < 0) or later in the reel, e.g. a clip that tells what happened while the camera was off."""
+        with self.lock:
+            c = self.get(cid)
+            if c is None:
+                return False
+            i = self.clips.index(c)
+            self.clips.insert(min(len(self.clips) - 1, max(0, i + int(d))), self.clips.pop(i))
+            self.save()
+            return True
 
     def set_view(self, view):
         with self.lock:
@@ -275,6 +288,8 @@ def handler(store):
                             "export": store.export})
             elif u.path == "/api/export":
                 self._json(store.export)
+            elif u.path == "/font.ttf":                  # the export's font, for the title on the preview
+                self._send(200, open(reel.FONT, "rb").read(), "font/ttf")
             elif u.path == "/video":
                 file, w0, w1 = q["file"][0], int(q["w0"][0]), int(q["w1"][0])
                 if file not in store.game["files"] or not 0 <= w0 < w1 <= w0 + 600:
@@ -301,6 +316,8 @@ def handler(store):
                 return self._json({**c, "window": store.window(c)}) if c else self._send(404, b"no such clip", "text/plain")
             if path == "/api/view":
                 return self._json(store.set_view(req))
+            if path == "/api/move":
+                return self._json({"ok": store.move(req.get("id"), req.get("d", 0))})
             if path == "/api/delete":
                 return self._json({"ok": store.delete(req.get("id"))})
             if path == "/api/export":

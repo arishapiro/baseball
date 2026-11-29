@@ -18,8 +18,16 @@
   .chip { display:inline-block; font-size:11px; padding:1px 6px; border-radius:9px; background:#2a2a2a; margin-right:3px; }
   .edited { color:var(--acc); font-size:11px; margin-left:4px; }
   #main { flex:1; display:flex; flex-direction:column; padding:12px; gap:10px; overflow-y:auto; }
+  #main > * { flex-shrink:0; }
+  @font-face { font-family:ExportFont; src:url(/font.ttf); }
   #vwrap { width:100%; max-width:1100px; aspect-ratio:16/9; overflow:hidden; background:#000; cursor:grab; position:relative; }
   #vwrap.drag { cursor:grabbing; }
+  /* the title as the export draws it (reel.py, in px of the 1280 x 720 export): 34 px text, each line
+     on its own box 10 px bigger all round, 60 px apart, the last box 38 px up from the bottom */
+  #vwrap { container-type:inline-size; }
+  #cap { position:absolute; left:0; right:0; bottom:2.97cqw; pointer-events:none; text-align:center;
+         font:2.656cqw ExportFont, sans-serif; line-height:4.6875cqw; color:#fff; }
+  #cap span { background:rgba(0,0,0,.55); padding:0.78cqw; white-space:pre; }
   video { width:100%; height:100%; display:block; }
   #speedin { width:64px; }
   #bar { position:relative; height:26px; max-width:1100px; background:#222; cursor:pointer; border-radius:3px; }
@@ -63,8 +71,8 @@
   </div>
 </div>
 <div id="main">
-  <input type="text" id="title" placeholder="Title (shown on the clip)">
-  <div id="vwrap"><video id="v" preload="auto"></video></div>
+  <input type="text" id="title" maxlength="500" placeholder="Title (shown on the clip; a long description wraps onto more lines)">
+  <div id="vwrap"><video id="v" preload="auto"></video><div id="cap"></div></div>
   <div id="bar"><div class="clip"></div><div class="pitch"></div><div class="now"></div></div>
   <div class="controls">
     <button id="play">▶ Play clip</button><button id="pause">❚❚</button>
@@ -88,6 +96,8 @@
     <button id="keep" class="drop">Drop this clip</button>
     <button id="dup">Duplicate</button>
     <button id="addhere">Add a clip at the playhead</button>
+    <span class="lbl" style="min-width:0">Reel order</span>
+    <button data-mv="-1000" title="Make this the first clip of the reel">⇤ First</button><button data-mv="-1">▲ Earlier</button><button data-mv="1">▼ Later</button>
     <button id="del" style="display:none">Delete (added clip)</button>
     <span id="status"></span>
   </div>
@@ -97,7 +107,9 @@
     <kbd>D</kbd> duplicate &nbsp; <kbd>T</kbd> edit the title (<kbd>Enter</kbd> saves and goes to the next clip, <kbd>Esc</kbd> leaves it).
     Yellow line: the pitch. Blue: the clip. Everything saves as you go.<br>
     Framing applies to every clip unless a clip has its own ("This clip only"). For a close-up replay:
-    Duplicate, then zoom in on the copy, set This clip only, and slow it down.
+    Duplicate, then zoom in on the copy, set This clip only, and slow it down.<br>
+    Missed part of the game? Add a clip (a warm-up pitch, say), write what happened as its title, and move it
+    where it belongs in the reel with Earlier / Later. The text on the picture is how the export shows it.
   </div>
 </div>
 <script>
@@ -142,6 +154,27 @@ function renderList() {
   $("counts").textContent = `${D.clips.length} clips, ${k.length} kept (${(k.reduce((s, c) => s + c.end - c.start, 0) / 60).toFixed(1)} min)`;
 }
 
+// the caption, wrapped like the export does it (reel.py: textwrap at 52 characters)
+function wrap(s, n = 52) {
+  const lines = []; let line = "";
+  for (let w of s.split(/\s+/).filter(Boolean)) {
+    while (w.length > n) { if (line) { lines.push(line); line = ""; } lines.push(w.slice(0, n)); w = w.slice(n); }
+    if (!w) continue;
+    if (line && line.length + 1 + w.length > n) { lines.push(line); line = w; } else line = line ? line + " " + w : w;
+  }
+  if (line) lines.push(line);
+  return lines.join("\n");
+}
+function renderCap() {
+  const c = D.clips[cur]; if (!c) return;
+  const t = ($("title").value.trim() || c.auto_caption || "");
+  $("cap").innerHTML = "";
+  for (const line of wrap($("showcount").checked && c.count ? `${t}  (${c.count})` : t).split("\n").filter(Boolean)) {
+    const d = document.createElement("div"), sp = document.createElement("span");
+    sp.textContent = line; d.appendChild(sp); $("cap").appendChild(d);
+  }
+}
+
 function videoUrl(c) { return `/video?file=${encodeURIComponent(c.file)}&w0=${c.window[0]}&w1=${c.window[1]}`; }
 
 function select(i, play = true) {
@@ -169,7 +202,7 @@ function renderClip() {
   $("keep").classList.toggle("on", !c.keep);
   $("keep").textContent = c.keep ? "Drop this clip" : "Dropped — keep it";
   $("del").style.display = c.origin === "added" ? "" : "none";
-  renderView(); renderSpeed();
+  renderView(); renderSpeed(); renderCap();
   const K = $("kinds"); K.innerHTML = `<span class="lbl">Play</span>`;
   for (const k of D.kinds) {
     const b = document.createElement("button");
@@ -276,7 +309,8 @@ $("sethere").onclick = () => save({ start: playhead() });
 $("setend").onclick = () => save({ end: playhead() });
 $("keep").onclick = () => save({ keep: !D.clips[cur].keep });
 let titleTimer = null;
-$("title").oninput = () => { clearTimeout(titleTimer); titleTimer = setTimeout(() => save({ title: $("title").value }), 600); };
+$("showcount").onchange = renderCap;
+$("title").oninput = () => { renderCap(); clearTimeout(titleTimer); titleTimer = setTimeout(() => save({ title: $("title").value }), 600); };
 $("title").onkeydown = e => {
   if (e.key === "Enter") { clearTimeout(titleTimer); save({ title: $("title").value }).then(() => step(1)); $("title").blur(); }
   if (e.key === "Escape") $("title").blur();
@@ -286,9 +320,7 @@ $("title").onkeydown = e => {
 async function addClip(file, t) {
   try {
     const c = await api("/api/add", { file, t });
-    D.clips.push(c);
-    const order = Object.fromEntries(D.files.map((f, i) => [f, i]));
-    D.clips.sort((a, b) => order[a.file] - order[b.file] || a.pitch_t - b.pitch_t);
+    D.clips = (await api("/api/clips")).clips;      // placed in game order, after any clips you moved
     $("fshow").value = "all"; $("fkind").value = "";
     select(D.clips.findIndex(x => x.id === c.id)); $("title").focus();
   } catch (e) { $("status").textContent = "add failed: " + e.message; }
@@ -299,6 +331,13 @@ $("addbtn").onclick = () => {
   const t = p.length === 2 ? p[0] * 60 + p[1] : p[0];
   if (!isNaN(t)) addClip($("addfile").value, t);
 };
+document.querySelectorAll("[data-mv]").forEach(b => b.onclick = async () => {
+  const id = D.clips[cur].id;
+  await api("/api/move", { id, d: Number(b.dataset.mv) });
+  D.clips = (await api("/api/clips")).clips;
+  cur = D.clips.findIndex(x => x.id === id); renderClip(); renderList();
+  $("status").textContent = `clip ${cur + 1} of ${D.clips.length} in the reel`;
+});
 $("del").onclick = async () => {
   const c = D.clips[cur];
   if (!confirm("Delete this clip you added?")) return;

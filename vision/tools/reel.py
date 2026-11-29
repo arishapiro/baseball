@@ -10,24 +10,34 @@ import os
 import subprocess
 import sys
 import tempfile
+import textwrap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+WRAP = 52                       # characters per line of the caption: a longer description wraps onto more lines
+LINE_PX = 60                    # caption line pitch (34 px text on a box 10 px bigger all round)
 
 
 def clip(raw_dir, h, out, tmp):
-    text = os.path.join(tmp, os.path.basename(out) + ".txt")
-    with open(text, "w") as f:                       # textfile: no escaping of , ; : in captions
-        f.write(f"{h['caption']}  ({h['count']})" if h["count"] else h["caption"])
+    # the caption, one drawtext per line (ffmpeg draws a box glyph for a line break), each line
+    # centered on its own box, the last line's box 38 px up from the bottom
+    cap = f"{h['caption']}  ({h['count']})" if h["count"] else h["caption"]
+    lines = textwrap.wrap(cap, WRAP)
+    draw = ""
+    for i, line in enumerate(lines):
+        text = os.path.join(tmp, f"{os.path.basename(out)}.{i}.txt")
+        with open(text, "w") as f:                   # textfile: no escaping of , ; : in captions
+            f.write(line)
+        draw += (f",drawtext=fontfile={FONT}:textfile={text}:fontsize=34:fontcolor=white:box=1:boxcolor=black@0.55:"
+                 f"boxborderw=10:y_align=font:x=(w-tw)/2:y=h-{38 + LINE_PX * (len(lines) - i) - 10}")
     # optional framing (zoom >= 1; x, y: where the zoomed view sits, 0 left/top .. 1 right/bottom)
     # and speed (0.5: half speed)
     v = h.get("view") or {}
     z, speed = float(v.get("zoom", 1)), float(h.get("speed", 1))
     crop = f"crop=iw/{z}:ih/{z}:(iw-ow)*{v.get('x', 0.5)}:(ih-oh)*{v.get('y', 0.5)}," if z > 1 else ""
-    slow = f"setpts=PTS/{speed}," if speed != 1 else ""
-    vf = (f"{crop}scale=1280:720,{slow}drawtext=fontfile={FONT}:textfile={text}:fontsize=34:fontcolor=white:"
-          f"box=1:boxcolor=black@0.55:boxborderw=12:x=(w-tw)/2:y=h-th-40")
+    slow = f",setpts=PTS/{speed}" if speed != 1 else ""
+    vf = f"{crop}scale=1280:720{slow}{draw}"
     tempo, a = [], speed                             # atempo takes 0.5-2 per step
     while a < 0.5 or a > 2:
         tempo.append("0.5" if a < 0.5 else "2.0")
