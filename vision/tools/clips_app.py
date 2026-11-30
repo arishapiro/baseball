@@ -33,6 +33,7 @@ DATA = os.path.join(HERE, "..", "data")
 PREVIEWS = os.path.join(DATA, "review_clips", "clips_app")
 KINDS = ["strikeout", "walk", "hit_by_pitch", "hit", "ball_in_play", "defensive_play", "steal", "advance", "run", "game_end", "other"]
 BEFORE_S, AFTER_S = 12, 25      # preview window around the pitch: room to move the clip's start and end
+WINDOW_S = 30                   # preview windows start and end on multiples of this (s)
 SAME_S = 1.0                    # a candidate this close to a clip's pitch is that clip
 NEW_LEN = (3, 8)                # an added clip: this long before and after where you add it
 NO_VIEW = {"zoom": 1.0, "x": 0.5, "y": 0.5}    # framing: zoom, and where the zoomed view sits (0 left/top .. 1 right/bottom)
@@ -178,10 +179,11 @@ class Store:
             return True
 
     def window(self, c):
-        """The preview's span in the raw video: around the pitch, widened to cover the clip."""
+        """The preview's span in the raw video: around the pitch, widened to cover the clip, its
+        ends on WINDOW_S steps so moving the clip's start or end a little reuses the cut preview."""
         w0 = max(0.0, min(c["pitch_t"] - BEFORE_S, c["start"] - 3))
         w1 = max(c["pitch_t"] + AFTER_S, c["end"] + 3)
-        return int(w0), int(w1 + 0.999)
+        return int(w0 // WINDOW_S * WINDOW_S), int(-(-w1 // WINDOW_S) * WINDOW_S)
 
     def run_export(self, show_count):
         keep = [c for c in self.clips if c["keep"]]
