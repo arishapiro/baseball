@@ -4,7 +4,8 @@ Every pitch gets an outcome, either from your labels or from the outcome model (
 model that never saw this game) decoded together with the player tracks (atbat.py:
 who ran, and whether a new batter is up).
 A ball-strike count kept through each at-bat turns pitches into strikeouts and
-walks. Covers both teams.
+walks. Covers both teams, or only the plays that went our way when games.yaml has the
+teams' jerseys (tools/batting_side.py says who was batting).
 
 Usage: python tools/highlights.py GAME_ID [labels|model|mixed]
   mixed: your labels where a chapter has them, the model elsewhere
@@ -30,6 +31,9 @@ BASES_STEAL_FT = 10            # base-state runs: a steal if the runner stepped 
 HALF_PAUSE_S = 100              # a pause in pitching this long (or a new chapter): the half-inning is over
 GAME_END_S = (8, 25)            # the game-end clip: from this long after the last pitch, at most this long, up to
                                 # the end of the recording (the teams' handshake line, if the camera caught it)
+# with jerseys in games.yaml (tools/batting_side.py): our highlights only, the plays that went our way
+OUR_BATTING = {"ball_in_play", "walk", "run", "steal", "advance"}
+OUR_FIELDING = {"strikeout", "ball_in_play"}     # a ball in play: maybe our out; the model can't tell yet
 # caption events -> highlight kinds
 BASE_NAMES = ["home", "first", "second", "third", "home"]
 CAPTION_KINDS = {
@@ -161,6 +165,24 @@ def game_end(ps):
              "end": round(t_end, 1), "kinds": ["game_end"], "caption": "Game over: handshake line", "count": ""}]
 
 
+def ours(game_id, hl):
+    """Each highlight tagged with who was batting; only the ones that went our way kept:
+    our hits, walks, steals and runs, and their strikeouts and balls in play (our fielding)."""
+    path = os.path.join(DATA, "sides", f"{game_id}.json")
+    if not os.path.exists(path):
+        return hl
+    sides, out = json.load(open(path)), []
+    for h in hl:
+        rows = [r for r in sides.get(h["stem"], []) if r[2]]
+        bat = min(rows, key=lambda r: abs(r[0] - h["pitch_t"]))[2] if rows else None
+        h["batting"] = bat
+        kinds = set(h["kinds"])
+        if "game_end" in kinds or bat is None or kinds & (OUR_BATTING if bat == "us" else OUR_FIELDING):
+            out.append(h)
+    print(f"our plays: {len(out)} of {len(hl)} highlights")
+    return out
+
+
 def score(game_id, hl):
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
     path = os.path.join(DATA, f"events_{game.get('highlight_id')}.json")
@@ -198,7 +220,7 @@ def main(game_id, source="labels"):
         print(f"pitch outcomes on {len(known)} labeled pitches: model alone "
               f"{np.mean([p['model'] == p['truth'] for p in known]):.0%}, with tracking "
               f"{np.mean([p['outcome'] == p['truth'] for p in known]):.0%}")
-    hl = highlights(ps) + game_end(ps)
+    hl = ours(game_id, highlights(ps) + game_end(ps))
     os.makedirs(os.path.join(DATA, "highlights"), exist_ok=True)
     json.dump(hl, open(os.path.join(DATA, "highlights", f"{game_id}_{source}.json"), "w"), indent=2)
     score(game_id, hl)

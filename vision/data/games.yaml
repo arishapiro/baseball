@@ -245,3 +245,4 @@ games:
     pitch_ft: 54
     lens_lambda: -0.2  # fisheye, as 0328: the mound maps to 51.6 ft (47.5 with no lens correction)
     bases_as_marked: true   # the foul-line chalk fit puts home 20-45 px left of the plate
+    jerseys: {us: [67, 16, 9], them: [26, 18, 45]}   # the pitcher's shirt on this camera: Grizzlies red, River Bandits navy
