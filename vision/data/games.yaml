@@ -231,7 +231,17 @@ games:
     shift_every_s: 1
   "0059":
     name: Grizzlies vs River Bandits 2026-11-29
-    # GoPro chapters, 1080p 30 fps; the first half-inning wasn't filmed. Clips only so far
-    # (tools/clips_app.py): not calibrated or tracked yet
+    # GoPro chapters, 1080p 30 fps; the first half-inning wasn't filmed. A low camera close
+    # behind the plate (the plate near the bottom of the frame); no highlight video
     raw_dir: /home/ari/shared/Grizzlies_vs_RiverBandits_112926
     files: [GX010059.MP4, GX020059.MP4, GX030059.MP4, GX040059.MP4, GX050059.MP4]
+    ref: {file: GX020059.MP4, time: 1300.0}   # the plate uncovered
+    mound: [923, 618]
+    plate: [936, 892]
+    bases: {home: [936, 907], first: [1412, 613], second: [918, 569], third: [423, 602]}
+    pitcher_px: 61     # tools/measure_scale.py on chapter 2
+    plate_px: 219
+    base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    pitch_ft: 54
+    lens_lambda: -0.2  # fisheye, as 0328: the mound maps to 51.6 ft (47.5 with no lens correction)
+    bases_as_marked: true   # the foul-line chalk fit puts home 20-45 px left of the plate
