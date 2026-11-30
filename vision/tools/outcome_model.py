@@ -57,10 +57,24 @@ UNKNOWN = "unknown"
 DETECTION_PROB = 0.5           # chapters without labels: detected pitches at least this likely
 
 
-def labeled_pitches(game):
+TITLE_MATCH_S = 0.5             # a titled clip's pitch and a detection this close are the same pitch
+
+
+def titled(game_id):
+    """{(file, release time): outcome} from the clip titles you wrote (data/labels/titles_<game>.csv):
+    the last pitch of each at-bat you titled, in chapters nobody labeled pitch by pitch."""
+    path = os.path.join(DATA, "labels", f"titles_{game_id}.csv")
+    if not os.path.exists(path):
+        return {}
+    hbp = lambda o: "ball" if o == "hit_by_pitch" else o     # looks like a ball to the model
+    return {(r["video"], float(r["timestamp_seconds"])): hbp(r["outcome"]) for r in csv.DictReader(open(path))}
+
+
+def labeled_pitches(game, game_id=None):
     """Labeled pitches, plus the detector's pitches (outcome "unknown") in chapters
-    nobody labeled, so the model can predict them."""
-    out = []
+    nobody labeled, so the model can predict them; those your clip titles settle take
+    the titles' outcome."""
+    out, titles = [], titled(game_id) if game_id else {}
     for name in game["files"]:
         stem = os.path.splitext(name)[0]
         path = os.path.join(DATA, "labels", f"pitches_{stem}.csv")
@@ -71,14 +85,16 @@ def labeled_pitches(game):
                     out.append((stem, name, float(r["timestamp_seconds"]), r["outcome"]))
         elif os.path.exists(det) and not game.get("highlight_only"):
             for r in csv.DictReader(open(det)):
-                if float(r["prob"]) >= DETECTION_PROB:
-                    out.append((stem, name, float(r["timestamp_seconds"]), UNKNOWN))
+                t = float(r["timestamp_seconds"])
+                title = [o for (f, tt), o in titles.items() if f == name and abs(tt - t) < TITLE_MATCH_S]
+                if title or float(r["prob"]) >= DETECTION_PROB:
+                    out.append((stem, name, t, title[0] if title else UNKNOWN))
     return out
 
 
 def pitches_for(game_ids):
     games = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"]
-    out = [(gid, games[gid], *p) for gid in game_ids.split(",") for p in labeled_pitches(games[gid])]
+    out = [(gid, games[gid], *p) for gid in game_ids.split(",") for p in labeled_pitches(games[gid], gid)]
     return out[: int(os.environ.get("LIMIT", 10 ** 9))]
 
 
