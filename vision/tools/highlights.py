@@ -150,7 +150,8 @@ def highlights(ps):
             end = max(end, t + 8)
         hl.append({"file": p["file"], "stem": p["stem"], "pitch_t": t, "start": round(t - PRE_S, 1),
                    "end": round(min(end, t + 20), 1), "kinds": sorted({k for k, _ in what}),
-                   "caption": "; ".join(dict.fromkeys(c for _, c in what)), "count": p["count"] or ""})
+                   "caption": "; ".join(dict.fromkeys(c for _, c in what)), "count": p["count"] or "",
+                   "fate": p["fate"]})                # after a ball in play: the batter safe or out
     return hl
 
 
@@ -167,7 +168,8 @@ def game_end(ps):
 
 def ours(game_id, hl):
     """Each highlight tagged with who was batting; only the ones that went our way kept:
-    our hits, walks, steals and runs, and their strikeouts and balls in play (our fielding)."""
+    our hits, walks, steals and runs, and their strikeouts and balls in play (our fielding),
+    those where their batter was safe marked keep: false."""
     path = os.path.join(DATA, "sides", f"{game_id}.json")
     if not os.path.exists(path):
         return hl
@@ -178,8 +180,11 @@ def ours(game_id, hl):
         h["batting"] = bat
         kinds = set(h["kinds"])
         if "game_end" in kinds or bat is None or kinds & (OUR_BATTING if bat == "us" else OUR_FIELDING):
+            # their batter safe on a ball in play: likely their hit, so it comes in dropped (an out
+            # at first looks the same from the tracks, so it stays in the list to bring back)
+            h["keep"] = not (bat == "them" and h.get("fate") == "safe" and "strikeout" not in kinds)
             out.append(h)
-    print(f"our plays: {len(out)} of {len(hl)} highlights")
+    print(f"our plays: {len(out)} of {len(hl)} highlights, {sum(not h['keep'] for h in out)} of them in dropped")
     return out
 
 

@@ -81,7 +81,7 @@ class Store:
             self.place({
                 "id": uuid.uuid4().hex[:8], "file": h["file"], "stem": h["stem"], "pitch_t": h["pitch_t"],
                 "start": h["start"], "end": h["end"], "kinds": h["kinds"], "title": h["caption"],
-                "count": h["count"], "keep": True, "edited": False, "origin": self.source,
+                "count": h["count"], "keep": h.get("keep", True), "edited": False, "origin": self.source,
                 "auto_kinds": h["kinds"], "auto_caption": h["caption"], "auto_start": h["start"], "auto_end": h["end"]})
             n += 1
         return n
