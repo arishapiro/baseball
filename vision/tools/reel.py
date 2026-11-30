@@ -15,13 +15,14 @@ import textwrap
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-WRAP = 52                       # characters per line of the caption: a longer description wraps onto more lines
-LINE_PX = 60                    # caption line pitch (34 px text on a box 10 px bigger all round)
+WRAP = 86                       # characters per line of the caption: a longer description wraps onto more lines
+LINE_PX = 36                    # caption line pitch (20 px text on a box 6 px bigger all round)
+BOTTOM_PX = 8                   # the last line's box above the bottom edge, below home plate
 
 
 def clip(raw_dir, h, out, tmp):
     # the caption, one drawtext per line (ffmpeg draws a box glyph for a line break), each line
-    # centered on its own box, the last line's box 38 px up from the bottom
+    # centered on its own box, the last line's box BOTTOM_PX up from the bottom
     cap = f"{h['caption']}  ({h['count']})" if h["count"] else h["caption"]
     lines = textwrap.wrap(cap, WRAP)
     draw = ""
@@ -29,8 +30,8 @@ def clip(raw_dir, h, out, tmp):
         text = os.path.join(tmp, f"{os.path.basename(out)}.{i}.txt")
         with open(text, "w") as f:                   # textfile: no escaping of , ; : in captions
             f.write(line)
-        draw += (f",drawtext=fontfile={FONT}:textfile={text}:fontsize=34:fontcolor=white:box=1:boxcolor=black@0.55:"
-                 f"boxborderw=10:y_align=font:x=(w-tw)/2:y=h-{38 + LINE_PX * (len(lines) - i) - 10}")
+        draw += (f",drawtext=fontfile={FONT}:textfile={text}:fontsize=20:fontcolor=white:box=1:boxcolor=black@0.55:"
+                 f"boxborderw=6:y_align=font:x=(w-tw)/2:y=h-{BOTTOM_PX + LINE_PX * (len(lines) - i) - 6}")
     # optional framing (zoom >= 1; x, y: where the zoomed view sits, 0 left/top .. 1 right/bottom)
     # and speed (0.5: half speed)
     v = h.get("view") or {}

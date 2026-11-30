@@ -25,9 +25,9 @@
   /* the title as the export draws it (reel.py, in px of the 1280 x 720 export): 34 px text, each line
      on its own box 10 px bigger all round, 60 px apart, the last box 38 px up from the bottom */
   #vwrap { container-type:inline-size; }
-  #cap { position:absolute; left:0; right:0; bottom:2.97cqw; pointer-events:none; text-align:center;
-         font:2.656cqw ExportFont, sans-serif; line-height:4.6875cqw; color:#fff; }
-  #cap span { background:rgba(0,0,0,.55); padding:0.78cqw; white-space:pre; }
+  #cap { position:absolute; left:0; right:0; bottom:0.625cqw; pointer-events:none; text-align:center;
+         font:1.5625cqw ExportFont, sans-serif; line-height:2.8125cqw; color:#fff; }
+  #cap span { background:rgba(0,0,0,.55); padding:0.469cqw; white-space:pre; }
   video { width:100%; height:100%; display:block; }
   #speedin { width:64px; }
   #bar { position:relative; height:26px; max-width:1100px; background:#222; cursor:pointer; border-radius:3px; }
@@ -154,8 +154,8 @@ function renderList() {
   $("counts").textContent = `${D.clips.length} clips, ${k.length} kept (${(k.reduce((s, c) => s + c.end - c.start, 0) / 60).toFixed(1)} min)`;
 }
 
-// the caption, wrapped like the export does it (reel.py: textwrap at 52 characters)
-function wrap(s, n = 52) {
+// the caption, wrapped like the export does it (reel.py: textwrap at 86 characters)
+function wrap(s, n = 86) {
   const lines = []; let line = "";
   for (let w of s.split(/\s+/).filter(Boolean)) {
     while (w.length > n) { if (line) { lines.push(line); line = ""; } lines.push(w.slice(0, n)); w = w.slice(n); }
