@@ -8,6 +8,9 @@ set for all clips and can be overridden per clip; each clip can also be slowed d
 up, and duplicated (a slowed close-up replay after the play at full speed). The automatic kinds and times
 stay with each clip (auto_*) so corrections can be compared against them later.
 
+Under the hood (U) shows the clip with what the pipeline saw drawn on it (tools/xray.py),
+rendered the first time it's asked for.
+
 Export cuts each kept clip at 720p with its title burned in, into data/<game>_clips/
 (one file per clip plus the whole reel).
 
@@ -235,6 +238,35 @@ def preview(store, file, w0, w1):
     return out
 
 
+XRAY_PAD_S = 2                  # the under-the-hood view: the clip with this much either side
+_xray = {}                      # file name -> {"state": "rendering" | "ready" | "error", "error": ...}
+
+
+def xray(store, c):
+    """The clip as the pipeline saw it (tools/xray.py), rendered once in the background and cached."""
+    a, b = int(max(0, c["start"] - XRAY_PAD_S)), int(c["end"] + XRAY_PAD_S + 1)
+    name = f"xray_{store.source}_{os.path.splitext(c['file'])[0]}_{a}_{b}.mp4"
+    out = os.path.join(PREVIEWS, name)
+    with _locks_guard:
+        job = _xray.get(name)
+        if job is None or job["state"] == "error":
+            job = _xray[name] = {"state": "ready" if os.path.exists(out) else "rendering", "error": None}
+            if job["state"] == "rendering":
+                threading.Thread(target=_render_xray, args=(store, c["file"], a, b, out, job), daemon=True).start()
+    return {"name": name, **job}
+
+
+def _render_xray(store, file, a, b, out, job):
+    import xray as xr                                 # the pipeline's modules: loaded only when asked for
+    os.makedirs(PREVIEWS, exist_ok=True)
+    try:
+        xr.main(store.game_id, file, a, b, out + ".tmp.mp4", store.source, 1, raw_dir=store.raw_dir)
+        os.replace(out + ".tmp.mp4", out)
+        job["state"] = "ready"
+    except (Exception, SystemExit) as e:              # shown on the page
+        job.update(state="error", error=str(e) or type(e).__name__)
+
+
 def handler(store):
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):
@@ -292,6 +324,11 @@ def handler(store):
                 self._json(store.export)
             elif u.path == "/font.ttf":                  # the export's font, for the title on the preview
                 self._send(200, open(reel.FONT, "rb").read(), "font/ttf")
+            elif u.path == "/xray.mp4":
+                name = q.get("name", [""])[0]
+                if _xray.get(name, {}).get("state") != "ready":
+                    return self._send(404, b"not rendered", "text/plain")
+                self._video(os.path.join(PREVIEWS, name))
             elif u.path == "/video":
                 file, w0, w1 = q["file"][0], int(q["w0"][0]), int(q["w1"][0])
                 if file not in store.game["files"] or not 0 <= w0 < w1 <= w0 + 600:
@@ -316,6 +353,9 @@ def handler(store):
             if path == "/api/duplicate":
                 c = store.duplicate(req.get("id"))
                 return self._json({**c, "window": store.window(c)}) if c else self._send(404, b"no such clip", "text/plain")
+            if path == "/api/xray":
+                c = store.get(req.get("id"))
+                return self._json(xray(store, c)) if c else self._send(404, b"no such clip", "text/plain")
             if path == "/api/view":
                 return self._json(store.set_view(req))
             if path == "/api/move":

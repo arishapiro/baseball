@@ -77,7 +77,7 @@ def to_px(cal, ft, motion=None, shift=(0, 0)):
 def load_pitches(game_id, stem, source):
     path = os.path.join(DATA, "highlights", f"{game_id}_{source}_pitches.json")
     if not os.path.exists(path):
-        sys.exit(f"{path} missing: run python tools/highlights.py {game_id} {source} first")
+        raise SystemExit(f"{os.path.basename(path)} missing: run python tools/highlights.py {game_id} {source} first")
     return [p for p in json.load(open(path)) if p["stem"] == stem]
 
 
@@ -214,10 +214,10 @@ def timeline(t0, t1, ps, detections):
     return img, X
 
 
-def main(game_id, name, start, end, out, source="mixed", speed="1"):
+def main(game_id, name, start, end, out, source="mixed", speed="1", raw_dir=None):
     start, end, speed = float(start), float(end), float(speed)
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
-    raw = os.path.join(game["raw_dir"], name)
+    raw = os.path.join(raw_dir or os.path.join(HERE, "..", game["raw_dir"]), name)
     stem = os.path.splitext(name)[0]
     cal = load_cal(game_id)
     fp = field_points(cal["base_ft"])

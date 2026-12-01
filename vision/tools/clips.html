@@ -44,6 +44,10 @@
   .lbl { color:var(--dim); font-size:12px; min-width:52px; }
   #status { color:var(--dim); font-size:12px; }
   .help { color:var(--dim); font-size:12px; max-width:1100px; line-height:1.6; }
+  #xr { position:fixed; inset:0; background:rgba(0,0,0,.92); display:none; flex-direction:column; align-items:center; justify-content:center; gap:8px; z-index:10; }
+  #xr.open { display:flex; }
+  #xr video { width:auto; height:auto; max-width:96vw; max-height:88vh; background:#000; }
+  #xr .meta { color:var(--dim); font-size:12px; }
   kbd { background:#2a2a2a; border:1px solid #444; border-radius:3px; padding:0 4px; font-size:11px; }
 </style></head>
 <body>
@@ -95,6 +99,7 @@
   <div class="controls">
     <button id="keep" class="drop">Drop this clip</button>
     <button id="dup">Duplicate</button>
+    <button id="xray" title="This clip with what the pipeline saw drawn on it: tracking, roles, the pitcher's pose, the model's call">Under the hood</button>
     <button id="addhere">Add a clip at the playhead</button>
     <span class="lbl" style="min-width:0">Reel order</span>
     <button data-mv="-1000" title="Make this the first clip of the reel">⇤ First</button><button data-mv="-1">▲ Earlier</button><button data-mv="1">▼ Later</button>
@@ -104,7 +109,7 @@
   <div class="help">
     <kbd>←</kbd><kbd>→</kbd> previous / next clip &nbsp; <kbd>Space</kbd> play the clip &nbsp;
     <kbd>[</kbd> <kbd>]</kbd> start / end at the playhead &nbsp; <kbd>X</kbd> drop or keep &nbsp;
-    <kbd>D</kbd> duplicate &nbsp; <kbd>T</kbd> edit the title (<kbd>Enter</kbd> saves and goes to the next clip, <kbd>Esc</kbd> leaves it).
+    <kbd>D</kbd> duplicate &nbsp; <kbd>U</kbd> under the hood &nbsp; <kbd>T</kbd> edit the title (<kbd>Enter</kbd> saves and goes to the next clip, <kbd>Esc</kbd> leaves it).
     Yellow line: the pitch. Blue: the clip. Everything saves as you go.<br>
     Framing applies to every clip unless a clip has its own ("This clip only"). For a close-up replay:
     Duplicate, then zoom in on the copy, set This clip only, and slow it down.<br>
@@ -112,6 +117,9 @@
     where it belongs in the reel with Earlier / Later. The text on the picture is how the export shows it.
   </div>
 </div>
+<div id="xr"><video id="xrv" controls></video>
+  <div class="meta">Under the hood: boxes are the tracked people (jersey colour, track number, role at the last pitch); purple, the pitcher's pose;
+  yellow lines, the field as calibrated. Right: the pitch model's call, then what the tracks and the count made of it. <kbd>Esc</kbd> closes.</div></div>
 <script>
 let D = null, cur = -1, loopClip = false;
 const $ = id => document.getElementById(id);
@@ -281,6 +289,29 @@ function renderSpeed() {
 function setSpeed(sp) { if (sp >= 0.1 && sp <= 4) save({ speed: sp }); }
 $("speedin").onchange = () => setSpeed(Number($("speedin").value));
 $("pause").onclick = () => v.pause();
+// under the hood: rendered on the server the first time (about as long as the clip), then cached
+let xrWant = null;
+async function openXray() {
+  const c = D.clips[cur]; xrWant = c.id; v.pause();
+  $("status").textContent = "rendering the under-the-hood view…";
+  try {
+    for (;;) {
+      const r = await api("/api/xray", { id:c.id });
+      if (xrWant !== c.id) return;                     // closed, or asked for another clip
+      if (r.state === "error") { $("status").textContent = "under the hood failed: " + r.error; return; }
+      if (r.state === "ready") {
+        $("status").textContent = "";
+        $("xrv").src = "/xray.mp4?name=" + encodeURIComponent(r.name);
+        $("xrv").playbackRate = 1; $("xr").classList.add("open"); $("xrv").play();
+        return;
+      }
+      await new Promise(ok => setTimeout(ok, 1500));
+    }
+  } catch (e) { $("status").textContent = "under the hood failed: " + e.message; }
+}
+function closeXray() { xrWant = null; $("xrv").pause(); $("xr").classList.remove("open"); }
+$("xray").onclick = openXray;
+$("xr").onclick = e => { if (e.target === $("xr")) closeXray(); };
 $("dup").onclick = async () => {
   try {
     const d = await api("/api/duplicate", { id: D.clips[cur].id });
@@ -351,6 +382,7 @@ function step(d) {
   select(vis[k < 0 ? 0 : Math.max(0, Math.min(vis.length - 1, k + d))]);
 }
 document.onkeydown = e => {
+  if ($("xr").classList.contains("open")) { if (e.key === "Escape") closeXray(); return; }
   if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
   if (e.key === "ArrowRight" || e.key === "j") { step(1); e.preventDefault(); }
   else if (e.key === "ArrowLeft" || e.key === "k") { step(-1); e.preventDefault(); }
@@ -359,6 +391,7 @@ document.onkeydown = e => {
   else if (e.key === "]") $("setend").click();
   else if (e.key === "x" || e.key === "X") $("keep").click();
   else if (e.key === "d" || e.key === "D") $("dup").click();
+  else if (e.key === "u" || e.key === "U") openXray();
   else if (e.key === "t" || e.key === "T") { $("title").focus(); $("title").select(); e.preventDefault(); }
 };
 $("fshow").onchange = $("fkind").onchange = renderList;
