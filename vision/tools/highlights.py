@@ -80,6 +80,7 @@ def pitches(game_id, source):
     for p in ps:
         q = probs.get((p["stem"], round(p["t"], 3)))
         p["model"] = CLASSES[int(np.argmax(q))] if q is not None else p["truth"]
+        p["proba"] = None if q is None else dict(zip(CLASSES, np.round(q, 3).tolist()))
         p["hbp"] = source in ("labels", "mixed") and p["truth"] == atbat.HBP
         p["labeled"] = source in ("labels", "mixed") and p["truth"] in CLASSES + [atbat.HBP]
         if p["labeled"]:
@@ -227,6 +228,9 @@ def main(game_id, source="labels"):
               f"{np.mean([p['outcome'] == p['truth'] for p in known]):.0%}")
     hl = ours(game_id, highlights(ps) + game_end(ps))
     os.makedirs(os.path.join(DATA, "highlights"), exist_ok=True)
+    # every pitch as the pipeline saw it, for tools/xray.py
+    json.dump([{k: v.tolist() if isinstance(v, np.ndarray) else v for k, v in p.items()} for p in ps],
+              open(os.path.join(DATA, "highlights", f"{game_id}_{source}_pitches.json"), "w"), default=float)
     json.dump(hl, open(os.path.join(DATA, "highlights", f"{game_id}_{source}.json"), "w"), indent=2)
     score(game_id, hl)
 

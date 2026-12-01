@@ -100,6 +100,11 @@ frame, plus `pitcher_px` / `plate_px` (player heights there, from
   toggle a base, Enter saves. Answers save to `data/labels/bases_<file>.csv`.
 - `tools/replay.py GAME RAW_DIR FILE START END OUT.mp4` renders video beside a
   top-down field with every player as a dot.
+- `tools/xray.py GAME FILE START END OUT.mp4 [mixed] [SPEED]` shows what the pipeline
+  saw: tracked boxes with roles, the pitcher's pose, the calibrated field lines, each
+  release, the pitch model's call per outcome and what the tracks made of it, runners'
+  moves, and a timeline. Needs `data/highlights/<game>_<source>_pitches.json`, which
+  `tools/highlights.py` writes.
 
 ## Highlights
 - `tools/highlights.py GAME labels|model|mixed` picks the highlights of a tracked game
