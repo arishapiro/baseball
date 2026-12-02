@@ -182,7 +182,8 @@ class Store:
         y0, y1 = my - 140 * k + sy, py + 260 * kp + sy
         x0, y0 = max(0, int(x0)) // 2 * 2, max(0, int(y0)) // 2 * 2
         w, h = (min(1920, int(x1)) - x0) // 2 * 2, (min(1080, int(y1)) - y0) // 2 * 2
-        return f"crop={w}:{h}:{x0}:{y0},scale=-2:540"
+        # a 720p video is upscaled first: the game's pixel positions are in 1920x1080, as in pitch_features
+        return f"scale=1920:1080,crop={w}:{h}:{x0}:{y0},scale=-2:540"
 
 
 _clip_locks, _clip_locks_guard = {}, threading.Lock()

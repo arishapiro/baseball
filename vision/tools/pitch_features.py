@@ -46,11 +46,12 @@ def load_game(game_id):
     return games[game_id]
 
 
-def frames(path):
-    """Yield (t, bgr) at FPS using GPU decode, falling back to CPU."""
+def frames(path, end_s=None):
+    """Yield (t, bgr) at FPS using GPU decode, falling back to CPU; up to end_s if given."""
     for hw in (["-hwaccel", "cuda"], []):
         # highlight videos may be 720p: upscale so all pixel coordinates are in 1920x1080
-        cmd = ["ffmpeg", "-v", "error", *hw, "-i", path, "-vf", f"fps={FPS},scale={W}:{H}",
+        cmd = ["ffmpeg", "-v", "error", *hw, "-i", path, *(["-t", str(end_s)] if end_s else []),
+               "-vf", f"fps={FPS},scale={W}:{H}",
                "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=W * H * 3 * 4)
         n = 0
@@ -152,7 +153,7 @@ def extract(path, game, ref, det_model, pose_model):
         crops.clear()
         origins.clear()
 
-    for t, f in frames(path):
+    for t, f in frames(path, game.get("end_s")):
         if len(t_all) % (game.get("shift_every_s", SHIFT_EVERY_S) * FPS) == 0:
             (dx, dy), _ = cv2.phaseCorrelate(ref, small_gray(f), win)
             shift = np.array([dx, dy]) * scale

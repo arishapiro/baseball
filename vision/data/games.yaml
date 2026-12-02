@@ -246,3 +246,17 @@ games:
     lens_lambda: -0.2  # fisheye, as 0328: the mound maps to 51.6 ft (47.5 with no lens correction)
     bases_as_marked: true   # the foul-line chalk fit puts home 20-45 px left of the plate
     jerseys: {us: [67, 16, 9], them: [26, 18, 45]}   # the pitcher's shirt on this camera: Grizzlies red, River Bandits navy
+  "tides_tincaps":
+    name: Tides vs Tin Caps (another field's camera)
+    # a fixed camera high behind home plate, 720p 30 fps (upscaled to 1080p like every game);
+    # the game ends at 1:45:00, then an empty field (end_s). Not a Grizzlies game
+    raw_dir: /home/ari/shared
+    files: ["Tides_@_Tin_Caps_-_Replay.mp4"]
+    end_s: 6300
+    ref: {file: "Tides_@_Tin_Caps_-_Replay.mp4", time: 1500.0}
+    mound: [895, 415]
+    plate: [832, 972]
+    pitcher_px: 100    # by eye, used for the features; tools/measure_scale.py says 113
+    plate_px: 260
+    base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    pitch_ft: 54
