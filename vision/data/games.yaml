@@ -254,9 +254,29 @@ games:
     files: ["Tides_@_Tin_Caps_-_Replay.mp4"]
     end_s: 6300
     ref: {file: "Tides_@_Tin_Caps_-_Replay.mp4", time: 1500.0}
-    mound: [895, 415]
+    mound: [868, 425]   # the rubber
     plate: [832, 972]
+    bases: {home: [832, 985], first: [1743, 446], second: [820, 323], third: [15, 432]}   # bags on the empty field after the game; third at the frame edge
     pitcher_px: 100    # by eye, used for the features; tools/measure_scale.py says 113
     plate_px: 260
     base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    lens_lambda: -0.19  # wide angle: the 54 ft mound and 80 ft bases agree at -0.19 (0 puts the mound at 61 ft); the chalk lines alone can't tell
     pitch_ft: 54
+    umpire_visible: false   # the plate umpire is cut off at the bottom of the frame
+  "cowboys_tides":
+    name: Space Cowboys vs Tides (the Tides field's camera)
+    # the same field and fixed camera as tides_tincaps (720p, high behind home), aimed a little lower;
+    # the game ends around 1:31 (end_s). Not a Grizzlies game
+    raw_dir: /home/ari/shared
+    files: ["Space_Cowboys_@_Tides_-_Replay.mp4"]
+    end_s: 5520
+    ref: {file: "Space_Cowboys_@_Tides_-_Replay.mp4", time: 1260.0}
+    mound: [875, 418]   # the rubber
+    plate: [840, 965]
+    bases: {home: [840, 985], first: [1742, 452], second: [873, 320], third: [28, 431]}   # bags on the empty field after the game
+    pitcher_px: 110    # tides_tincaps measured 113
+    plate_px: 260
+    base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    pitch_ft: 54
+    lens_lambda: -0.19  # the camera's lens, from tides_tincaps; the marks then put the mound at 60.6 ft (a few px moves it feet from this angle: -0.35 would give 54 but bends the chalk lines)
+    umpire_visible: false   # the plate umpire is cut off at the bottom of the frame, as on tides_tincaps

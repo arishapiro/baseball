@@ -30,8 +30,8 @@ DET_MODEL = "yolo11m.pt"
 IMGSZ = 1280
 
 
-def frames(path):
-    cmd = ["ffmpeg", "-v", "error", "-hwaccel", "cuda", "-i", path, "-vf", f"fps={FPS},scale={W}:{H}",
+def frames(path, end_s=None):
+    cmd = ["ffmpeg", "-v", "error", "-hwaccel", "cuda", "-i", path, *(["-t", str(end_s)] if end_s else []), "-vf", f"fps={FPS},scale={W}:{H}",
            "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=W * H * 3 * 2)
     n = 0
@@ -60,10 +60,10 @@ def shift_lookup(stem):
     return d["t"], d["shift"]
 
 
-def track(path, cal, stem, model):
+def track(path, cal, stem, model, end_s=None):
     st, sh = shift_lookup(stem)
     rows = []
-    for t, f in frames(path):
+    for t, f in frames(path, end_s):   # up to the game's end_s (games.yaml) if it has one
         r = model.track(f, persist=True, imgsz=IMGSZ, conf=0.2, classes=[0], tracker="bytetrack.yaml",
                         verbose=False)[0]
         if r.boxes.id is None:
@@ -114,7 +114,7 @@ def main(game_id, raw_dir=None, *files):
     for name in files or game["files"]:
         stem = os.path.splitext(name)[0]
         model = YOLO(DET_MODEL)                   # fresh tracker state per chapter
-        out = track(os.path.join(raw_dir, name), cal, stem, model)
+        out = track(os.path.join(raw_dir, name), cal, stem, model, game.get("end_s"))
         np.savez_compressed(os.path.join(DATA, "tracks", stem + ".npz"), **out)
         n_frames = len(np.unique(out["t"]))
         print(f"{name}: {len(out['t'])} detections in {n_frames} frames "

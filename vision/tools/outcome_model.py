@@ -55,6 +55,7 @@ GESTURE_SPLIT = 0.7            # ... which then alone splits "no swing" into bal
                                # (blind Reds game: called strikes 15/35 -> 30/35, all games 75% either way)
 UNKNOWN = "unknown"
 DETECTION_PROB = 0.5           # chapters without labels: detected pitches at least this likely
+UMPIRE_BLOCKS = ("umpire", "umpview", "gesture")   # features that need the plate umpire in view
 
 
 TITLE_MATCH_S = 0.5             # a titled clip's pitch and a detection this close are the same pitch
@@ -575,6 +576,16 @@ def heldout(by="chapter", highlights="with", features="all", proba=False):
         available["tracks"] = (tr["x"], 1.0)    # 1404 pitches: 77.4% -> 78.4% (3.0: 77.6%)
     if os.path.exists(os.path.join(DATA, "umpire_pose.npz")):
         available["gesture"] = (gesture_feature(d), GESTURE_W)
+    # a camera that cuts the plate umpire off (games.yaml umpire_visible: false): his features say
+    # nothing there, so they are set to the other games' average (and "no pose" for the gesture)
+    hidden = np.array([games[g].get("umpire_visible", True) is False for g in d["game"]])
+    if hidden.any():
+        for n in UMPIRE_BLOCKS:
+            if n in available:
+                b, w = available[n]
+                b = b.astype(np.float32).copy()
+                b[hidden] = [0.5, 0.0, 0.0] if n == "gesture" else np.nanmean(b[~hidden], 0)
+                available[n] = (b, w)
     blocks = [available[n] for n in FEATURE_SETS[features]]
     testable = ~hl & np.isin(y, CLASSES)
     known = np.isin(y, CLASSES + list(PARTIAL))
