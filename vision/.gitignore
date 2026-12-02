@@ -12,3 +12,4 @@ data/outcome_*.npz
 data/tracks/
 data/replays/
 data/calibration/*_overlay.jpg
+data/private/

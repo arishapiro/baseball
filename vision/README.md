@@ -11,7 +11,9 @@ Goals: (1) auto-generate highlights (strikeouts, hits, runs, steals, ...),
 ## Labeling pipeline (from existing highlight videos)
 1. `tools/extract_captions.py HIGHLIGHT.mp4 data/captions_X.json`
    finds the caption region automatically (any font, size or position), reads
-   the captions and splits the video into captions and shots.
+   the captions and splits the video into captions and shots. Players' names are stored as
+   codes ("P07 walks"); the names stay in data/private/names.csv, which isn't committed
+   (`tools/names.py`).
 2. `tools/align.py data/captions_X.json data/aligned_X.json RAW1.MP4 RAW2.MP4 ...`
    finds each highlight in the raw game chapters by audio cross-correlation. A highlight
    filmed by another camera matches more weakly; those matches are kept when they fall

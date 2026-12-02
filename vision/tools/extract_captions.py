@@ -20,6 +20,8 @@ from collections import Counter, defaultdict
 import cv2
 import numpy as np
 
+import names
+
 LOCATE_FPS = 1
 READ_FPS = 4
 CUT_FPS = 10
@@ -183,6 +185,8 @@ def main(src, out):
         bounds = [s["start"], *inside, s["end"]]
         result.append({"start": round(s["start"], 2), "end": round(s["end"], 2), "text": s["text"],
                        "shots": [[round(a, 2), round(b, 2)] for a, b in zip(bounds, bounds[1:])]})
+    for r, t in zip(result, names.anonymize_captions([r["text"] for r in result])):
+        r["text"] = t   # players' names stay on this machine (tools/names.py)
     with open(out, "w") as f:
         json.dump({"source": src, "duration": round(duration, 2), "caption_region": region,
                    "captions": result}, f, indent=2)
