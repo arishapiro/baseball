@@ -1,7 +1,7 @@
 """Turn highlight caption sentences into structured event labels.
 
-"P15 K #3"                                   -> strikeout (P15 pitching)
-"P10 grounds to second, P24 scores. ..."   -> groundout, run_scored
+"P15 K #3"                                       -> strikeout (P15 pitching)
+"P10 grounds to second, P24 scores. ..."       -> groundout, run_scored
 Captions that describe no play (umpire arguments, final score) become "note";
 anything the rules don't recognise is marked "unparsed" for review.
 
