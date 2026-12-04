@@ -17,14 +17,14 @@ GX030052.MP4,423.333,ball,1,0,0,0,0,reviewed
 GX030052.MP4,443.067,ball_in_play,0,0,0,0,0,reviewed
 GX030052.MP4,484.867,ball,0,0,0,0,0,reviewed
 GX030052.MP4,504.267,ball,0,0,0,0,0,reviewed
-GX030052.MP4,527.067,ball_in_play,0,0,0,0,1,reviewed
+GX030052.MP4,527.067,foul,0,0,0,0,1,reviewed
 GX030052.MP4,559.933,ball,0,0,0,0,0,reviewed
 GX030052.MP4,583.600,other,0,0,0,0,0,reviewed
 GX030052.MP4,605.467,foul,0,0,0,0,0,reviewed
 GX030052.MP4,636.067,ball,0,0,0,0,0,reviewed
 GX030052.MP4,702.000,other,0,0,0,0,0,reviewed
 GX030052.MP4,726.133,ball_in_play,0,0,0,0,0,reviewed
-GX030052.MP4,760.467,ball_in_play,0,0,0,0,1,reviewed
+GX030052.MP4,760.467,foul,0,0,0,0,1,reviewed
 GX030052.MP4,797.000,ball,0,0,0,0,0,reviewed
 GX030052.MP4,810.867,false_detection,0,0,0,0,0,reviewed
 GX030052.MP4,817.267,ball_in_play,0,0,0,0,1,reviewed

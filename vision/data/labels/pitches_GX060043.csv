@@ -1,7 +1,7 @@
 video,timestamp_seconds,outcome,wild_pitch,passed_ball,wp_pb_unknown,stolen_base,runner_advances,source
 GX060043.MP4,0.000,false_detection,0,0,0,0,0,reviewed
 GX060043.MP4,24.067,called_strike,0,0,0,0,0,reviewed
-GX060043.MP4,47.267,ball_in_play,0,0,0,0,0,reviewed
+GX060043.MP4,47.267,foul,0,0,0,0,0,reviewed
 GX060043.MP4,78.067,swinging_strike,0,0,0,0,0,reviewed
 GX060043.MP4,126.867,false_detection,0,0,0,0,0,reviewed
 GX060043.MP4,134.067,warmup,0,0,0,0,0,reviewed

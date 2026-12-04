@@ -2,7 +2,7 @@ video,timestamp_seconds,outcome,wild_pitch,passed_ball,wp_pb_unknown,stolen_base
 GX050056.MP4,4.133,false_detection,0,0,0,0,0,reviewed
 GX050056.MP4,16.800,ball,0,0,0,0,0,reviewed
 GX050056.MP4,34.333,ball,0,0,0,0,0,reviewed
-GX050056.MP4,53.600,ball_in_play,0,0,0,0,0,reviewed
+GX050056.MP4,53.600,foul,0,0,0,0,0,reviewed
 GX050056.MP4,70.133,false_detection,0,0,0,0,0,reviewed
 GX050056.MP4,84.000,ball_in_play,0,0,0,0,0,reviewed
 GX050056.MP4,136.000,ball,0,0,0,0,0,reviewed
@@ -14,7 +14,7 @@ GX050056.MP4,219.067,ball,0,0,0,0,0,reviewed
 GX050056.MP4,240.200,other,0,0,0,0,0,reviewed
 GX050056.MP4,261.533,false_detection,0,0,0,0,0,reviewed
 GX050056.MP4,265.200,foul,0,0,0,0,0,reviewed
-GX050056.MP4,289.133,ball_in_play,0,0,0,0,0,reviewed
+GX050056.MP4,289.133,foul,0,0,0,0,0,reviewed
 GX050056.MP4,321.933,foul,0,0,0,0,0,reviewed
 GX050056.MP4,345.467,ball_in_play,0,0,0,0,0,reviewed
 GX050056.MP4,371.867,false_detection,0,0,0,0,0,reviewed
@@ -38,7 +38,7 @@ GX050056.MP4,642.333,ball_in_play,0,0,0,0,1,reviewed
 GX050056.MP4,657.800,false_detection,0,0,0,0,0,reviewed
 GX050056.MP4,676.200,called_strike,0,0,0,0,0,reviewed
 GX050056.MP4,691.667,ball,0,0,0,0,0,reviewed
-GX050056.MP4,714.133,ball_in_play,0,0,0,0,0,reviewed
+GX050056.MP4,714.133,foul,0,0,0,0,0,reviewed
 GX050056.MP4,738.933,ball,0,0,0,0,0,reviewed
 GX050056.MP4,757.400,ball,0,0,0,0,0,reviewed
 GX050056.MP4,775.000,ball,0,0,0,0,1,reviewed
