@@ -39,7 +39,7 @@ def torso_rgb(path, feats, t):
         if x1 - x0 < 3 or y1 - y0 < 3:
             continue
         raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t + dt:.3f}", "-i", path, "-frames:v", "1",
-                              "-vf", f"crop={x1 - x0}:{y1 - y0}:{x0}:{y0}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                              "-vf", f"scale=1920:1080,crop={x1 - x0}:{y1 - y0}:{x0}:{y0}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                              capture_output=True).stdout
         px = np.frombuffer(raw, np.uint8).reshape(-1, 3)
         if len(px):

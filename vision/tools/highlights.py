@@ -29,6 +29,7 @@ PRE_S = 3.0                     # clip starts this long before the release
 LABEL_CONF = 0.95               # how sure a labeled outcome is when decoding the count
 BASES_STEAL_FT = 10            # base-state runs: a steal if the runner stepped this far on the pitch
 HALF_PAUSE_S = 100              # a pause in pitching this long (or a new chapter): the half-inning is over
+NO_BATTER_ZEROS = 10            # of the 16 swing features zero: nobody in the batter's box
 GAME_END_S = (8, 25)            # the game-end clip: from this long after the last pitch, at most this long, up to
                                 # the end of the recording (the teams' handshake line, if the camera caught it)
 # with jerseys in games.yaml (tools/batting_side.py): our highlights only, the plays that went our way
@@ -69,9 +70,21 @@ def tracked_games():
             all(os.path.exists(os.path.join(DATA, "tracks", os.path.splitext(f)[0] + ".npz")) for f in v["files"])]
 
 
+def no_batter():
+    """Detected pitches whose swing features found no batter (most of them zero): warm-up
+    throws. On the labeled games 11 of ~2,300 real pitches look like this."""
+    d = np.load(os.path.join(DATA, "outcome_swing.npz"))
+    empty = (d["swing"] == 0).sum(1) >= NO_BATTER_ZEROS
+    return {(s, round(float(t), 3)) for s, t, e in zip(d["stem"].astype(str), d["t"], empty) if e}
+
+
 def pitches(game_id, source):
     from outcome_model import CLASSES, heldout_predictions
     ps, tracks_by_stem = load(game_id)
+    if source != "labels":
+        # an unlabeled "pitch" with nobody in the batter's box is a warm-up throw between innings
+        warmups = no_batter()
+        ps = [p for p in ps if p["truth"] is not None or (p["stem"], round(p["t"], 3)) not in warmups]
     probs = {} if source == "labels" else heldout_predictions(by="game", proba=True)
     # the at-bat-end model learns from labeled pitches: in model mode only other games'
     end_model, prior = atbat.train_end_model([(ps, tracks_by_stem) if g == game_id else load(g)

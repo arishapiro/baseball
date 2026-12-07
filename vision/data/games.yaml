@@ -280,3 +280,36 @@ games:
     pitch_ft: 54
     lens_lambda: -0.19  # the camera's lens, from tides_tincaps; the marks then put the mound at 60.6 ft (a few px moves it feet from this angle: -0.35 would give 54 but bends the chalk lines)
     umpire_visible: false   # the plate umpire is cut off at the bottom of the frame, as on tides_tincaps
+  "grizzlies_tides":
+    name: Grizzlies at Tides (the Tides field's camera)
+    # the same field and fixed camera as tides_tincaps (720p, high behind home), aimed as there:
+    # its marks fit this game's empty field within a few px. The game ends around 1:50 (end_s)
+    raw_dir: /home/ari/shared
+    files: ["Grizzlies_@_Tides_-_Replay.mp4"]
+    end_s: 6600
+    ref: {file: "Grizzlies_@_Tides_-_Replay.mp4", time: 7150.0}
+    mound: [868, 425]   # the rubber
+    plate: [832, 972]
+    bases: {home: [832, 985], first: [1743, 446], second: [820, 323], third: [15, 432]}   # from tides_tincaps
+    pitcher_px: 100    # as tides_tincaps
+    plate_px: 260
+    base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    pitch_ft: 54
+    lens_lambda: -0.19  # the camera's lens, from tides_tincaps
+    umpire_visible: false   # the plate umpire is cut off at the bottom of the frame, as on tides_tincaps
+    jerseys: {us: [105, 61, 72], them: [50, 71, 84]}   # the pitcher's shirt on this camera: Grizzlies red, Tides teal
+  "0063":
+    name: Lugnuts vs Grizzlies 2026-12-06
+    # GoPro chapters, 1080p 30 fps; a low camera close behind the plate on the Lugnuts' field
+    raw_dir: /home/ari/shared/Lugnuts_vs_Grizzlies_120626
+    files: [GX010063.MP4, GX020063.MP4, GX030063.MP4, GX040063.MP4, GX050063.MP4]
+    ref: {file: GX010063.MP4, time: 400.0}   # the plate uncovered
+    mound: [873, 608]   # the rubber
+    plate: [888, 885]
+    bases: {home: [888, 897], first: [1360, 603], second: [868, 557], third: [370, 593]}
+    pitcher_px: 58     # tools/measure_scale.py
+    plate_px: 219      # as 0059 (measure_scale found no one at the plate)
+    base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    pitch_ft: 54
+    lens_lambda: 0.0   # the mound maps to 53.9 ft (57.1 at 0059's -0.2), and the foul-line chalk is straighter uncorrected
+    jerseys: {us: [94, 25, 31], them: [26, 15, 21]}   # the pitcher's shirt on this camera: Grizzlies red, Lugnuts black
