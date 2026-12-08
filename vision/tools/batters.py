@@ -8,10 +8,10 @@ stands in the stance. Each at-bat gets:
   - side of the plate, height in px (the plate is the same distance from the camera all game)
   - body shape from pose: shoulder and stance width, leg length, all over height
   - the bat's colours: a kid keeps one bat all game, and teammates' bats differ
+  - the colours of the helmet, pants and socks, each a patch placed by the pose: kids bring their
+    own helmets, and pants (white, grey, piped) and socks vary within a team
 
-Teammates wear the same uniform, so the shirt says nothing. Helmet, sock/shoe and arm colours
-were tried and dropped: on Lugnuts vs Grizzlies they barely told batters apart (AUC 0.54-0.65,
-against 0.88 for the bat and 0.83 for height).
+Teammates wear the same jersey, so the shirt says nothing.
 
 Within a game the batting order cycles: a team's at-bat k and at-bat k + N are the same batter
 for a lineup of N. N is the gap at which batters look most alike; each at-bat is then put in a
@@ -80,7 +80,41 @@ def look(img, box, pose):
         hands = [k[j, :2] for j in (9, 10) if ok[j]]
         if hands:
             f["bat"] = bat_colour(crop, np.mean(hands, 0), h)
+        f.update(wear(crop, k, ok, h))
     return f
+
+
+def wear(crop, k, ok, h):
+    """Colours of what a kid wears that teammates may not share, each the median Lab colour of
+    a patch placed by the pose: the helmet (above the eyes), the pants (hip to knee) and the
+    socks (the lower shin). Kids bring their own helmets, and pants and socks vary on a team."""
+    import cv2
+    lab = cv2.cvtColor(crop, cv2.COLOR_RGB2LAB).astype(np.float32)
+    H, W = lab.shape[:2]
+    out = {}
+
+    def patch(pts, r):
+        vals = []
+        for x, y in pts:
+            x0, x1, y0, y1 = int(max(x - r, 0)), int(min(x + r + 1, W)), int(max(y - r, 0)), int(min(y + r + 1, H))
+            if x1 > x0 and y1 > y0:
+                vals.append(lab[y0:y1, x0:x1].reshape(-1, 3))
+        return np.median(np.vstack(vals), 0) if vals else None
+
+    def along(a, b, f0, f1, n=5):
+        return [k[a, :2] + (k[b, :2] - k[a, :2]) * f for f in np.linspace(f0, f1, n)]
+
+    head = [k[j, :2] for j in (1, 2, 3, 4) if ok[j]]            # eyes and ears: the helmet sits over them
+    if head:
+        x, y = np.mean(head, 0)
+        out["helmet"] = patch([(x + dx * h, y - 0.06 * h) for dx in (-0.03, 0, 0.03)], 0.015 * h)
+    pants = sum((along(a, b, 0.2, 0.8) for a, b in ((11, 13), (12, 14)) if ok[a] and ok[b]), [])
+    if pants:
+        out["pants"] = patch(pants, 0.015 * h)
+    socks = sum((along(a, b, 0.55, 0.85, 3) for a, b in ((13, 15), (14, 16)) if ok[a] and ok[b]), [])
+    if socks:
+        out["socks"] = patch(socks, 0.01 * h)
+    return {key: v for key, v in out.items() if v is not None}
 
 
 BAT_BINS = 12                   # hue histogram of the bat
@@ -137,6 +171,9 @@ def describe(game_id, source="labels"):
     return abs_
 
 
+WEAR = ("helmet", "pants", "socks")
+
+
 def summary(ab):
     """One vector per at-bat: medians over its pitches. None if the batter was never seen."""
     L = ab["looks"]
@@ -144,17 +181,20 @@ def summary(ab):
         return None
     med = lambda k, size: np.nanmedian([l[k] for l in L if k in l], 0) if any(k in l for l in L) else np.full(size, np.nan)
     return {"side": float(np.sign(np.sum([l["side"] for l in L]))), "h": float(np.median([l["h"] for l in L])),
-            "shape": med("shape", 3), "bat": med("bat", BAT_BINS)}
+            "shape": med("shape", 3), "bat": med("bat", BAT_BINS),
+            **{k: med(k, 3) for k in WEAR}}
 
 
-# a logistic fit of same vs different batter on Lugnuts vs Grizzlies (each team's lineup order checked
-# by eye), per unit of each difference; one team's weights tell the other team's batters apart at AUC 0.90-0.92
-WEIGHTS = {"side": 5.0, "h": 29.0, "shape": 34.0, "bat": 1.0}
+# a logistic fit of same vs different batter (classes balanced) on the four teams of Lugnuts vs Grizzlies
+# and Grizzlies at Tides, each lineup checked by eye, per unit of each difference (Lab units for what
+# they wear). Alone, pants tell batters apart best (AUC 0.88), then socks 0.85, height 0.82, helmet
+# 0.78, bat 0.74; with each team held out the fit scores 0.92-1.00 (0.85-0.93 without the clothes)
+WEIGHTS = {"side": 4.8, "h": 16.7, "shape": 5.6, "bat": 0.41, "helmet": 0.038, "pants": 0.20, "socks": 0.025}
 
 
 def distance(a, b):
     """How unalike two at-bats' batters look, in log-odds against their being the same kid
-    (same kid about 2, different kids about 6)."""
+    (same kid about 2.4, different kids about 10)."""
     if a is None or b is None:
         return np.nan
     parts = [WEIGHTS["side"] * float(a["side"] != b["side"]), WEIGHTS["h"] * abs(np.log(a["h"] / b["h"]))]
@@ -164,6 +204,10 @@ def distance(a, b):
     d = np.abs(np.asarray(a["bat"]) - np.asarray(b["bat"]))
     if not np.isnan(d).all():
         parts.append(WEIGHTS["bat"] * float(np.nansum(d)))
+    for k in WEAR:
+        d = np.asarray(a[k]) - np.asarray(b[k])
+        if not np.isnan(d).any():
+            parts.append(WEIGHTS[k] * float(np.linalg.norm(d)))
     return float(np.sum(parts))
 
 
@@ -188,7 +232,7 @@ def best_order(D, N):
     return cur - BREAK * MAX_BREAKS, (k + off) % N, MAX_BREAKS
 
 
-SAME_AT = 4.5             # the fit's boundary: a pair this far apart is as likely one kid as two
+SAME_AT = 4.0             # the fit's boundary: a pair this far apart is as likely one kid as two
 BREAK = 4.0               # log-odds against each break in the order (about one a game)
 
 
@@ -201,6 +245,65 @@ def fit(D, s):
     ok = ~np.isnan(d)
     z = np.where(same, SAME_AT - d, d - SAME_AT)[ok]
     return float(-np.logaddexp(0, -z).sum())
+
+
+MOVE = 6.0                # log-odds a shifted boundary between two at-bats must gain to be used
+
+
+def pitch_looks(ab):
+    """Each pitch's look, matched by time (the look is taken STANCE_S before the pitch), or None."""
+    out = []
+    for p in ab["pitches"]:
+        near = [l for l in ab["looks"] if -1.6 <= l["t"] - p["t"] <= 0.1]
+        out.append(min(near, key=lambda l: abs(l["t"] - p["t"] - STANCE_S)) if near else None)
+    return out
+
+
+def recount(ab):
+    """Balls and strikes after each pitch, from the pitch calls (the decoder's counts go with its at-bats)."""
+    b = s = 0
+    for p in ab["pitches"]:
+        o = p["outcome"]
+        b += o == "ball"
+        s += o in ("called_strike", "swinging_strike") or (o == "foul" and s < 2)
+        p["count"] = f"{b}-{s}"
+
+
+def resplit(mine):
+    """Move the boundary between two of a team's at-bats in a row when the pitches say otherwise.
+    The at-bats come from the count, so one wrong call (a foul taken for a ball in play) ends an
+    at-bat early and shifts the next ones, but the batter at the plate is the same kid from pitch
+    to pitch. Each boundary is put where each side's pitches look most like one another; the
+    at-bats it changes get the end "unseen" and fresh counts. Returns the at-bats changed."""
+    changed = set()
+    for i in range(1, len(mine)):
+        a, b = mine[i - 1], mine[i]
+        P, L = a["pitches"] + b["pitches"], pitch_looks(a) + pitch_looks(b)
+
+        def cost(k):
+            c = 0.0
+            for part in (L[:k], L[k:]):
+                ls = [l for l in part if l]
+                for j, l in enumerate(ls):
+                    rest = ls[:j] + ls[j + 1:]
+                    if rest:
+                        c += distance(summary({"looks": [l]}), summary({"looks": rest}))
+            return c
+
+        k0 = len(a["pitches"])
+        if not any(L[:k0]) or not any(L[k0:]):
+            continue
+        k = min((k for k in range(1, len(P)) if any(L[:k]) and any(L[k:])), key=cost)
+        if cost(k0) - cost(k) <= MOVE:
+            continue
+        for ab, ps, ls in ((a, P[:k], L[:k]), (b, P[k:], L[k:])):
+            ab["pitches"], ab["looks"] = ps, [l for l in ls if l]
+            ab.update(file=ps[0]["file"], stem=ps[0]["stem"], t0=ps[0]["t"], t1=ps[-1]["t"],
+                      end=ps[-1]["end"] or "unseen")
+            recount(ab)
+        changed |= {a["n"], b["n"]}
+        print(f"  {a['team']} at-bats {a['n']} and {b['n']}: {k - k0:+d} pitches to the first, the batter's look says")
+    return changed
 
 
 def lineup(abs_, team):
@@ -228,6 +331,7 @@ def main(game_id, source="labels"):
         json.dump(abs_, open(cache, "w"), default=lambda v: v.tolist() if isinstance(v, np.ndarray) else float(v))
     out = {"game": game_id, "source": source, "at_bats": [], "teams": {}}
     for team in sorted({a["team"] for a in abs_ if a["team"]}):
+        resplit([a for a in abs_ if a["team"] == team])
         mine, D, score = lineup(abs_, team)
         print(f"{team}: {len(mine)} at-bats; any two batters {np.nanmean(D):.2f} apart")
         for N, r in score.items():
@@ -241,9 +345,12 @@ def main(game_id, source="labels"):
             same = D[k, (s == s[k]) & (np.arange(len(s)) != k)]
             a["slot"] = int(s[k]) + 1
             a["step"] = None if k == 0 else int((s[k] - s[k - 1]) % N)     # 1: the next batter in the order
-            # more likely another kid than the slot's: worth a look (a substitute, a mix-up)
             a["fit"] = float(np.nanmedian(same)) if np.isfinite(same).any() else None
-            a["odd_look"] = bool(a["fit"] is not None and a["fit"] > SAME_AT)
+            # looks more like another slot's kid than its own: worth a look (a mix-up, a substitute).
+            # How far apart a kid's own at-bats look varies with the kid and the light, so the
+            # fit alone flags too many
+            other = [np.nanmedian(D[k, s == o]) for o in set(s.tolist()) - {int(s[k])} if np.isfinite(D[k, s == o]).any()]
+            a["odd_look"] = bool(a["fit"] is not None and other and min(other) < a["fit"])
     for a in abs_:
         a["looks"] = [{k: (v.tolist() if isinstance(v, np.ndarray) else v) for k, v in l.items()} for l in a["looks"]]
         out["at_bats"].append(a)
