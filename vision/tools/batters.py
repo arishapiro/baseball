@@ -451,6 +451,11 @@ def times_up(abs_, mine, N):
     for p, a in zip(joined, joined[1:]):
         for j in range(1, (a["slot"] - p["slot"]) % N):
             missed.append({"slot": (p["slot"] - 1 + j) % N + 1, "after": p["n"], "before": a["n"]})
+        # a half-inning that ended with the next kid already in the box, no pitch seen: a third out
+        # on the bases (or the run limit), and that kid leads off the team's next half-inning
+        nxt = next(x for x in abs_[abs_.index(p) + 1:] if x["team"])
+        if (a["slot"] - p["slot"]) % N == 1 and nxt["team"] != p["team"]:
+            missed.append({"slot": a["slot"], "after": p["n"], "before": nxt["n"], "unfinished": True})
     return missed
 
 
@@ -496,6 +501,10 @@ def sides_by_jersey(abs_):
 FIND_STEP_S = 1.0
 FIND_CROPS = 3            # a kid's closest crops in a stretch, averaged
 FIND_MIN_S = 4.0          # someone in the box at least this long: a batter, not a passer-by
+UNFINISHED_START_S = 90.0  # a half-inning's unfinished at-bat: someone in the box this soon after the last pitch
+UNFINISHED_MIN_S = 8.0    # and standing there this long
+UNFINISHED_OURS = 0.6     # of its crops in the batting team's jersey
+UNFINISHED_X = 2.0        # ft from the plate's middle: in the batter's box, not behind the plate
 
 
 def find_missed(game_id, abs_, missed):
@@ -534,7 +543,10 @@ def find_missed(game_id, abs_, missed):
         tr = tracks.setdefault(a["stem"], dict(np.load(os.path.join(DATA, "tracks", a["stem"] + ".npz"))))
         t1 = min(b["t"] - STANCE_S if b["stem"] == a["stem"] else np.inf, float(tr["t"].max()))
         kids = {m["slot"]: kid(m["slot"]) for m in gap}
-        others = {"after": kid(by_n[after]["slot"]), "before": kid(by_n[before]["slot"])}
+        unfinished = gap[0].get("unfinished", False)
+        others = {"after": kid(by_n[after]["slot"])}
+        if not unfinished:
+            others["before"] = kid(by_n[before]["slot"])
         runs, cur = [], []
         for t in np.arange(a["t"] + STAY_GAP_S, t1, FIND_STEP_S):
             j = atbat.batter_row(tr, t)
@@ -545,15 +557,18 @@ def find_missed(game_id, abs_, missed):
                 cur.append((t, j))
         best = {}
         for r in [r for r in runs + [cur] if r and r[-1][0] - r[0][0] >= FIND_MIN_S]:
-            fs = []
+            fs, worn = [], 0
             for t, j in r:
                 img = frame(os.path.join(raw_dir, a["file"]), float(tr["t"][j]))
                 if img is not None:
                     f = look(img, tr["box"][j], pose, reid)
                     f.update(side=float(np.sign(tr["xy"][j, 0])), h=float(tr["box"][j, 3] - tr["box"][j, 1]))
+                    worn += f.get("jersey") is not None
                     if ours(f):
                         fs.append(summary({"looks": [f]}))
-            if len(fs) < FIND_CROPS:
+            # an unfinished at-bat has no look to go by: most of the stretch in the team's jersey (the
+            # other team's lead-off, with our catcher beside him for a few crops, is not)
+            if len(fs) < FIND_CROPS or (unfinished and len(fs) < UNFINISHED_OURS * worn):
                 continue
             # each kid's FIND_CROPS closest crops: the batter is in the stance for a few seconds only
             d = {who: float(np.mean(sorted(distance(f, k) for f in fs)[:FIND_CROPS]))
@@ -562,7 +577,18 @@ def find_missed(game_id, abs_, missed):
             if os.environ.get("FIND_DEBUG"):
                 print(f"    {a['stem']} {r[0][0]:.0f}-{r[-1][0]:.0f}s: {len(fs)} crops ours,",
                       {k: round(v, 1) for k, v in d.items()})
-            if who in kids and d[who] < SAME_AT and (who not in best or d[who] < best[who][0]):
+            if unfinished:
+                # the kid waits in the box, out of the stance, while the play ends the inning: the look
+                # can't say who (Grizzlies vs Space Cowboys: 21 from the kid). Someone in the batting
+                # team's jersey standing beside the plate soon after the last pitch; the other team's
+                # catcher, warming the pitcher up in the same jersey, stands behind it (0.4-1.1 ft out,
+                # batters 2.9)
+                k = next(iter(kids))
+                x = np.median([abs(tr["xy"][j, 0]) for _, j in r])
+                if (kids[k] is not None and r[0][0] - a["t"] <= UNFINISHED_START_S and r[-1][0] - r[0][0] >= UNFINISHED_MIN_S
+                        and x >= UNFINISHED_X and k not in best):
+                    best[k] = (d.get(k, np.nan), r)
+            elif who in kids and d[who] < SAME_AT and (who not in best or d[who] < best[who][0]):
                 best[who] = (d[who], r)
         for m in gap:
             if m["slot"] in best:
@@ -608,6 +634,8 @@ def main(game_id, source="labels"):
             a["odd_look"] = bool(a["fit"] is not None and other and min(other) < a["fit"])
         out["teams"][team]["missed"] = times_up(abs_, mine, N)
         find_missed(game_id, abs_, out["teams"][team]["missed"])
+        # an unfinished at-bat is only a place to look: kept when someone was found there
+        out["teams"][team]["missed"] = [m for m in out["teams"][team]["missed"] if not m.get("unfinished") or "t" in m]
     for a in abs_:
         a["looks"] = [{k: (v.tolist() if isinstance(v, np.ndarray) else v) for k, v in l.items()} for l in a["looks"]]
         out["at_bats"].append(a)

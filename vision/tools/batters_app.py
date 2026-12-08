@@ -82,7 +82,8 @@ class Store:
             p = by_n[m["after"]]["pitches"][-1]
             found = {k: m[k] for k in ("file", "stem", "start", "end") if k in m}
             out.setdefault(m["slot"], []).append({"missed": True, "n": m.get("id") if found else None, "team": team,
-                                                  "pitches": [], "looks": [], "when": (p["stem"], p["t"] + 1e-3), **found})
+                                                  "pitches": [], "looks": [], "when": (p["stem"], p["t"] + 1e-3),
+                                                  "unfinished": m.get("unfinished", False), **found})
         when = lambda a: a.get("when") or (a["pitches"][0]["stem"], a["pitches"][0]["t"])
         return {k: sorted(v, key=when) for k, v in sorted(out.items())}
 
@@ -99,7 +100,8 @@ class Store:
         hits, outs, other = [], 0, []
         walks = ks = hbp = sac = unseen = reached = unscored = 0
         missed = sum(1 for a in abs_ if a.get("missed") and a.get("start") is None)
-        undetected = sum(1 for a in abs_ if a.get("missed") and a.get("start") is not None)
+        undetected = sum(1 for a in abs_ if a.get("missed") and a.get("start") is not None and not a.get("unfinished"))
+        ended = sum(1 for a in abs_ if a.get("unfinished") and a.get("start") is not None)
         abs_ = [a for a in abs_ if not a.get("missed")]
         unseen += undetected                         # on video, but no pitch to read the result from
         for a in abs_:
@@ -130,11 +132,12 @@ class Store:
         parts = [f"{len(hits)} for {ab}" + (f" ({', '.join(hits)})" if hits else "")]
         parts += [f"{n} {w}" for n, w in ((walks, "BB"), (hbp, "HBP"), (ks, "K"), (reached, "on error/FC"), (sac, "SAC"),
                                           (unscored, "in play, not scored"),
-                                          (unseen, "end not seen"), (missed, "not on camera")) if n]
+                                          (unseen, "end not seen"), (missed, "not on camera"),
+                                          (ended, "inning ended at the plate")) if n]
         ps = [p for a in abs_ for p in a["pitches"]]
         swings = sum(p["outcome"] in ("swinging_strike", "foul", "ball_in_play") for p in ps)
         misses = sum(p["outcome"] == "swinging_strike" for p in ps)
-        return (f"{len(abs_) + missed + undetected} times up: " + ", ".join(parts) +
+        return (f"{len(abs_) + missed + undetected + ended} times up: " + ", ".join(parts) +
                 f" &middot; {len(ps)} pitches, {swings} swings, {misses} missed")
 
     def save(self):
@@ -146,8 +149,9 @@ class Store:
     def segments(self, a, caption):
         """The at-bat's pitches as clip pieces, overlapping pieces joined."""
         if a.get("missed"):
+            what = "the inning ended with the batter at the plate" if a.get("unfinished") else "pitches not detected"
             return [{"file": a["file"], "start": a["start"], "end": a["end"], "count": "",
-                     "caption": f"{caption}: pitches not detected"}] if a.get("start") is not None else []
+                     "caption": f"{caption}: {what}"}] if a.get("start") is not None else []
         for i, p in enumerate(a["pitches"]):
             last = i == len(a["pitches"]) - 1
             after = LAST_AFTER_S.get(a["end"], AFTER_S) if last else AFTER_S
@@ -278,7 +282,10 @@ def page(store):
             for k, a in enumerate(abs_, 1):
                 if a.get("missed") and a.get("start") is not None:
                     rows.append(f'<div class="ab"><button onclick="play(\'/clip/{a["n"]}.mp4\', this)">&#9654; {k}</button>'
-                                f'<span class="res">pitches not detected: the at-bat is on video, the result isn\'t read</span></div>')
+                                f'<span class="res">' + ("the inning ended with the batter at the plate: led off the next one"
+                                                         if a.get("unfinished") else
+                                                         "pitches not detected: the at-bat is on video, the result isn\'t read")
+                                + '</span></div>')
                     continue
                 if a.get("missed"):
                     rows.append(f'<div class="ab missed"><span class="num">{k}</span><span class="res">'
