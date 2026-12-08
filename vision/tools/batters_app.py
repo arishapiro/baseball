@@ -152,6 +152,7 @@ class Store:
             what = "the inning ended with the batter at the plate" if a.get("unfinished") else "pitches not detected"
             return [{"file": a["file"], "start": a["start"], "end": a["end"], "count": "",
                      "caption": f"{caption}: {what}"}] if a.get("start") is not None else []
+        segs = []
         for i, p in enumerate(a["pitches"]):
             last = i == len(a["pitches"]) - 1
             after = LAST_AFTER_S.get(a["end"], AFTER_S) if last else AFTER_S
