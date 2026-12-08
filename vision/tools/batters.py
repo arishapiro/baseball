@@ -10,6 +10,7 @@ stands in the stance. Each at-bat gets:
   - the bat's colours: a kid keeps one bat all game, and teammates' bats differ
   - the colours of the helmet, pants and socks, each a patch placed by the pose: kids bring their
     own helmets, and pants (white, grey, piped) and socks vary within a team
+  - a person re-ID signature of the whole crop (OSNet-AIN), the strongest single cue
 
 Teammates wear the same jersey, so the shirt says nothing.
 
@@ -20,6 +21,7 @@ lineup slot, and a slot whose at-bats don't look alike is flagged.
 Usage: python tools/batters.py GAME_ID [labels|model]
   writes data/batters/<game>.json (no names: slots are numbers)
 """
+import itertools
 import json
 import os
 import subprocess
@@ -36,6 +38,10 @@ STANCE_S = -1.0                 # the batter's stance: before the delivery hides
 CROP_PAD = 0.15                 # of the box height, around the batter (the bat sticks out)
 LINEUPS = range(6, 16)          # lineup sizes tried
 POSE_MODEL = os.path.join(HERE, "yolo11m-pose.pt")
+# OSNet-AIN x1.0 person re-ID weights (torchreid model zoo, trained on MSMT17, DukeMTMC-reID and CUHK03),
+# from https://huggingface.co/LibreYOLO/LibreReID-osnet/resolve/main/osnet_ain_x1_0.pt
+# sha256 34c24e98b6b70c8b62480f846fd0d581aa2fd1535bc0276aecf1f10430b731d1
+REID_MODEL = os.path.join(HERE, "osnet_ain_x1_0.pt")
 
 
 def at_bats(ps):
@@ -63,8 +69,8 @@ def frame(path, t):
     return np.frombuffer(raw, np.uint8).reshape(1080, 1920, 3) if len(raw) == 1080 * 1920 * 3 else None
 
 
-def look(img, box, pose):
-    """Shape and bat of one batter crop. box: x0, y0, x1, y1 in 1080p px."""
+def look(img, box, pose, reid=None):
+    """Shape, bat, clothes and re-ID signature of one batter crop. box: x0, y0, x1, y1 in 1080p px."""
     x0, y0, x1, y1 = box
     h = y1 - y0
     f = {}
@@ -81,7 +87,32 @@ def look(img, box, pose):
         if hands:
             f["bat"] = bat_colour(crop, np.mean(hands, 0), h)
         f.update(wear(crop, k, ok, h))
+    if reid is not None:
+        f["reid"] = reid(img[int(max(y0, 0)):int(y1), int(max(x0, 0)):int(x1)]).round(4)
     return f
+
+
+def signature_model():
+    """A person re-ID network (OSNet-AIN): the crop of a person to a unit vector, two crops of one
+    person close together. Trained on pedestrians across cameras, so it sees what the hand-made cues
+    don't (hair, build, how the uniform fits) and holds up in sun and shade."""
+    import cv2
+    import torch
+    import osnet_ain
+    net = osnet_ain.osnet_ain_x1_0(num_classes=1, pretrained=False)
+    state = torch.load(REID_MODEL, map_location="cpu", weights_only=True)
+    net.load_state_dict({k: v for k, v in state.items() if not k.startswith("classifier")}, strict=False)
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    net = net.eval().to(dev)
+    mean, std = np.array([0.485, 0.456, 0.406]), np.array([0.229, 0.224, 0.225])
+
+    def embed(crop):
+        c = (cv2.resize(crop, (128, 256)).astype(np.float32) / 255 - mean) / std
+        x = torch.tensor(np.stack([c, c[:, ::-1]]).transpose(0, 3, 1, 2).copy(), dtype=torch.float32, device=dev)
+        with torch.no_grad():
+            v = net(x).mean(0).cpu().numpy()                 # the crop and its mirror image
+        return v / np.linalg.norm(v)
+    return embed
 
 
 def wear(crop, k, ok, h):
@@ -114,6 +145,9 @@ def wear(crop, k, ok, h):
     socks = sum((along(a, b, 0.55, 0.85, 3) for a, b in ((13, 15), (14, 16)) if ok[a] and ok[b]), [])
     if socks:
         out["socks"] = patch(socks, 0.01 * h)
+    if all(ok[j] for j in (5, 6, 11, 12)):       # the jersey, the same on every teammate: how the kid is lit
+        top, hip = (k[5, :2] + k[6, :2]) / 2, (k[11, :2] + k[12, :2]) / 2
+        out["jersey"] = patch([top + (hip - top) * f for f in (0.3, 0.45, 0.6)], 0.02 * h)
     return {key: v for key, v in out.items() if v is not None}
 
 
@@ -146,7 +180,7 @@ def describe(game_id, source="labels"):
     sides_path = os.path.join(DATA, "sides", f"{game_id}.json")
     sides = json.load(open(sides_path)) if os.path.exists(sides_path) else {}
     tracks = {s: dict(np.load(os.path.join(DATA, "tracks", s + ".npz"))) for s in {p["stem"] for p in ps}}
-    pose = YOLO(POSE_MODEL)
+    pose, reid = YOLO(POSE_MODEL), signature_model()
     abs_ = at_bats(ps)
     for n, ab in enumerate(abs_):
         looks = []
@@ -158,7 +192,7 @@ def describe(game_id, source="labels"):
             img = frame(os.path.join(raw_dir, p["file"]), float(tr["t"][j]))
             if img is None:
                 continue
-            f = look(img, tr["box"][j], pose)
+            f = look(img, tr["box"][j], pose, reid)
             f.update(side=float(np.sign(tr["xy"][j, 0])), h=float(tr["box"][j, 3] - tr["box"][j, 1]),
                      t=float(tr["t"][j]), box=tr["box"][j].round(1).tolist())
             looks.append(f)
@@ -180,16 +214,27 @@ def summary(ab):
     if not L:
         return None
     med = lambda k, size: np.nanmedian([l[k] for l in L if k in l], 0) if any(k in l for l in L) else np.full(size, np.nan)
+    # what they wear against the jersey in the same crop: in sun or in shade the jersey changes as
+    # much as the pants do, and every teammate's jersey is the same
+    worn = lambda k: (np.nanmedian([np.subtract(l[k], l["jersey"]) for l in L if k in l and "jersey" in l], 0)
+                      if any(k in l and "jersey" in l for l in L) else np.full(3, np.nan))
+    sig = [l["reid"] for l in L if "reid" in l]
+    sig = np.mean(sig, 0) if sig else None
     return {"side": float(np.sign(np.sum([l["side"] for l in L]))), "h": float(np.median([l["h"] for l in L])),
             "shape": med("shape", 3), "bat": med("bat", BAT_BINS),
-            **{k: med(k, 3) for k in WEAR}}
+            **{k: worn(k) for k in WEAR}, "reid": None if sig is None else sig / np.linalg.norm(sig)}
 
 
-# a logistic fit of same vs different batter (classes balanced) on the four teams of Lugnuts vs Grizzlies
-# and Grizzlies at Tides, each lineup checked by eye, per unit of each difference (Lab units for what
-# they wear). Alone, pants tell batters apart best (AUC 0.88), then socks 0.85, height 0.82, helmet
-# 0.78, bat 0.74; with each team held out the fit scores 0.92-1.00 (0.85-0.93 without the clothes)
-WEIGHTS = {"side": 4.8, "h": 16.7, "shape": 5.6, "bat": 0.41, "helmet": 0.038, "pants": 0.20, "socks": 0.025}
+# a logistic fit of same vs different batter (classes balanced) on the six teams of Lugnuts vs Grizzlies,
+# Grizzlies at Tides and Grizzlies vs River Bandits, each lineup checked by eye, per unit of each
+# difference (Lab units, against the jersey, for what they wear; 1 - cosine for the re-ID signature).
+# Alone, the re-ID signature tells batters apart best (AUC 0.95), then socks 0.85, pants and height 0.83,
+# helmet 0.78, bat 0.76; with each team held out the fit scores 0.93-1.00 (0.90-1.00 without re-ID).
+# Measured as is, pants lose most to the late sun (0.75) and the River Bandits game's lineups come out
+# at the largest size tried. The bat's colours in order along it (found by the COCO detector's bat
+# class) scored 0.76 too and added nothing to the hue histogram
+WEIGHTS = {"side": 4.5, "h": 12.9, "shape": 2.7, "bat": 0.33, "helmet": 0.004, "pants": 0.055, "socks": 0.027,
+           "reid": 28.9}
 
 
 def distance(a, b):
@@ -208,6 +253,8 @@ def distance(a, b):
         d = np.asarray(a[k]) - np.asarray(b[k])
         if not np.isnan(d).any():
             parts.append(WEIGHTS[k] * float(np.linalg.norm(d)))
+    if a.get("reid") is not None and b.get("reid") is not None:
+        parts.append(WEIGHTS["reid"] * (1 - float(a["reid"] @ b["reid"])))
     return float(np.sum(parts))
 
 
@@ -232,7 +279,7 @@ def best_order(D, N):
     return cur - BREAK * MAX_BREAKS, (k + off) % N, MAX_BREAKS
 
 
-SAME_AT = 4.0             # the fit's boundary: a pair this far apart is as likely one kid as two
+SAME_AT = 6.8             # the fit's boundary: a pair this far apart is as likely one kid as two
 BREAK = 4.0               # log-odds against each break in the order (about one a game)
 
 
@@ -247,7 +294,8 @@ def fit(D, s):
     return float(-np.logaddexp(0, -z).sum())
 
 
-MOVE = 6.0                # log-odds a shifted boundary between two at-bats must gain to be used
+MOVE = 4.0                # a pitch changes at-bats when its batter looks this much more like the other one's
+                          # (on Lugnuts vs Grizzlies the three true moves are 5.2-8.0; no other pitch passes 2)
 
 
 def pitch_looks(ab):
@@ -270,39 +318,46 @@ def recount(ab):
 
 
 def resplit(mine):
-    """Move the boundary between two of a team's at-bats in a row when the pitches say otherwise.
+    """Move pitches between two of a team's at-bats in a row when the batter says otherwise.
     The at-bats come from the count, so one wrong call (a foul taken for a ball in play) ends an
-    at-bat early and shifts the next ones, but the batter at the plate is the same kid from pitch
-    to pitch. Each boundary is put where each side's pitches look most like one another; the
+    at-bat early and shifts the next ones. A pitch at the boundary moves to the neighbour when its
+    batter looks more like the neighbour's (by MOVE) than like the rest of its own at-bat; the
     at-bats it changes get the end "unseen" and fresh counts. Returns the at-bats changed."""
     changed = set()
-    for i in range(1, len(mine)):
-        a, b = mine[i - 1], mine[i]
-        P, L = a["pitches"] + b["pitches"], pitch_looks(a) + pitch_looks(b)
 
-        def cost(k):
-            c = 0.0
-            for part in (L[:k], L[k:]):
-                ls = [l for l in part if l]
-                for j, l in enumerate(ls):
-                    rest = ls[:j] + ls[j + 1:]
-                    if rest:
-                        c += distance(summary({"looks": [l]}), summary({"looks": rest}))
-            return c
+    def one(l):
+        return summary({"looks": [l]})
 
-        k0 = len(a["pitches"])
-        if not any(L[:k0]) or not any(L[k0:]):
+    def shift(src, dst, first):
+        """Move pitches from the start (first) or end of src to dst while they belong there."""
+        n = 0
+        while len(src["pitches"]) > 1:
+            i = 0 if first else -1
+            l = pitch_looks(src)[i]
+            rest = [m for m in src["looks"] if m is not l]
+            if l is None or not rest or not dst["looks"]:
+                break
+            if distance(one(l), summary({"looks": rest})) - distance(one(l), summary(dst)) <= MOVE:
+                break
+            p = src["pitches"].pop(i)
+            src["looks"] = rest
+            if first:
+                dst["pitches"].append(p); dst["looks"].append(l)
+            else:
+                dst["pitches"].insert(0, p); dst["looks"].insert(0, l)
+            n += 1
+        return n
+
+    for a, b in zip(mine, mine[1:]):
+        k = shift(b, a, True) or -shift(a, b, False)
+        if not k:
             continue
-        k = min((k for k in range(1, len(P)) if any(L[:k]) and any(L[k:])), key=cost)
-        if cost(k0) - cost(k) <= MOVE:
-            continue
-        for ab, ps, ls in ((a, P[:k], L[:k]), (b, P[k:], L[k:])):
-            ab["pitches"], ab["looks"] = ps, [l for l in ls if l]
-            ab.update(file=ps[0]["file"], stem=ps[0]["stem"], t0=ps[0]["t"], t1=ps[-1]["t"],
-                      end=ps[-1]["end"] or "unseen")
+        for ab in (a, b):
+            ps = ab["pitches"]
+            ab.update(file=ps[0]["file"], stem=ps[0]["stem"], t0=ps[0]["t"], t1=ps[-1]["t"], end=ps[-1]["end"] or "unseen")
             recount(ab)
         changed |= {a["n"], b["n"]}
-        print(f"  {a['team']} at-bats {a['n']} and {b['n']}: {k - k0:+d} pitches to the first, the batter's look says")
+        print(f"  {a['team']} at-bats {a['n']} and {b['n']}: {k:+d} pitches to the first, the batter's look says")
     return changed
 
 
@@ -352,6 +407,109 @@ def lineup(abs_, team):
     return mine, D, score
 
 
+def times_up(abs_, mine, N):
+    """Make the at-bats the order says one kid had match their times up: higher in the order, as
+    many as the next kid or one more. Two at-bats in a row by one kid are one time up (the inning
+    ended on a runner and the batter led off the next, or the count split the at-bat): the second
+    joins the first, its pitches keeping their own counts. A slot the order skips is an at-bat the
+    camera missed; returns those as {slot, after, before} (the at-bats either side, by n)."""
+    joined = []
+    for a in mine:
+        if joined and a["step"] == 0:
+            p = joined[-1]
+            p["pitches"] += a["pitches"]
+            p["looks"] += a["looks"]
+            p.update(t1=a["t1"], end=a["end"], joined=p.get("joined", []) + [a["n"]])
+            if "until" in a:
+                p["until"] = a["until"]
+            abs_.remove(a)
+        else:
+            joined.append(a)
+    missed = []
+    for p, a in zip(joined, joined[1:]):
+        for j in range(1, (a["slot"] - p["slot"]) % N):
+            missed.append({"slot": (p["slot"] - 1 + j) % N + 1, "after": p["n"], "before": a["n"]})
+    return missed
+
+
+FIND_STEP_S = 1.0
+FIND_CROPS = 3            # a kid's closest crops in a stretch, averaged
+FIND_MIN_S = 4.0          # someone in the box at least this long: a batter, not a passer-by
+
+
+def find_missed(game_id, abs_, missed):
+    """Look on the video for the at-bats the camera missed (no pitch detected). Between the at-bats
+    either side of a gap, each stretch of someone standing in the batter's box is cropped every
+    second and given to the kid its closest crops look most like (the batter is in the stance for
+    a few seconds only): one of the missing kids, or the batter before or after the gap (still
+    there, or getting ready). A missing kid's stretch, the most like them of those given to them
+    and more likely them than not, becomes their at-bat's clip: {file, stem, start, end, t, fit}.
+    Only crops in the batting team's jersey count: the catcher and the umpire stand there too.
+    On Lugnuts vs Grizzlies this finds all three at-bats the detector missed (3.4-4.8 from the kid)."""
+    if not missed:
+        return
+    from ultralytics import YOLO
+    game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
+    raw_dir = game["raw_dir"] if os.path.isabs(game["raw_dir"]) else os.path.join(HERE, "..", game["raw_dir"])
+    by_n = {a["n"]: a for a in abs_}
+    pose, reid, tracks = YOLO(POSE_MODEL), signature_model(), {}
+    team = by_n[missed[0]["after"]]["team"]
+    jerseys = {t: np.array([l["jersey"] for x in abs_ if x["team"] == t for l in x["looks"] if "jersey" in l])
+               for t in ("us", "them")}
+    mid = {t: np.median(j, 0) for t, j in jerseys.items() if len(j)}
+    spread = 1.5 * np.percentile(np.linalg.norm(jerseys[team] - mid[team], axis=1), 95)
+
+    def ours(f):
+        j = f.get("jersey")
+        return j is not None and all(np.linalg.norm(j - mid[team]) < min(spread, np.linalg.norm(j - mid[t]))
+                                     for t in mid if t != team)
+
+    kid = lambda slot: summary({"looks": [l for x in abs_ if x.get("slot") == slot and x["team"] == team for l in x["looks"]]})
+    for i, m in enumerate(missed):
+        m["id"] = 1000 + i                     # an at-bat number of its own, past the real ones
+    for (after, before), gap in itertools.groupby(missed, key=lambda m: (m["after"], m["before"])):
+        gap = list(gap)
+        a, b = by_n[after]["pitches"][-1], by_n[before]["pitches"][0]
+        tr = tracks.setdefault(a["stem"], dict(np.load(os.path.join(DATA, "tracks", a["stem"] + ".npz"))))
+        t1 = min(b["t"] - STANCE_S if b["stem"] == a["stem"] else np.inf, float(tr["t"].max()))
+        kids = {m["slot"]: kid(m["slot"]) for m in gap}
+        others = {"after": kid(by_n[after]["slot"]), "before": kid(by_n[before]["slot"])}
+        runs, cur = [], []
+        for t in np.arange(a["t"] + STAY_GAP_S, t1, FIND_STEP_S):
+            j = atbat.batter_row(tr, t)
+            if j is not None:
+                if cur and t - cur[-1][0] > STAY_GAP_S:
+                    runs.append(cur)
+                    cur = []
+                cur.append((t, j))
+        best = {}
+        for r in [r for r in runs + [cur] if r and r[-1][0] - r[0][0] >= FIND_MIN_S]:
+            fs = []
+            for t, j in r:
+                img = frame(os.path.join(raw_dir, a["file"]), float(tr["t"][j]))
+                if img is not None:
+                    f = look(img, tr["box"][j], pose, reid)
+                    f.update(side=float(np.sign(tr["xy"][j, 0])), h=float(tr["box"][j, 3] - tr["box"][j, 1]))
+                    if ours(f):
+                        fs.append(summary({"looks": [f]}))
+            if len(fs) < FIND_CROPS:
+                continue
+            # each kid's FIND_CROPS closest crops: the batter is in the stance for a few seconds only
+            d = {who: float(np.mean(sorted(distance(f, k) for f in fs)[:FIND_CROPS]))
+                 for who, k in list(kids.items()) + list(others.items()) if k is not None}
+            who = min(d, key=d.get)
+            if os.environ.get("FIND_DEBUG"):
+                print(f"    {a['stem']} {r[0][0]:.0f}-{r[-1][0]:.0f}s: {len(fs)} crops ours,",
+                      {k: round(v, 1) for k, v in d.items()})
+            if who in kids and d[who] < SAME_AT and (who not in best or d[who] < best[who][0]):
+                best[who] = (d[who], r)
+        for m in gap:
+            if m["slot"] in best:
+                d, r = best[m["slot"]]
+                m.update(file=a["file"], stem=a["stem"], start=max(r[0][0] - 2, 0), end=r[-1][0] + 4, t=r[-1][0], fit=d)
+                print(f"  missed at-bat of slot {m['slot']} found at {a['stem']} {r[0][0]:.0f}-{r[-1][0]:.0f}s ({d:.1f} from the kid)")
+
+
 def main(game_id, source="labels"):
     # the crops are the slow part: kept in data/batters/<game>_<source>_looks.json for re-linking
     cache = os.path.join(DATA, "batters", f"{game_id}_{source}_looks.json")
@@ -384,6 +542,8 @@ def main(game_id, source="labels"):
             # fit alone flags too many
             other = [np.nanmedian(D[k, s == o]) for o in set(s.tolist()) - {int(s[k])} if np.isfinite(D[k, s == o]).any()]
             a["odd_look"] = bool(a["fit"] is not None and other and min(other) < a["fit"])
+        out["teams"][team]["missed"] = times_up(abs_, mine, N)
+        find_missed(game_id, abs_, out["teams"][team]["missed"])
     for a in abs_:
         a["looks"] = [{k: (v.tolist() if isinstance(v, np.ndarray) else v) for k, v in l.items()} for l in a["looks"]]
         out["at_bats"].append(a)

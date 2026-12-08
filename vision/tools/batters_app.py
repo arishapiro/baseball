@@ -27,6 +27,7 @@ import cv2
 import yaml
 
 import batters
+import notation
 import reel
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -70,12 +71,20 @@ class Store:
         return int(self.moves.get(str(a["n"]), a.get("slot") or 0))
 
     def team_slots(self, team):
-        """{slot: [at-bats in order]} for one team, your moves applied."""
+        """{slot: [at-bats in order]} for one team, your moves applied. At-bats the camera missed
+        (a slot the order skipped) are in their place, as {"missed": True} with no pitches."""
         out = {}
         for a in self.data["at_bats"]:
             if a["team"] == team and self.slot(a):
                 out.setdefault(self.slot(a), []).append(a)
-        return dict(sorted(out.items()))
+        by_n = {a["n"]: a for a in self.data["at_bats"]}
+        for m in self.data["teams"].get(team, {}).get("missed", []):
+            p = by_n[m["after"]]["pitches"][-1]
+            found = {k: m[k] for k in ("file", "stem", "start", "end") if k in m}
+            out.setdefault(m["slot"], []).append({"missed": True, "n": m.get("id") if found else None, "team": team,
+                                                  "pitches": [], "looks": [], "when": (p["stem"], p["t"] + 1e-3), **found})
+        when = lambda a: a.get("when") or (a["pitches"][0]["stem"], a["pitches"][0]["t"])
+        return {k: sorted(v, key=when) for k, v in sorted(out.items())}
 
     def who(self, team, slot):
         return self.names.get(f"{team}/{slot}") or f"{'Our' if team == 'us' else 'Their'} batter {slot}"
@@ -85,6 +94,49 @@ class Store:
         play = self.plays.get((last["stem"], round(last["t"], 1)))
         return play or ENDS.get(a["end"], "at-bat continues")
 
+    def line(self, abs_):
+        """The batter's game: times up, hits for at-bats, walks and strikeouts, and the pitches seen."""
+        hits, outs, other = [], 0, []
+        walks = ks = hbp = sac = unseen = reached = unscored = 0
+        missed = sum(1 for a in abs_ if a.get("missed") and a.get("start") is None)
+        undetected = sum(1 for a in abs_ if a.get("missed") and a.get("start") is not None)
+        abs_ = [a for a in abs_ if not a.get("missed")]
+        unseen += undetected                         # on video, but no pitch to read the result from
+        for a in abs_:
+            last = a["pitches"][-1]
+            play = self.plays.get((last["stem"], round(last["t"], 1)))
+            if a["end"] == "walk":
+                walks += 1
+            elif a["end"] == "hit_by_pitch":
+                hbp += 1
+            elif a["end"] == "strikeout":
+                ks += 1
+            elif a["end"] == "ball_in_play" and not play:
+                unscored += 1                        # no plays review for it yet
+            elif a["end"] == "ball_in_play":
+                p = notation.parse(play)
+                if p["result"] == "hit":
+                    hits.append(HIT.get(p["hit"], p["hit"]))
+                elif p["result"] == "out":
+                    sac += p["sac"]
+                    outs += not p["sac"]
+                elif p["result"] in ("error", "fc"):
+                    reached += 1
+                else:
+                    unseen += 1
+            else:
+                unseen += 1                          # ended unseen
+        ab = len(hits) + outs + ks + reached
+        parts = [f"{len(hits)} for {ab}" + (f" ({', '.join(hits)})" if hits else "")]
+        parts += [f"{n} {w}" for n, w in ((walks, "BB"), (hbp, "HBP"), (ks, "K"), (reached, "on error/FC"), (sac, "SAC"),
+                                          (unscored, "in play, not scored"),
+                                          (unseen, "end not seen"), (missed, "not on camera")) if n]
+        ps = [p for a in abs_ for p in a["pitches"]]
+        swings = sum(p["outcome"] in ("swinging_strike", "foul", "ball_in_play") for p in ps)
+        misses = sum(p["outcome"] == "swinging_strike" for p in ps)
+        return (f"{len(abs_) + missed + undetected} times up: " + ", ".join(parts) +
+                f" &middot; {len(ps)} pitches, {swings} swings, {misses} missed")
+
     def save(self):
         json.dump(self.moves, open(self.moves_path, "w"), indent=1)
         os.makedirs(os.path.dirname(self.names_path), exist_ok=True)
@@ -93,7 +145,9 @@ class Store:
     # --- video ---
     def segments(self, a, caption):
         """The at-bat's pitches as clip pieces, overlapping pieces joined."""
-        segs = []
+        if a.get("missed"):
+            return [{"file": a["file"], "start": a["start"], "end": a["end"], "count": "",
+                     "caption": f"{caption}: pitches not detected"}] if a.get("start") is not None else []
         for i, p in enumerate(a["pitches"]):
             last = i == len(a["pitches"]) - 1
             after = LAST_AFTER_S.get(a["end"], AFTER_S) if last else AFTER_S
@@ -127,8 +181,12 @@ class Store:
         return out
 
     def at_bat_clip(self, n):
-        a = next(x for x in self.data["at_bats"] if x["n"] == n)
-        team, slot = a["team"], self.slot(a)
+        a = next((x for x in self.data["at_bats"] if x["n"] == n), None)
+        if a is None:                                # an at-bat found on video with no pitch detected
+            team, slot = next((t, s) for t in ("us", "them") for s, v in self.team_slots(t).items()
+                              if any(x["n"] == n for x in v))
+            a = next(x for x in self.team_slots(team)[slot] if x["n"] == n)
+        team, slot = a["team"], self.slot(a) if not a.get("missed") else slot
         k = [x["n"] for x in self.team_slots(team)[slot]].index(n) + 1
         return self.render(self.segments(a, f"{self.who(team, slot)}, at-bat {k}"), f"ab{n:03d}")
 
@@ -173,6 +231,9 @@ h1 {{ font-size: 18px; margin: 0 0 4px; }} h2 {{ font-size: 16px; margin: 22px 1
 .card .body {{ flex: 1; min-width: 0; }}
 .name {{ font: inherit; font-weight: 600; width: 100%; border: 1px solid transparent; background: transparent; color: var(--ink); padding: 2px 4px; border-radius: 4px; }}
 .name:hover, .name:focus {{ border-color: var(--line); }}
+.missed {{ color: var(--muted); font-style: italic; }}
+.missed .num {{ display: inline-block; min-width: 38px; text-align: center; }}
+.line {{ font-size: 12px; color: var(--muted); margin: 4px 0 6px; }}
 .ab {{ display: flex; align-items: center; gap: 6px; margin: 4px 0; font-size: 13px; }}
 .ab button {{ flex: none; }}
 .ab .seq {{ font-family: ui-monospace, monospace; letter-spacing: 1px; }}
@@ -200,6 +261,7 @@ function rename(el) {{ post("/name", {{key: el.dataset.key, name: el.value.trim(
 function move(el) {{ post("/move", {{n: +el.dataset.n, slot: +el.value}}).then(() => location.reload()); }}
 </script></body></html>"""
 
+HIT = {"single": "1B", "double": "2B", "triple": "3B", "home run": "HR"}
 SEQ = {"ball": "B", "called_strike": "C", "swinging_strike": "S", "foul": "F", "ball_in_play": "X", "hit_by_pitch": "H"}
 
 
@@ -214,18 +276,27 @@ def page(store):
         for slot, abs_ in slots.items():
             rows = []
             for k, a in enumerate(abs_, 1):
+                if a.get("missed") and a.get("start") is not None:
+                    rows.append(f'<div class="ab"><button onclick="play(\'/clip/{a["n"]}.mp4\', this)">&#9654; {k}</button>'
+                                f'<span class="res">pitches not detected: the at-bat is on video, the result isn\'t read</span></div>')
+                    continue
+                if a.get("missed"):
+                    rows.append(f'<div class="ab missed"><span class="num">{k}</span><span class="res">'
+                                f'not on camera: no pitches found for this time up</span></div>')
+                    continue
                 seq = "".join(SEQ.get(p["outcome"], "?") for p in a["pitches"])
                 opts = "".join(f'<option value="{j}"{" selected" if j == slot else ""}>slot {j}</option>'
                                for j in range(1, info["lineup"] + 1))
                 rows.append(f'<div class="ab{" check" if a.get("odd_look") else ""}">'
                             f'<button onclick="play(\'/clip/{a["n"]}.mp4\', this)">&#9654; {k}</button>'
-                            f'<span class="seq">{seq}</span><span class="res">{html.escape(store.result(a))}</span>'
+                            f'<span class="seq">{seq}</span><span class="res">{html.escape(store.result(a))}'
+                            f'{" (in two parts)" if a.get("joined") else ""}</span>'
                             f'<select data-n="{a["n"]}" onchange="move(this)" title="Move to another slot">{opts}</select></div>')
             key = f"{team}/{slot}"
             cards.append(f'<div class="card"><img src="/crop/{team}/{slot}.jpg" alt="Batter {slot}" loading="lazy">'
                          f'<div class="body"><input class="name" data-key="{key}" value="{html.escape(store.names.get(key, ""))}" '
-                         f'placeholder="Batter {slot}" onchange="rename(this)">{"".join(rows)}'
-                         f'<button class="reel" onclick="play(\'/reel/{team}/{slot}.mp4\', this)">&#9654; All {len(abs_)} at-bats</button></div></div>')
+                         f'placeholder="Batter {slot}" onchange="rename(this)"><div class="line">{store.line(abs_)}</div>{"".join(rows)}'
+                         f'<button class="reel" onclick="play(\'/reel/{team}/{slot}.mp4\', this)">&#9654; All {sum(not a.get("missed") or a.get("start") is not None for a in abs_)} at-bats</button></div></div>')
         n_ab = sum(len(v) for v in slots.values())
         label = "Our team" if team == "us" else "Their team"
         blocks.append(f'<h2>{label}: {info["lineup"]} in the order, {n_ab} at-bats</h2><div class="cards">{"".join(cards)}</div>')
