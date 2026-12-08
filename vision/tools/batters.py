@@ -12,11 +12,17 @@ stands in the stance. Each at-bat gets:
     own helmets, and pants (white, grey, piped) and socks vary within a team
   - a person re-ID signature of the whole crop (OSNet-AIN), the strongest single cue
 
-Teammates wear the same jersey, so the shirt says nothing.
+Teammates wear the same jersey, so it says which team is batting (checked against the pitcher's
+shirt, batting_side.py) and how the kid is lit, not which kid it is.
 
 Within a game the batting order cycles: a team's at-bat k and at-bat k + N are the same batter
 for a lineup of N. N is the gap at which batters look most alike; each at-bat is then put in a
 lineup slot, and a slot whose at-bats don't look alike is flagged.
+
+Checked by eye on 12 games (22 teams; data/labels/batters_<game>.csv from tools/batters_review.py
+will replace that): lineup size right on 14 of 16 teams whose size could be told, same-kid pairs of
+pitches 97.8% found and 97.8% right. Clear daylight is near perfect; a camera close behind the
+umpire (catcher crops) and evening light are where it misses.
 
 Usage: python tools/batters.py GAME_ID [labels|model]
   writes data/batters/<game>.json (no names: slots are numbers)
@@ -393,17 +399,33 @@ def stays(abs_):
 PRE_PITCH_S = 8.0         # before a pitch the next batter is already in the box
 
 
+LAG_SLACK = 0.15          # lineup sizes whose lag ratio is this close to the best stay in the running
+
+
+def lag_ratio(D, N):
+    """How alike at-bats N apart look against any two of the team's: the median distance of the
+    pairs (k, k + N) over the median of all pairs. At the lineup size it dips (to 0.2-0.6), and as
+    a ratio it holds whatever the light or the camera does to the distances themselves."""
+    lag = [D[k, k + N] for k in range(len(D) - N) if np.isfinite(D[k, k + N])]
+    return np.median(lag) / np.nanmedian(D) if len(lag) >= 3 else np.inf
+
+
 def lineup(abs_, team):
-    """Lineup size and slots for one team: the assignment (plain order with breaks) that best
-    explains how alike every pair of at-bats looks, each break counted against it."""
+    """Lineup size and slots for one team. The sizes whose at-bats N apart look most alike (lag
+    ratio within LAG_SLACK of the best) are the candidates; among them, the assignment (plain
+    order with breaks) that best explains how alike every pair of at-bats looks, each break
+    counted against it. The pairwise fit alone drifts to the largest sizes where the same kid's
+    at-bats look less alike (evening light, the far camera: 7 of 16 teams checked by eye came out
+    14-15 for 9-12); the lag ratio alone picks 12 of 16; together, 14."""
     mine = [a for a in abs_ if a["team"] == team]
     S = [summary(a) for a in mine]
     D = np.array([[distance(x, y) if i != j else np.nan for j, y in enumerate(S)] for i, x in enumerate(S)])
+    lags = {N: lag_ratio(D, N) for N in LINEUPS if len(mine) >= N + 3}
+    best_lag = min(lags.values()) if lags else np.inf
     score = {}
-    for N in LINEUPS:
-        if len(mine) >= N + 3:
-            ll, s, br = best_order(D, N)
-            score[N] = {"slots": s.tolist(), "breaks": br, "ll": ll}
+    for N, r in lags.items():
+        ll, s, br = best_order(D, N)
+        score[N] = {"slots": s.tolist(), "breaks": br, "ll": ll, "lag": float(r), "candidate": bool(r <= best_lag + LAG_SLACK)}
     return mine, D, score
 
 
@@ -430,6 +452,45 @@ def times_up(abs_, mine, N):
         for j in range(1, (a["slot"] - p["slot"]) % N):
             missed.append({"slot": (p["slot"] - 1 + j) % N + 1, "after": p["n"], "before": a["n"]})
     return missed
+
+
+SIDE_MARGIN = 10.0        # Lab a/b units: a batter's jersey this much nearer the other team's says that team
+SIDE_RUN = 3              # at-bats in a row that must say so before they change sides
+
+
+def sides_by_jersey(abs_):
+    """Which team is batting, checked against the batters' own jerseys. batting_side.py reads the
+    pitcher's shirt, and in the evening light that can read as the other team's for a whole chapter
+    (Grizzlies vs Space Cowboys, chapter 5). Each team's jersey colour (a and b of Lab: lightness
+    changes most between sun and shade) is learned from its at-bats; a run of at least SIDE_RUN
+    at-bats in a row whose batters all wear the other team's colour, none their own, changes
+    sides. One odd crop (a sleeve, the catcher) can't move an at-bat on its own."""
+    J = [np.median([l["jersey"][1:] for l in a["looks"] if "jersey" in l], 0) if any("jersey" in l for l in a["looks"])
+         else None for a in abs_]
+    mid = {t: np.median([j for j, a in zip(J, abs_) if a["team"] == t and j is not None], 0) for t in ("us", "them")
+           if any(a["team"] == t and j is not None for j, a in zip(J, abs_))}
+    if len(mid) < 2:
+        return
+    other = {"us": "them", "them": "us"}
+    vote = []                       # +1 the other team's colour, -1 its own, 0 can't tell
+    for j, a in zip(J, abs_):
+        if j is None or a["team"] not in mid:
+            vote.append(0)
+            continue
+        d = np.linalg.norm(j - mid[other[a["team"]]]) - np.linalg.norm(j - mid[a["team"]])
+        vote.append(1 if d < -SIDE_MARGIN else -1 if d > SIDE_MARGIN else 0)
+    moved, i = [], 0
+    while i < len(abs_):
+        k = i
+        while k < len(abs_) and vote[k] >= 0 and abs_[k]["team"] == abs_[i]["team"]:
+            k += 1
+        if sum(v > 0 for v in vote[i:k]) >= SIDE_RUN and sum(v > 0 for v in vote[i:k]) >= 0.75 * (k - i):
+            for a in abs_[i:k]:
+                a["team"] = other[a["team"]]
+                moved.append(a["n"])
+        i = max(k, i + 1)
+    if moved:
+        print(f"  batting side from the batters' jerseys: at-bats {moved} change sides")
 
 
 FIND_STEP_S = 1.0
@@ -520,14 +581,17 @@ def main(game_id, source="labels"):
         abs_ = describe(game_id, source)
         json.dump(abs_, open(cache, "w"), default=lambda v: v.tolist() if isinstance(v, np.ndarray) else float(v))
     out = {"game": game_id, "source": source, "at_bats": [], "teams": {}}
+    sides_by_jersey(abs_)
     stays(abs_)
     for team in sorted({a["team"] for a in abs_ if a["team"]}):
         resplit([a for a in abs_ if a["team"] == team])
         mine, D, score = lineup(abs_, team)
         print(f"{team}: {len(mine)} at-bats; any two batters {np.nanmean(D):.2f} apart")
         for N, r in score.items():
-            print(f"  lineup {N:2d}: {r['breaks']} breaks in the order, fit {r['ll']:.1f}")
-        N = max(score, key=lambda n: score[n]["ll"]) if score else None
+            print(f"  lineup {N:2d}: {r['breaks']} breaks in the order, fit {r['ll']:.1f}, lag ratio {r['lag']:.2f}"
+                  + (" (candidate)" if r["candidate"] else ""))
+        cands = [n for n in score if score[n]["candidate"]]
+        N = max(cands, key=lambda n: score[n]["ll"]) if cands else None
         out["teams"][team] = {"lineup": N, "score": {n: {k: v for k, v in r.items() if k != "slots"} for n, r in score.items()}}
         if N is None:
             continue

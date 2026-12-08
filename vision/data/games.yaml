@@ -8,6 +8,7 @@
 games:
   "0052":
     name: Grizzlies vs Space Cowboys 2026-10-25
+    raw_dir: /home/ari/shared
     highlight_id: "102526"
     files: [GX010052.MP4, GX020052.MP4, GX030052.MP4, GX040052.MP4, GX050052.MP4]
     ref: {file: GX050052.MP4, time: 4.0}
@@ -18,8 +19,10 @@ games:
     plate_px: 212
     base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
+    jerseys: {us: [100, 28, 22], them: [43, 22, 28]}   # the pitcher's shirt on this camera: Grizzlies red, Space Cowboys dark
   "0056":
     name: Grizzlies vs Tides 2026-11-08
+    raw_dir: /home/ari/shared
     highlight_id: "110826"   # the same game's highlight video (another camera, a few feet away): also game 110826
     highlight_camera: other  # so its clips count when scoring highlights, though no frame matches ours
     files: [GX010056.MP4, GX020056.MP4, GX030056.MP4, GX040056.MP4, GX050056.MP4]
@@ -31,8 +34,10 @@ games:
     plate_px: 332
     base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
+    jerseys: {us: [105, 36, 45], them: [50, 68, 64]}   # the pitcher's shirt on this camera: Grizzlies red, Tides teal
   "0057":
     name: Grizzlies vs Tin Caps 2026-11-15
+    raw_dir: /home/ari/shared
     highlight_id: "111526"
     files: [GX010057.MP4, GX020057.MP4, GX030057.MP4, GX040057.MP4, GX050057.MP4]
     ref: {file: GX040057.MP4, time: 45.6}
@@ -43,9 +48,11 @@ games:
     plate_px: 221
     base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
+    jerseys: {us: [81, 18, 18], them: [90, 80, 93]}   # the pitcher's shirt on this camera: Grizzlies red, Tin Caps grey
 
   "0058":
     name: Grizzlies vs Lug Nuts 2026-11-22
+    raw_dir: /home/ari/shared
     highlight_id: "112226"
     # 1st inning not recorded; its summary (first 14 s of the highlight) is dropped from the captions
     first_inning: 2    # the recording starts in the top of the 2nd
@@ -58,6 +65,7 @@ games:
     plate_px: 235
     base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
+    jerseys: {us: [104, 36, 41], them: [42, 27, 34]}   # the pitcher's shirt on this camera: Grizzlies red, Lug Nuts black
 
   "0043":
     name: Red Sox vs Dodgers 2026-05-09
@@ -109,6 +117,7 @@ games:
     plate_px: 234
     base_ft: 80        # the mound maps to 47 ft (fisheye; 0052 / 0058 give 50-52): bases are exact
     pitch_ft: 54
+    jerseys: {us: [58, 44, 60], them: [141, 31, 32]}   # the pitcher's shirt on this camera: Red Sox navy, Reds red
 
   "0228":
     name: Dodgers vs Red Sox 2026-02-28, Game 1
@@ -143,6 +152,7 @@ games:
     plate_px: 290
     base_ft: 80        # the mound maps to 61 ft (fisheye; others 47-68): bases are exact
     pitch_ft: 54
+    jerseys: {us: [72, 55, 62], them: [160, 57, 37]}   # the pitcher's shirt on this camera: Red Sox navy, Orioles orange
 
   "0328":
     name: Red Sox at Pirates 2026-03-28
@@ -165,6 +175,7 @@ games:
     lens_lambda: -0.2  # strong fisheye: straightens both chalk foul lines (traced: 4-5 px rms bow -> 2-3)
     bases_as_marked: true   # the straightened lines still meet 35 px left of the plate: use the marks
     third_coach_unseen: true   # third base at the frame's left edge: the coach's box is out of the picture
+    jerseys: {us: [26, 34, 54], them: [117, 82, 55]}   # the pitcher's shirt on this camera: Red Sox navy, Pirates yellow and black
 
   # Highlight-only games: the highlight video is the only footage. Coordinates are in
   # 1920x1080 (720p videos are upscaled on decode). Clips cut every few seconds, so
@@ -263,6 +274,7 @@ games:
     lens_lambda: -0.19  # wide angle: the 54 ft mound and 80 ft bases agree at -0.19 (0 puts the mound at 61 ft); the chalk lines alone can't tell
     pitch_ft: 54
     umpire_visible: false   # the plate umpire is cut off at the bottom of the frame
+    jerseys: {us: [34, 72, 78], them: [125, 126, 146]}   # the pitcher's shirt on this camera: Tides green (us here), Tin Caps grey
   "cowboys_tides":
     name: Space Cowboys vs Tides (the Tides field's camera)
     # the same field and fixed camera as tides_tincaps (720p, high behind home), aimed a little lower;
@@ -280,6 +292,7 @@ games:
     pitch_ft: 54
     lens_lambda: -0.19  # the camera's lens, from tides_tincaps; the marks then put the mound at 60.6 ft (a few px moves it feet from this angle: -0.35 would give 54 but bends the chalk lines)
     umpire_visible: false   # the plate umpire is cut off at the bottom of the frame, as on tides_tincaps
+    jerseys: {us: [62, 105, 112], them: [28, 52, 77]}   # the pitcher's shirt on this camera: Tides green (us here), Space Cowboys navy
   "grizzlies_tides":
     name: Grizzlies at Tides (the Tides field's camera)
     # the same field and fixed camera as tides_tincaps (720p, high behind home), aimed as there:
