@@ -104,6 +104,10 @@ class Store:
                 segs[-1].update(end=e, caption=text, count=p["count"])
             else:
                 segs.append({"file": p["file"], "start": max(s, 0), "end": e, "caption": text, "count": p["count"]})
+        if a.get("until", 0) > segs[-1]["end"] - 2:
+            # the batter stayed in the box after the last pitch we found: pitches the detector missed
+            segs.append({"file": segs[-1]["file"], "start": segs[-1]["end"], "end": a["until"] + 3,
+                         "caption": f"{caption}: more pitches (not detected)", "count": ""})
         return segs
 
     def render(self, segs, name):

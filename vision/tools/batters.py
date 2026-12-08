@@ -212,8 +212,8 @@ def distance(a, b):
 
 
 MAX_BREAKS = 6            # breaks in the plain order allowed per team: a repeat (an at-bat split in two,
-                          # or the batter back up after the inning ended on a runner) or a skip (an
-                          # at-bat we never saw, or two at-bats run together)
+                          # or the batter back up after the inning ended on a runner) or a skip (at-bats
+                          # we never saw, any number in a row, or two at-bats run together)
 
 
 def best_order(D, N):
@@ -224,7 +224,7 @@ def best_order(D, N):
     off = np.zeros(n, int)                     # how far each at-bat's slot is shifted from k
     cur = fit(D, k % N)
     for br in range(MAX_BREAKS):
-        cands = [(fit(D, (k + off + d * (k >= m)) % N), m, d) for m in range(1, n) for d in (-1, 1)]
+        cands = [(fit(D, (k + off + d * (k >= m)) % N), m, d) for m in range(1, n) for d in range(1, N)]
         ll, m, d = max(cands)
         if ll - cur <= BREAK:
             return cur - BREAK * br, (k + off) % N, br
@@ -306,6 +306,38 @@ def resplit(mine):
     return changed
 
 
+STAY_GAP_S = 3.0          # the batter out of sight this long has left the box
+STAY_MAX_S = 180.0
+
+
+def stays(abs_):
+    """For an at-bat whose end went unseen (pitches the detector missed), the time the batter
+    was last in the box: tracked from the last pitch on while someone as tall stands there,
+    no later than the next at-bat's first pitch. Sets ab["until"]."""
+    tracks = {}
+    for i, ab in enumerate(abs_):
+        if ab["end"] not in (None, "unseen") or not ab["looks"]:
+            continue
+        last = ab["pitches"][-1]
+        tr = tracks.setdefault(last["stem"], dict(np.load(os.path.join(DATA, "tracks", last["stem"] + ".npz"))))
+        nxt = abs_[i + 1]["pitches"][0] if i + 1 < len(abs_) else None
+        stop = min(last["t"] + STAY_MAX_S, nxt["t"] - PRE_PITCH_S if nxt and nxt["stem"] == last["stem"] else np.inf,
+                   float(tr["t"].max()))
+        h = np.median([l["h"] for l in ab["looks"]])
+        until = seen = last["t"]
+        t = last["t"] + 1.0
+        while t < stop and t - seen <= STAY_GAP_S:
+            j = atbat.batter_row(tr, t)
+            if j is not None and abs(np.log((tr["box"][j, 3] - tr["box"][j, 1]) / h)) < 0.12:
+                seen = until = t
+            t += 1.0
+        if until - last["t"] > 2 * STAY_GAP_S:
+            ab["until"] = float(until)
+
+
+PRE_PITCH_S = 8.0         # before a pitch the next batter is already in the box
+
+
 def lineup(abs_, team):
     """Lineup size and slots for one team: the assignment (plain order with breaks) that best
     explains how alike every pair of at-bats looks, each break counted against it."""
@@ -330,6 +362,7 @@ def main(game_id, source="labels"):
         abs_ = describe(game_id, source)
         json.dump(abs_, open(cache, "w"), default=lambda v: v.tolist() if isinstance(v, np.ndarray) else float(v))
     out = {"game": game_id, "source": source, "at_bats": [], "teams": {}}
+    stays(abs_)
     for team in sorted({a["team"] for a in abs_ if a["team"]}):
         resplit([a for a in abs_ if a["team"] == team])
         mine, D, score = lineup(abs_, team)
