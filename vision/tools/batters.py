@@ -48,6 +48,8 @@ POSE_MODEL = os.path.join(HERE, "yolo11m-pose.pt")
 # from https://huggingface.co/LibreYOLO/LibreReID-osnet/resolve/main/osnet_ain_x1_0.pt
 # sha256 34c24e98b6b70c8b62480f846fd0d581aa2fd1535bc0276aecf1f10430b731d1
 REID_MODEL = os.path.join(HERE, "osnet_ain_x1_0.pt")
+# the same network tuned on our own batters (tools/batters_finetune.py), used when it's there
+REID_TUNED = os.path.join(HERE, "osnet_ain_batters.pt")
 
 
 def at_bats(ps):
@@ -106,7 +108,7 @@ def signature_model():
     import torch
     import osnet_ain
     net = osnet_ain.osnet_ain_x1_0(num_classes=1, pretrained=False)
-    state = torch.load(REID_MODEL, map_location="cpu", weights_only=True)
+    state = torch.load(REID_TUNED if os.path.exists(REID_TUNED) else REID_MODEL, map_location="cpu", weights_only=True)
     net.load_state_dict({k: v for k, v in state.items() if not k.startswith("classifier")}, strict=False)
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     net = net.eval().to(dev)
@@ -231,21 +233,20 @@ def summary(ab):
             **{k: worn(k) for k in WEAR}, "reid": None if sig is None else sig / np.linalg.norm(sig)}
 
 
-# a logistic fit of same vs different batter (classes balanced) on the six teams of Lugnuts vs Grizzlies,
-# Grizzlies at Tides and Grizzlies vs River Bandits, each lineup checked by eye, per unit of each
-# difference (Lab units, against the jersey, for what they wear; 1 - cosine for the re-ID signature).
-# Alone, the re-ID signature tells batters apart best (AUC 0.95), then socks 0.85, pants and height 0.83,
-# helmet 0.78, bat 0.76; with each team held out the fit scores 0.93-1.00 (0.90-1.00 without re-ID).
-# Measured as is, pants lose most to the late sun (0.75) and the River Bandits game's lineups come out
-# at the largest size tried. The bat's colours in order along it (found by the COCO detector's bat
-# class) scored 0.76 too and added nothing to the hue histogram
-WEIGHTS = {"side": 4.5, "h": 12.9, "shape": 2.7, "bat": 0.33, "helmet": 0.004, "pants": 0.055, "socks": 0.027,
-           "reid": 28.9}
+# a logistic fit of same vs different batter (classes balanced) on the 22 teams of 12 games checked by
+# eye, per unit of each difference (Lab units, against the jersey, for what they wear; 1 - cosine for the
+# re-ID signature), the signature from the network tuned on our batters with each game held out of its
+# tuning. Alone, that signature tells two at-bats apart with AUC 0.997 (the network as it came: 0.952,
+# then socks 0.85, pants and height 0.83, helmet 0.78, bat 0.76), and the hand-made cues now add little.
+# The bat's colours in order along it (found by the COCO detector's bat class) scored 0.76 too and added
+# nothing to the hue histogram
+WEIGHTS = {"side": 4.7, "h": 8.8, "shape": 1.4, "bat": 0.05, "helmet": 0.012, "pants": 0.013, "socks": 0.01,
+           "reid": 26.3}
 
 
 def distance(a, b):
     """How unalike two at-bats' batters look, in log-odds against their being the same kid
-    (same kid about 2.4, different kids about 10)."""
+    (same kid about 5, different kids about 20)."""
     if a is None or b is None:
         return np.nan
     parts = [WEIGHTS["side"] * float(a["side"] != b["side"]), WEIGHTS["h"] * abs(np.log(a["h"] / b["h"]))]
@@ -285,7 +286,7 @@ def best_order(D, N):
     return cur - BREAK * MAX_BREAKS, (k + off) % N, MAX_BREAKS
 
 
-SAME_AT = 6.8             # the fit's boundary: a pair this far apart is as likely one kid as two
+SAME_AT = 9.9             # the fit's boundary: a pair this far apart is as likely one kid as two
 BREAK = 4.0               # log-odds against each break in the order (about one a game)
 
 
@@ -515,7 +516,7 @@ def find_missed(game_id, abs_, missed):
     there, or getting ready). A missing kid's stretch, the most like them of those given to them
     and more likely them than not, becomes their at-bat's clip: {file, stem, start, end, t, fit}.
     Only crops in the batting team's jersey count: the catcher and the umpire stand there too.
-    On Lugnuts vs Grizzlies this finds all three at-bats the detector missed (3.4-4.8 from the kid)."""
+    On Lugnuts vs Grizzlies this finds all three at-bats the detector missed (1.9-3.6 from the kid)."""
     if not missed:
         return
     from ultralytics import YOLO
@@ -579,7 +580,7 @@ def find_missed(game_id, abs_, missed):
                       {k: round(v, 1) for k, v in d.items()})
             if unfinished:
                 # the kid waits in the box, out of the stance, while the play ends the inning: the look
-                # can't say who (Grizzlies vs Space Cowboys: 21 from the kid). Someone in the batting
+                # can't say who (Grizzlies vs Space Cowboys: 20 from the kid). Someone in the batting
                 # team's jersey standing beside the plate soon after the last pitch; the other team's
                 # catcher, warming the pitcher up in the same jersey, stands behind it (0.4-1.1 ft out,
                 # batters 2.9)
