@@ -5,16 +5,22 @@
 Speeds from tools/ball_speed.py (data/ball/speeds.csv, "ok" pitches only: both ends of the flight seen,
 not hit). Pitchers from your review (data/labels/pitchers_<game>.csv) where there is one, else
 tools/pitchers.py's split (data/pitchers/<game>.json), marked "not checked". A speed comes from a whole
-number of frames, so the bars are frame counts, placed at their speed.
+number of frames, so the bars are frame counts, placed at their speed. Beside each histogram, the
+pitcher: the set crop most like the rest of that pitcher's (by re-ID signature) and a back view from the
+middle of the stretch. These are kids' pictures: the page stays in data/ball/, which git ignores.
 """
+import base64
 import csv
 import json
 import os
 import sys
 from collections import defaultdict
 
+import numpy as np
+
 from ball_label import HOME
 from ball_speed import FLIGHT_FT, FPS, OUT as SPEEDS
+from pitchers import CROPS, OUT as LOOKS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -32,10 +38,36 @@ def pitchers(g):
     return {(r["stem"], round(float(r["t"]), 3)): (r["team"], str(r["pitcher"])) for r in rows}, checked
 
 
+def image(path):
+    return "data:image/jpeg;base64," + base64.b64encode(open(path, "rb").read()).decode() if os.path.exists(path) else None
+
+
+def thumbs(g, keys):
+    """(set crop, back view) data URLs for one pitcher's pitches [(stem, t)]."""
+    path = os.path.join(LOOKS, f"{g}_looks.npz")
+    if not os.path.exists(path) or not keys:
+        return None, None
+    lk = np.load(path)
+    sig = {(str(s), round(float(t), 3)): v for s, t, v in zip(lk["stem"], lk["t"], lk["sig"])}
+    have = [k for k in keys if k in sig and np.isfinite(sig[k]).all()]
+    crop = None
+    if have:
+        S = np.stack([sig[k] for k in have])
+        k = have[int(np.argmax(S @ S.sum(0)))]           # the most typical look
+        crop = image(os.path.join(CROPS, g, f"{k[0]}_{k[1]:.3f}.jpg"))
+    backs = [k for k in keys if os.path.exists(os.path.join(CROPS, g, f"back_{k[0]}_{k[1]:.3f}.jpg"))]
+    back = image(os.path.join(CROPS, g, "back_{}_{:.3f}.jpg".format(*backs[len(backs) // 2]))) if backs else None
+    return crop, back
+
+
 def build():
     games = {}
     for g in HOME:
         who, checked = pitchers(g)
+        pitches = defaultdict(list)
+        for k, v in who.items():
+            if v[1] != "out":
+                pitches[v].append(k)
         by = defaultdict(list)
         for r in csv.DictReader(open(SPEEDS)):
             if r["game"] != g or r["status"] != "ok":
@@ -43,7 +75,8 @@ def build():
             k = who.get((r["stem"], round(float(r["t"]), 3)))
             if k and k[1] != "out":
                 by[k].append(int(r["frames"]))
-        games[g] = [dict(team=team, pitcher=int(p), checked=team in checked, frames=sorted(v))
+        games[g] = [dict(team=team, pitcher=int(p), checked=team in checked, frames=sorted(v),
+                         thumbs=thumbs(g, sorted(pitches[(team, p)])))
                     for (team, p), v in sorted(by.items(), key=lambda kv: (kv[0][0] != "us", int(kv[0][1])))]
     return games
 
@@ -58,7 +91,9 @@ body{margin:0;background:var(--surface);color:var(--ink);font:14px/1.45 system-u
 main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
 h1{font-size:22px;margin:0 0 4px} h2{font-size:17px;margin:28px 0 8px}
 .sub{color:var(--ink2);margin:0 0 6px;max-width:760px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px 22px}
+.row{display:flex;gap:10px;align-items:flex-end} .row .plot{flex:1;min-width:0}
+.pics{display:flex;gap:3px;flex:none} .pics img{height:92px;width:auto;border-radius:3px;display:block;background:var(--grid)}
 .card h3{font-size:14px;margin:0;font-weight:600} .card .meta{color:var(--ink2);font-size:13px;margin:1px 0 4px}
 .tag{color:var(--ink3);font-weight:400}
 svg{display:block;width:100%;height:auto;overflow:visible}
@@ -68,7 +103,7 @@ svg text{fill:var(--ink2);font-size:11px} .axis{stroke:var(--grid)} .med{stroke:
 details{margin-top:28px} table{border-collapse:collapse;font-size:13px} td,th{padding:3px 10px;text-align:right;border-bottom:1px solid var(--grid)} th{color:var(--ink2);font-weight:500} td:first-child,th:first-child{text-align:left}
 </style></head><body><main>
 <h1>Pitch speeds per pitcher</h1>
-<p class="sub">Average speed over the flight: __FT__ ft from release to the plate, divided by the frames the ball is in the air at 30 fps.
+<p class="sub">Average speed over the flight: __FT__ ft from release to the catcher's mitt, divided by the frames the ball is in the air at 30 fps.
 Only pitches where both ends were seen and the ball wasn't hit. Each bar is one frame count, so speeds come in steps of 2&ndash;3 mph;
 a single pitch is good to about &plusmn;3 mph. A radar gun, which reads the ball out of the hand, would show a few mph more. The dashed line is the median.</p>
 <p class="sub" id="unchecked"></p>
@@ -95,7 +130,7 @@ for (const [g, ps] of Object.entries(DATA)) {
     const speeds = p.frames.map(mph).sort((a, b) => a - b), med = speeds[Math.floor((n - 1) / 2)] / 2 + speeds[Math.ceil((n - 1) / 2)] / 2;
     const top = Math.max(...Object.values(counts)), y = c => H - PB - c / top * (H - PB - PT);
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Histogram of ${n} pitch speeds, median ${med.toFixed(0)} mph">`;
-    for (const t of [30, 40, 50, 60, 70]) s += `<line class="axis" x1="${x(t)}" x2="${x(t)}" y1="${PT}" y2="${H - PB}" stroke-width="0.5"/><text x="${x(t)}" y="${H - 6}" text-anchor="middle">${t}</text>`;
+    for (let t = LO; t <= HI; t += 5) s += `<line class="axis" x1="${x(t)}" x2="${x(t)}" y1="${PT}" y2="${H - PB}" stroke-width="${t % 10 ? 0.25 : 0.6}"/><text x="${x(t)}" y="${H - 6}" text-anchor="middle">${t}</text>`;
     s += `<line class="axis" x1="${PL}" x2="${W - 4}" y1="${H - PB}" y2="${H - PB}"/>`;
     s += `<text x="${PL - 4}" y="${y(top) + 4}" text-anchor="end">${top}</text><text x="${PL - 4}" y="${H - PB}" text-anchor="end">0</text>`;
     for (const [f, c] of Object.entries(counts)) {
@@ -109,7 +144,8 @@ for (const [g, ps] of Object.entries(DATA)) {
     const team = p.team === 'us' ? 'Grizzlies' : 'Other team';
     const card = document.createElement('div'); card.className = 'card';
     card.innerHTML = `<h3>${team} pitcher ${p.pitcher}${p.checked ? '' : ' <span class="tag">(not checked)</span>'}</h3>
-      <div class="meta">${n} pitch${n > 1 ? 'es' : ''} &middot; median ${med.toFixed(0)} mph &middot; ${speeds[0].toFixed(0)}&ndash;${speeds[n - 1].toFixed(0)}</div>${s}`;
+      <div class="meta">${n} pitch${n > 1 ? 'es' : ''} &middot; median ${med.toFixed(0)} mph &middot; ${speeds[0].toFixed(0)}&ndash;${speeds[n - 1].toFixed(0)}</div>
+      <div class="row"><div class="pics">${(p.thumbs || []).filter(Boolean).map((u, i) => `<img src="${u}" alt="${team} pitcher ${p.pitcher}, ${i ? 'from behind' : 'at the set'}">`).join('')}</div><div class="plot">${s}</div></div>`;
     grid.appendChild(card);
     rows.push([g, team, p.pitcher, n, med.toFixed(1), speeds[0].toFixed(1), speeds[n - 1].toFixed(1), p.checked ? 'yes' : 'no']);
   }

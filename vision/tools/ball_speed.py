@@ -11,14 +11,22 @@ finds the ball in each frame. The flight is the longest stretch of points headin
 the ball at the bat or the catcher's glove; on your ten frame-by-frame pitches the network's first
 and last frames are yours to within two frames, the last always the same.
 
-    speed = FLIGHT_FT / ((last - first + 1) / 30 fps)
+    speed = FLIGHT_FT / ((last - first + 3) / 30 fps)
 
-+1 since the ball leaves the hand between the frame before the first and the first, and reaches the
-plate between the last and the one after. FLIGHT_FT: a 54 ft mound (front of the rubber to the back
-of the plate), the ball let go about 5 ft in front of the rubber and met about the front of the
-plate (17 in before its back): 47.5 ft, call it 48. That makes it the average speed over the
-flight; a radar gun reads the ball out of the hand, a few mph faster (air slows it 5-10%). One
-frame more or less at about 18 frames is 6%, 3 mph at 50 mph.
+The network sees the ball late at both ends: it picks it up once it is clear of the pitcher's body and
+loses it against the catcher. On 20 pitches marked by hand frame by frame (tools/speed_marks.py:
+release = the arm at its apex, mitt = the first frame the ball is in it), the network's first point is
+a median 1 frame after the release and its last a median 2 before the mitt, so the flight is counted
+from first - 1 to last + 2. With that, its count is off by 0 frames on average (sd 3, from a few
+pitches where it found the ball late), half the pitches within 3 mph of the hand count.
+
+FLIGHT_FT, release to mitt: a 54 ft mound (front of the rubber
+to the back point of the plate), less the release about 5 ft in front of the rubber, plus the mitt
+about 2 ft behind the point. Both measured on the six home games' timed pitches (field coordinates,
+calibrate.py): the pitcher's front foot at the release frame 3.5-6 ft in front of the rubber where the
+calibration holds at the mound, the catcher's feet 1.5-3 ft behind the point: 51 ft. That makes it
+the average speed over the flight; a radar gun reads the ball out of the hand, a few mph faster (air
+slows it 5-10%). One frame more or less at about 21 frames is 5%, 2.5 mph at 50 mph.
 
 Kept ("ok") only where both ends are seen: the first point at the pitcher's hand (within ARM pitcher
 heights of the mound across and HAND above the pitcher's feet: on these cameras the ball in flight
@@ -52,7 +60,8 @@ OUT = os.path.join(DATA, "ball", "speeds.csv")
 POINTS = os.path.join(DATA, "ball", "points.json")
 BEFORE, AFTER = 0.4, 1.2       # s around the pitch time (the release can come before it on 0056)
 FPS = 30000 / 1001
-FLIGHT_FT = 48.0
+FLIGHT_FT = 51.0
+LATE = 2                       # frames the network misses at the two ends together (1 at release, 2 at the mitt, less the 1 already in +1)
 ARM = 1.5                      # pitcher heights across from the mound: the ball at the hand
 HAND = 0.6                     # and at least this many pitcher heights above the pitcher's feet
 PAST = 0.5                     # of the way down from the pitcher's feet to the plate, in the picture
@@ -80,7 +89,7 @@ def measure(pts, game, outcome=""):
         return dict(status="no ball")
     fl, after = flight(pts)
     first, last = fl[0], fl[-1]
-    n = last[0] - first[0] + 1
+    n = last[0] - first[0] + 1 + LATE
     out = dict(mph=FLIGHT_FT / (n / FPS) * 3600 / 5280, frames=n, first=first[0], last=last[0], points=len(fl))
     (mx, my), py, pp = game["mound"], game["plate"][1], game.get("pitcher_px", 53)
     if len(fl) < MIN_POINTS:
