@@ -3,8 +3,8 @@
 Every pitch comes from highlights.pitches (outcome, ball-strike count, how the at-bat
 ended, who ran). What this adds is who was batting:
 
-  - the batter's jersey colour at each pitch (a colour histogram of the torso), split
-    into the two teams' colours
+  - the batter's jersey color at each pitch (a color histogram of the torso), split
+    into the two teams' colors
   - decoded over the whole game at once (Viterbi): the batting team only changes
     between half-innings, which come with a pause in pitching
 
@@ -29,10 +29,10 @@ import highlights
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 RAW_DIR = "/home/ari/shared"
-WRONG_COLOUR = 0.15             # how often a pitch's batter colour lands in the other team's cluster
+WRONG_COLOR = 0.15             # how often a pitch's batter color lands in the other team's cluster
 SWITCH_P = 0.003                # batting team changes between two pitches with no pause ...
 PAUSE_S, PAUSE_SWITCH_P = 40, 0.25   # ... and after a pause this long (or a new chapter)
-MIN_HALF = 3                    # pitches: a shorter "half-inning" is merged into its neighbours
+MIN_HALF = 3                    # pitches: a shorter "half-inning" is merged into its neighbors
 BOX_X = (1.4, 6)                # ft either side of the plate's middle: the batter's box, not the catcher
 STRIKE_LIKE = ("called_strike", "swinging_strike", "foul", "ball_in_play")
 
@@ -43,7 +43,7 @@ def batter_box(tracks, t):
     return None if j is None else tracks["box"][j]
 
 
-def torso_colour(img):
+def torso_color(img):
     """Share of the torso in each of 12 hues, muted and vivid (saturated pixels), plus white and dark.
     Muted and vivid apart: navy and royal blue are the same hue, royal far more saturated
     (0043: Red Sox navy, saturation ~0.55; Dodgers royal, ~0.72)."""
@@ -54,10 +54,10 @@ def torso_colour(img):
     return np.r_[hist, [(~col & (v > 0.6)).mean(), (~col & (v < 0.35)).mean()]]
 
 
-def batter_colours(game_id, ps, tracks_by_stem, raw_dir):
-    """Torso colour of the batter half a second before each pitch (NaN: no batter found).
+def batter_colors(game_id, ps, tracks_by_stem, raw_dir):
+    """Torso color of the batter half a second before each pitch (NaN: no batter found).
     Cached in data/cache, since it reads a frame per pitch."""
-    path = os.path.join(DATA, "cache", f"batter_colour2_{game_id}.json")
+    path = os.path.join(DATA, "cache", f"batter_color2_{game_id}.json")
     cache = json.load(open(path)) if os.path.exists(path) else {}
     caps, out = {}, []
     for p in ps:
@@ -74,7 +74,7 @@ def batter_colours(game_id, ps, tracks_by_stem, raw_dir):
                     x0, y0, x1, y1 = b.astype(int)
                     h, q = y1 - y0, (x1 - x0) // 4
                     crop = frame[max(y0 + int(0.2 * h), 0):y0 + int(0.5 * h), max(x0 + q, 0):x1 - q]
-                    d = torso_colour(crop).tolist() if crop.size else None
+                    d = torso_color(crop).tolist() if crop.size else None
             cache[key] = d
         out.append(cache[key] if cache[key] is not None else [np.nan] * 26)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -82,17 +82,17 @@ def batter_colours(game_id, ps, tracks_by_stem, raw_dir):
     return np.array(out)
 
 
-def colour_clusters(ps, colours):
-    """Two colour clusters (-1: no batter seen). Clustered on the colour shares as they are, or
+def color_clusters(ps, colors):
+    """Two color clusters (-1: no batter seen). Clustered on the color shares as they are, or
     with each share standardized, whichever keeps pitches in a row (one half-inning) together:
     standardized lets a small jersey difference count (0043: navy and royal blue, otherwise
-    swamped by the dirt's colour changing with the light), raw stops a minor one from
+    swamped by the dirt's color changing with the light), raw stops a minor one from
     splitting the game (0058)."""
     from sklearn.cluster import KMeans
-    ok = ~np.isnan(colours).any(1)
-    z = (colours[ok] - colours[ok].mean(0)) / (colours[ok].std(0) + 1e-9)
+    ok = ~np.isnan(colors).any(1)
+    z = (colors[ok] - colors[ok].mean(0)) / (colors[ok].std(0) + 1e-9)
     best = None
-    for x in (colours[ok], z):
+    for x in (colors[ok], z):
         seen = np.full(len(ps), -1)
         seen[ok] = KMeans(2, n_init=10, random_state=0).fit(x).labels_
         pairs = [(seen[i], seen[i + 1]) for i in range(len(ps) - 1) if seen[i] >= 0 and seen[i + 1] >= 0
@@ -103,11 +103,11 @@ def colour_clusters(ps, colours):
     return best[1]
 
 
-def batting_sides(ps, colours):
-    """0/1 per pitch: which colour cluster is batting, decoded over the whole game."""
-    seen = colour_clusters(ps, colours)
+def batting_sides(ps, colors):
+    """0/1 per pitch: which color cluster is batting, decoded over the whole game."""
+    seen = color_clusters(ps, colors)
     emit = np.log(np.where(seen[:, None] < 0, 0.5,
-                           np.where(seen[:, None] == np.arange(2), 1 - WRONG_COLOUR, WRONG_COLOUR)))
+                           np.where(seen[:, None] == np.arange(2), 1 - WRONG_COLOR, WRONG_COLOR)))
     score, back = emit[0].copy(), []
     for i in range(1, len(ps)):
         a, b = ps[i - 1], ps[i]
@@ -120,7 +120,7 @@ def batting_sides(ps, colours):
     for bp in reversed(back):
         side.append(int(bp[side[-1]]))
     side = side[::-1]
-    # a run of a few pitches is colour noise (or warm-ups before the game), not a half-inning
+    # a run of a few pitches is color noise (or warm-ups before the game), not a half-inning
     halves = split(side)
     for k, (s, e) in enumerate(halves):
         if e - s < MIN_HALF and len(halves) > 1:
@@ -189,7 +189,7 @@ def tally(ps):
 def metrics(game_id, source="mixed", raw_dir=RAW_DIR):
     ps = highlights.pitches(game_id, source)
     _, tracks_by_stem = highlights.load(game_id)
-    side = batting_sides(ps, batter_colours(game_id, ps, tracks_by_stem, raw_dir))
+    side = batting_sides(ps, batter_colors(game_id, ps, tracks_by_stem, raw_dir))
     for _, e in split(side):                      # a strikeout that ends the half-inning is the third out:
         if ps[e - 1]["end"] == "strikeout":       # nobody scores or advances on it
             ps[e - 1] = {**ps[e - 1], "runs": []}

@@ -4,8 +4,8 @@ fielders by position, the field umpire, base coaches and runners.
 From the player tracks just before release (tools/track_players.py, field feet):
   - the batter stands beside the plate, the catcher crouches right behind it and the
     plate umpire stands behind the catcher; the pitcher is on the mound;
-  - fielders are dressed like the pitcher (jersey colour), but a dark jersey can read like a navy
-    batting team, so colour only weighs in when fielders are matched to their spots; the rest
+  - fielders are dressed like the pitcher (jersey color), but a dark jersey can read like a navy
+    batting team, so color only weighs in when fielders are matched to their spots; the rest
     are told apart by where they stand;
   - anyone on the outfield grass is an outfielder (LF CF RF); infielders are matched to the
     usual spots (1B 2B SS 3B) by least total distance, and are never in foul ground;
@@ -17,7 +17,7 @@ From the player tracks just before release (tools/track_players.py, field feet):
     leads off on the line or a step foul and the one coach stands further out, so of two
     people there the one closer to the line is the runner; in foul ground by first: a coach; further
     off in foul ground (dugouts, fences, on deck): outside the play.
-Where the colours can't tell two groups apart, position alone decides.
+Where the colors can't tell two groups apart, position alone decides.
 
 Usage: python tools/roles.py GAME FILE T OUT.jpg   the frame before the pitch, everyone labeled
 """
@@ -51,10 +51,10 @@ UMP_GRASS = ((0.0, 0.55), (0.68, 1.3))    # ... or on the infield grass behind t
                                # second-base or shortstop side: |x|, y in base paths (to the front of the dirt)
 UMP_SPOT_L = 0.2               # ... in front of the second baseman or shortstop: this far (base paths) off their spots
 SS_ALONG_FT, SS_BEHIND_FT = 17, 3   # see classify: the shortstop playing in, not a runner on second
-COLOUR_COST = 0.3              # fielder matching: base paths added for a jersey unlike the pitcher's
+COLOR_COST = 0.3              # fielder matching: base paths added for a jersey unlike the pitcher's
 BAG_FT = 6                     # ... and left out of it: not dressed like a fielder, this close to second or third or
                                # their lead (a runner; at first, with nobody on, the first baseman: 18 -> 187 phantoms)
-ON_SECOND_FT = 8               # ... nor anyone this close to second just before the pitch: a runner, whatever his colours
+ON_SECOND_FT = 8               # ... nor anyone this close to second just before the pitch: a runner, whatever his colors
                                # (fielders are in position by then): missed at second 156 -> 129, phantoms 20 -> 20
 
 
@@ -80,7 +80,7 @@ def classify(ppl, fp, mound_ft, size=None):
     role = {}
     ids = list(ppl)
     xy = {i: ppl[i][0] for i in ids}
-    col = {i: bs.colour(ppl[i][1]) for i in ids}
+    col = {i: bs.color(ppl[i][1]) for i in ids}
     near_plate = [i for i in ids if abs(xy[i][0]) < 12 and -12 < xy[i][1] < 6]
     beside = [i for i in near_plate if -1.5 < xy[i][1] < 6]
     if beside:
@@ -90,11 +90,11 @@ def classify(ppl, fp, mound_ft, size=None):
         role[behind[0]] = "catcher"
     if len(behind) > 1:
         role[behind[1]] = "plate umpire"
-    centre = np.array([0, bs.MOUND_SCALE * mound_ft])
-    mound = [i for i in ids if i not in role and np.linalg.norm(xy[i] - centre) < 15]
+    center = np.array([0, bs.MOUND_SCALE * mound_ft])
+    mound = [i for i in ids if i not in role and np.linalg.norm(xy[i] - center) < 15]
     if mound:
-        role[min(mound, key=lambda i: np.linalg.norm(xy[i] - centre))] = "pitcher"
-    # colour only separates the fielders (dressed like the pitcher) from everyone else: umpires'
+        role[min(mound, key=lambda i: np.linalg.norm(xy[i] - center))] = "pitcher"
+    # color only separates the fielders (dressed like the pitcher) from everyone else: umpires'
     # black and a navy batting team look alike on camera, so position sorts out the rest
     ref = {r: col[i] for i, r in role.items() if r in ("batter", "pitcher", "plate umpire")}
 
@@ -121,7 +121,7 @@ def classify(ppl, fp, mound_ft, size=None):
         # runners missed at second by role 158 -> 62 of 1633 pitches). A rare big kid standing there fools it
     elif grass or line:
         u = min(grass + line, key=lambda i: ppl[i][1][0])   # darkest: umpires wear black or navy (in shade,
-                                                            # a team colour can read like it)
+                                                            # a team color can read like it)
     if u is not None:
         role[u] = "field umpire"
         rest.remove(u)
@@ -131,7 +131,7 @@ def classify(ppl, fp, mound_ft, size=None):
     # baseman and so everyone after him, went unmatched)
     from scipy.optimize import linear_sum_assignment
     fair = {i: max(bs.foul_ft(xy[i], "first"), bs.foul_ft(xy[i], "third")) <= FAIR_FT for i in rest}
-    outfield = [i for i in rest if fair[i] and np.linalg.norm(xy[i] - centre) > OUTFIELD_L * L]
+    outfield = [i for i in rest if fair[i] and np.linalg.norm(xy[i] - center) > OUTFIELD_L * L]
     for group, spots in ((outfield, ["LF", "CF", "RF"]),
                          ([i for i in rest if fair[i] and i not in outfield
                            and not (g[i] is not True and (third_side(xy[i], fp)     # runners: leading off third,
@@ -140,7 +140,7 @@ def classify(ppl, fp, mound_ft, size=None):
                           ["1B", "2B", "SS", "3B"])):
         if not group:
             continue
-        cost = np.array([[np.linalg.norm(xy[i] / L - np.array(SPOTS[s])) + COLOUR_COST * (g[i] is False)
+        cost = np.array([[np.linalg.norm(xy[i] / L - np.array(SPOTS[s])) + COLOR_COST * (g[i] is False)
                           for s in spots] for i in group])
         for a, b in zip(*linear_sum_assignment(cost)):
             if group is outfield or cost[a, b] < 0.6:  # infield: within ~half a base path of the spot
@@ -156,7 +156,7 @@ def classify(ppl, fp, mound_ft, size=None):
         b = min(on, key=on.get)
         if b == "third" and third_side(xy[i], fp):
             continue                                   # sorted out below: runner or coach
-        if (on[b] < RUNNER_FT or (b == "second" and inside_lead(xy[i], fp) < RUNNER_FT_SECOND)) and fair[i]:              # the fielders are matched: colour can be wrong
+        if (on[b] < RUNNER_FT or (b == "second" and inside_lead(xy[i], fp) < RUNNER_FT_SECOND)) and fair[i]:              # the fielders are matched: color can be wrong
             role[i] = f"runner {b[0]}"                 # first and second: never in foul ground
         elif foul and coach_box(xy[i], L):
             role[i] = "coach"
@@ -251,7 +251,7 @@ def base_dist(p, fp, base):
     return float(np.hypot(max(-s, 0) + max(s - bs.lead_max(base), 0), q))
 
 
-COLOURS = {"batter": (0, 200, 255), "catcher": (255, 255, 0), "plate umpire": (160, 160, 160),
+COLORS = {"batter": (0, 200, 255), "catcher": (255, 255, 0), "plate umpire": (160, 160, 160),
            "field umpire": (160, 160, 160), "pitcher": (0, 0, 255), "coach": (255, 0, 255),
            "?": (255, 255, 255)}
 
@@ -271,7 +271,7 @@ def render(game_id, name, t, out):
     k = np.abs(tracks["t"] - (t - 0.5)) < 0.06
     for i, (x0, y0, x1, y1) in zip(tracks["id"][k], tracks["box"][k]):
         r = role.get(int(i), "?")
-        c = COLOURS.get(r, (0, 255, 0) if r.startswith("runner") else (255, 160, 0))
+        c = COLORS.get(r, (0, 255, 0) if r.startswith("runner") else (255, 160, 0))
         cv2.rectangle(img, (int(x0), int(y0)), (int(x1), int(y1)), c, 2)
         cv2.putText(img, r, (int(x0) - 10, int(y0) - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.6, c, 2)
     cv2.imwrite(out, img)

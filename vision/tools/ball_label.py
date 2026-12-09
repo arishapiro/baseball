@@ -55,7 +55,7 @@ def lane(game):
 
 
 def suggestions(frames, pp):
-    """Per frame, up to 3 small bright blobs that differ from both neighbouring frames, best first."""
+    """Per frame, up to 3 small bright blobs that differ from both neighboring frames, best first."""
     s = pp / 53
     g = frames.astype(np.int16).mean(3)
     out = [[] for _ in frames]

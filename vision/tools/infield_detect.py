@@ -87,7 +87,7 @@ def chapter(game_id, game, raw, name, model, cal):
             else:
                 xy = calibrate.to_field(cal, feet, s)
             for bx, i, cf, p in zip(boxes, ids, conf, xy):
-                rows.append((ft, ID_BASE + c * 1000 + i, *bx, cf, *p, *tp.torso_colour(img, bx)))
+                rows.append((ft, ID_BASE + c * 1000 + i, *bx, cf, *p, *tp.torso_color(img, bx)))
     a = np.array(rows, np.float32).reshape(-1, 12)
     return {"t": a[:, 0], "id": a[:, 1].astype(np.int64), "box": a[:, 2:6], "conf": a[:, 6], "xy": a[:, 7:9],
             "lab": a[:, 9:12], "clips": np.array(clips, np.float32).reshape(-1, 2), "band": np.array([y0, y1], np.float32)}

@@ -484,7 +484,7 @@ def tracks_cmd(game_ids, raw_dir=None):
 def fit_partial(x, labels, c=0.1, epochs=400, proba=False):
     """Multinomial logistic regression where a label may be a set of classes.
 
-    Maximises the probability of the label set (for exact labels, the class itself),
+    Maximizes the probability of the label set (for exact labels, the class itself),
     with class-balanced weights and L2 strength 1/c, like the sklearn model it replaces.
     """
     import torch

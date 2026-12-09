@@ -72,7 +72,7 @@ def umpire_pose(path, game, shift, t, det, pose):
         pr = pose.predict(cv2.resize(f[Y0:Y1, X0:X1], None, fx=s, fy=s), imgsz=384, conf=0.1, verbose=False)[0]
         if pr.keypoints is None or not len(pr.boxes):
             continue
-        # the pose whose box is most the umpire's (centred, largest)
+        # the pose whose box is most the umpire's (centered, largest)
         pb = pr.boxes.xyxy.cpu().numpy()
         cx = ((b[0] + b[2]) / 2 - X0) * s
         j = int(np.argmin(np.abs((pb[:, 0] + pb[:, 2]) / 2 - cx) - 0.1 * (pb[:, 3] - pb[:, 1])))

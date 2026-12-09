@@ -8,7 +8,7 @@ other cameras, which have no counterpart in the raw footage).
 
 A highlight filmed by another camera (another microphone) correlates more weakly. The
 highlight is in game order, so a weaker match is still accepted when it falls in order
-with the others; a shot out of order is searched again between its neighbours.
+with the others; a shot out of order is searched again between its neighbors.
 
 Usage: python tools/align.py CAPTIONS.json OUT.json RAW1.MP4 [RAW2.MP4 ...]
 """
@@ -178,7 +178,7 @@ def main(captions_path, out_path, *raw_paths):
         chain.add(i)
         i = prev[i]
     for i, (m, score) in enumerate(shots):
-        if i not in chain:                   # out of order: search between the neighbours in order
+        if i not in chain:                   # out of order: search between the neighbors in order
             lo = max([ms[j]["raw_global_end"] for j in chain if j < i], default=0)
             hi = min([ms[j]["raw_global_start"] for j in chain if j > i], default=len(score) / FEAT_HZ)
             if hi - lo < m["hl_end"] - m["hl_start"]:

@@ -2,7 +2,7 @@
 
 Samples the chapter at 10 fps, detects people (YOLO, large input so outfielders
 ~30 px tall are found), links detections into tracks with ByteTrack, and records
-per detection: time, track id, box, jersey colour (torso, Lab) and field position
+per detection: time, track id, box, jersey color (torso, Lab) and field position
 in feet (feet point -> calibration, after removing camera drift).
 
 Usage: python tools/track_players.py GAME_ID RAW_DIR [FILE ...]
@@ -44,8 +44,8 @@ def frames(path, end_s=None):
     proc.wait()
 
 
-def torso_colour(img, b):
-    """Median Lab colour of the torso (jersey), skipping head, legs and background edges."""
+def torso_color(img, b):
+    """Median Lab color of the torso (jersey), skipping head, legs and background edges."""
     x0, y0, x1, y1 = b
     h, w = y1 - y0, x1 - x0
     crop = img[int(y0 + 0.2 * h):int(y0 + 0.5 * h), int(x0 + 0.25 * w):int(x1 - 0.25 * w)]
@@ -75,7 +75,7 @@ def track(path, cal, stem, model, end_s=None):
         feet = np.stack([(boxes[:, 0] + boxes[:, 2]) / 2, boxes[:, 3]], 1)
         field = calibrate.to_field(cal, feet, shift)
         for b, i, c, p in zip(boxes, ids, conf, field):
-            rows.append((t, i, *b, c, *p, *torso_colour(f, b)))
+            rows.append((t, i, *b, c, *p, *torso_color(f, b)))
     a = np.array(rows, np.float32)
     return {"t": a[:, 0], "id": a[:, 1].astype(np.int32), "box": a[:, 2:6], "conf": a[:, 6],
             "xy": a[:, 7:9], "lab": a[:, 9:12]}

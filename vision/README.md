@@ -66,7 +66,7 @@ frame, plus `pitcher_px` / `plate_px` (player heights there, from
   fits pixels -> field feet (home where the chalk foul lines meet; 1st/3rd snapped
   onto the lines) and writes data/calibration/<game>.json plus an overlay to check.
 - `tools/track_players.py GAME RAW_DIR` tracks every person at 10 fps (YOLO +
-  ByteTrack) into data/tracks/<file>.npz: field position (ft) and jersey colour.
+  ByteTrack) into data/tracks/<file>.npz: field position (ft) and jersey color.
   About 14 min per 25-min chapter.
 - `tools/camera_motion.py GAME [RAW_DIR]` measures how the camera has turned and slid since the
   reference frame (every 10 s, matched on fences, trees and the outfield), into data/camera/.
@@ -121,7 +121,7 @@ frame, plus `pitcher_px` / `plate_px` (player heights there, from
   means the ball was in play; "in play" with nobody running was a foul). It scores
   itself against your highlight video's captions.
 - `tools/batting_side.py GAME` says which team is batting at each pitch from the
-  pitcher's shirt colour (games.yaml `jerseys`); with it, `highlights.py` keeps only
+  pitcher's shirt color (games.yaml `jerseys`); with it, `highlights.py` keeps only
   our plays: our hits, walks, steals and runs, and their strikeouts and balls in play.
 - `tools/atbat_review.py GAME RAW_DIR` (port 8766) shows the plate before two
   consecutive pitches; press N (new batter), S (same batter) or U (can't tell).
@@ -138,7 +138,7 @@ frame, plus `pitcher_px` / `plate_px` (player heights there, from
   and runs). After each ball in play, the batter's track says whether he reached
   base (he stands on a bag) or was out (never ran, or went back toward the dugout):
   27 of 30 plays your captions describe come out right. It uses the same pitches as the highlights. To know who is batting, it
-  reads the colour of each batter's jersey and decodes the game at once: the batting team only
+  reads the color of each batter's jersey and decodes the game at once: the batting team only
   changes between half-innings, which come with a pause in pitching. Teams are named
   from your highlight captions (batting / fielding). Writes `data/metrics/<game>_<source>.json`.
   A recording that starts late sets `first_inning` in `data/games.yaml`.

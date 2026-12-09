@@ -112,7 +112,7 @@ def locate(path, reader, w, h):
                 seen.append(norm(clean_text(text)))
         return len(seen)
     key = max(bands, key=lambda k_: distinct(bands[k_]))
-    # include neighbouring bands that show up at the same moments (two-line captions)
+    # include neighboring bands that show up at the same moments (two-line captions)
     times = {round(t) for t, _, _ in bands[key]}
     chosen = list(bands[key])
     for k2 in (key - 2, key - 1, key + 1, key + 2):

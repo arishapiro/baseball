@@ -103,7 +103,7 @@ def load(games):
 
 
 def prep(img, aug):
-    """A crop as the network takes it; aug: a little shifted, mirrored, lit and coloured otherwise
+    """A crop as the network takes it; aug: a little shifted, mirrored, lit and colored otherwise
     (sun, shade, evening), part blotted out (the umpire, the bat)."""
     if aug:
         h, w = img.shape[:2]

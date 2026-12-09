@@ -1,6 +1,6 @@
 """Side-by-side replay: video on the left, top-down field on the right.
 
-Every tracked person is a dot in their jersey colour with a 2-second trail;
+Every tracked person is a dot in their jersey color with a 2-second trail;
 detected base-running events (data/game_events/<game>.json) are captioned.
 
 Usage: python tools/replay.py GAME_ID RAW_DIR FILE START END OUT.mp4
@@ -46,7 +46,7 @@ def field_background(base_ft):
 def lab_to_bgr(lab):
     if not np.isfinite(lab).all():
         return (200, 200, 200)
-    # shaded torsos come out dull: brighten and push the colour away from grey so teams separate
+    # shaded torsos come out dull: brighten and push the color away from gray so teams separate
     lab = np.array([150, 128 + 2.5 * (lab[1] - 128), 128 + 2.5 * (lab[2] - 128)])
     px = np.uint8([[np.clip(lab, 0, 255)]])
     return tuple(int(v) for v in cv2.cvtColor(px, cv2.COLOR_LAB2BGR)[0, 0])

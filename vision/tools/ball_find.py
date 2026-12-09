@@ -3,8 +3,8 @@
     python tools/ball_find.py run      # every prepared pitch (tools/ball_label.py) -> data/ball/tracks.json
     python tools/ball_find.py score    # against your clicks at the plate (data/labels/ball_plate.csv)
 
-In each frame of the pitch lane, the candidates are small blobs that are bright in all three colours
-(a white ball) and differ from both neighbouring frames (they moved). Most are hands, a bat, a
+In each frame of the pitch lane, the candidates are small blobs that are bright in all three colors
+(a white ball) and differ from both neighboring frames (they moved). Most are hands, a bat, a
 shoe. The ball is the set of candidates on one smooth path heading down the image toward the plate,
 one per frame: a quadratic in time for x and for y, found by RANSAC (three candidates from
 different frames give a path; the path with the most candidates near it wins, refit on those).
@@ -27,7 +27,7 @@ PITCHES = os.path.join(DATA, "ball", "pitches.json")
 TRACKS = os.path.join(DATA, "ball", "tracks.json")
 LABELS = os.path.join(DATA, "labels", "ball_plate.csv")
 REF_PP = 53                    # pitcher height (px) the pixel sizes below are for (game 0052)
-MOVED, WHITE = 12, 100         # grey-level change against both neighbours; every colour channel at least
+MOVED, WHITE = 12, 100         # gray-level change against both neighbors; every color channel at least
 MAX_AREA, MAX_SIDE = 60, 14    # px at REF_PP: a ball, not a hand or a bat
 RING, ALONE = 8, 0.08          # px at REF_PP around a candidate, and the share of it that may have moved too
 PER_FRAME = 8                  # candidates kept per frame

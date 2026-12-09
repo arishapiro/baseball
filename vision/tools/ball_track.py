@@ -91,7 +91,7 @@ class Frames:
 
 
 def samples(data, frames, sources=("you", "finder")):
-    """(pitch, frame, state, x, y) for every marked frame with both neighbours."""
+    """(pitch, frame, state, x, y) for every marked frame with both neighbors."""
     out = []
     for p, m in data:
         n = len(frames.get(p))
@@ -148,7 +148,7 @@ def batch(frames, items, aug):
         if aug:
             if random.random() < 0.5:
                 f, hm = f[:, :, ::-1], hm[:, ::-1]
-            # light: brighter or darker, more or less contrast, and each colour a little (sun, shade, evening)
+            # light: brighter or darker, more or less contrast, and each color a little (sun, shade, evening)
             f = (f - 0.5) * random.uniform(0.7, 1.3) + 0.5 + random.uniform(-0.12, 0.12)
             f = np.clip(f * np.random.uniform(0.9, 1.1, 3).astype(np.float32), 0, 1)
         xs.append(np.ascontiguousarray(f.transpose(0, 3, 1, 2)).reshape(9, IN_H, IN_W))
@@ -190,17 +190,22 @@ def train(data, iters, frames, seed=0):
 
 
 def peaks(net, frames, p):
-    """[(frame, x, y, conf)] full-frame pixels, the heat map's peak in each frame that has both neighbours."""
+    """[(frame, x, y, conf)] full-frame pixels, the heat map's peak in each frame that has both neighbors."""
+    return peaks_of(net, frames.get(p), p["crop"])
+
+
+def peaks_of(net, f, crop):
+    """peaks() for frames already cut and resized to the network's input (f), from the lane crop."""
     import torch
     net.eval()
-    f = frames.get(p)
-    sx, sy = scale(p)
-    x0, y0 = p["crop"][:2]
+    sx, sy = IN_W / (crop[2] - crop[0]), IN_H / (crop[3] - crop[1])
+    x0, y0 = crop[:2]
     out = []
     with torch.no_grad():
         js = list(range(1, len(f) - 1))
         for k in range(0, len(js), 16):
-            x, _ = batch(frames, [(p, j, "none", 0, 0) for j in js[k:k + 16]], False)
+            x = np.stack([np.ascontiguousarray(f[j - 1:j + 2].transpose(0, 3, 1, 2)).reshape(9, IN_H, IN_W) for j in js[k:k + 16]])
+            x = torch.tensor(x.astype(np.float32) / 255).cuda()
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 hm = net(x.contiguous(memory_format=torch.channels_last)).float().cpu().numpy()
             for j, h in zip(js[k:k + 16], hm):

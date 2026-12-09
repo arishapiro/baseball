@@ -1,7 +1,7 @@
 """Batter swing and running features around a pitch, independent of camera view.
 
 The batter is the standing person beside the plate (the catcher crouches behind
-it and the umpire stands centred behind the catcher), found just before release
+it and the umpire stands centered behind the catcher), found just before release
 and then tracked. Everything is measured in batter heights and mirrored so the
 plate is always on the batter's +x side, so left- and right-handed batters and
 any camera zoom look the same.
@@ -34,7 +34,7 @@ def _pick_batter(boxes, px, py, size):
 
     size is the typical height of a standing person at the plate (plate_px). Candidates
     are tall, standing (the catcher crouches) and level with the plate (fielders and
-    coaches are far smaller). The umpire is the candidate closest to the camera, centred
+    coaches are far smaller). The umpire is the candidate closest to the camera, centered
     behind the catcher, so with two candidates the one lower in the frame is dropped.
     """
     cands = []
@@ -69,7 +69,7 @@ def swing_features(path, game, shift, t, det, pose):
     frames += [frames[-1]] * (n - len(frames))           # pitch near the end of the file: hold the last frame
     pxl = px - x0
     dets = det.predict(frames, imgsz=640, conf=0.25, classes=[0, BAT], verbose=False)
-    track, bats = [], []                      # batter box per frame, bat centre per frame
+    track, bats = [], []                      # batter box per frame, bat center per frame
     prev = None
     for r in dets:
         cls = r.boxes.cls.cpu().numpy()
@@ -122,7 +122,7 @@ def swing_features(path, game, shift, t, det, pose):
     sw = (ts >= SWING[0]) & (ts <= SWING[1])
     run = (ts >= RUN[0]) & (ts <= RUN[1])
     with np.errstate(all="ignore"), _quiet():
-        sh = np.nanmean(kp[:, [5, 6], :2], 1)                       # shoulder centre
+        sh = np.nanmean(kp[:, [5, 6], :2], 1)                       # shoulder center
         wr = np.nanmean(kp[:, [9, 10], :2], 1)                      # hands
         rel = (wr - sh) / bh0 * [side, 1]                           # hands vs shoulders, plate = +x
         rest = np.nanmedian(rel[:4], 0)

@@ -7,9 +7,9 @@ stands in the stance. Each at-bat gets:
 
   - side of the plate, height in px (the plate is the same distance from the camera all game)
   - body shape from pose: shoulder and stance width, leg length, all over height
-  - the bat's colours: a kid keeps one bat all game, and teammates' bats differ
-  - the colours of the helmet, pants and socks, each a patch placed by the pose: kids bring their
-    own helmets, and pants (white, grey, piped) and socks vary within a team
+  - the bat's colors: a kid keeps one bat all game, and teammates' bats differ
+  - the colors of the helmet, pants and socks, each a patch placed by the pose: kids bring their
+    own helmets, and pants (white, gray, piped) and socks vary within a team
   - a person re-ID signature of the whole crop (OSNet-AIN), the strongest single cue
 
 Teammates wear the same jersey, so it says which team is batting (checked against the pitcher's
@@ -93,7 +93,7 @@ def look(img, box, pose, reid=None):
         f["shape"] = np.array([d(5, 6), d(15, 16), np.nanmean([d(11, 15), d(12, 16)])], np.float32)
         hands = [k[j, :2] for j in (9, 10) if ok[j]]
         if hands:
-            f["bat"] = bat_colour(crop, np.mean(hands, 0), h)
+            f["bat"] = bat_color(crop, np.mean(hands, 0), h)
         f.update(wear(crop, k, ok, h))
     if reid is not None:
         f["reid"] = reid(img[int(max(y0, 0)):int(y1), int(max(x0, 0)):int(x1)]).round(4)
@@ -124,7 +124,7 @@ def signature_model():
 
 
 def wear(crop, k, ok, h):
-    """Colours of what a kid wears that teammates may not share, each the median Lab colour of
+    """Colors of what a kid wears that teammates may not share, each the median Lab color of
     a patch placed by the pose: the helmet (above the eyes), the pants (hip to knee) and the
     socks (the lower shin). Kids bring their own helmets, and pants and socks vary on a team."""
     import cv2
@@ -160,10 +160,10 @@ def wear(crop, k, ok, h):
 
 
 BAT_BINS = 12                   # hue histogram of the bat
-BAT_SAT = 90                    # saturated pixels only: the dirt and the grey uniform are dull
+BAT_SAT = 90                    # saturated pixels only: the dirt and the gray uniform are dull
 
 
-def bat_colour(crop, hand, h):
+def bat_color(crop, hand, h):
     """Hue histogram of the bright pixels above and around the hands, where the bat is held up in the
     stance (a kid keeps one bat all game; teammates' bats differ more than anything else they wear).
     The red of the jersey and helmet lands in the red bins for everyone alike."""
@@ -238,7 +238,7 @@ def summary(ab):
 # re-ID signature), the signature from the network tuned on our batters with each game held out of its
 # tuning. Alone, that signature tells two at-bats apart with AUC 0.997 (the network as it came: 0.952,
 # then socks 0.85, pants and height 0.83, helmet 0.78, bat 0.76), and the hand-made cues now add little.
-# The bat's colours in order along it (found by the COCO detector's bat class) scored 0.76 too and added
+# The bat's colors in order along it (found by the COCO detector's bat class) scored 0.76 too and added
 # nothing to the hue histogram
 WEIGHTS = {"side": 4.7, "h": 8.8, "shape": 1.4, "bat": 0.05, "helmet": 0.012, "pants": 0.013, "socks": 0.01,
            "reid": 26.3}
@@ -327,8 +327,8 @@ def recount(ab):
 def resplit(mine):
     """Move pitches between two of a team's at-bats in a row when the batter says otherwise.
     The at-bats come from the count, so one wrong call (a foul taken for a ball in play) ends an
-    at-bat early and shifts the next ones. A pitch at the boundary moves to the neighbour when its
-    batter looks more like the neighbour's (by MOVE) than like the rest of its own at-bat; the
+    at-bat early and shifts the next ones. A pitch at the boundary moves to the neighbor when its
+    batter looks more like the neighbor's (by MOVE) than like the rest of its own at-bat; the
     at-bats it changes get the end "unseen" and fresh counts. Returns the at-bats changed."""
     changed = set()
 
@@ -467,9 +467,9 @@ SIDE_RUN = 3              # at-bats in a row that must say so before they change
 def sides_by_jersey(abs_):
     """Which team is batting, checked against the batters' own jerseys. batting_side.py reads the
     pitcher's shirt, and in the evening light that can read as the other team's for a whole chapter
-    (Grizzlies vs Space Cowboys, chapter 5). Each team's jersey colour (a and b of Lab: lightness
+    (Grizzlies vs Space Cowboys, chapter 5). Each team's jersey color (a and b of Lab: lightness
     changes most between sun and shade) is learned from its at-bats; a run of at least SIDE_RUN
-    at-bats in a row whose batters all wear the other team's colour, none their own, changes
+    at-bats in a row whose batters all wear the other team's color, none their own, changes
     sides. One odd crop (a sleeve, the catcher) can't move an at-bat on its own."""
     J = [np.median([l["jersey"][1:] for l in a["looks"] if "jersey" in l], 0) if any("jersey" in l for l in a["looks"])
          else None for a in abs_]
@@ -478,7 +478,7 @@ def sides_by_jersey(abs_):
     if len(mid) < 2:
         return
     other = {"us": "them", "them": "us"}
-    vote = []                       # +1 the other team's colour, -1 its own, 0 can't tell
+    vote = []                       # +1 the other team's color, -1 its own, 0 can't tell
     for j, a in zip(J, abs_):
         if j is None or a["team"] not in mid:
             vote.append(0)

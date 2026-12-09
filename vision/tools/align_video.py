@@ -1,8 +1,8 @@
 """Place highlight captions in the raw footage by the picture, where the audio didn't match.
 
 A highlight cut from our own camera can still miss on audio (re-graded, music or a
-muted stretch). Its frames are the raw frames, so small grey thumbnails of each clip
-are slid along the whole game: the true spot scores ~0.99+ (normalised correlation,
+muted stretch). Its frames are the raw frames, so small gray thumbnails of each clip
+are slid along the whole game: the true spot scores ~0.99+ (normalized correlation,
 averaged over the clip); clips from another camera stay below ~0.75.
 Pillarboxing (a 4:3 picture in a 16:9 video) is cropped off; the caption bar and
 section labels are skipped by leaving out the caption region and the lower-right corner.

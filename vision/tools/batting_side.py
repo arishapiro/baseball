@@ -1,8 +1,8 @@
-"""Which team is batting at each pitch, from the pitcher's jersey colour.
+"""Which team is batting at each pitch, from the pitcher's jersey color.
 
 The pitcher is on the fielding team. pitch_features.py already found the pitcher's pose
 on every frame, so the torso (shoulders to hips) is cropped from the raw video just
-before each detected pitch and its median colour compared with the two teams'
+before each detected pitch and its median color compared with the two teams'
 jerseys in games.yaml (jerseys: {us: [R, G, B], them: [R, G, B]}, as the pitcher looks
 on this camera). A 5-pitch majority smooths over the odd bad crop.
 
@@ -60,7 +60,7 @@ def main(game_id, raw_dir=None):
             if float(r["prob"]) >= DETECTION_PROB:
                 t = float(r["timestamp_seconds"])
                 rows.append([t, torso_rgb(os.path.join(raw_dir, name), feats, t)])
-        # the pitcher in our colours: they're fielding, so we're not batting
+        # the pitcher in our colors: they're fielding, so we're not batting
         pitching_us = [None if c is None else bool(np.linalg.norm(c - us) < np.linalg.norm(c - them)) for _, c in rows]
         for i, (t, c) in enumerate(rows):
             near = [v for v in pitching_us[max(0, i - SMOOTH // 2): i + SMOOTH // 2 + 1] if v is not None]

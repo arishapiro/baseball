@@ -1,6 +1,6 @@
 """Under the hood: a stretch of video with what the pipeline saw drawn on it.
 
-  video        every tracked person (box in their jersey colour, track id, role at the last
+  video        every tracked person (box in their jersey color, track id, role at the last
                pitch), the pitcher's pose, the calibrated field lines (following the camera),
                a flash at each detected release
   top-down     everyone's field position with a 2 s trail (as in replay.py)

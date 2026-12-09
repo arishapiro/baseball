@@ -4,13 +4,13 @@ At release a runner stands on his base or a few feet off it toward the next one,
 the base path, and steps further on the pitch (his secondary lead, or the steal).
 Infielders also stand near the paths and creep in on the pitch, so the jersey decides:
 a runner is dressed like the batter, a fielder like the pitcher (the game's two team
-colours are learned from all its batters and pitchers). Coaches stand in foul ground, kept out at third
+colors are learned from all its batters and pitchers). Coaches stand in foul ground, kept out at third
 (the runner leads off in foul ground there too, but on the line) by FOUL_FT.
 So, per base, a runner is someone who at release is
   -3 .. LEAD_MAX ft (second: LEAD_MAX_SECOND) along the path to the next base, within PATH_FT of it,
 off the bag by LEAD_MIN ft or moving toward the next base on the pitch, and not dressed
-like the pitcher (when the two teams' colours can be told apart). A coach in a team shirt
-reads like a runner by colour, but stands still in foul ground.
+like the pitcher (when the two teams' colors can be told apart). A coach in a team shirt
+reads like a runner by color, but stands still in foul ground.
 
 With reviewed base states (tools/bases_review.py) these cues, plus how many people stand
 on and around each bag (a runner on first or third brings the fielder to the bag to hold
@@ -46,8 +46,8 @@ PATH_FT = 9                    # ft off the base path (far bases: field position
 FOUL_FT = 3                    # at third, no further than this into foul ground (the coach: 4-7 ft)
 FIRST_FOUL_FT = 1              # at first, none: a runner on first is never in foul ground (the coach is)
 STEP_FT = 3                    # moving this far toward the next base on the pitch
-SAME_TEAMS = 12                # the two teams' jersey colours closer than this: can't tell
-L_WEIGHT = 0.0                 # lightness against a*/b* in jersey colour
+SAME_TEAMS = 12                # the two teams' jersey colors closer than this: can't tell
+L_WEIGHT = 0.0                 # lightness against a*/b* in jersey color
 HIGH_RES = {"second", "third"}  # bases seen with tools/infield_detect.py's detections where made:
                                # 76 -> 62 of 1410 pitches wrong; at first they miss more runners (16 -> 27)
 MOUND_SCALE = 0.85             # the pitcher's feet land short of the mound (fisheye; 0034, 0052)
@@ -95,24 +95,24 @@ def people(tracks, t):
             for i in np.unique(tracks["id"][m]) for k in [m & (tracks["id"] == i)]}
 
 
-def colour(lab):
-    """Jersey colour for telling teams apart: Lab with L at half weight (lighting changes L
-    the most, but white and grey uniforms differ only in L)."""
+def color(lab):
+    """Jersey color for telling teams apart: Lab with L at half weight (lighting changes L
+    the most, but white and gray uniforms differ only in L)."""
     return np.array([lab[0] * L_WEIGHT, lab[1], lab[2]], np.float32)
 
 
 def batter_pitcher(ppl, mound_ft):
-    """Jersey colours of the batter (standing beside the plate, level with it) and the pitcher
+    """Jersey colors of the batter (standing beside the plate, level with it) and the pitcher
     (nearest the mound), or None where not found."""
     bat = [(abs(xy[1] - 1), lab) for xy, lab in ppl.values() if abs(xy[0]) < 12 and -1.5 < xy[1] < 6]
-    centre = np.array([0, MOUND_SCALE * mound_ft])
-    pit = [(np.linalg.norm(xy - centre), lab) for xy, lab in ppl.values() if np.linalg.norm(xy - centre) < 15]
-    return (colour(min(bat, key=lambda v: v[0])[1]) if bat else None,
-            colour(min(pit, key=lambda v: v[0])[1]) if pit else None)
+    center = np.array([0, MOUND_SCALE * mound_ft])
+    pit = [(np.linalg.norm(xy - center), lab) for xy, lab in ppl.values() if np.linalg.norm(xy - center) < 15]
+    return (color(min(bat, key=lambda v: v[0])[1]) if bat else None,
+            color(min(pit, key=lambda v: v[0])[1]) if pit else None)
 
 
-def team_centres(samples):
-    """Two jersey colours (k-means on every batter's and pitcher's colour in the game), or None
+def team_centers(samples):
+    """Two jersey colors (k-means on every batter's and pitcher's color in the game), or None
     when they're too alike to tell the teams apart."""
     x = np.array([c for c in samples if c is not None])
     if len(x) < 10:
@@ -126,17 +126,17 @@ def team_centres(samples):
     return c if np.linalg.norm(c[0] - c[1]) >= SAME_TEAMS else None
 
 
-def team_of(col, centres):
-    return int(np.linalg.norm(centres - col, axis=1).argmin())
+def team_of(col, centers):
+    return int(np.linalg.norm(centers - col, axis=1).argmin())
 
 
-def references(colours, centres, batting):
-    """(batting team's, fielding team's) jersey colour at a pitch: the batter's and pitcher's own
-    (same light), else the game's team colours; None when the teams can't be told apart."""
-    bat, pit = colours
-    if centres is not None and batting is not None:
-        bat = bat if bat is not None else centres[batting]
-        pit = pit if pit is not None else centres[1 - batting]
+def references(colors, centers, batting):
+    """(batting team's, fielding team's) jersey color at a pitch: the batter's and pitcher's own
+    (same light), else the game's team colors; None when the teams can't be told apart."""
+    bat, pit = colors
+    if centers is not None and batting is not None:
+        bat = bat if bat is not None else centers[batting]
+        pit = pit if pit is not None else centers[1 - batting]
     if bat is None or pit is None or np.linalg.norm(bat - pit) < SAME_TEAMS:
         return None
     return bat, pit
@@ -144,7 +144,7 @@ def references(colours, centres, batting):
 
 def candidates(tracks, t, fp, ppl, refs):
     """{base: [(along_ft, off_ft, step_ft, team, id), ...]} for the people near each base path
-    at release; team is "bat" / "field" by jersey, or None when the colours can't tell."""
+    at release; team is "bat" / "field" by jersey, or None when the colors can't tell."""
     g = (tracks["t"] > t + GO[0]) & (tracks["t"] < t + GO[1])
     out = {b: [] for b in BASES}
     for i, (xy, lab) in ppl.items():
@@ -158,7 +158,7 @@ def candidates(tracks, t, fp, ppl, refs):
             step = ((later - a) @ u).max() - s if len(later) else 0.0
             team = None
             if refs is not None:
-                c = colour(lab)
+                c = color(lab)
                 team = "bat" if np.linalg.norm(c - refs[0]) < np.linalg.norm(c - refs[1]) else "field"
             out[b].append((float(s), float(q), float(step), team, i))
     return out
@@ -188,7 +188,7 @@ def base_features(tracks, t, fp, ppl, refs):
             later = tracks["xy"][g & (tracks["id"] == i)]
             step = max(step, ((later - a) @ u).max() - s if len(later) else 0.0)
             if refs is not None:
-                c = colour(lab)
+                c = color(lab)
                 bat = max(bat, float(np.linalg.norm(c - refs[1]) - np.linalg.norm(c - refs[0])) / 20)
         out.append([(d < 5).sum(), (d < 12).sum(), (d < 25).sum(), lead, min(step, 15), bat, refs is not None])
     return np.array(out, np.float32)
@@ -248,7 +248,7 @@ def zone_features(ppl, fp, refs):
             z = 0 if foul > LINE_FT else 1 if foul > -LINE_FT else 2
             f[z, 0] += 1
             if refs is not None:
-                c = colour(lab)
+                c = color(lab)
                 f[z, 1] += np.linalg.norm(c - refs[0]) < np.linalg.norm(c - refs[1])
             f[z, 2] = min(f[z, 2], d)
         out.append(f.ravel())
@@ -458,25 +458,25 @@ def mound_ft(fp, game):
     return float(np.hypot(*fp["second"])) * game["pitch_ft"] / (game["base_ft"] * np.sqrt(2))
 
 
-WRONG_COLOUR = 0.15            # a batter's or pitcher's jersey read as the other team's (as in game_metrics)
+WRONG_COLOR = 0.15            # a batter's or pitcher's jersey read as the other team's (as in game_metrics)
 SWITCH_P = 0.003               # the batting team changes between two pitches without a pause ...
 PAUSE_S, PAUSE_SWITCH_P = 40, 0.25   # ... and after a pause this long (or a new chapter)
 
 
-def batting_sides(rows, centres):
-    """Which team (colour cluster 0 / 1) is batting at each pitch, decoded over the whole game:
+def batting_sides(rows, centers):
+    """Which team (color cluster 0 / 1) is batting at each pitch, decoded over the whole game:
     the batter's and pitcher's jerseys say, and the batting team changes almost only after a
     pause (one misread jersey used to start a false half-inning, emptying the bases: Tides).
     None everywhere when the teams can't be told apart."""
-    if centres is None:
+    if centers is None:
         return [None] * len(rows)
     emit = np.zeros((len(rows), 2))
     for k, r in enumerate(rows):
-        bat, pit = r["colours"]
+        bat, pit = r["colors"]
         for col, is_bat in ((bat, True), (pit, False)):
             if col is not None:
-                says = team_of(col, centres) if is_bat else 1 - team_of(col, centres)
-                emit[k] += np.log(np.where(np.arange(2) == says, 1 - WRONG_COLOUR, WRONG_COLOUR))
+                says = team_of(col, centers) if is_bat else 1 - team_of(col, centers)
+                emit[k] += np.log(np.where(np.arange(2) == says, 1 - WRONG_COLOR, WRONG_COLOR))
     score, back = emit[0].copy(), []
     for k in range(1, len(rows)):
         a, b = rows[k - 1], rows[k]
@@ -544,9 +544,9 @@ def game_rows(game_id, pitches=None, model=True):
             tracks[stem] = tracks_for(stem)
         ppl = people(tracks[stem], t)
         rows.append({"stem": stem, "t": t, "outcome": outcome, "label": label, "ppl": ppl,
-                     "colours": batter_pitcher(ppl, mound)})
-    centres = team_centres([c for r in rows for c in r["colours"]])
-    sides = batting_sides(rows, centres)
+                     "colors": batter_pitcher(ppl, mound)})
+    centers = team_centers([c for r in rows for c in r["colors"]])
+    sides = batting_sides(rows, centers)
     low = {}
     for k, r in enumerate(rows):
         batting = sides[k]
@@ -554,7 +554,7 @@ def game_rows(game_id, pitches=None, model=True):
         gap = k > 0 and rows[k - 1]["stem"] == r["stem"] and r["t"] - rows[k - 1]["t"] > HALF_GAP_S
         r["new_half"] = k == 0 or gap or (batting is not None and sides[k - 1] is not None and batting != sides[k - 1])
         r["batting"] = batting
-        refs = references(r["colours"], centres, batting)
+        refs = references(r["colors"], centers, batting)
         r.update(seen_features(tracks[r["stem"]], r["t"], fp, unseen(game, r.pop("ppl"), fp, refs), refs))
         if HIGH_RES and set(BASES) - HIGH_RES:
             if r["stem"] not in low:

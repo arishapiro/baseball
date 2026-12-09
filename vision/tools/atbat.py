@@ -22,7 +22,7 @@ RAN_STRIKE = 0.1              # ... rarely follows a strike or a foul (dropped t
 BATTER_FAST_FTS = 18          # a full sprint is a ball in play: walked batters jog (labeled games:
 RAN_FAST_BALL = 0.1           # 25 of 28 batters in play reached 18 ft/s, none of 18 walks did)
 NO_RUN_IN_PLAY = 0.3          # in play and nobody ran at all: unlikely
-FEATURES = ["side", "height", "colour", "same_id", "far", "gap"]
+FEATURES = ["side", "height", "color", "same_id", "far", "gap"]
 UNSEEN_END = 0.03             # an at-bat may also end on something we never saw (a missed pitch)
 SAME_BATTER_P = 0.002         # one track, same jersey and size at the plate on both pitches: same batter
 REVIEWED_P = 1e-5             # your new / same batter answer: decisive
@@ -69,8 +69,8 @@ def same_batter(f):
     """A near-certain "no new batter": the tracker followed one person at the plate from
     pitch to pitch and they look the same. (Learned weights can't say this firmly: the
     label-derived at-bat ends they learn from include strikeouts a missed pitch faked.)"""
-    side, height, colour, same_id = f[:4]
-    return SAME_BATTER_P if same_id == 1 and not side and height < 0.1 and colour < 1.0 else None
+    side, height, color, same_id = f[:4]
+    return SAME_BATTER_P if same_id == 1 and not side and height < 0.1 and color < 1.0 else None
 
 
 def true_ends(ps):

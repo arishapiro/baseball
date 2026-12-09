@@ -48,7 +48,7 @@ games:
     plate_px: 221
     base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
-    jerseys: {us: [81, 18, 18], them: [90, 80, 93]}   # the pitcher's shirt on this camera: Grizzlies red, Tin Caps grey
+    jerseys: {us: [81, 18, 18], them: [90, 80, 93]}   # the pitcher's shirt on this camera: Grizzlies red, Tin Caps gray
 
   "0058":
     name: Grizzlies vs Lug Nuts 2026-11-22
@@ -274,7 +274,7 @@ games:
     lens_lambda: -0.19  # wide angle: the 54 ft mound and 80 ft bases agree at -0.19 (0 puts the mound at 61 ft); the chalk lines alone can't tell
     pitch_ft: 54
     umpire_visible: false   # the plate umpire is cut off at the bottom of the frame
-    jerseys: {us: [34, 72, 78], them: [125, 126, 146]}   # the pitcher's shirt on this camera: Tides green (us here), Tin Caps grey
+    jerseys: {us: [34, 72, 78], them: [125, 126, 146]}   # the pitcher's shirt on this camera: Tides green (us here), Tin Caps gray
   "cowboys_tides":
     name: Space Cowboys vs Tides (the Tides field's camera)
     # the same field and fixed camera as tides_tincaps (720p, high behind home), aimed a little lower;
