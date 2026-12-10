@@ -12,7 +12,8 @@ Privacy: every face in every frame is blurred, from the pose model run on each f
 head round the nose, eyes and ears, held over a few frames either side so a missed frame doesn't show a
 face), together with the heads at the top of the player tracks' boxes; the dugouts, where kids behind the fences are too small for
 the pose model, are softened. The original sound is dropped (names
-are called out on it). Teams are "Home Team" and "Opponent", and no caption or name is shown. Overlays
+are called out on it), but for two scenes of short samples cut around the sound itself: ten umpire strike
+calls and ten mitt pops (data/private/explainer/sounds/, with sources.csv). Teams are "Home Team" and "Opponent", and no caption or name is shown. Overlays
 (boxes, poses, the ball) are drawn on top.
 """
 import csv
@@ -685,6 +686,71 @@ def s11_speed():
     still(clip_path("s11_speed"), img, 10)
 
 
+SOUNDS = os.path.join(OUT, "sounds")   # the clips and montages from the sound picker (sources.csv says where each is from)
+LEAD = 0.6                             # s of picture before the montage starts, past the fade
+
+
+def sound_scene(name, kind, clip_s, mark_s, mark, step, title, body, header):
+    """The montage of KIND (pops or calls) over its spectrogram, a playhead running across, the clip
+    playing numbered. Each clip is CLIP_S long with its sound MARK_S in, then 0.6 s of silence."""
+    wav = os.path.join(SOUNDS, f"{kind}_montage.wav")
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", wav, "-ac", "1", "-ar", "48000", "-f", "s16le", "-"],
+                         capture_output=True).stdout
+    a = np.frombuffer(raw, np.int16).astype(np.float32) / 32768
+    dur, hop, nfft = len(a) / 48000, 480, 1024
+    win = np.hanning(nfft)
+    spec = np.abs(np.fft.rfft(np.stack([a[i:i + nfft] * win for i in range(0, len(a) - nfft, hop)]), axis=1))
+    db = 20 * np.log10(spec[:, :int(8000 / 48000 * nfft)] + 1e-7)
+    heard = db.max(1) > -100                                      # the silence between clips left out of the scale
+    lo, hi = np.percentile(db[heard], 20), np.percentile(db[heard], 99.9)
+    db = np.clip((db - lo) / (hi - lo), 0, 1) ** 1.3
+    gx, gy, gw, gh = 60, 230, 1800, 520
+    img = cv2.applyColorMap((db.T[::-1] * 255).astype(np.uint8), cv2.COLORMAP_MAGMA)
+    base = np.full((H, W, 3), BG, np.uint8)
+    base[gy:gy + gh, gx:gx + gw] = cv2.resize(img, (gw, gh), interpolation=cv2.INTER_AREA)
+    X = lambda s: int(gx + s / dur * gw)
+    label(base, header, (W // 2, 70), 40, anchor="ma", bg=None)
+    label(base, "the camera's own sound: pitch from 0 to 8 kHz, time across", (W // 2, 130), 28, (190, 190, 190),
+          style="Regular", anchor="ma", bg=None)
+    starts = [k * (clip_s + 0.6) for k in range(10)]
+    for s in starts:
+        cv2.drawMarker(base, (X(s + mark_s), gy + gh + 16), (60, 255, 255), cv2.MARKER_TRIANGLE_UP, 16, 2)
+    label(base, mark, (X(starts[0] + mark_s), gy + gh + 34), 24, (60, 255, 255), style="Regular", bg=None, anchor="ma")
+    caption(base, step, title, body)
+    tmp = os.path.join(OUT, f"_{name}_silent.mp4")
+    w = Writer(tmp)
+    for i in range(int(round((LEAD + dur + 0.4) * FPS))):
+        t = i / FPS - LEAD
+        f = base.copy()
+        for k, s in enumerate(starts):
+            on = s <= t < s + clip_s
+            label(f, str(k + 1), (X(s + clip_s / 2), gy - 44), 34 if on else 26, (40, 170, 255) if on else (150, 150, 150),
+                  style="Black" if on else "Regular", bg=None, anchor="ma")
+        if 0 <= t <= dur:
+            cv2.line(f, (X(t), gy - 6), (X(t), gy + gh + 6), (255, 255, 255), 2)
+        w.write(f)
+    w.close()
+    ms = int(LEAD * 1000)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-i", wav, "-filter_complex", f"[1:a]adelay={ms}|{ms},apad[a]",
+                    "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
+                    "-shortest", clip_path(name)], check=True)
+    os.remove(tmp)
+
+
+def s07b_calls_sound():
+    sound_scene("s07b_calls_sound", "calls", 2.0, 1.2, "call", 5, "Samples of strike calls",
+                "The umpire's voice after each pitch is measured against the game's other pitches: "
+                "a called strike is loud, a ball mostly isn't. Ten called strikes from six games.",
+                "Ten strike calls by the plate umpire")
+
+
+def s11b_pops_sound():
+    sound_scene("s11b_pops_sound", "pops", 1.2, 0.5, "pop", 9, "Samples of ball hitting mitt sounds",
+                "The pop of the ball in the catcher's mitt is a sharp click on the camera's sound; it times the "
+                "catch for the pitch speed, between frames. Ten pops from the six home-camera games.",
+                "Ten balls hitting the catcher's mitt")
+
+
 def s12_pitchers():
     import matplotlib
     matplotlib.use("Agg")
@@ -755,28 +821,37 @@ def s14_end():
     img = card([("Code, labels and derived features are released.", 52, "Bold", (255, 255, 255)),
                 ("No video of minors is.", 52, "Bold", (255, 190, 90)),
                 ("", 30, "Regular", (0, 0, 0)),
-                ("Faces in this video are blurred, and its sound is removed.", 32, "Italic", (170, 170, 170))])
+                ("Faces in this video are blurred. Its only sound is the samples of strike calls and mitt pops.",
+                 32, "Italic", (170, 170, 170))])
     still(clip_path("s14_end"), img, 6)
 
 
 SCENES = {f.__name__: f for f in (s01_title, s02_overview, s03_camera, s04_labels, s05_tracking, s06_pitch, s07_calls,
-                                  s08_runners, s09_batters, s09b_summary, s10_ball, s11_speed, s12_pitchers, s10b_highlights, s13_results, s14_end)}
-ORDER = ["s01_title", "s02_overview", "s03_camera", "s04_labels", "s05_tracking", "s06_pitch", "s07_calls", "s08_runners",
-         "s08b_score", "s09_batters", "s09b_summary", "s10_ball", "s11_speed", "s12_pitchers", "s10b_highlights", "s13_results", "s14_end"]
+                                  s07b_calls_sound, s08_runners, s09_batters, s09b_summary, s10_ball, s11_speed, s11b_pops_sound,
+                                  s12_pitchers, s10b_highlights, s13_results, s14_end)}
+ORDER = ["s01_title", "s02_overview", "s03_camera", "s04_labels", "s05_tracking", "s06_pitch", "s07_calls", "s07b_calls_sound",
+         "s08_runners", "s08b_score", "s09_batters", "s09b_summary", "s10_ball", "s11_speed", "s11b_pops_sound", "s12_pitchers",
+         "s10b_highlights", "s13_results", "s14_end"]
 FADE = 0.4
 
 
 def assemble():
-    """Each clip faded in and out, then joined into explainer.mp4."""
+    """Each clip faded in and out, then joined into explainer.mp4. Every part gets a sound track (silence
+    where the clip has none), so the sound scenes join with the rest."""
     parts = []
     for n in ORDER:
         src = clip_path(n)
         dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src],
                                    capture_output=True, text=True).stdout)
+        sound = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0",
+                                src], capture_output=True, text=True).stdout.strip()
         dst = os.path.join(OUT, f"_faded_{n}.mp4")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-vf",
+        audio = (["-af", f"afade=t=in:st=0:d={FADE},afade=t=out:st={dur - FADE:.3f}:d={FADE}"] if sound else
+                 ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-map", "0:v", "-map", "1:a", "-shortest"])
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src] + audio + ["-vf",
                         f"fade=in:st=0:d={FADE},fade=out:st={dur - FADE:.3f}:d={FADE}", "-c:v", "libx264", "-crf", "19",
-                        "-preset", "fast", "-pix_fmt", "yuv420p", "-r", f"{FPS:.5f}", dst], check=True)
+                        "-preset", "fast", "-pix_fmt", "yuv420p", "-r", f"{FPS:.5f}", "-c:a", "aac", "-b:a", "192k",
+                        "-ar", "48000", "-ac", "2", dst], check=True)
         parts.append(dst)
     lst = os.path.join(OUT, "_parts.txt")
     open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
