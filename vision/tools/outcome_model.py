@@ -16,6 +16,10 @@ Two targeted feature sets are added:
   tracks   from the player tracks (tools/track_players.py): the batter running to first,
            runners going, and fielders moving 0.5 .. 6 s after release (a ball in play
            sends fielders after it; a foul mostly doesn't)
+  ball     where the ball network (tools/ball_track.py) last saw the pitch: against the plate and
+           the batter's height (a rough strike zone), its speed at the end, and whether it came
+           back out (hit); every game held out, 79.6% -> 81.0% (home camera 83.6% -> 85.4%,
+           others 76.3% -> 77.4%, though the ball network never saw their cameras)
 A logistic regression on the combined features predicts the outcome.
 
 Usage:
@@ -25,6 +29,7 @@ Usage:
   python tools/outcome_model.py umpview GAME[,GAME..] RAW_DIR  umpire close-up  -> data/outcome_umpview.npz
   python tools/outcome_model.py call GAME[,GAME..] RAW_DIR     umpire's call    -> data/outcome_call.npz
   python tools/outcome_model.py tracks GAME[,GAME..]           player tracks    -> data/outcome_tracks.npz
+  python tools/outcome_model.py ball                           ball at the plate -> data/outcome_ball.npz
   python tools/outcome_model.py eval [chapter|game] [with|without] [video|all|invariant]
       leave-one-out evaluation, with or without highlight pitches, by feature set
 Pitches already in the output file are reused, so adding a game only computes the new ones.
@@ -56,6 +61,7 @@ GESTURE_SPLIT = 0.7            # ... which then alone splits "no swing" into bal
 UNKNOWN = "unknown"
 DETECTION_PROB = 0.5           # chapters without labels: detected pitches at least this likely
 UMPIRE_BLOCKS = ("umpire", "umpview", "gesture")   # features that need the plate umpire in view
+BALL_W = 1.5                   # weight of the ball's location at the plate (tools/ball_speed.py's points; 3.0 and 6.0 a little worse)
 
 
 TITLE_MATCH_S = 0.5             # a titled clip's pitch and a detection this close are the same pitch
@@ -463,6 +469,93 @@ def track_features(tracks, t, fp):
     return np.array(f, np.float32)
 
 
+N_BALL = 12
+PLATE_PER_LANE = 1.27          # plate_px over the mound-to-plate distance in pixels, on the home camera
+
+
+def ball_features(pts, game, batter_box):
+    """Where the pitch went, from the ball network's points (tools/ball_speed.py, full-size pixels): the
+    flight's last point against the plate (in plate widths) and against the batter's height (the strike zone
+    is knees to chest), its speed and direction at the end, how many points, and whether the ball came back
+    up the picture afterward (hit). Zeros and found = 0 without a flight."""
+    import ball_speed
+    fl, after = ball_speed.flight([tuple(p) for p in pts]) if pts else ([], [])
+    if len(fl) < 3:
+        return np.zeros(N_BALL, np.float32)
+    (px, py), (mx, my) = game["plate"], game["mound"]
+    pw = game.get("plate_px") or PLATE_PER_LANE * np.hypot(px - mx, py - my)
+    f, x, y = np.array(fl, np.float32).T
+    vx, vy = (x[-1] - x[-3]) / (f[-1] - f[-3]) / pw, (y[-1] - y[-3]) / (f[-1] - f[-3]) / pw
+    zx, zy = 0.0, 0.0
+    if batter_box is not None:
+        x0, y0, x1, y1 = batter_box
+        zy = (y[-1] - y0) / max(y1 - y0, 1)                   # 0 at the batter's head, 1 at the feet
+        zx = (x[-1] - (x0 + x1) / 2) / max(y1 - y0, 1)
+    up = sum(1 for p in after if p[2] < y[-1] - 20)          # points well above the flight's end: hit back out
+    return np.array([(x[-1] - px) / pw, (y[-1] - py) / pw, zy, zx, batter_box is not None, vx, vy,
+                     len(fl) / 30, (f[-1] - f[0]) / 30, min(up, 10) / 10, len(after) / 30, 1], np.float32)
+
+
+def batter_box(tracks, t):
+    """The batter's box (x0, y0, x1, y1) a second before the pitch: the person standing beside the plate."""
+    k = np.abs(tracks["t"] - (t - 1.0)) < 0.06
+    xy = tracks["xy"][k]
+    side = np.abs(xy[:, 0]) > 1.0
+    if not side.any():
+        return None
+    d = (np.abs(xy[:, 0]) - 3) ** 2 + xy[:, 1] ** 2 + np.where(side, 0, 1e6)
+    return tracks["box"][k][int(np.argmin(d))] if d.min() < 25 else None
+
+
+def ball_points_other(d, games):
+    """The ball network (tools/ball_track.py) over the pitches off the home camera, which ball_speed.py doesn't
+    run: data/ball/points_other.json, keys like points.json; only pitches not already there are cut. Trained on
+    the home camera only, it still finds a flight on most of the other cameras' pitches."""
+    import json
+    import torch
+    import ball_speed
+    import ball_track
+    from ball_label import HOME, lane
+    path = os.path.join(DATA, "ball", "points_other.json")
+    points = json.load(open(path)) if os.path.exists(path) else {}
+    jobs = [(str(g), str(s), float(t)) for g, s, t in zip(d["game"], d["stem"], d["t"])
+            if str(g) not in HOME and not games[str(g)].get("highlight_only") and f"{g}|{s}|{float(t):.3f}" not in points]
+    if jobs:
+        net = ball_track.network()
+        net.load_state_dict(torch.load(ball_track.OUT))
+        for k, (g, s, t) in enumerate(jobs):
+            frames = ball_speed.cut(games[g], s, t)
+            if len(frames) >= 3:
+                points[f"{g}|{s}|{t:.3f}"] = [(j, round(x, 1), round(y, 1)) for j, x, y, c
+                                              in ball_track.peaks_of(net, frames, lane(games[g])) if c > ball_track.PEAK]
+            print(f"\rball points off the home camera: {k + 1}/{len(jobs)}", end="", flush=True)
+        print()
+        json.dump(points, open(path, "w"))
+    return points
+
+
+def ball_cmd():
+    """data/outcome_ball.npz, row for row with data/outcome_emb.npz: ball_features where the ball network ran."""
+    import json
+    d = np.load(os.path.join(DATA, "outcome_emb.npz"))
+    games = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"]
+    points = json.load(open(os.path.join(DATA, "ball", "points.json")))
+    points.update(ball_points_other(d, games))
+    at = {(k.split("|")[1], round(float(k.split("|")[2]), 3)): v for k, v in points.items()}
+    feats, tracks, loaded = [], None, None
+    for g, s, t in zip(d["game"], d["stem"], d["t"]):
+        pts = at.get((str(s), round(float(t), 3)))
+        if pts is None:
+            feats.append(np.zeros(N_BALL, np.float32))
+            continue
+        if s != loaded:
+            tracks, loaded = dict(np.load(os.path.join(DATA, "tracks", f"{s}.npz"))), s
+        feats.append(ball_features(pts, games[str(g)], batter_box(tracks, float(t))))
+    x = np.stack(feats)
+    np.savez(os.path.join(DATA, "outcome_ball.npz"), x=x, game=d["game"], stem=d["stem"], t=d["t"], y=d["y"])
+    print(f"ball features for {int(x[:, -1].sum())} of {len(x)} pitches")
+
+
 def tracks_cmd(game_ids, raw_dir=None):
     from calibrate import field_points, load as load_cal
     pitches = pitches_for(game_ids)
@@ -516,7 +609,8 @@ def fit_partial(x, labels, c=0.1, epochs=400, proba=False):
 FEATURE_SETS = {
     "video": ["video", "umpire", "audio"],            # the model before swing features
     "swing": ["video", "umpire", "audio", "swing"],  # before the umpire's call
-    "all": ["video", "umpire", "audio", "swing", "call", "gesture", "tracks"],
+    "all": ["video", "umpire", "audio", "swing", "call", "gesture", "tracks", "ball"],   # ball: 79.6% -> 81.0% (2601 pitches)
+    "noball": ["video", "umpire", "audio", "swing", "call", "gesture", "tracks"],
     "notracks": ["video", "umpire", "audio", "swing", "call", "gesture"],
     "nogesture": ["video", "umpire", "audio", "swing", "call"],   # called strikes 42% -> 56% right (943 pitches)
     "invariant": ["umpire", "audio", "swing"],       # only view-independent measurements
@@ -574,6 +668,11 @@ def heldout(by="chapter", highlights="with", features="all", proba=False):
         tr = np.load(tracks_path)
         assert (tr["t"] == d["t"]).all(), "re-run tracks on the same labels"
         available["tracks"] = (tr["x"], 1.0)    # 1404 pitches: 77.4% -> 78.4% (3.0: 77.6%)
+    ball_path = os.path.join(DATA, "outcome_ball.npz")
+    if os.path.exists(ball_path):
+        ba = np.load(ball_path)
+        assert (ba["t"] == d["t"]).all(), "re-run ball on the same labels"
+        available["ball"] = (ba["x"], BALL_W)
     if os.path.exists(os.path.join(DATA, "umpire_pose.npz")):
         available["gesture"] = (gesture_feature(d), GESTURE_W)
     # a camera that cuts the plate umpire off (games.yaml umpire_visible: false): his features say
@@ -586,7 +685,7 @@ def heldout(by="chapter", highlights="with", features="all", proba=False):
                 b = b.astype(np.float32).copy()
                 b[hidden] = [0.5, 0.0, 0.0] if n == "gesture" else np.nanmean(b[~hidden], 0)
                 available[n] = (b, w)
-    blocks = [available[n] for n in FEATURE_SETS[features]]
+    blocks = [available[n] for n in FEATURE_SETS[features] if n in available or n != "ball"]
     testable = ~hl & np.isin(y, CLASSES)
     known = np.isin(y, CLASSES + list(PARTIAL))
     target = testable | (~hl & (y == UNKNOWN))          # unlabeled pitches are predicted, never trained on
@@ -647,4 +746,4 @@ def evaluate(by="chapter", highlights="with", features="all"):
 if __name__ == "__main__":
     cmd = sys.argv[1]
     {"embed": embed, "extra": extra, "swing": swing_cmd, "umpview": umpview_cmd,
-     "call": call_cmd, "tracks": tracks_cmd}.get(cmd, evaluate)(*sys.argv[2:])
+     "call": call_cmd, "tracks": tracks_cmd, "ball": ball_cmd}.get(cmd, evaluate)(*sys.argv[2:])
