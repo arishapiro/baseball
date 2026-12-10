@@ -2,10 +2,10 @@
 
     python tools/pitch_speeds_page.py [OUT.html]     # default data/ball/pitch_speeds.html
 
-Speeds from tools/ball_speed.py (data/ball/speeds.csv, "ok" pitches only: both ends of the flight seen,
+Speeds from tools/ball_speed.py (data/ball/speeds.csv, "ok" pitches only: game pitches the catcher caught,
 not hit). Pitchers from your review (data/labels/pitchers_<game>.csv) where there is one, else
-tools/pitchers.py's split (data/pitchers/<game>.json), marked "not checked". A speed comes from a whole
-number of frames, so the bars are frame counts, placed at their speed. Beside each histogram, the
+tools/pitchers.py's split (data/pitchers/<game>.json), marked "not checked". The frame count is rounded to a
+whole frame, so the bars are frame counts, placed at their speed. Beside each histogram, the
 pitcher: the set crop most like the rest of that pitcher's (by re-ID signature) and a back view from the
 middle of the stretch. These are kids' pictures: the page stays in data/ball/, which git ignores.
 """
@@ -103,9 +103,9 @@ svg text{fill:var(--ink2);font-size:11px} .axis{stroke:var(--grid)} .med{stroke:
 details{margin-top:28px} table{border-collapse:collapse;font-size:13px} td,th{padding:3px 10px;text-align:right;border-bottom:1px solid var(--grid)} th{color:var(--ink2);font-weight:500} td:first-child,th:first-child{text-align:left}
 </style></head><body><main>
 <h1>Pitch speeds per pitcher</h1>
-<p class="sub">Average speed over the flight: __FT__ ft from release to the catcher's mitt, divided by the frames the ball is in the air at 30 fps.
-Only pitches where both ends were seen and the ball wasn't hit. Each bar is one frame count, so speeds come in steps of 2&ndash;3 mph;
-a single pitch is good to about &plusmn;3 mph. A radar gun, which reads the ball out of the hand, would show a few mph more. The dashed line is the median.</p>
+<p class="sub">Average speed over the flight: __FT__ ft from release to the catcher's mitt, divided by the time the ball is in the air at 30 frames a second.
+The release is found from the pitcher's arm, the catch from the pop of the ball in the mitt. Only game pitches the catcher caught and the batter didn't hit.
+Each bar is one frame count, so the bars come in steps of 2&ndash;3 mph; four pitches in five are within 3 mph of a count by hand. A radar gun, which reads the ball out of the hand, would show a few mph more. The dashed line is the median.</p>
 <p class="sub" id="unchecked"></p>
 <div id="games"></div>
 <details><summary>Table</summary><table id="tbl"></table></details>
