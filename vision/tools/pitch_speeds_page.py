@@ -4,8 +4,8 @@
 
 Speeds from tools/ball_speed.py (data/ball/speeds.csv, "ok" pitches only: game pitches the catcher caught,
 not hit). Pitchers from your review (data/labels/pitchers_<game>.csv) where there is one, else
-tools/pitchers.py's split (data/pitchers/<game>.json), marked "not checked". The frame count is rounded to a
-whole frame, so the bars are frame counts, placed at their speed. Beside each histogram, the
+tools/pitchers.py's split (data/pitchers/<game>.json), marked "not checked". The bars are 1 mph wide; the catch
+from the mitt pop falls between frames, so speeds aren't tied to whole frame counts. Beside each histogram, the
 pitcher: the set crop most like the rest of that pitcher's (by re-ID signature) and a back view from the
 middle of the stretch. These are kids' pictures: the page stays in data/ball/, which git ignores.
 """
@@ -74,7 +74,7 @@ def build():
                 continue
             k = who.get((r["stem"], round(float(r["t"]), 3)))
             if k and k[1] != "out":
-                by[k].append(round(float(r["frames"])))
+                by[k].append(round(float(r["frames"]), 2))
         games[g] = [dict(team=team, pitcher=int(p), checked=team in checked, frames=sorted(v),
                          thumbs=thumbs(g, sorted(pitches[(team, p)])))
                     for (team, p), v in sorted(by.items(), key=lambda kv: (kv[0][0] != "us", int(kv[0][1])))]
@@ -105,7 +105,7 @@ details{margin-top:28px} table{border-collapse:collapse;font-size:13px} td,th{pa
 <h1>Pitch speeds per pitcher</h1>
 <p class="sub">Average speed over the flight: __FT__ ft from release to the catcher's mitt, divided by the time the ball is in the air at 30 frames a second.
 The release is found from the pitcher's arm, the catch from the pop of the ball in the mitt. Only game pitches the catcher caught and the batter didn't hit.
-Each bar is one frame count, so the bars come in steps of 2&ndash;3 mph; four pitches in five are within 3 mph of a count by hand. A radar gun, which reads the ball out of the hand, would show a few mph more. The dashed line is the median.</p>
+Each bar is 1 mph; four pitches in five are within 3 mph of a count by hand. A radar gun, which reads the ball out of the hand, would show a few mph more. The dashed line is the median.</p>
 <p class="sub" id="unchecked"></p>
 <div id="games"></div>
 <details><summary>Table</summary><table id="tbl"></table></details>
@@ -126,18 +126,18 @@ for (const [g, ps] of Object.entries(DATA)) {
   for (const p of ps) {
     if (!p.checked) anyUnchecked = true;
     const n = p.frames.length, counts = {};
-    p.frames.forEach(f => counts[f] = (counts[f] || 0) + 1);
+    p.frames.forEach(f => { const v = Math.round(mph(f)); counts[v] = (counts[v] || 0) + 1; });
     const speeds = p.frames.map(mph).sort((a, b) => a - b), med = speeds[Math.floor((n - 1) / 2)] / 2 + speeds[Math.ceil((n - 1) / 2)] / 2;
     const top = Math.max(...Object.values(counts)), y = c => H - PB - c / top * (H - PB - PT);
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Histogram of ${n} pitch speeds, median ${med.toFixed(0)} mph">`;
     for (let t = LO; t <= HI; t += 5) s += `<line class="axis" x1="${x(t)}" x2="${x(t)}" y1="${PT}" y2="${H - PB}" stroke-width="${t % 10 ? 0.25 : 0.6}"/><text x="${x(t)}" y="${H - 6}" text-anchor="middle">${t}</text>`;
     s += `<line class="axis" x1="${PL}" x2="${W - 4}" y1="${H - PB}" y2="${H - PB}"/>`;
     s += `<text x="${PL - 4}" y="${y(top) + 4}" text-anchor="end">${top}</text><text x="${PL - 4}" y="${H - PB}" text-anchor="end">0</text>`;
-    for (const [f, c] of Object.entries(counts)) {
-      const v = mph(+f), a = mph(+f + 0.5), b = mph(+f - 0.5), x0 = x(Math.max(a, LO)) + 1, x1 = x(Math.min(b, HI)) - 1;
+    for (const [v, c] of Object.entries(counts)) {
+      const x0 = x(Math.max(+v - 0.5, LO)) + 0.5, x1 = x(Math.min(+v + 0.5, HI)) - 0.5;
       const yy = y(c), h = H - PB - yy, r = Math.min(4, (x1 - x0) / 2, h);
       const d = `M${x0},${H - PB} V${yy + r} Q${x0},${yy} ${x0 + r},${yy} H${x1 - r} Q${x1},${yy} ${x1},${yy + r} V${H - PB} Z`;
-      const t = `${f} frames &middot; ${v.toFixed(1)} mph &middot; ${c} pitch${c > 1 ? 'es' : ''}`;
+      const t = `${v} mph &middot; ${c} pitch${c > 1 ? 'es' : ''}`;
       s += `<path class="b" d="${d}" fill="var(--bar)"/><rect class="hit" x="${x0 - 1}" y="${PT}" width="${x1 - x0 + 2}" height="${H - PB - PT}" data-t="${t}"/>`;
     }
     s += `<line class="med" x1="${x(med)}" x2="${x(med)}" y1="${PT - 2}" y2="${H - PB}"/></svg>`;
