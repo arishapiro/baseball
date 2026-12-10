@@ -1,13 +1,16 @@
 """Release and mitt frames marked by hand, to check how tools/ball_speed.py counts a pitch's flight.
 
     python tools/speed_marks.py cut [N]        # N timed pitches (default 20), a few from each home game: frames to data/ball_clips/marks/
+    python tools/speed_marks.py add N          # N more, from every caught game pitch with a ball track, after the ones there
     python tools/speed_marks.py [--port 8797]  # the page
 
 The page steps through each pitch frame by frame: the field from the mound to the catcher, and the
-pitcher close up. Mark the release (the arm at its apex) and the first frame the ball is in the mitt;
+pitcher close up. Mark the release (the arm at full length) and the first frame the ball is in the mitt;
 the network's own frames are not shown. Saved to data/labels/speed_marks.csv: game, stem, t (the
 pitch, as in data/ball/speeds.csv), release, mitt (frame numbers counted like speeds.csv's first and
-last: from ball_speed.BEFORE s before t).
+last: from ball_speed.BEFORE s before t). "Can't tell" (the arm hidden, the ball in the dirt, not caught)
+adds the pitch to data/labels/speed_skip.csv instead. The marks are for training release and catch finders,
+so `add` draws from every caught game pitch with a ball track, not only the ones timed now.
 """
 import csv
 import json
@@ -31,7 +34,10 @@ LABELS = os.path.join(DATA, "labels", "speed_marks.csv")
 FIELDS = ["game", "stem", "t", "release", "mitt"]
 SEED = 7
 FIRST = ("0052", "GX050052", "214.625")     # a 65 mph called strike, release counted by hand at frame 19
-LEAD, TAIL = 18, 8             # frames before the ball is first seen and after it is last seen
+LEAD, TAIL = 18, 12            # frames before the ball is first seen and after it is last seen
+ADD_FROM = ("ok", "release not seen", "plate not seen", "implausible", "no flight")   # speeds.csv statuses with a ball track
+SKIPS = os.path.join(DATA, "labels", "speed_skip.csv")
+GAME = ("ball", "called_strike", "swinging_strike")   # labeled game pitches the catcher can catch: no warm-ups, no "other"
 ARM_PX, ARM_ZOOM = 110, 3      # the pitcher close up: px square around the pitcher, enlarged
 
 
@@ -39,18 +45,27 @@ def key(r):
     return f"{r['game']}_{r['stem']}_{float(r['t']):.3f}"
 
 
-def cut(n):
+def cut(n, add=False):
     games = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"]
-    rows = [r for r in csv.DictReader(open(SPEEDS)) if r["status"] == "ok"]
-    rng = np.random.default_rng(SEED)
-    pick = [r for r in rows if (r["game"], r["stem"], r["t"]) == FIRST]       # the one counted by hand already
-    n -= len(pick)
+    listed = os.path.join(FRAMES, "pitches.json")
+    meta = json.load(open(listed)) if add and os.path.exists(listed) else []
+    if add:
+        have = {m["key"] for m in meta} | set(load_marks()) | {f"{r['game']}_{r['stem']}_{float(r['t']):.3f}" for r in
+                                                                (csv.DictReader(open(SKIPS)) if os.path.exists(SKIPS) else [])}
+        rows = [r for r in csv.DictReader(open(SPEEDS)) if r["status"] in ADD_FROM and r["first"] and key(r) not in have
+                and r["outcome"] in GAME]
+        rng = np.random.default_rng(SEED + len(meta))
+        pick = []
+    else:
+        rows = [r for r in csv.DictReader(open(SPEEDS)) if r["status"] == "ok"]
+        rng = np.random.default_rng(SEED)
+        pick = [r for r in rows if (r["game"], r["stem"], r["t"]) == FIRST]       # the one counted by hand already
+        n -= len(pick)
     for k, g in enumerate(HOME):                 # n spread over the games, at random within each
         mine = [r for r in rows if r["game"] == g and r not in pick]
         take = n // len(HOME) + (k < n % len(HOME))
         pick += [mine[i] for i in sorted(rng.choice(len(mine), min(take, len(mine)), replace=False))]
     os.makedirs(FRAMES, exist_ok=True)
-    meta = []
     for r in pick:
         game = games[r["game"]]
         (mx, my), (px, py), pp = game["mound"], game["plate"], game.get("pitcher_px", 53)
@@ -79,8 +94,8 @@ def cut(n):
             cv2.imwrite(os.path.join(d, f"w{j:03d}.jpg"), wide, [cv2.IMWRITE_JPEG_QUALITY, 88])
             cv2.imwrite(os.path.join(d, f"a{j:03d}.jpg"), arm, [cv2.IMWRITE_JPEG_QUALITY, 88])
         meta.append(dict(key=key(r), game=r["game"], stem=r["stem"], t=r["t"], f0=f0, n=len(fr)))
-        print(f"{key(r)}: {len(fr)} frames")
-    json.dump(meta, open(os.path.join(FRAMES, "pitches.json"), "w"), indent=0)
+        print(f"{key(r)}: {len(fr)} frames", flush=True)
+        json.dump(meta, open(listed, "w"), indent=0)          # as it goes: the page can start on the first ones
 
 
 def load_marks():
@@ -106,11 +121,12 @@ body{font:14px system-ui,sans-serif;margin:12px 16px;background:#fafafa;color:#2
 .fn{font:600 22px system-ui;min-width:9ch} .mk{color:#555} .mk b{color:#c00}
 button{font:14px system-ui;padding:5px 10px;margin-right:4px} .keys{color:#666;margin:6px 0}
 .list{margin-top:10px;display:flex;gap:4px;flex-wrap:wrap} .list a{padding:2px 7px;border:1px solid #bbb;border-radius:3px;color:#222;text-decoration:none}
-.list a.done{background:#d9f2d9} .list a.cur{outline:2px solid #c00}
+.list a.done{background:#d9f2d9} .list a.skip{background:#e4e4e4;color:#888} .list a.cur{outline:2px solid #c00}
 </style></head><body>
 <div class="top"><h1>Release and mitt</h1><span id="which"></span><span class="fn" id="fn"></span><span class="mk" id="mk"></span></div>
 <div class="keys">&larr; &rarr; one frame (Shift: 5) &middot; <b>R</b> release here (the arm at its apex) &middot; <b>M</b> first frame in the mitt &middot; <b>N</b> next pitch
-&nbsp; <button onclick="mark('release')">Release here</button><button onclick="mark('mitt')">In the mitt here</button><button onclick="go(cur+1)">Next pitch</button></div>
+&middot; <b>X</b> can't tell (arm hidden, ball in the dirt, not caught) &middot; <b>U</b> next unmarked
+&nbsp; <button onclick="mark('release')">Release here</button><button onclick="mark('mitt')">In the mitt here</button><button onclick="mark('skip')">Can't tell</button><button onclick="go(cur+1)">Next pitch</button><button onclick="nextOpen()">Next unmarked</button> <span id="prog"></span></div>
 <div class="views"><img id="wide" alt="the field from the mound to the catcher"><img id="arm" alt="the pitcher close up"></div>
 <div class="list" id="list"></div>
 <script>
@@ -126,14 +142,16 @@ function show() {
   const r = m.release !== undefined && m.release !== '' ? +m.release : null, k = m.mitt !== undefined && m.mitt !== '' ? +m.mitt : null;
   document.getElementById('mk').innerHTML = `release <b>${r ?? '-'}</b> &middot; mitt <b>${k ?? '-'}</b>` +
     (r !== null && k !== null ? ` &middot; ${k - r} frames, ${(51 / ((k - r) / 29.97) * 3600 / 5280).toFixed(0)} mph at 51 ft` : '');
-  document.getElementById('list').innerHTML = P.map((q, i) => {
-    const d = M[q.key] && M[q.key].release !== '' && M[q.key].mitt !== '' && M[q.key].release !== undefined && M[q.key].mitt !== undefined;
-    return `<a href="#" class="${d ? 'done' : ''} ${i === cur ? 'cur' : ''}" onclick="go(${i});return false">${i + 1}</a>`; }).join('');
+  document.getElementById('list').innerHTML = P.map((q, i) =>
+    `<a href="#" class="${done(q) ? 'done' : ''} ${M[q.key] && M[q.key].skip ? 'skip' : ''} ${i === cur ? 'cur' : ''}" onclick="go(${i});return false">${i + 1}</a>`).join('');
+  document.getElementById('prog').textContent = `${P.filter(done).length} of ${P.length} done`;
   for (const d of [-1, 1, 2]) { const q = j + d; if (q >= 0 && q < p.n) { new Image().src = `/f/${p.key}/w${String(q).padStart(3, '0')}.jpg`; new Image().src = `/f/${p.key}/a${String(q).padStart(3, '0')}.jpg`; } }
 }
+function done(q) { const m = M[q.key] || {}; return m.skip || (m.release !== undefined && m.release !== '' && m.mitt !== undefined && m.mitt !== ''); }
+function nextOpen() { for (let k = 1; k <= P.length; k++) { const i = (cur + k) % P.length; if (!done(P[i])) return go(i); } }
 function go(i) { if (i < 0 || i >= P.length) return; cur = i; j = 0; try { localStorage.setItem('cur', cur); } catch (e) {} show(); }
 async function mark(what) {
-  const p = P[cur]; M[p.key] = M[p.key] || {}; M[p.key][what] = rel(j);
+  const p = P[cur]; M[p.key] = M[p.key] || {}; M[p.key][what] = what === 'skip' ? true : rel(j);
   await fetch('/mark', {method: 'POST', body: JSON.stringify({key: p.key, game: p.game, stem: p.stem, t: p.t, what, frame: rel(j)})});
   show();
 }
@@ -144,6 +162,8 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'r' || e.key === 'R') mark('release');
   else if (e.key === 'm' || e.key === 'M') mark('mitt');
   else if (e.key === 'n' || e.key === 'N') go(cur + 1);
+  else if (e.key === 'x' || e.key === 'X') mark('skip');
+  else if (e.key === 'u' || e.key === 'U') nextOpen();
 });
 try { cur = Math.min(+(localStorage.getItem('cur') || 0), P.length - 1); } catch (e) {}
 show();
@@ -171,12 +191,25 @@ def handler():
                     return self.send(open(f, "rb").read(), "image/jpeg")
                 self.send_response(404)
                 return self.end_headers()
-            pitches = json.load(open(os.path.join(FRAMES, "pitches.json")))
+            status = {key(r): (r["status"], r["outcome"]) for r in csv.DictReader(open(SPEEDS))}
+            pitches = [p for p in json.load(open(os.path.join(FRAMES, "pitches.json")))     # game pitches only: a pitch
+                       if status.get(p["key"], ("", ""))[0] != "not a pitch" and status.get(p["key"], ("", ""))[1] in GAME]   # can turn out a warm-up
             marks = {k: {"release": v["release"], "mitt": v["mitt"]} for k, v in load_marks().items()}
+            if os.path.exists(SKIPS):
+                for r in csv.DictReader(open(SKIPS)):
+                    marks.setdefault(f"{r['game']}_{r['stem']}_{float(r['t']):.3f}", {})["skip"] = True
             self.send(PAGE.replace("__PITCHES__", json.dumps(pitches)).replace("__MARKS__", json.dumps(marks)).encode(), "text/html; charset=utf-8")
 
         def do_POST(self):
             q = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            if q["what"] == "skip":
+                new = not os.path.exists(SKIPS)
+                with open(SKIPS, "a", newline="") as f:
+                    w = csv.writer(f)
+                    if new:
+                        w.writerow(["game", "stem", "t", "why"])
+                    w.writerow([q["game"], q["stem"], f"{float(q['t']):.3f}", "can't tell (marking page)"])
+                return self.send(b"ok", "text/plain")
             marks = load_marks()
             r = marks.setdefault(q["key"], dict(game=q["game"], stem=q["stem"], t=f"{float(q['t']):.3f}", release="", mitt=""))
             r[q["what"]] = int(q["frame"])
@@ -188,6 +221,8 @@ def handler():
 def main(argv):
     if argv and argv[0] == "cut":
         return cut(int(argv[1]) if len(argv) > 1 else 20)
+    if argv and argv[0] == "add":
+        return cut(int(argv[1]), add=True)
     port = int(argv[argv.index("--port") + 1]) if "--port" in argv else 8797
     print(f"http://localhost:{port}")
     ThreadingHTTPServer(("127.0.0.1", port), handler()).serve_forever()

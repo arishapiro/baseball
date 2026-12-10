@@ -74,7 +74,7 @@ def build():
                 continue
             k = who.get((r["stem"], round(float(r["t"]), 3)))
             if k and k[1] != "out":
-                by[k].append(int(r["frames"]))
+                by[k].append(round(float(r["frames"])))
         games[g] = [dict(team=team, pitcher=int(p), checked=team in checked, frames=sorted(v),
                          thumbs=thumbs(g, sorted(pitches[(team, p)])))
                     for (team, p), v in sorted(by.items(), key=lambda kv: (kv[0][0] != "us", int(kv[0][1])))]
