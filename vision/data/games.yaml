@@ -86,6 +86,7 @@ games:
 
   "0044":
     name: Red Sox vs Braves, Playoff Game 2
+    team_colors: same    # both navy: the half-innings come from pauses, outs and captions (game_metrics.py)
     highlight_id: "031226"   # the Playoff Game 2 highlight video: also game 031226
     highlight_camera: other  # its clips are from another camera (matched by sound only)
     # GoPro, 1080p 30 fps fisheye from high behind the plate; added 2026-12-10

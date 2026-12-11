@@ -8,6 +8,9 @@ ended, who ran). What this adds is who was batting:
   - decoded over the whole game at once (Viterbi): the batting team only changes
     between half-innings, which come with a pause in pitching
 
+Where the two teams wear the same color (games.yaml team_colors: same), the half-innings
+come from the pauses, the outs and the captions instead (pause_halves).
+
 Teams are named from your highlight captions (each says whether your team was batting
 or fielding); without captions they are "first to bat" and "second to bat".
 
@@ -17,6 +20,7 @@ Usage: python tools/game_metrics.py GAME_ID [labels|model|mixed] [RAW_DIR]
 import csv
 import json
 import os
+import re
 import sys
 
 import cv2
@@ -34,6 +38,13 @@ SWITCH_P = 0.003                # batting team changes between two pitches with 
 PAUSE_S, PAUSE_SWITCH_P = 40, 0.25   # ... and after a pause this long (or a new chapter)
 MIN_HALF = 3                    # pitches: a shorter "half-inning" is merged into its neighbors
 BOX_X = (1.4, 6)                # ft either side of the plate's middle: the batter's box, not the catcher
+# Half-innings without jersey colors (pause_halves), from the labeled games 0043 0052 0056 0057 0058:
+PAUSE_EDGES = [0, 37, 45, 60, 90, 120, 150, 200]        # s between pitches
+PAUSE_LOG_ODDS = [-6.5, -3.7, -3.0, -2.9, -1.1, -0.2, 0.5, -1.1]   # log(at a half-inning break / within one)
+OUTS_PER_HALF = 2.5             # outs seen per half-inning (strikeouts and batters out on the ball in play; some missed)
+PITCHES_PER_HALF = (12.3, 0.338)  # negative binomial (n, p): mean 24, var 71
+HALF_BONUS = 3.5                # per half-inning, against the priors' cost of one more
+CAPTION_W = 6.0                 # per caption that says the other team was batting
 STRIKE_LIKE = ("called_strike", "swinging_strike", "foul", "ball_in_play")
 
 
@@ -138,6 +149,79 @@ def split(side):
     return out
 
 
+def chapter_lengths(game, raw_dir):
+    out = {}
+    for f in game["files"]:
+        c = cv2.VideoCapture(os.path.join(game.get("raw_dir", raw_dir), f))
+        n, fps = c.get(cv2.CAP_PROP_FRAME_COUNT), c.get(cv2.CAP_PROP_FPS)
+        out[os.path.splitext(f)[0]] = n / fps if n > 0 and fps > 0 else None
+    return out
+
+
+def caption_sides(game, ps):
+    """per pitch: +1 your team batting, -1 fielding, 0 no caption (the caption's nearest pitch)."""
+    c = np.zeros(len(ps))
+    path = os.path.join(DATA, f"events_{game.get('highlight_id')}.csv")
+    if not os.path.exists(path):
+        return c
+    for r in csv.DictReader(open(path)):
+        if r["located"] != "True" or r["side"] not in ("batting", "fielding"):
+            continue
+        stem, t = os.path.splitext(r["raw_file"])[0], float(r["raw_start"])
+        near = [i for i, p in enumerate(ps) if p["stem"] == stem and t - 15 <= p["t"] <= float(r["raw_end"]) + 1]
+        if near:
+            c[min(near, key=lambda i: abs(ps[i]["t"] - t))] += 1 if r["side"] == "batting" else -1
+    return c
+
+
+def pause_halves(game, ps, raw_dir):
+    """0/1 per pitch (1: your team batting) where the jerseys can't tell the teams apart: the game
+    cut at pauses into half-innings that alternate, scored by how long each pause is, how many outs
+    and pitches each half has, and whose turn at bat your captions say it was (DP over the cuts).
+    With the labeled games' own pitch calls: 0052 95.5%, 0056 98.0%, 0057 97.3%, 0058 98.0% of
+    pitches on the right side."""
+    from scipy.stats import nbinom, poisson
+    dur, stems = chapter_lengths(game, raw_dir), [os.path.splitext(f)[0] for f in game["files"]]
+    gap = [0.0]
+    for a, b in zip(ps, ps[1:]):
+        if a["stem"] == b["stem"]:
+            gap.append(b["t"] - a["t"])
+            continue
+        between = [dur[x] for x in stems[stems.index(a["stem"]):stems.index(b["stem"])]]
+        gap.append(sum(between) - a["t"] + b["t"] if None not in between else 150.0)   # unreadable: a typical break
+    caps = caption_sides(game, ps)
+    outs = [(p["end"] == "strikeout") + (p.get("fate") == "out") for p in ps]
+    n = len(ps)
+    cuts = [0] + [k for k in range(1, n) if gap[k] >= PAUSE_EDGES[1]] + [n]
+    co, cc, ca = (np.concatenate([[0], np.cumsum(x)]) for x in (outs, caps, np.abs(caps)))
+    best, back = np.full((len(cuts), 2), -np.inf), np.zeros((len(cuts), 2), int)
+    best[0] = 0
+    for j in range(1, len(cuts)):
+        b = cuts[j]
+        cut = PAUSE_LOG_ODDS[np.searchsorted(PAUSE_EDGES, gap[b], side="right") - 1] if b < n else 0.0
+        for i in range(j):
+            a = cuts[i]
+            base = (poisson.logpmf(int(co[b] - co[a]), OUTS_PER_HALF) + nbinom.logpmf(b - a, *PITCHES_PER_HALF)
+                    + HALF_BONUS + cut)
+            for s in (0, 1):
+                wrong = (ca[b] - ca[a] - (cc[b] - cc[a]) * (1 if s else -1)) / 2
+                sc = (best[i, 1 - s] if i else 0.0) + base - CAPTION_W * wrong
+                if sc > best[j, s]:
+                    best[j, s], back[j, s] = sc, i
+    side, j, s = [0] * n, len(cuts) - 1, int(best[-1].argmax())
+    while j > 0:
+        i = back[j, s]
+        side[cuts[i]:cuts[j]] = [s] * (cuts[j] - cuts[i])
+        j, s = i, 1 - s
+    return side
+
+
+def team_names(name):
+    """("Red Sox", "Braves") from "Red Sox vs Braves, Playoff Game 2" (or "at", a date, a note)."""
+    m = re.match(r"(.+?) (?:vs|at) (.+?)(?:,| \(| \d{4}-\d\d-\d\d|$)", name)
+    return m.group(1), m.group(2)
+
+
 def name_teams(game_id, ps, side):
     """{cluster: team name}, and how many of your captions agree with the batting sides."""
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
@@ -158,7 +242,7 @@ def name_teams(game_id, ps, side):
     if not votes:
         return names, None
     ours = int(np.mean(votes) > 0.5)
-    us, them = game["name"].split(" vs ")[0], game["name"].split(" vs ")[1].rsplit(" ", 1)[0]
+    us, them = team_names(game["name"])
     return {ours: us, 1 - ours: them}, (sum(v == ours for v in votes), len(votes))
 
 
@@ -189,12 +273,15 @@ def tally(ps):
 def metrics(game_id, source="mixed", raw_dir=RAW_DIR):
     ps = highlights.pitches(game_id, source)
     _, tracks_by_stem = highlights.load(game_id)
-    side = batting_sides(ps, batter_colors(game_id, ps, tracks_by_stem, raw_dir))
+    game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
+    if game.get("team_colors") == "same":
+        side = pause_halves(game, ps, raw_dir)
+    else:
+        side = batting_sides(ps, batter_colors(game_id, ps, tracks_by_stem, raw_dir))
     for _, e in split(side):                      # a strikeout that ends the half-inning is the third out:
         if ps[e - 1]["end"] == "strikeout":       # nobody scores or advances on it
             ps[e - 1] = {**ps[e - 1], "runs": []}
     names, agree = name_teams(game_id, ps, side)
-    game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
     first = game.get("first_inning", 1)           # a recording that starts late
     halves = []
     for k, (s, e) in enumerate(split(side)):
