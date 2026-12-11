@@ -132,7 +132,12 @@ def team_of(col, centers):
 
 def references(colors, centers, batting):
     """(batting team's, fielding team's) jersey color at a pitch: the batter's and pitcher's own
-    (same light), else the game's team colors; None when the teams can't be told apart."""
+    (same light), else the game's team colors; None when the teams can't be told apart. Not from
+    one pitch's batter and pitcher where the game's teams can't be told apart: there sun and shade
+    split one color, and a runner dressed like the pitcher read as a fielder (0044: both navy,
+    a runner standing on third; 1547 -> 1551 of 1633 base states right in the labeled games)."""
+    if centers is None:
+        return None
     bat, pit = colors
     if centers is not None and batting is not None:
         bat = bat if bat is not None else centers[batting]
