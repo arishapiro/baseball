@@ -1,0 +1,66 @@
+id,game_time,raw_file,raw_start,raw_end,kind,side,player,events,main_camera,audio_ncc,located,hl_start,hl_end,text
+0,,,,,empty,,,,,,False,0.0,2.0,
+1,309.26,GX010044.MP4,309.26,316.01,play,fielding,P11,strikeout,False,0.292,True,2.0,8.75,P11 K #1
+2,,,,,play,fielding,P11,strikeout,,,False,8.75,16.25,P11 K #2
+3,306.02,GX010044.MP4,306.02,314.52,play,fielding,P11,strikeout,False,0.304,True,16.25,24.75,"P11 K #3, but dropped 3rd, runner safe"
+4,,,,,play,fielding,P11,strikeout,,,False,24.75,33.5,"P11 K #4, dropped 3rd, but 1st base occupied, so out"
+5,,,,,play,fielding,P11,strikeout,,,False,33.5,41.25,P11 K #5
+6,,,,,play,fielding,P11,strikeout,,,False,41.25,51.25,P11 K #6
+7,,,,,play,fielding,P11,strikeout,,,False,51.25,60.0,P11 K #7
+8,,,,,play,fielding,P11,strikeout,,,False,60.0,66.25,P11 K #8
+9,,,,,play,fielding,P11,strikeout,,,False,66.25,72.5,P11 K #9
+10,,,,,play,fielding,P04,strikeout,,,False,72.5,80.75,P04 K #1
+11,,,,,play,fielding,P04,strikeout,,,False,80.75,89.75,P04 K #2
+12,,,,,play,fielding,P04,strikeout,,,False,89.75,97.0,P04 K #3
+13,,,,,play,fielding,P04,strikeout,,,False,97.0,104.25,P04 K #4
+14,,,,,play,fielding,P04,strikeout,,,False,104.25,112.75,P04 K #5
+15,,,,,play,fielding,P07,ground_ball putout,,,False,112.75,122.0,P07 handles grounder to 1st
+16,,,,,play,fielding,P08,popup putout,,,False,122.0,133.5,P08 catches popup at Znd
+17,,,,,play,fielding,P08,ground_ball putout,,,False,133.5,137.5,P08 handles grounder to 2nd
+18,,,,,play,fielding,P08,ground_ball putout,,,False,137.5,143.75,P08 handles grounder to Znd
+19,293.94,GX010044.MP4,293.94,295.94,play,fielding,P08,ground_ball putout,False,0.157,True,143.75,145.75,P08 handles grounder to 2nd
+20,,,,,play,fielding,P18,putout,,,False,145.75,158.5,P18 throws out batter from deep 3rd
+21,,,,,play,fielding,P04,ground_ball putout,,,False,158.5,168.75,P04 takes soft grounder himself for out at first
+22,,,,,play,fielding,P04,putout,,,False,168.75,178.0,"P04 grabs comebacker, tosses to P07 for out"
+23,,,,,play,fielding,Ricochet,putout,,,False,178.0,191.0,"Ricochet off P07's glove to P08, back to P07 for out"
+24,967.94,GX010044.MP4,967.94,976.44,play,batting,P14,reached_on_play line_drive,False,0.346,True,191.0,199.5,P14 reaches on liner to short
+25,1030.36,GX010044.MP4,1030.36,1045.36,play,batting,P14,stolen_base error runner_advances,False,0.301,True,199.5,214.5,"P14 steals Znd, takes 3rd on overthrow"
+26,1101.36,GX010044.MP4,1101.36,1117.86,play,batting,P11,double run_scored rbi,False,0.33,True,214.5,231.0,"P11 doubles down left field line, P14 scores, RBI"
+27,1221.86,GX010044.MP4,1221.86,1227.86,play,batting,P04,ground_ball rbi,False,0.222,True,231.0,237.0,"P04 brings home P11 with grounder to Znd, RBI"
+28,1227.88,GX010044.MP4,1227.88,1230.63,play,batting,P04,ground_ball rbi,False,0.207,True,237.0,239.75,"P04 brings home P11 with grounder to 2nd, RBI"
+29,,,,,play,batting,P04,ground_ball rbi,,,False,239.75,240.75,"P04 brings home P11 with grounder to Znd, RBI"
+30,2073.0,GX020044.MP4,526.52,538.52,play,batting,P05,single,False,0.389,True,240.75,252.75,P05 drops single into left field
+31,2126.18,GX020044.MP4,579.7,589.2,play,batting,P05,stolen_base,False,0.225,True,252.75,262.25,P05 steals Znd
+32,2208.36,GX020044.MP4,661.88,671.38,play,batting,P07,reached_on_play,False,0.337,True,262.25,271.75,P07 reaches first on bouncer to short
+33,2262.32,GX020044.MP4,715.84,724.84,play,batting,P05,stolen_base,False,0.188,True,271.75,280.75,P05 steals 3rd
+34,2292.44,GX020044.MP4,745.96,751.46,play,batting,P07,stolen_base,False,0.169,True,280.75,286.25,P07 steals Znd
+35,2297.94,GX020044.MP4,751.46,753.46,play,batting,P07,stolen_base,False,0.395,True,286.25,288.25,P07 steals 2nd
+36,2308.84,GX020044.MP4,762.36,779.11,play,batting,P08,double run_scored rbi,False,0.424,True,288.25,305.0,"P08 doubles, P05 and P07 score, 2 RBI"
+37,2372.38,GX020044.MP4,825.9,841.65,play,batting,P08,stolen_base run_scored error runner_advances,False,0.361,True,305.0,320.75,"P08 steals 3rd, takes home on overthrow (1st SB)"
+38,2556.5,GX020044.MP4,1010.02,1025.02,play,batting,P14,single runner_advances,False,0.382,True,320.75,335.75,"P14 singles to left, takes 3rd on outfield error"
+39,4115.14,GX030044.MP4,1022.2,1034.2,play,batting,P12,single,True,0.428,True,335.75,347.75,P12 singles to right center
+40,4146.28,GX030044.MP4,1053.34,1070.84,play,batting,P12,runner_advances,True,0.332,True,347.75,365.25,P12 takes third on errant pickoff attempt
+41,5173.02,GX040044.MP4,533.62,543.87,play,batting,P08,single,True,0.392,True,365.25,375.5,P08 singles to right
+42,5209.74,GX040044.MP4,570.34,579.59,play,batting,P08,stolen_base,True,0.223,True,375.5,384.75,P08 steals Znd (2nd SB)
+43,5295.38,GX040044.MP4,655.98,664.98,play,batting,P08,stolen_base,False,0.223,True,384.75,393.75,P08 steals 3rd (3rd SB)
+44,5455.1,GX040044.MP4,815.7,826.45,play,batting,P02,walk,False,0.42,True,393.75,404.5,P02 walks
+45,5483.88,GX040044.MP4,844.48,851.98,play,batting,P02,stolen_base,False,0.257,True,404.5,412.0,P02 steals Znd
+46,5540.74,GX040044.MP4,901.34,916.34,play,batting,P14,single run_scored rbi,True,0.352,True,412.0,427.0,"P14 singles to left, P08 scores, RBI"
+47,5578.08,GX040044.MP4,938.68,950.18,play,batting,P11,hit_by_pitch,False,0.218,True,427.0,438.5,P11 takes one for the team
+48,5817.08,GX040044.MP4,1177.68,1190.68,play,batting,P04,walk run_scored rbi,False,0.339,True,438.5,451.5,"P04 walks, P02 scores, RBI"
+49,5894.64,GX040044.MP4,1255.24,1270.99,play,batting,P12,double run_scored rbi,False,0.402,True,451.5,467.25,"P12 doubles to left center, P14 and P11 score, 2 RBI"
+50,6863.98,GX050044.MP4,678.1,687.1,play,batting,P08,walk,False,0.305,True,467.25,476.25,P08 walks
+51,6890.84,GX050044.MP4,704.96,712.46,play,batting,P08,stolen_base,False,0.311,True,476.25,483.75,P08 steals Znd (4th SB)
+52,6938.96,GX050044.MP4,753.08,761.83,play,batting,P08,stolen_base,False,0.301,True,483.75,492.5,P08 steals 3rd (Sth SB)
+53,7714.0,GX050044.MP4,1528.12,1539.37,play,batting,P14,hit_by_pitch,False,0.206,True,492.5,503.75,P14 takes the free base on HBP
+54,7750.42,GX060044.MP4,18.08,28.08,play,batting,P14,stolen_base,False,0.216,True,503.75,513.75,P14 steals Znd
+55,7789.62,GX060044.MP4,57.28,74.03,play,batting,P11,double_play run_scored rbi,False,0.33,True,513.75,530.5,"P11 doubles off the wall, P14 scores, RBI"
+56,7825.52,GX060044.MP4,93.18,104.93,play,batting,P11,stolen_base,False,0.197,True,530.5,542.25,P11 steals 3rd
+57,7899.8,GX060044.MP4,167.46,177.96,play,batting,P04,ground_ball rbi,False,0.33,True,542.25,552.75,"P04 gets P11 home on grounder to pitcher, RBI"
+58,7930.44,GX060044.MP4,198.1,212.35,play,batting,P12,single,False,0.362,True,552.75,567.0,P12 singles to left
+59,,,,,play,batting,P08,walk,,,False,567.0,577.0,P08 walks
+60,,,,,play,batting,P08,stolen_base,,,False,577.0,586.0,P08 steals Znd (6th SB)
+61,,,,,play,batting,P08,stolen_base,,,False,586.0,594.25,P08 steals 3rd (7th SB todayl)
+62,,,,,play,batting,P18,walk,,,False,594.25,604.5,P18 walks
+63,,,,,play,batting,P18,stolen_base run_scored,,,False,604.5,616.0,"P18 steals Znd, P08 scores on throw"
+64,,,,,empty,,,,,,False,616.0,640.8,

@@ -1,0 +1,1095 @@
+[
+  {
+    "id": 0,
+    "text": "",
+    "kind": "empty",
+    "events": [],
+    "player": null,
+    "side": null,
+    "hl_start": 0.0,
+    "hl_end": 2.0,
+    "located": false
+  },
+  {
+    "id": 1,
+    "text": "P11 K #1",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P11",
+    "side": "fielding",
+    "hl_start": 2.0,
+    "hl_end": 8.75,
+    "located": true,
+    "raw_file": "GX010044.MP4",
+    "raw_start": 309.26,
+    "raw_end": 316.01,
+    "game_time": 309.26,
+    "main_camera": false,
+    "audio_ncc": 0.292
+  },
+  {
+    "id": 2,
+    "text": "P11 K #2",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P11",
+    "side": "fielding",
+    "hl_start": 8.75,
+    "hl_end": 16.25,
+    "located": false
+  },
+  {
+    "id": 3,
+    "text": "P11 K #3, but dropped 3rd, runner safe",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P11",
+    "side": "fielding",
+    "hl_start": 16.25,
+    "hl_end": 24.75,
+    "located": true,
+    "raw_file": "GX010044.MP4",
+    "raw_start": 306.02,
+    "raw_end": 314.52,
+    "game_time": 306.02,
+    "main_camera": false,
+    "audio_ncc": 0.304
+  },
+  {
+    "id": 4,
+    "text": "P11 K #4, dropped 3rd, but 1st base occupied, so out",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P11",
+    "side": "fielding",
+    "hl_start": 24.75,
+    "hl_end": 33.5,
+    "located": false
+  },
+  {
+    "id": 5,
+    "text": "P11 K #5",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P11",
+    "side": "fielding",
+    "hl_start": 33.5,
+    "hl_end": 41.25,
+    "located": false
+  },
+  {
+    "id": 6,
+    "text": "P11 K #6",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P11",
+    "side": "fielding",
+    "hl_start": 41.25,
+    "hl_end": 51.25,
+    "located": false
+  },
+  {
+    "id": 7,
+    "text": "P11 K #7",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P11",
+    "side": "fielding",
+    "hl_start": 51.25,
+    "hl_end": 60.0,
+    "located": false
+  },
+  {
+    "id": 8,
+    "text": "P11 K #8",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P11",
+    "side": "fielding",
+    "hl_start": 60.0,
+    "hl_end": 66.25,
+    "located": false
+  },
+  {
+    "id": 9,
+    "text": "P11 K #9",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P11",
+    "side": "fielding",
+    "hl_start": 66.25,
+    "hl_end": 72.5,
+    "located": false
+  },
+  {
+    "id": 10,
+    "text": "P04 K #1",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P04",
+    "side": "fielding",
+    "hl_start": 72.5,
+    "hl_end": 80.75,
+    "located": false
+  },
+  {
+    "id": 11,
+    "text": "P04 K #2",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P04",
+    "side": "fielding",
+    "hl_start": 80.75,
+    "hl_end": 89.75,
+    "located": false
+  },
+  {
+    "id": 12,
+    "text": "P04 K #3",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P04",
+    "side": "fielding",
+    "hl_start": 89.75,
+    "hl_end": 97.0,
+    "located": false
+  },
+  {
+    "id": 13,
+    "text": "P04 K #4",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P04",
+    "side": "fielding",
+    "hl_start": 97.0,
+    "hl_end": 104.25,
+    "located": false
+  },
+  {
+    "id": 14,
+    "text": "P04 K #5",
+    "kind": "play",
+    "events": [
+      "strikeout"
+    ],
+    "player": "P04",
+    "side": "fielding",
+    "hl_start": 104.25,
+    "hl_end": 112.75,
+    "located": false
+  },
+  {
+    "id": 15,
+    "text": "P07 handles grounder to 1st",
+    "kind": "play",
+    "events": [
+      "ground_ball",
+      "putout"
+    ],
+    "player": "P07",
+    "side": "fielding",
+    "hl_start": 112.75,
+    "hl_end": 122.0,
+    "located": false
+  },
+  {
+    "id": 16,
+    "text": "P08 catches popup at Znd",
+    "kind": "play",
+    "events": [
+      "popup",
+      "putout"
+    ],
+    "player": "P08",
+    "side": "fielding",
+    "hl_start": 122.0,
+    "hl_end": 133.5,
+    "located": false
+  },
+  {
+    "id": 17,
+    "text": "P08 handles grounder to 2nd",
+    "kind": "play",
+    "events": [
+      "ground_ball",
+      "putout"
+    ],
+    "player": "P08",
+    "side": "fielding",
+    "hl_start": 133.5,
+    "hl_end": 137.5,
+    "located": false
+  },
+  {
+    "id": 18,
+    "text": "P08 handles grounder to Znd",
+    "kind": "play",
+    "events": [
+      "ground_ball",
+      "putout"
+    ],
+    "player": "P08",
+    "side": "fielding",
+    "hl_start": 137.5,
+    "hl_end": 143.75,
+    "located": false
+  },
+  {
+    "id": 19,
+    "text": "P08 handles grounder to 2nd",
+    "kind": "play",
+    "events": [
+      "ground_ball",
+      "putout"
+    ],
+    "player": "P08",
+    "side": "fielding",
+    "hl_start": 143.75,
+    "hl_end": 145.75,
+    "located": true,
+    "raw_file": "GX010044.MP4",
+    "raw_start": 293.94,
+    "raw_end": 295.94,
+    "game_time": 293.94,
+    "main_camera": false,
+    "audio_ncc": 0.157
+  },
+  {
+    "id": 20,
+    "text": "P18 throws out batter from deep 3rd",
+    "kind": "play",
+    "events": [
+      "putout"
+    ],
+    "player": "P18",
+    "side": "fielding",
+    "hl_start": 145.75,
+    "hl_end": 158.5,
+    "located": false
+  },
+  {
+    "id": 21,
+    "text": "P04 takes soft grounder himself for out at first",
+    "kind": "play",
+    "events": [
+      "ground_ball",
+      "putout"
+    ],
+    "player": "P04",
+    "side": "fielding",
+    "hl_start": 158.5,
+    "hl_end": 168.75,
+    "located": false
+  },
+  {
+    "id": 22,
+    "text": "P04 grabs comebacker, tosses to P07 for out",
+    "kind": "play",
+    "events": [
+      "putout"
+    ],
+    "player": "P04",
+    "side": "fielding",
+    "hl_start": 168.75,
+    "hl_end": 178.0,
+    "located": false
+  },
+  {
+    "id": 23,
+    "text": "Ricochet off P07's glove to P08, back to P07 for out",
+    "kind": "play",
+    "events": [
+      "putout"
+    ],
+    "player": "Ricochet",
+    "side": "fielding",
+    "hl_start": 178.0,
+    "hl_end": 191.0,
+    "located": false
+  },
+  {
+    "id": 24,
+    "text": "P14 reaches on liner to short",
+    "kind": "play",
+    "events": [
+      "reached_on_play",
+      "line_drive"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 191.0,
+    "hl_end": 199.5,
+    "located": true,
+    "raw_file": "GX010044.MP4",
+    "raw_start": 967.94,
+    "raw_end": 976.44,
+    "game_time": 967.94,
+    "main_camera": false,
+    "audio_ncc": 0.346
+  },
+  {
+    "id": 25,
+    "text": "P14 steals Znd, takes 3rd on overthrow",
+    "kind": "play",
+    "events": [
+      "stolen_base",
+      "error",
+      "runner_advances"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 199.5,
+    "hl_end": 214.5,
+    "located": true,
+    "raw_file": "GX010044.MP4",
+    "raw_start": 1030.36,
+    "raw_end": 1045.36,
+    "game_time": 1030.36,
+    "main_camera": false,
+    "audio_ncc": 0.301
+  },
+  {
+    "id": 26,
+    "text": "P11 doubles down left field line, P14 scores, RBI",
+    "kind": "play",
+    "events": [
+      "double",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P11",
+    "side": "batting",
+    "hl_start": 214.5,
+    "hl_end": 231.0,
+    "located": true,
+    "raw_file": "GX010044.MP4",
+    "raw_start": 1101.36,
+    "raw_end": 1117.86,
+    "game_time": 1101.36,
+    "main_camera": false,
+    "audio_ncc": 0.33
+  },
+  {
+    "id": 27,
+    "text": "P04 brings home P11 with grounder to Znd, RBI",
+    "kind": "play",
+    "events": [
+      "ground_ball",
+      "rbi"
+    ],
+    "player": "P04",
+    "side": "batting",
+    "hl_start": 231.0,
+    "hl_end": 237.0,
+    "located": true,
+    "raw_file": "GX010044.MP4",
+    "raw_start": 1221.86,
+    "raw_end": 1227.86,
+    "game_time": 1221.86,
+    "main_camera": false,
+    "audio_ncc": 0.222
+  },
+  {
+    "id": 28,
+    "text": "P04 brings home P11 with grounder to 2nd, RBI",
+    "kind": "play",
+    "events": [
+      "ground_ball",
+      "rbi"
+    ],
+    "player": "P04",
+    "side": "batting",
+    "hl_start": 237.0,
+    "hl_end": 239.75,
+    "located": true,
+    "raw_file": "GX010044.MP4",
+    "raw_start": 1227.88,
+    "raw_end": 1230.63,
+    "game_time": 1227.88,
+    "main_camera": false,
+    "audio_ncc": 0.207
+  },
+  {
+    "id": 29,
+    "text": "P04 brings home P11 with grounder to Znd, RBI",
+    "kind": "play",
+    "events": [
+      "ground_ball",
+      "rbi"
+    ],
+    "player": "P04",
+    "side": "batting",
+    "hl_start": 239.75,
+    "hl_end": 240.75,
+    "located": false
+  },
+  {
+    "id": 30,
+    "text": "P05 drops single into left field",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P05",
+    "side": "batting",
+    "hl_start": 240.75,
+    "hl_end": 252.75,
+    "located": true,
+    "raw_file": "GX020044.MP4",
+    "raw_start": 526.52,
+    "raw_end": 538.52,
+    "game_time": 2073.0,
+    "main_camera": false,
+    "audio_ncc": 0.389
+  },
+  {
+    "id": 31,
+    "text": "P05 steals Znd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P05",
+    "side": "batting",
+    "hl_start": 252.75,
+    "hl_end": 262.25,
+    "located": true,
+    "raw_file": "GX020044.MP4",
+    "raw_start": 579.7,
+    "raw_end": 589.2,
+    "game_time": 2126.18,
+    "main_camera": false,
+    "audio_ncc": 0.225
+  },
+  {
+    "id": 32,
+    "text": "P07 reaches first on bouncer to short",
+    "kind": "play",
+    "events": [
+      "reached_on_play"
+    ],
+    "player": "P07",
+    "side": "batting",
+    "hl_start": 262.25,
+    "hl_end": 271.75,
+    "located": true,
+    "raw_file": "GX020044.MP4",
+    "raw_start": 661.88,
+    "raw_end": 671.38,
+    "game_time": 2208.36,
+    "main_camera": false,
+    "audio_ncc": 0.337
+  },
+  {
+    "id": 33,
+    "text": "P05 steals 3rd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P05",
+    "side": "batting",
+    "hl_start": 271.75,
+    "hl_end": 280.75,
+    "located": true,
+    "raw_file": "GX020044.MP4",
+    "raw_start": 715.84,
+    "raw_end": 724.84,
+    "game_time": 2262.32,
+    "main_camera": false,
+    "audio_ncc": 0.188
+  },
+  {
+    "id": 34,
+    "text": "P07 steals Znd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P07",
+    "side": "batting",
+    "hl_start": 280.75,
+    "hl_end": 286.25,
+    "located": true,
+    "raw_file": "GX020044.MP4",
+    "raw_start": 745.96,
+    "raw_end": 751.46,
+    "game_time": 2292.44,
+    "main_camera": false,
+    "audio_ncc": 0.169
+  },
+  {
+    "id": 35,
+    "text": "P07 steals 2nd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P07",
+    "side": "batting",
+    "hl_start": 286.25,
+    "hl_end": 288.25,
+    "located": true,
+    "raw_file": "GX020044.MP4",
+    "raw_start": 751.46,
+    "raw_end": 753.46,
+    "game_time": 2297.94,
+    "main_camera": false,
+    "audio_ncc": 0.395
+  },
+  {
+    "id": 36,
+    "text": "P08 doubles, P05 and P07 score, 2 RBI",
+    "kind": "play",
+    "events": [
+      "double",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P08",
+    "side": "batting",
+    "hl_start": 288.25,
+    "hl_end": 305.0,
+    "located": true,
+    "raw_file": "GX020044.MP4",
+    "raw_start": 762.36,
+    "raw_end": 779.11,
+    "game_time": 2308.84,
+    "main_camera": false,
+    "audio_ncc": 0.424
+  },
+  {
+    "id": 37,
+    "text": "P08 steals 3rd, takes home on overthrow (1st SB)",
+    "kind": "play",
+    "events": [
+      "stolen_base",
+      "run_scored",
+      "error",
+      "runner_advances"
+    ],
+    "player": "P08",
+    "side": "batting",
+    "hl_start": 305.0,
+    "hl_end": 320.75,
+    "located": true,
+    "raw_file": "GX020044.MP4",
+    "raw_start": 825.9,
+    "raw_end": 841.65,
+    "game_time": 2372.38,
+    "main_camera": false,
+    "audio_ncc": 0.361
+  },
+  {
+    "id": 38,
+    "text": "P14 singles to left, takes 3rd on outfield error",
+    "kind": "play",
+    "events": [
+      "single",
+      "runner_advances"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 320.75,
+    "hl_end": 335.75,
+    "located": true,
+    "raw_file": "GX020044.MP4",
+    "raw_start": 1010.02,
+    "raw_end": 1025.02,
+    "game_time": 2556.5,
+    "main_camera": false,
+    "audio_ncc": 0.382
+  },
+  {
+    "id": 39,
+    "text": "P12 singles to right center",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P12",
+    "side": "batting",
+    "hl_start": 335.75,
+    "hl_end": 347.75,
+    "located": true,
+    "raw_file": "GX030044.MP4",
+    "raw_start": 1022.2,
+    "raw_end": 1034.2,
+    "game_time": 4115.14,
+    "main_camera": true,
+    "audio_ncc": 0.428
+  },
+  {
+    "id": 40,
+    "text": "P12 takes third on errant pickoff attempt",
+    "kind": "play",
+    "events": [
+      "runner_advances"
+    ],
+    "player": "P12",
+    "side": "batting",
+    "hl_start": 347.75,
+    "hl_end": 365.25,
+    "located": true,
+    "raw_file": "GX030044.MP4",
+    "raw_start": 1053.34,
+    "raw_end": 1070.84,
+    "game_time": 4146.28,
+    "main_camera": true,
+    "audio_ncc": 0.332
+  },
+  {
+    "id": 41,
+    "text": "P08 singles to right",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P08",
+    "side": "batting",
+    "hl_start": 365.25,
+    "hl_end": 375.5,
+    "located": true,
+    "raw_file": "GX040044.MP4",
+    "raw_start": 533.62,
+    "raw_end": 543.87,
+    "game_time": 5173.02,
+    "main_camera": true,
+    "audio_ncc": 0.392
+  },
+  {
+    "id": 42,
+    "text": "P08 steals Znd (2nd SB)",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P08",
+    "side": "batting",
+    "hl_start": 375.5,
+    "hl_end": 384.75,
+    "located": true,
+    "raw_file": "GX040044.MP4",
+    "raw_start": 570.34,
+    "raw_end": 579.59,
+    "game_time": 5209.74,
+    "main_camera": true,
+    "audio_ncc": 0.223
+  },
+  {
+    "id": 43,
+    "text": "P08 steals 3rd (3rd SB)",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P08",
+    "side": "batting",
+    "hl_start": 384.75,
+    "hl_end": 393.75,
+    "located": true,
+    "raw_file": "GX040044.MP4",
+    "raw_start": 655.98,
+    "raw_end": 664.98,
+    "game_time": 5295.38,
+    "main_camera": false,
+    "audio_ncc": 0.223
+  },
+  {
+    "id": 44,
+    "text": "P02 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P02",
+    "side": "batting",
+    "hl_start": 393.75,
+    "hl_end": 404.5,
+    "located": true,
+    "raw_file": "GX040044.MP4",
+    "raw_start": 815.7,
+    "raw_end": 826.45,
+    "game_time": 5455.1,
+    "main_camera": false,
+    "audio_ncc": 0.42
+  },
+  {
+    "id": 45,
+    "text": "P02 steals Znd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P02",
+    "side": "batting",
+    "hl_start": 404.5,
+    "hl_end": 412.0,
+    "located": true,
+    "raw_file": "GX040044.MP4",
+    "raw_start": 844.48,
+    "raw_end": 851.98,
+    "game_time": 5483.88,
+    "main_camera": false,
+    "audio_ncc": 0.257
+  },
+  {
+    "id": 46,
+    "text": "P14 singles to left, P08 scores, RBI",
+    "kind": "play",
+    "events": [
+      "single",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 412.0,
+    "hl_end": 427.0,
+    "located": true,
+    "raw_file": "GX040044.MP4",
+    "raw_start": 901.34,
+    "raw_end": 916.34,
+    "game_time": 5540.74,
+    "main_camera": true,
+    "audio_ncc": 0.352
+  },
+  {
+    "id": 47,
+    "text": "P11 takes one for the team",
+    "kind": "play",
+    "events": [
+      "hit_by_pitch"
+    ],
+    "player": "P11",
+    "side": "batting",
+    "hl_start": 427.0,
+    "hl_end": 438.5,
+    "located": true,
+    "raw_file": "GX040044.MP4",
+    "raw_start": 938.68,
+    "raw_end": 950.18,
+    "game_time": 5578.08,
+    "main_camera": false,
+    "audio_ncc": 0.218
+  },
+  {
+    "id": 48,
+    "text": "P04 walks, P02 scores, RBI",
+    "kind": "play",
+    "events": [
+      "walk",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P04",
+    "side": "batting",
+    "hl_start": 438.5,
+    "hl_end": 451.5,
+    "located": true,
+    "raw_file": "GX040044.MP4",
+    "raw_start": 1177.68,
+    "raw_end": 1190.68,
+    "game_time": 5817.08,
+    "main_camera": false,
+    "audio_ncc": 0.339
+  },
+  {
+    "id": 49,
+    "text": "P12 doubles to left center, P14 and P11 score, 2 RBI",
+    "kind": "play",
+    "events": [
+      "double",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P12",
+    "side": "batting",
+    "hl_start": 451.5,
+    "hl_end": 467.25,
+    "located": true,
+    "raw_file": "GX040044.MP4",
+    "raw_start": 1255.24,
+    "raw_end": 1270.99,
+    "game_time": 5894.64,
+    "main_camera": false,
+    "audio_ncc": 0.402
+  },
+  {
+    "id": 50,
+    "text": "P08 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P08",
+    "side": "batting",
+    "hl_start": 467.25,
+    "hl_end": 476.25,
+    "located": true,
+    "raw_file": "GX050044.MP4",
+    "raw_start": 678.1,
+    "raw_end": 687.1,
+    "game_time": 6863.98,
+    "main_camera": false,
+    "audio_ncc": 0.305
+  },
+  {
+    "id": 51,
+    "text": "P08 steals Znd (4th SB)",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P08",
+    "side": "batting",
+    "hl_start": 476.25,
+    "hl_end": 483.75,
+    "located": true,
+    "raw_file": "GX050044.MP4",
+    "raw_start": 704.96,
+    "raw_end": 712.46,
+    "game_time": 6890.84,
+    "main_camera": false,
+    "audio_ncc": 0.311
+  },
+  {
+    "id": 52,
+    "text": "P08 steals 3rd (Sth SB)",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P08",
+    "side": "batting",
+    "hl_start": 483.75,
+    "hl_end": 492.5,
+    "located": true,
+    "raw_file": "GX050044.MP4",
+    "raw_start": 753.08,
+    "raw_end": 761.83,
+    "game_time": 6938.96,
+    "main_camera": false,
+    "audio_ncc": 0.301
+  },
+  {
+    "id": 53,
+    "text": "P14 takes the free base on HBP",
+    "kind": "play",
+    "events": [
+      "hit_by_pitch"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 492.5,
+    "hl_end": 503.75,
+    "located": true,
+    "raw_file": "GX050044.MP4",
+    "raw_start": 1528.12,
+    "raw_end": 1539.37,
+    "game_time": 7714.0,
+    "main_camera": false,
+    "audio_ncc": 0.206
+  },
+  {
+    "id": 54,
+    "text": "P14 steals Znd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P14",
+    "side": "batting",
+    "hl_start": 503.75,
+    "hl_end": 513.75,
+    "located": true,
+    "raw_file": "GX060044.MP4",
+    "raw_start": 18.08,
+    "raw_end": 28.08,
+    "game_time": 7750.42,
+    "main_camera": false,
+    "audio_ncc": 0.216
+  },
+  {
+    "id": 55,
+    "text": "P11 doubles off the wall, P14 scores, RBI",
+    "kind": "play",
+    "events": [
+      "double_play",
+      "run_scored",
+      "rbi"
+    ],
+    "player": "P11",
+    "side": "batting",
+    "hl_start": 513.75,
+    "hl_end": 530.5,
+    "located": true,
+    "raw_file": "GX060044.MP4",
+    "raw_start": 57.28,
+    "raw_end": 74.03,
+    "game_time": 7789.62,
+    "main_camera": false,
+    "audio_ncc": 0.33
+  },
+  {
+    "id": 56,
+    "text": "P11 steals 3rd",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P11",
+    "side": "batting",
+    "hl_start": 530.5,
+    "hl_end": 542.25,
+    "located": true,
+    "raw_file": "GX060044.MP4",
+    "raw_start": 93.18,
+    "raw_end": 104.93,
+    "game_time": 7825.52,
+    "main_camera": false,
+    "audio_ncc": 0.197
+  },
+  {
+    "id": 57,
+    "text": "P04 gets P11 home on grounder to pitcher, RBI",
+    "kind": "play",
+    "events": [
+      "ground_ball",
+      "rbi"
+    ],
+    "player": "P04",
+    "side": "batting",
+    "hl_start": 542.25,
+    "hl_end": 552.75,
+    "located": true,
+    "raw_file": "GX060044.MP4",
+    "raw_start": 167.46,
+    "raw_end": 177.96,
+    "game_time": 7899.8,
+    "main_camera": false,
+    "audio_ncc": 0.33
+  },
+  {
+    "id": 58,
+    "text": "P12 singles to left",
+    "kind": "play",
+    "events": [
+      "single"
+    ],
+    "player": "P12",
+    "side": "batting",
+    "hl_start": 552.75,
+    "hl_end": 567.0,
+    "located": true,
+    "raw_file": "GX060044.MP4",
+    "raw_start": 198.1,
+    "raw_end": 212.35,
+    "game_time": 7930.44,
+    "main_camera": false,
+    "audio_ncc": 0.362
+  },
+  {
+    "id": 59,
+    "text": "P08 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P08",
+    "side": "batting",
+    "hl_start": 567.0,
+    "hl_end": 577.0,
+    "located": false
+  },
+  {
+    "id": 60,
+    "text": "P08 steals Znd (6th SB)",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P08",
+    "side": "batting",
+    "hl_start": 577.0,
+    "hl_end": 586.0,
+    "located": false
+  },
+  {
+    "id": 61,
+    "text": "P08 steals 3rd (7th SB todayl)",
+    "kind": "play",
+    "events": [
+      "stolen_base"
+    ],
+    "player": "P08",
+    "side": "batting",
+    "hl_start": 586.0,
+    "hl_end": 594.25,
+    "located": false
+  },
+  {
+    "id": 62,
+    "text": "P18 walks",
+    "kind": "play",
+    "events": [
+      "walk"
+    ],
+    "player": "P18",
+    "side": "batting",
+    "hl_start": 594.25,
+    "hl_end": 604.5,
+    "located": false
+  },
+  {
+    "id": 63,
+    "text": "P18 steals Znd, P08 scores on throw",
+    "kind": "play",
+    "events": [
+      "stolen_base",
+      "run_scored"
+    ],
+    "player": "P18",
+    "side": "batting",
+    "hl_start": 604.5,
+    "hl_end": 616.0,
+    "located": false
+  },
+  {
+    "id": 64,
+    "text": "",
+    "kind": "empty",
+    "events": [],
+    "player": null,
+    "side": null,
+    "hl_start": 616.0,
+    "hl_end": 640.8,
+    "located": false
+  }
+]

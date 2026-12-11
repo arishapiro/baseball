@@ -32,6 +32,7 @@ games:
     bases: {home: [932, 855], first: [1420, 546], second: [930, 495], third: [435, 528]}   # second hidden: estimated
     pitcher_px: 58
     plate_px: 332
+    batter_px: 95      # the batter at the plate: the camera is low and close, so plate_px (the umpire) is 3x the batter
     base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
     jerseys: {us: [105, 36, 45], them: [50, 68, 64]}   # the pitcher's shirt on this camera: Grizzlies red, Tides teal
@@ -82,6 +83,23 @@ games:
     plate_px: 261
     base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
+
+  "0044":
+    name: Red Sox vs Braves, Playoff Game 2
+    highlight_id: "031226"   # the Playoff Game 2 highlight video: also game 031226
+    highlight_camera: other  # its clips are from another camera (matched by sound only)
+    # GoPro, 1080p 30 fps fisheye from high behind the plate; added 2026-12-10
+    raw_dir: /mnt/windows/Videos/RedSox_vs_Braves
+    files: [GX010044.MP4, GX020044.MP4, GX030044.MP4, GX040044.MP4, GX050044.MP4, GX060044.MP4]
+    ref: {file: GX020044.MP4, time: 300.0}
+    mound: [947, 605]
+    plate: [1000, 880]   # between the batter's boxes (the catcher hides the plate in the reference frame)
+    bases: {home: [1003, 900], first: [1430, 597], second: [935, 561], third: [440, 594]}
+    pitcher_px: 58
+    plate_px: 201
+    base_ft: 80          # ELL Juniors: 54 ft mound, 80 ft bases
+    pitch_ft: 54
+    lens_lambda: -0.07   # the fisheye: 0 puts the mound at 52.3 ft, -0.19 (tides_tincaps) at 57.2
 
   "0307":
     name: Red Sox vs Padres 2026-03-07
@@ -228,7 +246,7 @@ games:
     mound: [903, 460]
     plate: [875, 835]
     pitcher_px: 65
-    plate_px: 230
+    plate_px: 201
     shift_every_s: 1
   "051626":
     name: Red Sox vs Padres, Playoff Game 3, 2026-05-16 (highlights)

@@ -20,6 +20,10 @@ Two targeted feature sets are added:
            the batter's height (a rough strike zone), its speed at the end, and whether it came
            back out (hit); every game held out, 79.6% -> 81.0% (home camera 83.6% -> 85.4%,
            others 76.3% -> 77.4%, though the ball network never saw their cameras)
+  contact  the shape of the contact sound (tools/contact_sound.py): one dull pop in the mitt, or a
+           bat's tick or ringing ping first; fouls 197 -> 224 of 281 right on the own camera
+  swingnet P(swing) from the batter's motion at 30 fps (tools/swing_net.py), from a network that
+           never saw the game; with contact, swinging strikes 192 -> 208 of 254 on the own camera
 A logistic regression on the combined features predicts the outcome.
 
 Usage:
@@ -30,6 +34,8 @@ Usage:
   python tools/outcome_model.py call GAME[,GAME..] RAW_DIR     umpire's call    -> data/outcome_call.npz
   python tools/outcome_model.py tracks GAME[,GAME..]           player tracks    -> data/outcome_tracks.npz
   python tools/outcome_model.py ball                           ball at the plate -> data/outcome_ball.npz
+  python tools/contact_sound.py                                contact sound    -> data/outcome_contact.npz
+  python tools/swing_net.py motion; python tools/swing_net.py fit   P(swing)    -> data/outcome_swingnet.npz
   python tools/outcome_model.py eval [chapter|game] [with|without] [video|all|invariant]
       leave-one-out evaluation, with or without highlight pitches, by feature set
 Pitches already in the output file are reused, so adding a game only computes the new ones.
@@ -61,7 +67,9 @@ GESTURE_SPLIT = 0.7            # ... which then alone splits "no swing" into bal
 UNKNOWN = "unknown"
 DETECTION_PROB = 0.5           # chapters without labels: detected pitches at least this likely
 UMPIRE_BLOCKS = ("umpire", "umpview", "gesture")   # features that need the plate umpire in view
-BALL_W = 1.5                   # weight of the ball's location at the plate (tools/ball_speed.py's points; 3.0 and 6.0 a little worse)
+CONTACT_W = 3.0                # the contact sound's shape: one pop in the mitt, or a bat's tick or ping first
+SWINGNET_W = 3.0               # P(swing) from the batter's motion at 30 fps, a network that never saw the game
+BALL_W = 1.5                  # weight of the ball's location at the plate (tools/ball_speed.py's points; 3.0 and 6.0 a little worse)
 
 
 TITLE_MATCH_S = 0.5             # a titled clip's pitch and a detection this close are the same pitch
@@ -609,7 +617,9 @@ def fit_partial(x, labels, c=0.1, epochs=400, proba=False):
 FEATURE_SETS = {
     "video": ["video", "umpire", "audio"],            # the model before swing features
     "swing": ["video", "umpire", "audio", "swing"],  # before the umpire's call
-    "all": ["video", "umpire", "audio", "swing", "call", "gesture", "tracks", "ball"],   # ball: 79.6% -> 81.0% (2601 pitches)
+    # ball: 79.6% -> 81.0% (2601 pitches); then contact + swingnet: own camera 82.9% -> 86.6%, other 73.5% -> 76.3%
+    "all": ["video", "umpire", "audio", "swing", "call", "gesture", "tracks", "ball", "contact", "swingnet"],
+    "noswing": ["video", "umpire", "audio", "swing", "call", "gesture", "tracks", "ball"],
     "noball": ["video", "umpire", "audio", "swing", "call", "gesture", "tracks"],
     "notracks": ["video", "umpire", "audio", "swing", "call", "gesture"],
     "nogesture": ["video", "umpire", "audio", "swing", "call"],   # called strikes 42% -> 56% right (943 pitches)
@@ -673,6 +683,12 @@ def heldout(by="chapter", highlights="with", features="all", proba=False):
         ba = np.load(ball_path)
         assert (ba["t"] == d["t"]).all(), "re-run ball on the same labels"
         available["ball"] = (ba["x"], BALL_W)
+    for n, w in (("contact", CONTACT_W), ("swingnet", SWINGNET_W)):
+        p = os.path.join(DATA, f"outcome_{n}.npz")
+        if os.path.exists(p):
+            b = np.load(p)
+            assert (b["t"] == d["t"]).all(), f"re-run {n} on the same labels"
+            available[n] = (b["x"], w)
     if os.path.exists(os.path.join(DATA, "umpire_pose.npz")):
         available["gesture"] = (gesture_feature(d), GESTURE_W)
     # a camera that cuts the plate umpire off (games.yaml umpire_visible: false): his features say
@@ -685,7 +701,7 @@ def heldout(by="chapter", highlights="with", features="all", proba=False):
                 b = b.astype(np.float32).copy()
                 b[hidden] = [0.5, 0.0, 0.0] if n == "gesture" else np.nanmean(b[~hidden], 0)
                 available[n] = (b, w)
-    blocks = [available[n] for n in FEATURE_SETS[features] if n in available or n != "ball"]
+    blocks = [available[n] for n in FEATURE_SETS[features] if n in available or n not in ("ball", "contact", "swingnet")]
     testable = ~hl & np.isin(y, CLASSES)
     known = np.isin(y, CLASSES + list(PARTIAL))
     target = testable | (~hl & (y == UNKNOWN))          # unlabeled pitches are predicted, never trained on
