@@ -76,7 +76,7 @@ def swing_features(path, game, shift, t, det, pose):
         xy = r.boxes.xyxy.cpu().numpy()
         people, batbox = xy[cls == 0], xy[cls == BAT]
         if prev is None:
-            cur = _pick_batter(people, pxl, py - y0, 212 * k)
+            cur = _pick_batter(people, pxl, py - y0, game.get("batter_px", 212 * k))   # batter_px: where plate_px measured the umpire
         elif len(people):
             c = np.array([(b[0] + b[2]) / 2 for b in people]), np.array([b[3] for b in people])
             d = np.hypot(c[0] - (prev[0] + prev[2]) / 2, c[1] - prev[3])
