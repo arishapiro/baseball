@@ -1,0 +1,59 @@
+id,game_time,raw_file,raw_start,raw_end,kind,side,player,events,main_camera,audio_ncc,located,hl_start,hl_end,text
+0,1205.1,GX010045.MP4,1205.1,1207.1,empty,,,,False,0.469,True,0.0,2.0,
+1,1207.04,GX010045.MP4,1207.04,1211.79,play,fielding,P11,strikeout,False,0.368,True,2.0,6.75,P11 K #1
+2,,,,,play,fielding,P11,strikeout putout,,,False,6.75,15.25,"P11 K #2, P12 throws out batter on dropped 3rd"
+3,,,,,play,fielding,P11,strikeout,,,False,15.25,20.5,P11 K #3
+4,,,,,play,fielding,P11,strikeout,,,False,20.5,26.0,P11 K #4
+5,,,,,play,fielding,P11,strikeout,,,False,26.0,34.25,P11 K #5
+6,,,,,play,fielding,P11,strikeout,,,False,34.25,39.75,P11 K #6
+7,,,,,play,fielding,P11,strikeout putout,,,False,39.75,49.25,"P11 K #7, P12 throws out batter on dropped 3rd strike"
+8,,,,,play,fielding,P11,strikeout,,,False,49.25,54.75,P11 K #8
+9,,,,,play,fielding,P07,strikeout,,,False,54.75,60.0,P07 K #1
+10,,,,,play,fielding,P07,strikeout,,,False,60.0,67.0,P07 K #2
+11,,,,,play,fielding,P07,strikeout,,,False,67.0,74.75,P07 K #3
+12,,,,,play,fielding,P07,strikeout,,,False,74.75,82.25,P07 K #4
+13,,,,,play,fielding,P04,line_drive putout,,,False,82.25,91.75,P04 makes an over-the-shoulder catch on soft liner to left
+14,,,,,play,fielding,P08,ground_ball putout,,,False,91.75,100.75,P08 handles grounder to 2nd
+15,,,,,play,fielding,P04,ground_ball putout,,,False,100.75,110.0,P04 handles grounder to short
+16,,,,,play,fielding,,popup putout,,,False,110.0,122.75,"Popup drops in infield, but P11 throws to P04 for force at 2nd"
+17,,,,,play,fielding,P18,ground_ball putout,,,False,122.75,135.75,P18 handles grounder at Znd
+18,1208.72,GX010045.MP4,1208.72,1223.22,play,batting,P14,reached_on_play ground_ball,False,0.347,True,135.75,150.25,P14 reaches on grounder to short
+19,1261.36,GX010045.MP4,1261.36,1269.36,play,batting,P14,stolen_base,False,0.241,True,150.25,158.25,P14 steals Znd
+20,1295.82,GX010045.MP4,1295.82,1304.07,play,batting,P14,stolen_base,False,0.213,True,158.25,166.5,P14 steals 3rd
+21,1342.64,GX010045.MP4,1342.64,1353.64,play,batting,P11,walk,False,0.335,True,166.5,177.5,P11 walks
+22,1370.44,GX010045.MP4,1370.44,1377.44,play,batting,P11,stolen_base,False,0.309,True,177.5,184.5,P11 steals Znd
+23,1430.0,GX010045.MP4,1430.0,1446.5,play,batting,P12,single runner_out run_scored rbi,False,0.434,True,184.5,201.0,"P12 singles to center, P14 scores, RBI, P11 thrown out at home"
+24,2591.64,GX020045.MP4,1045.16,1054.41,play,batting,P08,walk,False,0.251,True,201.0,210.25,P08 walks
+25,,,,,play,batting,P08,stolen_base,,,False,210.25,212.0,P08 steals Znd
+26,2617.42,GX020045.MP4,1070.94,1077.19,play,batting,P08,stolen_base,False,0.308,True,212.0,218.25,P08 steals 2nd
+27,2635.06,GX020045.MP4,1088.58,1104.33,play,batting,0,reached_on_play run_scored error,False,0.38,True,218.25,234.0,"0 P05 reaches on pitcher's overthrow, P08 scores, P05 to 2ng"
+28,2813.68,GX020045.MP4,1267.2,1282.45,play,batting,P03,walk,False,0.24,True,234.0,249.25,P03 walks
+29,2855.58,GX020045.MP4,1309.1,1319.85,play,batting,Double,double stolen_base,False,0.186,True,249.25,260.0,"Double steal, P05 steals 3rd, P03 steals Znd"
+30,2939.4,GX020045.MP4,1392.92,1404.17,play,batting,P20,single run_scored rbi,False,0.356,True,260.0,271.25,"P20 singles down 3rd base line, P08 scores, RBI"
+31,3013.6,GX020045.MP4,1467.12,1475.87,play,batting,P20,stolen_base,False,0.236,True,271.25,280.0,P20 steals 2nd
+32,3079.98,GX020045.MP4,1533.5,1543.5,play,batting,P14,groundout ground_ball run_scored rbi,False,0.281,True,280.0,290.0,"P14 grounds to Znd, P03 scores, RBI"
+33,3229.36,GX030045.MP4,136.42,144.67,play,batting,P11,walk,False,0.288,True,290.0,298.25,P11 walks
+34,,,,,play,batting,P11,stolen_base,,,False,298.25,307.75,P11 steals 2nd
+35,3326.58,GX030045.MP4,233.64,247.14,play,batting,P04,single run_scored,False,0.37,True,307.75,321.25,"P04 singles, P20 and P11 score, 2 RBIs, P04 to 2nd"
+36,3371.2,GX030045.MP4,278.26,296.26,play,batting,P04,stolen_base run_scored error,False,0.333,True,321.25,339.25,"P04 steals 3rd, scores on overthrow"
+37,3445.96,GX030045.MP4,353.02,364.77,play,batting,P12,single,False,0.391,True,339.25,351.0,P12 singles
+38,3497.14,GX030045.MP4,404.2,413.7,play,batting,P14,stolen_base,False,0.176,True,351.0,360.5,P14 (running for P12) steals Znd
+39,4407.86,GX030045.MP4,1314.92,1325.17,play,batting,P08,single,False,0.301,True,360.5,370.75,P08 singles
+40,4443.52,GX030045.MP4,1350.58,1354.83,play,batting,P08,stolen_base,False,0.148,True,370.75,375.0,P08 steals Znd
+41,,,,,play,batting,P08,stolen_base,,,False,375.0,379.75,P08 steals 2nd
+42,4509.98,GX030045.MP4,1417.04,1423.54,play,batting,P08,stolen_base,False,0.273,True,379.75,386.25,P08 steals 3rd
+43,4527.5,GX030045.MP4,1434.56,1447.56,play,batting,P05,walk,False,0.27,True,386.25,399.25,P05 walks
+44,4691.44,GX040045.MP4,52.04,58.54,play,batting,P05,stolen_base,False,0.246,True,399.25,405.75,P05 steals Znd
+45,5392.04,GX040045.MP4,752.64,764.14,play,batting,P14,single,False,0.251,True,405.75,417.25,P14 lines single to center
+46,5470.76,GX040045.MP4,831.36,839.11,play,batting,P14,stolen_base,False,0.2,True,417.25,425.0,P14 steals 2nd
+47,5550.88,GX040045.MP4,911.48,919.23,play,batting,P14,stolen_base,False,0.231,True,425.0,432.75,P14 steals 3rd
+48,6414.66,GX050045.MP4,228.78,238.78,play,batting,P08,single,False,0.338,True,432.75,442.75,P08 infield hit
+49,,,,,play,batting,P08,stolen_base,,,False,442.75,447.0,P08 steals Znd
+50,,,,,play,batting,P08,stolen_base,,,False,447.0,448.5,P08 steals Znd
+51,,,,,play,batting,P08,stolen_base,,,False,448.5,450.5,P08 steals 2nd
+52,,,,,play,batting,P08,stolen_base,,,False,450.5,456.0,P08 steals 3rd
+53,8129.64,GX060045.MP4,397.3,413.8,play,batting,P03,double,False,0.374,True,456.0,472.5,P03 doubles to wall in right center
+54,,,,,play,batting,P12,single,,,False,472.5,484.5,P12 singles
+55,,,,,play,batting,P04,stolen_base,,,False,484.5,491.5,P04 (running for P12) steals Znd
+56,,,,,play,batting,P04,stolen_base run_scored error,,,False,491.5,503.25,P04 steals 3rd and scores again on overthrow
+57,,,,,empty,,,,,,False,503.25,519.6,

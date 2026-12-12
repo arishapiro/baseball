@@ -102,6 +102,23 @@ games:
     pitch_ft: 54
     lens_lambda: -0.07   # the fisheye: 0 puts the mound at 52.3 ft, -0.19 (tides_tincaps) at 57.2
 
+  "0045":
+    name: Red Sox vs Padres, Playoff Game 3
+    highlight_id: "051626"   # the Playoff Game 3 highlight video: also game 051626
+    highlight_camera: other  # its clips are from another camera (matched by sound only)
+    # GoPro, 1080p 30 fps fisheye from behind the plate, lower than 0044's; added 2026-12-11
+    raw_dir: /mnt/windows/Videos/RedSox_vs_Padres_playoff_game_3
+    files: [GX010045.MP4, GX020045.MP4, GX030045.MP4, GX040045.MP4, GX050045.MP4, GX060045.MP4]
+    ref: {file: GX020045.MP4, time: 300.0}
+    start: {file: GX010045.MP4, time: 1180.0}   # the first pitch at 1186; warm-up throws before it, with people by the plate
+    mound: [911, 576]
+    plate: [985, 865]    # between the batter's boxes (the umpire hides the plate in the reference frame)
+    bases: {home: [985, 890], first: [1396, 569], second: [901, 535], third: [408, 573]}   # second from GX010045 at 20 s (empty field, same aim)
+    pitcher_px: 61
+    plate_px: 273
+    base_ft: 80          # ELL Juniors: 54 ft mound, 80 ft bases
+    pitch_ft: 54
+
   "0307":
     name: Red Sox vs Padres 2026-03-07
     highlight_id: "030726"   # your highlight video (RedSox_Padres_030726.mp4)

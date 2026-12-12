@@ -85,6 +85,13 @@ def pitches(game_id, source):
         # an unlabeled "pitch" with nobody in the batter's box is a warm-up throw between innings
         warmups = no_batter()
         ps = [p for p in ps if p["truth"] is not None or (p["stem"], round(p["t"], 3)) not in warmups]
+        # before the first pitch (games.yaml start): warm-ups the batter's-box test can miss, with the
+        # catcher, umpire and coaches by the plate where the camera hangs low (0045)
+        game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
+        if game.get("start"):
+            order = [os.path.splitext(f)[0] for f in game["files"]]
+            first = (order.index(os.path.splitext(game["start"]["file"])[0]), game["start"]["time"])
+            ps = [p for p in ps if p["truth"] is not None or (order.index(p["stem"]), p["t"]) >= first]
     probs = {} if source == "labels" else heldout_predictions(by="game", proba=True)
     # the at-bat-end model learns from labeled pitches: in model mode only other games'
     end_model, prior = atbat.train_end_model([(ps, tracks_by_stem) if g == game_id else load(g)

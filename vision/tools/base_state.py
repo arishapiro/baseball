@@ -199,6 +199,31 @@ def base_features(tracks, t, fp, ppl, refs):
     return np.array(out, np.float32)
 
 
+BETWEEN_S = (2.0, 25.0)        # between_features: from this long after the last pitch (or this long before) to the release
+BETWEEN_FT = (4, 6, 8)         # ... how often someone stands this close to each bag
+
+
+def between_features(tracks, t, t_prev, fp):
+    """(3, 4) per base: the share of tracked frames between the last pitch and this one with
+    someone within each of BETWEEN_FT of the bag, and with two people within the widest. A runner
+    stands on his bag the whole time; at the release he can be hidden (behind the pitcher at second,
+    in one box with the fielder at first and third), but rarely for all of it."""
+    a = max(t_prev + BETWEEN_S[0], t - BETWEEN_S[1]) if t_prev is not None else t - BETWEEN_S[1]
+    m = (tracks["t"] > a) & (tracks["t"] < t - 0.2)
+    ts, xy = tracks["t"][m], tracks["xy"][m]
+    frames = np.unique(ts)
+    out = np.zeros((3, len(BETWEEN_FT) + 1), np.float32)
+    if len(frames) < 5:
+        return out
+    for k, b in enumerate(BASES):
+        d = np.linalg.norm(xy - np.array(fp[b], float), axis=1)
+        for j, r in enumerate(BETWEEN_FT):
+            out[k, j] = len(np.unique(ts[d < r])) / len(frames)
+        _, n = np.unique(ts[d < BETWEEN_FT[-1]], return_counts=True)
+        out[k, -1] = (n >= 2).sum() / len(frames)
+    return out
+
+
 MAP_BINS = (8, 6)              # where everyone stands: cells over x -1.4..1.4, y 0.1..1.7 base paths
 # inputs per base (tried with one labeled game trained, the other tested, Reds / Dodgers):
 #   first, second: bag cues + the rules' call + the map (first 98/87%, second 81/95%):
@@ -208,8 +233,12 @@ MAP_BINS = (8, 6)              # where everyone stands: cells over x -1.4..1.4, 
 #     fielder holding the runner on or playing off the bag) 89.6 -> 92.6% of base states right
 #   with six: + the patch around each bag (the coach beside third in foul ground vs a runner
 #     leading off down the line) 86.7 -> 89.2%; Space Cowboys 78 -> 85%, Tides 73 -> 80%
-INPUTS = {"first": ("bag", "rule", "map", "zone", "patch"), "second": ("bag", "rule", "map", "zone", "patch"),
+INPUTS = {"first": ("bag", "rule", "map", "zone", "patch"), "second": ("bag", "rule", "map", "zone", "patch", "between"),
           "third": ("bag", "rule", "zone", "patch", "corner")}
+#   with eleven: + at second, how often someone stood on the bag between the last pitch and this one
+#     (between_features; behind the pitcher at the release, a runner who doesn't lead off is
+#     hidden): 1551 -> 1553 of 1633 base states right, 0044 (held out of training) 239 -> 245 of
+#     305. At every base: 1546, 0044 248: at first and third the widest circle holds the fielder
 #   + the third-base corner count (third: three people there means a runner) 89.2 -> 91.3%. Not at
 #     first: with nobody on, first baseman, umpire and coach are three there too
 #   with nine: + people just foul of the third-base line (one coach; two means a runner), players
@@ -312,9 +341,10 @@ def field_map(ppl, fp):
 
 
 def model_input(r, k):
+    between = r["between"][k]
     if BASES[k] not in HIGH_RES and "low" in r:
         r = r["low"]
-    parts = {"bag": r["x"][k], "rule": [r["rules"][BASES[k]]], "map": r["map"], "zone": r["zone"][k], "patch": r["patch"][k], "corner": r["corner"]}
+    parts = {"bag": r["x"][k], "rule": [r["rules"][BASES[k]]], "map": r["map"], "zone": r["zone"][k], "patch": r["patch"][k], "corner": r["corner"], "between": between}
     return np.concatenate([np.ravel(parts[n]) for n in INPUTS[BASES[k]]])
 
 
@@ -337,8 +367,10 @@ C_FIT = 1.0                    # regularization: 0.3 -> 1 with four games labele
 
 def observation_model(exclude):
     """P(runner on each base) from base_features(): one logistic regression per base, trained on
-    every game with reviewed base states except `exclude` (the game being decoded). None without
-    training data."""
+    every game with reviewed base states except `exclude` (the game being decoded) and games whose
+    teams wear one color (team_colors: same), where nobody is told apart by jersey: there a person
+    on a bag is a runner as often as a fielder (with 0044's 305 labeled pitches in training, the
+    other games fell from 1551 to about 1531 of 1633 base states right). None without training data."""
     if exclude in _MODELS:
         return _MODELS[exclude]
     from sklearn.linear_model import LogisticRegression
@@ -347,7 +379,7 @@ def observation_model(exclude):
     stems = {s for s, _ in lab}
     X, Y = [], []
     for g, v in games.items():
-        if g == exclude or not stems & {os.path.splitext(f)[0] for f in v["files"]}:
+        if g == exclude or v.get("team_colors") == "same" or not stems & {os.path.splitext(f)[0] for f in v["files"]}:
             continue
         for r in game_rows(g, model=False):
             y = lab.get((r["stem"], round(r["t"], 2)))
@@ -561,6 +593,8 @@ def game_rows(game_id, pitches=None, model=True):
         r["batting"] = batting
         refs = references(r["colors"], centers, batting)
         r.update(seen_features(tracks[r["stem"]], r["t"], fp, unseen(game, r.pop("ppl"), fp, refs), refs))
+        prev = rows[k - 1]["t"] if k and rows[k - 1]["stem"] == r["stem"] else None
+        r["between"] = between_features(tracks[r["stem"]], r["t"], prev, fp)
         if HIGH_RES and set(BASES) - HIGH_RES:
             if r["stem"] not in low:
                 low[r["stem"]] = tracks_for(r["stem"], high_res=False)
