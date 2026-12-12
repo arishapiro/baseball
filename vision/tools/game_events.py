@@ -54,6 +54,7 @@ LINK_GAP_S = (-0.8, 2.0)       # track fragments are joined across gaps this lon
 LINK_FTS = 30                  # ... if the jump is no faster than this (plus 4 ft slack)
 MIN_PROB = 0.2                 # low: a missed pitch means its steal or run is missed too
 PITCH_GAP_S = 8                # pitches are never closer than this (a closer one is a stray detection)
+DUP_LABEL_S = 3.0              # two labeled pitches this close are one pitch labeled twice
 FRAME_BOTTOM_PX = 1070         # a box reaching this row (of 1080) is cut off by the frame
 UMPIRE_TALL = 0.9              # catcher + umpire as one box: this tall, in standing players (plate_px)
 FATE_WINDOW = (5.0, 45.0)      # after a ball in play, where the batter-runner ends up in this window
@@ -88,10 +89,13 @@ def pitches_for(stem, tracks=None, plate_px=None):
     out = {}
     lab = os.path.join(DATA, "labels", f"pitches_{stem}.csv")
     if os.path.exists(lab):
-        for r in csv.DictReader(open(lab)):
-            if r["outcome"] in ("false_detection", "warmup"):
-                continue
-            out[float(r["timestamp_seconds"])] = r
+        # one pitch labeled twice (an imported time and a reviewed one ~1 s apart: 24 of 2,735
+        # labeled pitches) counts twice and throws the at-bat's count off: keep the reviewed row
+        rows = [r for r in csv.DictReader(open(lab)) if r["outcome"] not in ("false_detection", "warmup")]
+        for r in sorted(rows, key=lambda r: r.get("source") != "reviewed"):
+            t = float(r["timestamp_seconds"])
+            if not any(abs(t - x) < DUP_LABEL_S for x in out):
+                out[t] = r
     det = os.path.join(DATA, "detections", stem + ".csv")
     if os.path.exists(det):
         for r in csv.DictReader(open(det)):
