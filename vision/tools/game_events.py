@@ -159,17 +159,25 @@ def runs_after(tracks, t0, fp, t_next=np.inf):
         if forced and not any(f["from"] == "home" and f["speed_fts"] < SPEED_FTS[0] for f in found):
             break
         found += [f for f in _runs(tracks, t0, fp, m, forced) if f["t_start"] < t_next]
-    # one runner per base path per pitch (several fragments can cover the same run)
-    best = {}
-    for f in found:
+    # one runner per base path per pitch (several fragments can cover the same run), except home:
+    # the runner from second who comes in after the first runner has crossed the plate is another run,
+    # their second -> third and third -> home one chain (0044's "P05 and P07 score" and "P14 and P11
+    # score" each counted one; without the leg from second, the batter's chain on a walk scored too)
+    best, more = {}, []
+    from_second = [f for f in found if f["from"] == "second"]
+    for f in sorted(found, key=lambda f: f["t_start"]):
         key = (f["from"], f["to"])
-        if key not in best or f["t_start"] < best[key]["t_start"]:
+        if key not in best:
             best[key] = f
-    for f in best.values():
+        elif (f["to"] == "home" and all(f["t_start"] > g["t_end"] and not set(f["ids"]) & set(g["ids"])
+                                        for g in [best[key]] + more)
+              and any(set(f["ids"]) & set(s["ids"]) and s["t_end"] <= f["t_start"] + 0.5 for s in from_second)):
+            more.append(f)
+    for f in list(best.values()) + more:
         if f["from"] != "home":
             f["jump_ft"] = jump(tracks, t0, fp, f)
             f["stolen"] = stolen(f, t0)
-    return list(best.values())
+    return list(best.values()) + more
 
 
 def jump(tracks, t0, fp, run):

@@ -12,7 +12,7 @@
       "batting": "Grizzlies",
       "from": "GX010058 239s",
       "to": "GX010058 1235s",
-      "pitches": 41,
+      "pitches": 38,
       "pitches_read": 33,
       "balls": 18,
       "called_strikes": 1,
@@ -28,9 +28,10 @@
       "reached_on_bip": 3,
       "out_on_bip": 0,
       "ran_to_first": 6,
-      "steals": 4,
-      "runs": 2,
-      "sprint_to_first_mph": 11.1
+      "steals": 2,
+      "advances_on_wp_pb": 3,
+      "runs": 4,
+      "sprint_to_first_mph": 10.2
     },
     {
       "inning": 2,
@@ -54,9 +55,10 @@
       "reached_on_bip": 2,
       "out_on_bip": 2,
       "ran_to_first": 3,
-      "steals": 1,
-      "runs": 2,
-      "sprint_to_first_mph": 12.7
+      "steals": 0,
+      "advances_on_wp_pb": 1,
+      "runs": 1,
+      "sprint_to_first_mph": 12.8
     },
     {
       "inning": 3,
@@ -81,16 +83,17 @@
       "out_on_bip": 0,
       "ran_to_first": 4,
       "steals": 1,
+      "advances_on_wp_pb": 1,
       "runs": 0,
-      "sprint_to_first_mph": 8.4
+      "sprint_to_first_mph": 9.1
     },
     {
       "inning": 3,
       "half": "bottom",
       "batting": "Lug Nuts",
       "from": "GX020058 1340s",
-      "to": "GX030058 334s",
-      "pitches": 19,
+      "to": "GX030058 176s",
+      "pitches": 18,
       "pitches_read": 18,
       "balls": 8,
       "called_strikes": 6,
@@ -107,6 +110,7 @@
       "out_on_bip": 0,
       "ran_to_first": 0,
       "steals": 0,
+      "advances_on_wp_pb": 0,
       "runs": 0,
       "sprint_to_first_mph": null
     },
@@ -131,10 +135,11 @@
       "balls_in_play": 5,
       "reached_on_bip": 3,
       "out_on_bip": 2,
-      "ran_to_first": 8,
-      "steals": 3,
-      "runs": 5,
-      "sprint_to_first_mph": 9.2
+      "ran_to_first": 7,
+      "steals": 1,
+      "advances_on_wp_pb": 3,
+      "runs": 4,
+      "sprint_to_first_mph": 8.9
     },
     {
       "inning": 4,
@@ -158,15 +163,16 @@
       "reached_on_bip": 1,
       "out_on_bip": 1,
       "ran_to_first": 3,
-      "steals": 3,
+      "steals": 2,
+      "advances_on_wp_pb": 4,
       "runs": 2,
-      "sprint_to_first_mph": 12.1
+      "sprint_to_first_mph": 12.0
     }
   ],
   "teams": {
     "Grizzlies": {
       "batting": {
-        "pitches": 91,
+        "pitches": 88,
         "pitches_read": 78,
         "balls": 47,
         "called_strikes": 5,
@@ -181,13 +187,14 @@
         "balls_in_play": 8,
         "reached_on_bip": 6,
         "out_on_bip": 2,
-        "ran_to_first": 18,
-        "steals": 8,
-        "runs": 7,
-        "sprint_to_first_mph": 9.6
+        "ran_to_first": 17,
+        "steals": 4,
+        "advances_on_wp_pb": 7,
+        "runs": 8,
+        "sprint_to_first_mph": 9.4
       },
       "pitching": {
-        "pitches": 61,
+        "pitches": 60,
         "pitches_read": 56,
         "balls": 25,
         "called_strikes": 12,
@@ -203,14 +210,15 @@
         "reached_on_bip": 3,
         "out_on_bip": 3,
         "ran_to_first": 6,
-        "steals": 4,
-        "runs": 4,
+        "steals": 2,
+        "advances_on_wp_pb": 5,
+        "runs": 3,
         "sprint_to_first_mph": 12.4
       }
     },
     "Lug Nuts": {
       "batting": {
-        "pitches": 61,
+        "pitches": 60,
         "pitches_read": 56,
         "balls": 25,
         "called_strikes": 12,
@@ -226,12 +234,13 @@
         "reached_on_bip": 3,
         "out_on_bip": 3,
         "ran_to_first": 6,
-        "steals": 4,
-        "runs": 4,
+        "steals": 2,
+        "advances_on_wp_pb": 5,
+        "runs": 3,
         "sprint_to_first_mph": 12.4
       },
       "pitching": {
-        "pitches": 91,
+        "pitches": 88,
         "pitches_read": 78,
         "balls": 47,
         "called_strikes": 5,
@@ -246,10 +255,11 @@
         "balls_in_play": 8,
         "reached_on_bip": 6,
         "out_on_bip": 2,
-        "ran_to_first": 18,
-        "steals": 8,
-        "runs": 7,
-        "sprint_to_first_mph": 9.6
+        "ran_to_first": 17,
+        "steals": 4,
+        "advances_on_wp_pb": 7,
+        "runs": 8,
+        "sprint_to_first_mph": 9.4
       }
     }
   }

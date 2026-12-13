@@ -26,6 +26,7 @@ from calibrate import field_points, load as load_cal
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 PRE_S = 3.0                     # clip starts this long before the release
+SAME_LEG_S = 1.0                # the same runner's leg seen from two pitches (a stray detection): starts this close
 LABEL_CONF = 0.95               # how sure a labeled outcome is when decoding the count
 BASES_STEAL_FT = 10            # base-state runs: a steal if the runner stepped this far on the pitch
 HALF_PAUSE_S = 100              # a pause in pitching this long (or a new chapter): the half-inning is over
@@ -60,6 +61,14 @@ def load(game_id):
             t_next = game_events.next_pitch(pf, t)
             ps.append({"file": name, "stem": stem, "t": t, "truth": truth, "t_next": t_next,
                        "runs": game_events.runs_after(tracks, t, fp, t_next)})
+    # a stray detection within PITCH_GAP_S of a pitch (a throw after the ball in play) sees the same
+    # runners: each leg counts once, on the earlier pitch (0052: "P09 scores on overthrow" twice)
+    seen = []
+    for p in ps:
+        p["runs"] = [r for r in p["runs"] if not any(
+            s == p["stem"] and (x["from"], x["to"]) == (r["from"], r["to"])
+            and abs(x["t_start"] - r["t_start"]) < SAME_LEG_S and set(x["ids"]) & set(r["ids"]) for s, x in seen)]
+        seen += [(p["stem"], r) for r in p["runs"]]
     return ps, tracks_by_stem
 
 

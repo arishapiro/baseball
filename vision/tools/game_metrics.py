@@ -306,9 +306,12 @@ def metrics(game_id, source="mixed", raw_dir=RAW_DIR):
                 raise SystemExit("the batters' shirts make one color cluster, and no jerseys in games.yaml for "
                                  "tools/batting_side.py: add them, or team_colors: same")
         side = batting_sides(ps, seen)
-    for _, e in split(side):                      # a strikeout that ends the half-inning is the third out:
-        if ps[e - 1]["end"] == "strikeout":       # nobody scores or advances on it
-            ps[e - 1] = {**ps[e - 1], "runs": []}
+    # the half-inning's last pitch is its third out: nobody scores on it when the batter is the out, struck
+    # out or put out on the ball in play (0057: out at first on a dropped third strike, a runner crossing)
+    for _, e in split(side):
+        last = ps[e - 1]
+        if last["end"] == "strikeout" or (last["outcome"] == "ball_in_play" and last.get("fate") == "out"):
+            ps[e - 1] = {**last, "runs": []}
     names, agree = name_teams(game_id, ps, side)
     first = game.get("first_inning", 1)           # a recording that starts late
     halves = []
