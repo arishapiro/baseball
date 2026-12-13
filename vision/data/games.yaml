@@ -362,3 +362,21 @@ games:
     pitch_ft: 54
     lens_lambda: 0.0   # the mound maps to 53.9 ft (57.1 at 0059's -0.2), and the foul-line chalk is straighter uncorrected
     jerseys: {us: [94, 25, 31], them: [26, 15, 21]}   # the pitcher's shirt on this camera: Grizzlies red, Lugnuts black
+  "0065":
+    name: TinCaps vs Grizzlies 2026-12-12
+    # GoPro chapters, 1080p 30 fps; a low camera close behind the plate, the sun low in the
+    # upper left (its flare crosses the third-base line); no highlight video
+    raw_dir: /mnt/windows/Videos/TinCaps_vs_Grizzlies_121226
+    files: [GX010065.MP4, GX020065.MP4, GX030065.MP4, GX040065.MP4, GX050065.MP4, GX060065.MP4]
+    ref: {file: GX010065.MP4, time: 400.0}   # the plate uncovered
+    mound: [918, 556]
+    plate: [933, 836]
+    bases: {home: [936, 850], first: [1402, 543], second: [903, 511], third: [406, 568]}
+    pitcher_px: 60     # tools/measure_scale.py on chapter 1
+    plate_px: 229      # tools/measure_scale.py (the pitch features ran at 219, 0059/0063's)
+    base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    pitch_ft: 54
+    lens_lambda: -0.1  # fisheye: the chalk is straightest here (0: 6.5/5.8 px, -0.1: 6.4/5.8, -0.3: 6.4/6.5); the mound
+                       # (54 ft), marked at the dirt circle's middle, maps to 56 ft: 3 px, the pitcher covering the rubber
+    bases_as_marked: true   # the straight foul-line fit puts home 20 px below the plate
+    jerseys: {us: [107, 36, 39], them: [104, 92, 117]}   # the pitcher's shirt on this camera (chapter 1, two clusters): Grizzlies red, TinCaps gray
