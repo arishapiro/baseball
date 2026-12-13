@@ -36,6 +36,8 @@ RAW_DIR = "/home/ari/shared"
 WRONG_COLOR = 0.15             # how often a pitch's batter color lands in the other team's cluster
 SWITCH_P = 0.003                # batting team changes between two pitches with no pause ...
 PAUSE_S, PAUSE_SWITCH_P = 40, 0.25   # ... and after a pause this long (or a new chapter)
+ONE_CLUSTER = 0.1               # a color cluster with fewer of the pitches than this is noise, not a team
+SIDE_MATCH_S = 2.0              # a pitch and batting_side.py's release time this close are the same pitch
 MIN_HALF = 3                    # pitches: a shorter "half-inning" is merged into its neighbors
 BOX_X = (1.4, 6)                # ft either side of the plate's middle: the batter's box, not the catcher
 # Half-innings without jersey colors (pause_halves), from the labeled games 0043 0052 0056 0057 0058:
@@ -114,9 +116,25 @@ def color_clusters(ps, colors):
     return best[1]
 
 
-def batting_sides(ps, colors):
-    """0/1 per pitch: which color cluster is batting, decoded over the whole game."""
-    seen = color_clusters(ps, colors)
+def pitcher_sides(game_id, ps):
+    """0/1 per pitch (1: your team batting, -1: no read) from the pitcher's jersey (tools/batting_side.py,
+    with jerseys in games.yaml), or None: for a camera that can't tell the batters' shirts apart."""
+    path = os.path.join(DATA, "sides", f"{game_id}.json")
+    if not os.path.exists(path):
+        return None
+    sides = json.load(open(path))
+    seen = np.full(len(ps), -1)
+    for i, p in enumerate(ps):
+        rows = sides.get(p["stem"], [])
+        if rows:
+            r = min(rows, key=lambda r: abs(r[0] - p["t"]))
+            if abs(r[0] - p["t"]) < SIDE_MATCH_S:
+                seen[i] = int(r[2] == "us")
+    return seen
+
+
+def batting_sides(ps, seen):
+    """0/1 per pitch: which side (seen: 0/1 per pitch, -1 unknown) is batting, decoded over the whole game."""
     emit = np.log(np.where(seen[:, None] < 0, 0.5,
                            np.where(seen[:, None] == np.arange(2), 1 - WRONG_COLOR, WRONG_COLOR)))
     score, back = emit[0].copy(), []
@@ -277,7 +295,16 @@ def metrics(game_id, source="mixed", raw_dir=RAW_DIR):
     if game.get("team_colors") == "same":
         side = pause_halves(game, ps, raw_dir)
     else:
-        side = batting_sides(ps, batter_colors(game_id, ps, tracks_by_stem, raw_dir))
+        seen = color_clusters(ps, batter_colors(game_id, ps, tracks_by_stem, raw_dir))
+        if (seen >= 0).any() and min(np.bincount(seen[seen >= 0], minlength=2)) < ONE_CLUSTER * (seen >= 0).sum():
+            # the batters' shirts make one cluster (0065: 262 of 263, a low camera with the catcher and umpire
+            # in front): the pitcher's jersey instead (on the labeled games it ties the shirts on 0057 and
+            # 0058, is a little behind on 0056, 98.5% against 100%, and merges two halves on 0052, 83% against 98%)
+            seen = pitcher_sides(game_id, ps) if game.get("jerseys") else None
+            if seen is None:
+                raise SystemExit("the batters' shirts make one color cluster, and no jerseys in games.yaml for "
+                                 "tools/batting_side.py: add them, or team_colors: same")
+        side = batting_sides(ps, seen)
     for _, e in split(side):                      # a strikeout that ends the half-inning is the third out:
         if ps[e - 1]["end"] == "strikeout":       # nobody scores or advances on it
             ps[e - 1] = {**ps[e - 1], "runs": []}
