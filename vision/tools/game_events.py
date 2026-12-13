@@ -162,16 +162,20 @@ def runs_after(tracks, t0, fp, t_next=np.inf):
     # one runner per base path per pitch (several fragments can cover the same run), except home:
     # the runner from second who comes in after the first runner has crossed the plate is another run,
     # their second -> third and third -> home one chain (0044's "P05 and P07 score" and "P14 and P11
-    # score" each counted one; without the leg from second, the batter's chain on a walk scored too)
+    # score" each counted one; without the leg from second, the batter's chain on a walk scored too).
+    # The two legs need not share a track: the runner's track can break while they hold at third (0052 at
+    # GX040052 339 s, the second runner in 3 s after the first); the batter's own track never counts
     best, more = {}, []
     from_second = [f for f in found if f["from"] == "second"]
+    batter = {i for f in found if f["from"] == "home" for i in f["ids"]}
     for f in sorted(found, key=lambda f: f["t_start"]):
         key = (f["from"], f["to"])
         if key not in best:
             best[key] = f
         elif (f["to"] == "home" and all(f["t_start"] > g["t_end"] and not set(f["ids"]) & set(g["ids"])
                                         for g in [best[key]] + more)
-              and any(set(f["ids"]) & set(s["ids"]) and s["t_end"] <= f["t_start"] + 0.5 for s in from_second)):
+              and not set(f["ids"]) & batter
+              and any(s["t_end"] <= f["t_start"] + 0.5 for s in from_second)):
             more.append(f)
     for f in list(best.values()) + more:
         if f["from"] != "home":

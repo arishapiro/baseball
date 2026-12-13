@@ -309,13 +309,16 @@ def metrics(game_id, source="mixed", raw_dir=RAW_DIR):
     # the half-inning's last pitch is its third out: nobody scores on it when the batter is the out, struck
     # out or put out on the ball in play (0057: out at first on a dropped third strike, a runner crossing),
     # nor on a weak detection after it (0044: the batter out at first, a runner from third jogging home, and a
-    # stray detection 80 s later ending the half). A ball in play that ends a half with the batter's fate read
-    # safe keeps its runs: mostly real (dropping them took 0065 from 9, the real final, to 7), though 0044's
-    # other grounder to the pitcher, the batter out at first, read safe and keeps a false run
-    for s, e in split(side):
+    # stray detection 80 s later ending the half). A ball in play that ends a half before the game's last is
+    # the third out whatever the batter's fate reads, and that out is nearly always a force, so no run counts:
+    # every such run checked was false (0044 at GX030044 1180 s on video, the batter out at first; 0052's two
+    # at GX030052 978 s, a force at second, from the captions; 0044 at GX050044 796 s and 0045 at GX040045
+    # 147 s, runners the captions follow and never score). The last half can end on a walk-off hit
+    halves = split(side)
+    for k, (s, e) in enumerate(halves):
         i = max((j for j in range(s, e) if ps[j]["outcome"]), default=None)
-        if i is not None and (ps[i]["end"] == "strikeout"
-                              or (ps[i]["outcome"] == "ball_in_play" and ps[i].get("fate") == "out")):
+        if i is not None and (ps[i]["end"] == "strikeout" or (
+                ps[i]["outcome"] == "ball_in_play" and (ps[i].get("fate") == "out" or k < len(halves) - 1))):
             ps[i:e] = [{**p, "runs": []} for p in ps[i:e]]
     names, agree = name_teams(game_id, ps, side)
     first = game.get("first_inning", 1)           # a recording that starts late

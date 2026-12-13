@@ -54,11 +54,11 @@
       "balls_in_play": 3,
       "reached_on_bip": 2,
       "out_on_bip": 0,
-      "ran_to_first": 4,
+      "ran_to_first": 3,
       "steals": 0,
       "advances_on_wp_pb": 0,
       "runs": 1,
-      "sprint_to_first_mph": 12.7
+      "sprint_to_first_mph": 12.3
     },
     {
       "inning": 2,
@@ -135,11 +135,11 @@
       "balls_in_play": 3,
       "reached_on_bip": 2,
       "out_on_bip": 1,
-      "ran_to_first": 4,
+      "ran_to_first": 3,
       "steals": 3,
       "advances_on_wp_pb": 1,
-      "runs": 1,
-      "sprint_to_first_mph": 12.1
+      "runs": 0,
+      "sprint_to_first_mph": 12.3
     },
     {
       "inning": 3,
@@ -376,10 +376,10 @@
         "balls_in_play": 17,
         "reached_on_bip": 9,
         "out_on_bip": 6,
-        "ran_to_first": 22,
+        "ran_to_first": 21,
         "steals": 15,
         "advances_on_wp_pb": 2,
-        "runs": 9,
+        "runs": 8,
         "sprint_to_first_mph": 13.1
       },
       "pitching": {
@@ -398,7 +398,7 @@
         "balls_in_play": 21,
         "reached_on_bip": 8,
         "out_on_bip": 7,
-        "ran_to_first": 23,
+        "ran_to_first": 22,
         "steals": 5,
         "advances_on_wp_pb": 1,
         "runs": 8,
@@ -422,7 +422,7 @@
         "balls_in_play": 21,
         "reached_on_bip": 8,
         "out_on_bip": 7,
-        "ran_to_first": 23,
+        "ran_to_first": 22,
         "steals": 5,
         "advances_on_wp_pb": 1,
         "runs": 8,
@@ -444,10 +444,10 @@
         "balls_in_play": 17,
         "reached_on_bip": 9,
         "out_on_bip": 6,
-        "ran_to_first": 22,
+        "ran_to_first": 21,
         "steals": 15,
         "advances_on_wp_pb": 2,
-        "runs": 9,
+        "runs": 8,
         "sprint_to_first_mph": 13.1
       }
     }

@@ -24,11 +24,11 @@
       "balls_in_play": 4,
       "reached_on_bip": 1,
       "out_on_bip": 2,
-      "ran_to_first": 4,
+      "ran_to_first": 3,
       "steals": 2,
       "advances_on_wp_pb": 0,
-      "runs": 2,
-      "sprint_to_first_mph": 11.6
+      "runs": 1,
+      "sprint_to_first_mph": 11.2
     },
     {
       "inning": 1,
@@ -135,7 +135,7 @@
       "ran_to_first": 6,
       "steals": 4,
       "advances_on_wp_pb": 2,
-      "runs": 3,
+      "runs": 4,
       "sprint_to_first_mph": 9.5
     },
     {
@@ -159,11 +159,11 @@
       "balls_in_play": 2,
       "reached_on_bip": 2,
       "out_on_bip": 0,
-      "ran_to_first": 2,
+      "ran_to_first": 1,
       "steals": 0,
       "advances_on_wp_pb": 0,
       "runs": 0,
-      "sprint_to_first_mph": 13.8
+      "sprint_to_first_mph": 15.3
     },
     {
       "inning": 4,
@@ -186,10 +186,10 @@
       "balls_in_play": 5,
       "reached_on_bip": 4,
       "out_on_bip": 1,
-      "ran_to_first": 7,
+      "ran_to_first": 6,
       "steals": 3,
       "advances_on_wp_pb": 2,
-      "runs": 4,
+      "runs": 3,
       "sprint_to_first_mph": 13.2
     },
     {
@@ -319,11 +319,11 @@
         "balls_in_play": 15,
         "reached_on_bip": 7,
         "out_on_bip": 6,
-        "ran_to_first": 21,
+        "ran_to_first": 19,
         "steals": 11,
         "advances_on_wp_pb": 6,
-        "runs": 9,
-        "sprint_to_first_mph": 11.7
+        "runs": 8,
+        "sprint_to_first_mph": 11.6
       },
       "pitching": {
         "pitches": 105,
@@ -341,7 +341,7 @@
         "balls_in_play": 15,
         "reached_on_bip": 8,
         "out_on_bip": 7,
-        "ran_to_first": 17,
+        "ran_to_first": 16,
         "steals": 6,
         "advances_on_wp_pb": 4,
         "runs": 4,
@@ -365,7 +365,7 @@
         "balls_in_play": 15,
         "reached_on_bip": 8,
         "out_on_bip": 7,
-        "ran_to_first": 17,
+        "ran_to_first": 16,
         "steals": 6,
         "advances_on_wp_pb": 4,
         "runs": 4,
@@ -387,11 +387,11 @@
         "balls_in_play": 15,
         "reached_on_bip": 7,
         "out_on_bip": 6,
-        "ran_to_first": 21,
+        "ran_to_first": 19,
         "steals": 11,
         "advances_on_wp_pb": 6,
-        "runs": 9,
-        "sprint_to_first_mph": 11.7
+        "runs": 8,
+        "sprint_to_first_mph": 11.6
       }
     }
   }
