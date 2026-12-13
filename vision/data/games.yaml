@@ -364,8 +364,9 @@ games:
     jerseys: {us: [94, 25, 31], them: [26, 15, 21]}   # the pitcher's shirt on this camera: Grizzlies red, Lugnuts black
   "0065":
     name: TinCaps vs Grizzlies 2026-12-12
-    # GoPro chapters, 1080p 30 fps; a low camera close behind the plate, the sun low in the
-    # upper left (its flare crosses the third-base line); no highlight video
+    # GoPro chapters, 1080p 30 fps; the camera in 0059's spot, tilted further down (the bases ~55 px
+    # higher in the frame, within 10 px across); the sun low in the upper left (its flare crosses the
+    # third-base line); no highlight video
     raw_dir: /mnt/windows/Videos/TinCaps_vs_Grizzlies_121226
     files: [GX010065.MP4, GX020065.MP4, GX030065.MP4, GX040065.MP4, GX050065.MP4, GX060065.MP4]
     ref: {file: GX010065.MP4, time: 400.0}   # the plate uncovered

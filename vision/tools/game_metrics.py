@@ -297,9 +297,10 @@ def metrics(game_id, source="mixed", raw_dir=RAW_DIR):
     else:
         seen = color_clusters(ps, batter_colors(game_id, ps, tracks_by_stem, raw_dir))
         if (seen >= 0).any() and min(np.bincount(seen[seen >= 0], minlength=2)) < ONE_CLUSTER * (seen >= 0).sum():
-            # the batters' shirts make one cluster (0065: 262 of 263, a low camera with the catcher and umpire
-            # in front): the pitcher's jersey instead (on the labeled games it ties the shirts on 0057 and
-            # 0058, is a little behind on 0056, 98.5% against 100%, and merges two halves on 0052, 83% against 98%)
+            # the batters' shirts make one cluster (0065: 262 of 263, Grizzlies red and TinCaps gray, the
+            # camera tilted further down than 0059's from the same spot): the pitcher's jersey instead (on the
+            # labeled games it ties the shirts on 0057 and 0058, is a little behind on 0056, 98.5% against
+            # 100%, and merges two halves on 0052, 83% against 98%)
             seen = pitcher_sides(game_id, ps) if game.get("jerseys") else None
             if seen is None:
                 raise SystemExit("the batters' shirts make one color cluster, and no jerseys in games.yaml for "
