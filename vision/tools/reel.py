@@ -7,10 +7,13 @@ Usage: python tools/reel.py GAME_ID RAW_DIR [labels|model] OUT.mp4
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
 import textwrap
+
+import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -18,6 +21,34 @@ FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 WRAP = 86                       # characters per line of the caption: a longer description wraps onto more lines
 LINE_PX = 36                    # caption line pitch (20 px text on a box 6 px bigger all round)
 BOTTOM_PX = 8                   # the last line's box above the bottom edge, below home plate
+
+
+def next_chapter(files, file):
+    """The GoPro chapter that carries on where this one stops (GX04 0065 -> GX05 0065), or None."""
+    m = re.match(r"(G[XH])(\d\d)(\d{4})(\..+)$", file)
+    if not m:
+        return None
+    nxt = f"{m[1]}{int(m[2]) + 1:02d}{m[3]}{m[4]}"
+    return nxt if nxt in files else None
+
+
+def duration(path):
+    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                                capture_output=True, text=True, check=True).stdout)
+
+
+def source(raw_dir, file, nxt, start, end, tmp):
+    """ffmpeg input options for start..end s of the file. A GoPro chapter is one recording split
+    at 4 GB, so a clip past the chapter's end runs on into the next chapter."""
+    span = ["-ss", f"{start:.2f}", "-t", f"{end - start:.2f}"]
+    path = os.path.join(raw_dir, file)
+    if not nxt or end <= duration(path):
+        return [*span, "-i", path]
+    # the start as the list's inpoint: an -ss on the joined input decodes the chapter from its beginning
+    lst = os.path.join(tmp, f"{os.path.splitext(file)[0]}_{start:.0f}.txt")
+    with open(lst, "w") as f:
+        f.write(f"file '{os.path.abspath(path)}'\ninpoint {start:.2f}\nfile '{os.path.abspath(os.path.join(raw_dir, nxt))}'\n")
+    return ["-f", "concat", "-safe", "0", *span[2:], "-i", lst]
 
 
 def clip(raw_dir, h, out, tmp):
@@ -48,9 +79,8 @@ def clip(raw_dir, h, out, tmp):
     # (60 s of video: 33 s on the CPU, 6 s on the GPU with NVENC); the CPU when there is no GPU
     for dec, enc in ((["-hwaccel", "cuda"], ["-c:v", "h264_nvenc", "-preset", "p4", "-rc", "vbr", "-cq", "28", "-b:v", "0"]),
                      ([], ["-c:v", "libx264", "-crf", "23", "-preset", "veryfast"])):
-        done = subprocess.run(["ffmpeg", "-v", "error", "-y", *dec, "-ss", f"{h['start']:.2f}",
-                               "-t", f"{h['end'] - h['start']:.2f}",        # of the input: a slowed clip runs longer
-                               "-i", os.path.join(raw_dir, h["file"]),
+        done = subprocess.run(["ffmpeg", "-v", "error", "-y", *dec,   # -t of the input: a slowed clip runs longer
+                               *source(raw_dir, h["file"], h.get("next"), h["start"], h["end"], tmp),
                                "-map", "0:v:0", "-map", "0:a:0", "-dn",     # no GoPro telemetry or timecode track:
                                "-map_metadata", "-1", "-write_tmcd", "0",   # they trip players up
                                "-vf", vf, "-af", af, "-r", "30", *enc,
@@ -62,11 +92,12 @@ def clip(raw_dir, h, out, tmp):
 
 def main(game_id, raw_dir, source, out):
     hl = json.load(open(os.path.join(DATA, "highlights", f"{game_id}_{source}.json")))
+    files = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]["files"]
     with tempfile.TemporaryDirectory() as tmp:
         parts = []
         for i, h in enumerate(hl):
             p = os.path.join(tmp, f"{i:03d}.mp4")
-            clip(raw_dir, h, p, tmp)
+            clip(raw_dir, {**h, "next": next_chapter(files, h["file"])}, p, tmp)
             parts.append(p)
         lst = os.path.join(tmp, "list.txt")
         open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))

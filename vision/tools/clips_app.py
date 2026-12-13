@@ -202,7 +202,8 @@ class Store:
                 for i, c in enumerate(keep):
                     title = c["title"].strip() or c.get("auto_caption", "")
                     p = os.path.join(out_dir, f"{i + 1:02d}_{slug(title)}.mp4")
-                    reel.clip(self.raw_dir, {"file": c["file"], "start": c["start"], "end": c["end"],
+                    reel.clip(self.raw_dir, {"file": c["file"], "next": reel.next_chapter(self.game["files"], c["file"]),
+                                             "start": c["start"], "end": c["end"],
                                              "caption": title, "count": c["count"] if show_count else "",
                                              "view": c.get("view") or self.view, "speed": c.get("speed", 1)}, p, tmp)
                     parts.append(p)
@@ -224,14 +225,17 @@ _locks, _locks_guard = {}, threading.Lock()
 def preview(store, file, w0, w1):
     """The raw video from w0 to w1 s at 540p, cut once and cached."""
     os.makedirs(PREVIEWS, exist_ok=True)
-    out = os.path.join(PREVIEWS, f"{os.path.splitext(file)[0]}_{w0}_{w1}.mp4")
+    nxt = reel.next_chapter(store.game["files"], file)
+    if nxt and w1 <= reel.duration(os.path.join(store.raw_dir, file)):
+        nxt = None                                  # within the chapter
+    out = os.path.join(PREVIEWS, f"{os.path.splitext(file)[0]}_{w0}_{w1}{'+' if nxt else ''}.mp4")
     with _locks_guard:
         lock = _locks.setdefault(out, threading.Lock())
     with lock:
         if not os.path.exists(out):
             tmp = out + ".tmp.mp4"
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(w0), "-i", os.path.join(store.raw_dir, file),
-                            "-t", str(w1 - w0), "-map", "0:v:0", "-map", "0:a:0?", "-dn", "-vf", "scale=960:540",
+            subprocess.run(["ffmpeg", "-v", "error", "-y", *reel.source(store.raw_dir, file, nxt, w0, w1, PREVIEWS),
+                            "-map", "0:v:0", "-map", "0:a:0?", "-dn", "-vf", "scale=960:540",
                             "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", "-g", "15",
                             "-c:a", "aac", "-movflags", "+faststart", tmp], check=True)
             os.replace(tmp, out)
