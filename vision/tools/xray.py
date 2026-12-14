@@ -30,6 +30,7 @@ import camera_motion
 import roles
 from calibrate import distort, field_points, load as load_cal
 from replay import field_background, lab_to_bgr, to_panel
+import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -217,7 +218,7 @@ def timeline(t0, t1, ps, detections):
 def main(game_id, name, start, end, out, source="mixed", speed="1", raw_dir=None):
     start, end, speed = float(start), float(end), float(speed)
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
-    raw = os.path.join(raw_dir or os.path.join(HERE, "..", game["raw_dir"]), name)
+    raw = os.path.join(paths.raw_dir(game, raw_dir), name)
     stem = os.path.splitext(name)[0]
     cal = load_cal(game_id)
     fp = field_points(cal["base_ft"])

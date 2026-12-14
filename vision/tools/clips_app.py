@@ -30,6 +30,7 @@ from urllib.parse import parse_qs, urlparse
 import yaml
 
 import reel
+import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -58,10 +59,7 @@ class Store:
     def __init__(self, game_id, source, raw_dir):
         self.game_id, self.source = game_id, source
         self.game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
-        rd = raw_dir or self.game.get("raw_dir")
-        if not rd:
-            raise SystemExit("this game has no raw_dir in games.yaml: pass --raw RAW_DIR")
-        self.raw_dir = rd if os.path.isabs(rd) else os.path.join(HERE, "..", rd)
+        self.raw_dir = paths.raw_dir(self.game, raw_dir)
         self.path = os.path.join(DATA, "clips", f"{game_id}.json")
         self.lock = threading.Lock()
         saved = json.load(open(self.path)) if os.path.exists(self.path) else {}

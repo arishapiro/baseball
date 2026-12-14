@@ -9,7 +9,7 @@ train and check the at-bat decoder (atbat.py).
 Pairs come most-useful first: those where a strikeout is in question (your labels or
 the decoder say the at-bat ended with nobody running) or the tracks are unsure.
 
-Usage: python tools/atbat_review.py GAME_ID RAW_DIR [--port 8766]
+Usage: python tools/atbat_review.py GAME_ID [RAW_DIR] [--port 8766]
 """
 import csv
 import json
@@ -24,6 +24,7 @@ import yaml
 
 import atbat
 import highlights
+import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -73,7 +74,7 @@ def candidates(game_id):
 class Store:
     def __init__(self, game_id, raw_dir):
         self.game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
-        self.raw_dir, self.lock = raw_dir, threading.Lock()
+        self.raw_dir, self.lock = paths.raw_dir(self.game, raw_dir), threading.Lock()
         self.items = candidates(game_id)
         self.verdicts = {it["stem"]: load_verdicts(it["stem"]) for it in self.items}
         for it in self.items:
@@ -189,7 +190,8 @@ def handler(store):
 
 def main(argv):
     port = int(argv[argv.index("--port") + 1]) if "--port" in argv else 8766
-    store = Store(argv[0], argv[1])
+    args = [a for k, a in enumerate(argv) if a != "--port" and (k == 0 or argv[k - 1] != "--port")]
+    store = Store(args[0], args[1] if len(args) > 1 else None)
     print(f"{len(store.items)} pitch pairs; open http://localhost:{port}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", port), handler(store)).serve_forever()
 

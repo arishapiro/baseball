@@ -92,7 +92,7 @@ def main():
             continue
         game = games[g]
         name = next((f for f in game["files"] if os.path.splitext(f)[0] == s), None)
-        path = M.footage(game, None, name) if name and game.get("raw_dir") else None
+        path = M.footage(game, None, name) if name and not game.get("highlight_only") else None
         if not path or not os.path.exists(path):           # highlight-only games: no raw sound here
             continue
         k = f"{g}|{s}|{t:.3f}"

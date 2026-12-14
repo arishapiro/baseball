@@ -49,6 +49,7 @@ import numpy as np
 import yaml
 
 from pitch_features import field_scale
+import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -144,8 +145,8 @@ def view_filter(game, shift, view):
 
 
 def footage(game, raw_dir, name):
-    """Path of a chapter: in the game's own raw_dir (games.yaml, relative to the repo) if it has one."""
-    return os.path.join(os.path.join(HERE, "..", game["raw_dir"]) if game.get("raw_dir") else raw_dir, name)
+    """Path of a chapter: in raw_dir if it is there, else where the raw roots have it (tools/paths.py)."""
+    return os.path.join(paths.raw_dir(game, raw_dir), name)
 
 
 def read_clip(path, t0, t1, vf):
@@ -161,7 +162,7 @@ def read_clip(path, t0, t1, vf):
     return frames
 
 
-def embed(game_ids, raw_dir):
+def embed(game_ids, raw_dir=None):
     import torch
     from torchvision.models.video import MViT_V2_S_Weights, mvit_v2_s
     weights = MViT_V2_S_Weights.KINETICS400_V1
@@ -323,7 +324,7 @@ def umpire_features(path, game, shift, t, det, pose):
                      np.isfinite(s[:, 0]).mean()], np.float32)
 
 
-def extra(game_ids, raw_dir):
+def extra(game_ids, raw_dir=None):
     from ultralytics import YOLO
     from align import load_audio, mel_filterbank
     import align
@@ -352,7 +353,7 @@ def extra(game_ids, raw_dir):
     print(f"audio + umpire features for {len(pitches)} pitches")
 
 
-def call_cmd(game_ids, raw_dir):
+def call_cmd(game_ids, raw_dir=None):
     from align import load_audio
     pitches = pitches_for(game_ids)
     out_path = os.path.join(DATA, "outcome_call.npz")
@@ -372,7 +373,7 @@ def call_cmd(game_ids, raw_dir):
     print(f"umpire's call for {len(pitches)} pitches")
 
 
-def swing_cmd(game_ids, raw_dir):
+def swing_cmd(game_ids, raw_dir=None):
     from ultralytics import YOLO
     from swing import swing_features
     det, pose = YOLO("yolo11s.pt"), YOLO("yolo11s-pose.pt")
@@ -418,7 +419,7 @@ def umpire_view(path, game, shift, t, det):
     return f"crop={side}:{side}:{x0}:{y0},scale={SIZE}:{SIZE}"
 
 
-def umpview_cmd(game_ids, raw_dir):
+def umpview_cmd(game_ids, raw_dir=None):
     """Video embedding of the umpire close-up during the call: the point, the raised
     fist, the crossed arms breaking apart on strike three."""
     import torch

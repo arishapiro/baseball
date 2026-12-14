@@ -28,6 +28,8 @@ import cv2
 import numpy as np
 import yaml
 
+import paths
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 CLIPS = os.path.join(DATA, "ball_clips")
@@ -42,7 +44,7 @@ FIELDS = ["game", "stem", "t", "frame", "ts", "x", "y", "state"]
 
 
 def raw_path(game, stem):
-    rd = game["raw_dir"] if os.path.isabs(game["raw_dir"]) else os.path.join(HERE, "..", game["raw_dir"])
+    rd = paths.raw_dir(game)
     return os.path.join(rd, next(f for f in game["files"] if os.path.splitext(f)[0] == stem))
 
 

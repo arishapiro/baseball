@@ -15,7 +15,7 @@ whole arm movement of every umpire at once:
          strikes); fouls and balls in play have their own arm signals and are left out
 
 Usage:
-  python tools/umpire_gesture.py pose GAME[,GAME..] RAW_DIR   -> data/umpire_pose.npz
+  python tools/umpire_gesture.py pose GAME[,GAME..] [RAW_DIR] -> data/umpire_pose.npz
   python tools/umpire_gesture.py strikeouts GAME[,GAME..]     strike-three pitches from your labels
                                                               (the at-bat decoder) -> data/strikeout_pitches.csv
   python tools/umpire_gesture.py eval                         leave-one-game-out scores
@@ -29,6 +29,7 @@ import numpy as np
 
 from outcome_model import DATA, cached, footage, pitches_for, shift_at
 from pitch_features import field_scale
+import paths
 
 FPS = 15
 WINDOW = (0.0, 3.3)            # s after release: set, then the call
@@ -83,7 +84,7 @@ def umpire_pose(path, game, shift, t, det, pose):
     return out
 
 
-def pose_cmd(game_ids, raw_dir):
+def pose_cmd(game_ids, raw_dir=None):
     from ultralytics import YOLO
     det, pose = YOLO("yolo11s.pt"), YOLO("yolo11m-pose.pt")
     pitches = pitches_for(game_ids)

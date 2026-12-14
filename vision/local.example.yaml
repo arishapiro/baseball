@@ -1,0 +1,5 @@
+# Copy to local.yaml (not in git) and list the folders that hold your raw game video.
+# Each game's raw_dir in data/games.yaml is looked for under data/raw, then under these, in order.
+# The environment variable BASEBALL_RAW (folders separated by ":") overrides this file.
+raw_roots:
+  - /path/to/videos

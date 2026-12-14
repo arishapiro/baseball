@@ -10,7 +10,7 @@ can be slid later or earlier first, when the release is outside it). The pitch t
 a new item at that time (kept in data/labels/added_<file>.csv), and the old time is saved
 as not a pitch.
 
-Usage: python tools/review_server.py GAME_ID RAW_DIR [--import LABEL_DIR] [--port 8765]
+Usage: python tools/review_server.py GAME_ID [RAW_DIR] [--import LABEL_DIR] [--port 8765]
   --import seeds data/labels from LABEL_DIR/pitch_outcomes_<file>.csv the first time
 """
 import csv
@@ -26,6 +26,7 @@ import numpy as np
 import yaml
 
 from pitch_features import field_scale
+import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -265,11 +266,12 @@ def handler(store):
 
 
 def main(argv):
-    game_id, raw_dir = argv[0], argv[1]
+    game_id = argv[0]
+    raw_dir = argv[1] if len(argv) > 1 and not argv[1].startswith("--") else None
     import_dir = argv[argv.index("--import") + 1] if "--import" in argv else None
     port = int(argv[argv.index("--port") + 1]) if "--port" in argv else 8765
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
-    store = Store(game, raw_dir, import_dir)
+    store = Store(game, paths.raw_dir(game, raw_dir), import_dir)
     todo = sum(i["outcome"] is None for i in store.items)
     print(f"{len(store.items)} pitches to show ({todo} need review) at http://localhost:{port}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", port), handler(store)).serve_forever()

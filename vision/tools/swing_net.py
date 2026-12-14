@@ -148,7 +148,7 @@ def motion_cmd():
             continue
         game = games[str(gid)]
         name = next((f for f in game["files"] if os.path.splitext(f)[0] == s), None)
-        path = M.footage(game, None, name) if name and game.get("raw_dir") else None
+        path = M.footage(game, None, name) if name and not game.get("highlight_only") else None
         if not path or not os.path.exists(path):           # highlight-only games: no raw footage here
             continue
         x[i], found[i] = motion(path, game, M.shift_at(s, t), t, det, pose)

@@ -3,7 +3,7 @@
 Each highlight becomes a 720p clip with its caption and the count burned in; the
 clips are joined into one MP4.
 
-Usage: python tools/reel.py GAME_ID RAW_DIR [labels|model] OUT.mp4
+Usage: python tools/reel.py GAME_ID [RAW_DIR] labels|model|mixed OUT.mp4
 """
 import json
 import os
@@ -14,6 +14,8 @@ import tempfile
 import textwrap
 
 import yaml
+
+import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -90,9 +92,11 @@ def clip(raw_dir, h, out, tmp):
     raise subprocess.CalledProcessError(done.returncode, "ffmpeg")
 
 
-def main(game_id, raw_dir, source, out):
+def main(game_id, *args):
+    raw_dir, (source, out) = (None, args) if len(args) == 2 else (args[0], args[1:])
     hl = json.load(open(os.path.join(DATA, "highlights", f"{game_id}_{source}.json")))
-    files = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]["files"]
+    game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
+    files, raw_dir = game["files"], paths.raw_dir(game, raw_dir)
     with tempfile.TemporaryDirectory() as tmp:
         parts = []
         for i, h in enumerate(hl):

@@ -12,6 +12,12 @@ Contents: [Setup](#setup) · [Running a new game](#running-a-new-game) ·
     conda env create -f environment.yml
     conda activate baseball
 
+Tell the tools where your raw game video is: copy `local.example.yaml` to `local.yaml` (not
+in git) and list the folders that hold it under `raw_roots`, or set `BASEBALL_RAW`
+(folders separated by `:`). `data/raw/` is always looked in first. Each game's `raw_dir`
+in `data/games.yaml` is its folder under one of these (left out when the chapters sit in
+a root itself); `tools/paths.py` finds it. A tool that takes `[RAW_DIR]` looks there first.
+
 Run everything from `vision/`. The YOLO weights download on first use. The trained
 networks aren't in git (`*.pt`): `data/pitch_detector.pt` (`tools/train_pitch.py`),
 `tools/ball_tracknet.pt` (`tools/ball_track.py`), `tools/osnet_ain_batters.pt`
@@ -19,11 +25,12 @@ networks aren't in git (`*.pt`): `data/pitch_detector.pt` (`tools/train_pitch.py
 
 ## Running a new game
 
-The game below is `G`, its raw GoPro chapters are in `RAW`. Times are for game 0065
+The game below is `G`, its raw GoPro chapters in a folder under one of your raw roots. Times are for game 0065
 (six 25-min chapters) on this machine. Steps 2-5 run per chapter, so chapters can be
 started as soon as they are copied.
 
-**1. Describe the camera** in `data/games.yaml`: `name`, `raw_dir`, `files`, a
+**1. Describe the camera** in `data/games.yaml`: `name`, `raw_dir` (the folder under a
+raw root), `files`, a
 reference frame (`ref`: a file and a time where the plate is uncovered), and on that
 frame the `mound`, `plate` and `bases` (home, first, second, third) in pixels; the
 field's `base_ft` and `pitch_ft`; `jerseys` (the pitcher's shirt color on this camera
@@ -34,45 +41,44 @@ games: `lens_lambda`, `bases_as_marked`, `team_colors: same`, `first_inning`,
 
 **2. Calibrate** the field (seconds):
 
-    python tools/calibrate.py G RAW
+    python tools/calibrate.py G
 
 Check `data/calibration/G_overlay.jpg`: the foul lines and bases should sit on the chalk.
 
 **3. Pitcher pose and pitches** (11-18 min a chapter, then seconds):
 
-    python tools/pitch_features.py G RAW [FILE ...]
+    python tools/pitch_features.py G [FILE ...]
     python tools/detect_pitches.py FILE ...
-    python tools/measure_scale.py G RAW      # after the first chapter: pitcher_px, plate_px
+    python tools/measure_scale.py G          # after the first chapter: pitcher_px, plate_px
 
 **4. Track every player** (18-27 min a chapter):
 
-    python tools/track_players.py G RAW [FILE ...]
+    python tools/track_players.py G [FILE ...]
 
 If the camera was bumped during the game, measure its motion and re-place everyone:
 
-    python tools/camera_motion.py G RAW
+    python tools/camera_motion.py G
     python tools/track_players.py G --refield
 
 **5. Infield at high resolution and the batting team** (19 min, 9 min):
 
-    python tools/infield_detect.py G RAW
-    python tools/batting_side.py G RAW       # needs jerseys in games.yaml
+    python tools/infield_detect.py G
+    python tools/batting_side.py G           # needs jerseys in games.yaml
 
 **6. Pitch outcome features** (about 50 min for a new game). Each file holds every
 game's pitches row for row, so always pass every game's id; pitches already done are
 reused. `IDS` is the full list, as of 0065:
 
     IDS=0052,0056,0057,0058,0043,0307,0034,0228,0037,0328,110126,110826,050926,050626,031226,051626,0059,tides_tincaps,cowboys_tides,grizzlies_tides,0063,0044,0045,0065
-    for c in embed extra swing call umpview; do python tools/outcome_model.py $c $IDS /home/ari/shared; done
+    for c in embed extra swing call umpview; do python tools/outcome_model.py $c $IDS; done
     python tools/outcome_model.py tracks $IDS
-    python tools/umpire_gesture.py pose $IDS /home/ari/shared
+    python tools/umpire_gesture.py pose $IDS
     python tools/ball_speed.py run G           # the ball's flight, for the ball features
     python tools/outcome_model.py ball
     python tools/contact_sound.py
     python tools/swing_net.py motion
     python tools/swing_net.py fit
 
-The last argument is the raw folder for games without a `raw_dir` in games.yaml.
 Then check the model, every game held out in turn:
 
     python tools/outcome_model.py eval game with all
@@ -82,7 +88,7 @@ for the pitch calls):
 
     python tools/base_state.py G
     python tools/highlights.py G model
-    python tools/game_metrics.py G model RAW
+    python tools/game_metrics.py G model
 
 `highlights.py` and `game_metrics.py` take the pitch calls from a model fitted with each
 game held out; the fits take about 12 minutes and are kept in `data/cache/heldout_*.pkl`
@@ -92,8 +98,8 @@ until a feature file, games.yaml or the model code changes, so later runs reuse 
 
     python tools/batters.py G model                          # at-bats and lineup slots
     python tools/pitchers.py looks G; python tools/pitchers.py poses G; python tools/pitchers.py split G
-    python tools/clips_app.py G --source model --raw RAW     # correct, title and export clips
-    python tools/reel.py G RAW model OUT.mp4                 # one captioned reel
+    python tools/clips_app.py G --source model               # correct, title and export clips
+    python tools/reel.py G model OUT.mp4                     # one captioned reel
 
 `model` is fully automatic. With reviewed pitch labels for the game, `labels` uses them
 for every pitch and `mixed` uses them where a chapter has them and the model elsewhere.
@@ -106,11 +112,11 @@ takes `--port`.
 
 | Page | Port | What you answer | Saves to |
 |---|---|---|---|
-| `review_server.py G RAW [--import DIR]` | 8765 | each pitch's outcome and flags | `data/labels/pitches_<file>.csv` |
-| `atbat_review.py G RAW` | 8766 | new batter up by the next pitch? | `data/labels/atbats_<file>.csv` |
-| `bases_review.py G [RAW]` | 8775 | who is on base at each pitch | `data/labels/bases_<file>.csv` |
-| `clips_app.py G [--source S] [--raw RAW]` | 8780 | highlight clips: kind, title, start and end | `data/clips/<game>.json` |
-| `plays_review.py [G ...] [--raw RAW]` | 8782 | balls in play in scorer's notation | `data/labels/plays_<file>.csv` |
+| `review_server.py G [--import DIR]` | 8765 | each pitch's outcome and flags | `data/labels/pitches_<file>.csv` |
+| `atbat_review.py G` | 8766 | new batter up by the next pitch? | `data/labels/atbats_<file>.csv` |
+| `bases_review.py G` | 8775 | who is on base at each pitch | `data/labels/bases_<file>.csv` |
+| `clips_app.py G [--source S]` | 8780 | highlight clips: kind, title, start and end | `data/clips/<game>.json` |
+| `plays_review.py [G ...]` | 8782 | balls in play in scorer's notation | `data/labels/plays_<file>.csv` |
 | `batters_app.py G` | 8790 | one card per lineup slot; move at-bats | `data/batters/<game>_moves.json` |
 | `batters_review.py G` | 8792 | which at-bats are the same kid | `data/labels/batters_<game>.csv` |
 | `ball_label.py serve` | 8795 | the ball at the plate | `data/labels/ball_plate.csv` |
@@ -143,7 +149,7 @@ by eye from thumbnails; reviewing them overwrites them.
    `tools/align_video.py` places the rest by picture when the highlight is from our own
    camera (re-graded or with replaced audio), `tools/align_clock.py` by the player clock
    when it is a screen recording of a stream.
-3. `tools/build_dataset.py data/aligned_X.json data/events_X [--clips RAW]` parses the
+3. `tools/build_dataset.py data/aligned_X.json data/events_X [--clips RAW_DIR]` parses the
    captions into event labels (`tools/parse_captions.py`) and writes the dataset.
 4. `tools/highlight_labels.py G ...` gives the last pitch of each captioned play an
    outcome (strikeout -> strike, walk -> ball, batted ball -> in play).
@@ -225,7 +231,7 @@ and where the ball network last saw the pitch. Its docstring has each block's ga
 - `tools/clips_app.py` corrects and exports the clips; `tools/reel.py` cuts one reel.
 
 ### Game metrics
-`tools/game_metrics.py G [labels|model|mixed] [RAW]` prints a line score, every
+`tools/game_metrics.py G [labels|model|mixed]` prints a line score, every
 half-inning, and batting and pitching numbers per team (pitches, strike %, strikeouts,
 walks, balls in play, batters running to first and their speed, steals, runs), and writes
 `data/metrics/<game>_<source>.json`.
@@ -259,7 +265,7 @@ walks, balls in play, batters running to first and their speed, steals, runs), a
 - `tools/xray.py G FILE START END OUT.mp4 [mixed|model|labels] [SPEED]`: tracked boxes
   with roles, the pitcher's pose, the field lines, each release, the pitch model's call,
   runners' moves and a timeline. Needs `highlights.py` to have run.
-- `tools/replay.py G RAW FILE START END OUT.mp4`: the video beside a top-down field with
+- `tools/replay.py G FILE START END OUT.mp4`: the video beside a top-down field with
   every player as a dot.
 - `tools/explainer.py [SCENE ...]`: an explainer video of the whole system, every face
   blurred, into `data/private/explainer/`.
@@ -268,7 +274,7 @@ walks, balls in play, batters running to first and their speed, steals, runs), a
 - `data/games.yaml`: one entry per game (camera, field, teams).
 - Committed: labels (`data/labels/`), detections, camera motion, calibration,
   highlights, metrics, game events, captions and event datasets.
-- Git-ignored (`vision/.gitignore`): raw video, features, tracks, outcome feature files
+- Git-ignored (`vision/.gitignore`): `local.yaml`, raw video, features, tracks, outcome feature files
   (`data/outcome_*.npz`), caches, model weights (`*.pt`), and anything with kids'
   pictures or names: `data/private/`, `data/ball/`, `data/pitchers/`, `data/*_clips/`.
 - Never committed, though not ignored (kids' pictures and names): `data/batters/`,

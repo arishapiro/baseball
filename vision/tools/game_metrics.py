@@ -29,10 +29,10 @@ import yaml
 
 import atbat
 import highlights
+import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
-RAW_DIR = "/home/ari/shared"
 WRONG_COLOR = 0.15             # how often a pitch's batter color lands in the other team's cluster
 SWITCH_P = 0.003                # batting team changes between two pitches with no pause ...
 PAUSE_S, PAUSE_SWITCH_P = 40, 0.25   # ... and after a pause this long (or a new chapter)
@@ -170,7 +170,7 @@ def split(side):
 def chapter_lengths(game, raw_dir):
     out = {}
     for f in game["files"]:
-        c = cv2.VideoCapture(os.path.join(game.get("raw_dir", raw_dir), f))
+        c = cv2.VideoCapture(os.path.join(raw_dir, f))
         n, fps = c.get(cv2.CAP_PROP_FRAME_COUNT), c.get(cv2.CAP_PROP_FPS)
         out[os.path.splitext(f)[0]] = n / fps if n > 0 and fps > 0 else None
     return out
@@ -288,10 +288,11 @@ def tally(ps):
     }
 
 
-def metrics(game_id, source="mixed", raw_dir=RAW_DIR):
+def metrics(game_id, source="mixed", raw_dir=None):
     ps = highlights.pitches(game_id, source)
     _, tracks_by_stem = highlights.load(game_id)
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
+    raw_dir = paths.raw_dir(game, raw_dir)
     if game.get("team_colors") == "same":
         side = pause_halves(game, ps, raw_dir)
     else:
@@ -366,7 +367,7 @@ def show(m):
             print(f"  {label:16s}" + "".join(f"{str(m['teams'][n][role][k]):>18s}" for n in names))
 
 
-def main(game_id, source="mixed", raw_dir=RAW_DIR):
+def main(game_id, source="mixed", raw_dir=None):
     m = metrics(game_id, source, raw_dir)
     os.makedirs(os.path.join(DATA, "metrics"), exist_ok=True)
     json.dump(m, open(os.path.join(DATA, "metrics", f"{game_id}_{source}.json"), "w"), indent=2)

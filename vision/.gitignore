@@ -15,3 +15,4 @@ data/calibration/*_overlay.jpg
 data/private/
 data/ball/
 data/pitchers/
+local.yaml

@@ -31,6 +31,7 @@ import yaml
 
 import base_state as bs
 import game_events as ge
+import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -258,7 +259,7 @@ COLORS = {"batter": (0, 200, 255), "catcher": (255, 255, 0), "plate umpire": (16
 
 def render(game_id, name, t, out):
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
-    raw = os.path.join(HERE, "..", game["raw_dir"]) if game.get("raw_dir") else sys.argv[5]
+    raw = paths.raw_dir(game, sys.argv[5] if len(sys.argv) > 5 else None)
     stem = os.path.splitext(name)[0]
     fp = ge.field_points(ge.load_cal(game_id)["base_ft"])
     tracks = dict(np.load(os.path.join(DATA, "tracks", stem + ".npz")))

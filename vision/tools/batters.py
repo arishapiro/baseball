@@ -37,6 +37,7 @@ import numpy as np
 import yaml
 
 import atbat
+import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -182,7 +183,7 @@ def bat_color(crop, hand, h):
 def describe(game_id, source="labels"):
     from ultralytics import YOLO
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
-    raw_dir = game["raw_dir"] if os.path.isabs(game["raw_dir"]) else os.path.join(HERE, "..", game["raw_dir"])
+    raw_dir = paths.raw_dir(game)
     ps = json.load(open(os.path.join(DATA, "highlights", f"{game_id}_{source}_pitches.json")))
     ps = [p for p in ps if p.get("outcome")]                 # pitches the decoder counted
     sides_path = os.path.join(DATA, "sides", f"{game_id}.json")
@@ -521,7 +522,7 @@ def find_missed(game_id, abs_, missed):
         return
     from ultralytics import YOLO
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
-    raw_dir = game["raw_dir"] if os.path.isabs(game["raw_dir"]) else os.path.join(HERE, "..", game["raw_dir"])
+    raw_dir = paths.raw_dir(game)
     by_n = {a["n"]: a for a in abs_}
     pose, reid, tracks = YOLO(POSE_MODEL), signature_model(), {}
     team = by_n[missed[0]["after"]]["team"]

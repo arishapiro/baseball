@@ -23,6 +23,7 @@ import numpy as np
 import yaml
 
 import calibrate
+import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -144,9 +145,10 @@ def at(motion, t, shift=None):
     return Hs[k]
 
 
-def main(game_id, raw_dir=None, *files):
+def main(game_id, *args):
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
-    raw = os.path.join(HERE, "..", game["raw_dir"]) if game.get("raw_dir") else raw_dir
+    raw_dir, files = paths.split_raw(args)
+    raw = paths.raw_dir(game, raw_dir)
     cal = calibrate.load(game_id)
     matcher = Matcher(frame(os.path.join(raw, game["ref"]["file"]), game["ref"]["time"]), cal["lambda"])
     os.makedirs(os.path.join(DATA, "camera"), exist_ok=True)

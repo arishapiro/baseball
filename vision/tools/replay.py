@@ -3,7 +3,7 @@
 Every tracked person is a dot in their jersey color with a 2-second trail;
 detected base-running events (data/game_events/<game>.json) are captioned.
 
-Usage: python tools/replay.py GAME_ID RAW_DIR FILE START END OUT.mp4
+Usage: python tools/replay.py GAME_ID [RAW_DIR] FILE START END OUT.mp4
 """
 import json
 import os
@@ -12,8 +12,10 @@ import sys
 
 import cv2
 import numpy as np
+import yaml
 
 from calibrate import field_points, load as load_cal
+import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -52,7 +54,10 @@ def lab_to_bgr(lab):
     return tuple(int(v) for v in cv2.cvtColor(px, cv2.COLOR_LAB2BGR)[0, 0])
 
 
-def main(game_id, raw_dir, name, start, end, out):
+def main(game_id, *args):
+    raw_dir, (name, start, end, out) = (None, args) if len(args) == 4 else (args[0], args[1:])
+    game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
+    raw_dir = paths.raw_dir(game, raw_dir)
     start, end = float(start), float(end)
     stem = os.path.splitext(name)[0]
     tracks = dict(np.load(os.path.join(DATA, "tracks", stem + ".npz")))

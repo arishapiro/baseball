@@ -18,6 +18,8 @@ import sys
 import numpy as np
 import yaml
 
+import paths
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 DETECTION_PROB = 0.5
@@ -49,7 +51,7 @@ def torso_rgb(path, feats, t):
 
 def main(game_id, raw_dir=None):
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
-    raw_dir = os.path.join(HERE, "..", game["raw_dir"]) if game.get("raw_dir") else raw_dir
+    raw_dir = paths.raw_dir(game, raw_dir)
     us, them = (np.array(game["jerseys"][k], float) for k in ("us", "them"))
     out = {}
     for name in game["files"]:

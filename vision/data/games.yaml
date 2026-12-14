@@ -5,10 +5,11 @@
 #   bases: base positions in the reference frame, for field calibration (tools/calibrate.py)
 #   pitcher_px / plate_px: player heights at the mound / plate (tools/measure_scale.py);
 #     crops scale by these, since camera placement changes the two areas differently
+#   raw_dir: the folder of the raw chapters under a raw-video root (tools/paths.py; the roots are
+#     this machine's, in local.yaml); left out when the chapters sit in a root itself
 games:
   "0052":
     name: Grizzlies vs Space Cowboys 2026-10-25
-    raw_dir: /home/ari/shared
     highlight_id: "102526"
     files: [GX010052.MP4, GX020052.MP4, GX030052.MP4, GX040052.MP4, GX050052.MP4]
     ref: {file: GX050052.MP4, time: 4.0}
@@ -22,7 +23,6 @@ games:
     jerseys: {us: [100, 28, 22], them: [43, 22, 28]}   # the pitcher's shirt on this camera: Grizzlies red, Space Cowboys dark
   "0056":
     name: Grizzlies vs Tides 2026-11-08
-    raw_dir: /home/ari/shared
     highlight_id: "110826"   # the same game's highlight video (another camera, a few feet away): also game 110826
     highlight_camera: other  # so its clips count when scoring highlights, though no frame matches ours
     files: [GX010056.MP4, GX020056.MP4, GX030056.MP4, GX040056.MP4, GX050056.MP4]
@@ -38,7 +38,6 @@ games:
     jerseys: {us: [105, 36, 45], them: [50, 68, 64]}   # the pitcher's shirt on this camera: Grizzlies red, Tides teal
   "0057":
     name: Grizzlies vs Tin Caps 2026-11-15
-    raw_dir: /home/ari/shared
     highlight_id: "111526"
     files: [GX010057.MP4, GX020057.MP4, GX030057.MP4, GX040057.MP4, GX050057.MP4]
     ref: {file: GX040057.MP4, time: 45.6}
@@ -53,7 +52,6 @@ games:
 
   "0058":
     name: Grizzlies vs Lug Nuts 2026-11-22
-    raw_dir: /home/ari/shared
     highlight_id: "112226"
     # 1st inning not recorded; its summary (first 14 s of the highlight) is dropped from the captions
     first_inning: 2    # the recording starts in the top of the 2nd
@@ -73,7 +71,6 @@ games:
     highlight_id: "050926"   # Playoff Game 1 highlight video: also game 050926
     highlight_camera: other  # your clips are from the other camera
     # filmed 4K 4:3 (3840x2880); data/raw has 1080p copies cropped to 16:9 (rows 640-2800, sky only lost)
-    raw_dir: data/raw
     files: [GX010043.MP4, GX020043.MP4, GX030043.MP4, GX040043.MP4, GX050043.MP4, GX060043.MP4, GX070043.MP4, GX080043.MP4]
     ref: {file: GX010043.MP4, time: 260.0}   # chapter 1 is before the game: empty field
     mound: [963, 452]
@@ -90,7 +87,7 @@ games:
     highlight_id: "031226"   # the Playoff Game 2 highlight video: also game 031226
     highlight_camera: other  # its clips are from another camera (matched by sound only)
     # GoPro, 1080p 30 fps fisheye from high behind the plate; added 2026-12-10
-    raw_dir: /mnt/windows/Videos/RedSox_vs_Braves
+    raw_dir: RedSox_vs_Braves
     files: [GX010044.MP4, GX020044.MP4, GX030044.MP4, GX040044.MP4, GX050044.MP4, GX060044.MP4]
     ref: {file: GX020044.MP4, time: 300.0}
     mound: [947, 605]
@@ -107,7 +104,7 @@ games:
     highlight_id: "051626"   # the Playoff Game 3 highlight video: also game 051626
     highlight_camera: other  # its clips are from another camera (matched by sound only)
     # GoPro, 1080p 30 fps fisheye from behind the plate, lower than 0044's; added 2026-12-11
-    raw_dir: /mnt/windows/Videos/RedSox_vs_Padres_playoff_game_3
+    raw_dir: RedSox_vs_Padres_playoff_game_3
     files: [GX010045.MP4, GX020045.MP4, GX030045.MP4, GX040045.MP4, GX050045.MP4, GX060045.MP4]
     ref: {file: GX020045.MP4, time: 300.0}
     start: {file: GX010045.MP4, time: 1180.0}   # the first pitch at 1186; warm-up throws before it, with people by the plate
@@ -124,7 +121,7 @@ games:
     highlight_id: "030726"   # your highlight video (RedSox_Padres_030726.mp4)
     highlight_camera: other  # your clips are a screen recording of the field's elevated camera
     # fisheye behind the plate, 1080p 30 fps, HandBrake re-encodes in 10.4-min chapters
-    raw_dir: /home/ari/shared/RedSox_vs_Padres_2026
+    raw_dir: RedSox_vs_Padres_2026
     files: [RedSox_Padres_1.mp4, RedSox_Padres_2.mp4, RedSox_Padres_3.mp4, RedSox_Padres_4.mp4,
             RedSox_Padres_5.mp4, RedSox_Padres_6.mp4, RedSox_Padres_7.mp4]
     ref: {file: RedSox_Padres_2.mp4, time: 300.0}
@@ -142,7 +139,7 @@ games:
     # (placed by picture, tools/align_video.py), except the last half-inning from a camera
     # behind the fence, after this camera stopped
     # GoPro chapters as .m4v exports, 1080p 30 fps
-    raw_dir: /home/ari/shared/041326_Reds_vs_Red_Sox
+    raw_dir: 041326_Reds_vs_Red_Sox
     files: [Gx010034-1.m4v, Gx020034-1.m4v, Gx030034-1.m4v, Gx040034-1.m4v, Gx050034-1.m4v, Gx060034-1.m4v,
             Gx070034-1.m4v, Gx080034-1.m4v, Gx090034-1.m4v, Gx100034-1.m4v, Gx110034-1.m4v, Gx120034-1.m4v]
     ref: {file: Gx030034-1.m4v, time: 300.0}
@@ -160,7 +157,7 @@ games:
     highlight_id: "022826"   # your highlight video (Game1_Dodgers_RedSox_022826.mp4)
     highlight_camera: other  # a screen recording of the field's elevated camera (tools/align_clock.py)
     # 1080p 30 fps re-encodes; chapter 1 is missing from the download
-    raw_dir: /home/ari/shared/Dodgers_vs_RedSox_2026
+    raw_dir: Dodgers_vs_RedSox_2026
     files: [Dodgers_RedSox2.mp4, Dodgers_RedSox3.mp4, Dodgers_RedSox4.mp4, Dodgers_RedSox5.mp4, Dodgers_RedSox6.mp4,
             Dodgers_RedSox7.mp4, Dodgers_RedSox8.mp4, Dodgers_RedSox9.mp4, Dodgers_RedSox10.mp4, Dodgers_RedSox11.mp4]
     ref: {file: Dodgers_RedSox3.mp4, time: 120.0}
@@ -178,7 +175,7 @@ games:
     # catcher and umpire are below the frame from there on (Gx030037-1b, Gx04-06), so only this
     # part is a game here. data/raw/0037 has chapter 3 split at the move (-1a / -1b) and links
     # to the other chapters in /home/ari/shared/042526_Orioles_vs_Red_Sox
-    raw_dir: data/raw/0037
+    raw_dir: "0037"
     files: [Gx010037-1.mp4, Gx020037-1.mp4, Gx030037-1a.mp4]
     ref: {file: Gx010037-1.mp4, time: 60.0}   # before the game: empty field
     mound: [985, 515]
@@ -196,7 +193,7 @@ games:
     # the field's elevated camera, as one 2:15 replay (Red_Sox_@_Pirates_-_Replay.mp4 in
     # /home/ari/shared/RedSox_vs_Pirates_Spring_2026), 1080p 30 fps; data/raw/0328 has it split
     # into 10-min chapters (stream copy). Third base sits at the left edge of the frame
-    raw_dir: data/raw/0328
+    raw_dir: "0328"
     files: [Pirates_01.mp4, Pirates_02.mp4, Pirates_03.mp4, Pirates_04.mp4, Pirates_05.mp4, Pirates_06.mp4,
             Pirates_07.mp4, Pirates_08.mp4, Pirates_09.mp4, Pirates_10.mp4, Pirates_11.mp4, Pirates_12.mp4,
             Pirates_13.mp4, Pirates_14.mp4]
@@ -280,7 +277,7 @@ games:
     name: Grizzlies vs River Bandits 2026-11-29
     # GoPro chapters, 1080p 30 fps; the first half-inning wasn't filmed. A low camera close
     # behind the plate (the plate near the bottom of the frame); no highlight video
-    raw_dir: /home/ari/shared/Grizzlies_vs_RiverBandits_112926
+    raw_dir: Grizzlies_vs_RiverBandits_112926
     files: [GX010059.MP4, GX020059.MP4, GX030059.MP4, GX040059.MP4, GX050059.MP4]
     ref: {file: GX020059.MP4, time: 1300.0}   # the plate uncovered
     mound: [923, 618]
@@ -297,7 +294,6 @@ games:
     name: Tides vs Tin Caps (another field's camera)
     # a fixed camera high behind home plate, 720p 30 fps (upscaled to 1080p like every game);
     # the game ends at 1:45:00, then an empty field (end_s). Not a Grizzlies game
-    raw_dir: /home/ari/shared
     files: ["Tides_@_Tin_Caps_-_Replay.mp4"]
     end_s: 6300
     ref: {file: "Tides_@_Tin_Caps_-_Replay.mp4", time: 1500.0}
@@ -315,7 +311,6 @@ games:
     name: Space Cowboys vs Tides (the Tides field's camera)
     # the same field and fixed camera as tides_tincaps (720p, high behind home), aimed a little lower;
     # the game ends around 1:31 (end_s). Not a Grizzlies game
-    raw_dir: /home/ari/shared
     files: ["Space_Cowboys_@_Tides_-_Replay.mp4"]
     end_s: 5520
     ref: {file: "Space_Cowboys_@_Tides_-_Replay.mp4", time: 1260.0}
@@ -333,7 +328,6 @@ games:
     name: Grizzlies at Tides (the Tides field's camera)
     # the same field and fixed camera as tides_tincaps (720p, high behind home), aimed as there:
     # its marks fit this game's empty field within a few px. The game ends around 1:50 (end_s)
-    raw_dir: /home/ari/shared
     files: ["Grizzlies_@_Tides_-_Replay.mp4"]
     end_s: 6600
     ref: {file: "Grizzlies_@_Tides_-_Replay.mp4", time: 7150.0}
@@ -350,7 +344,7 @@ games:
   "0063":
     name: Lugnuts vs Grizzlies 2026-12-06
     # GoPro chapters, 1080p 30 fps; a low camera close behind the plate on the Lugnuts' field
-    raw_dir: /home/ari/shared/Lugnuts_vs_Grizzlies_120626
+    raw_dir: Lugnuts_vs_Grizzlies_120626
     files: [GX010063.MP4, GX020063.MP4, GX030063.MP4, GX040063.MP4, GX050063.MP4]
     ref: {file: GX010063.MP4, time: 400.0}   # the plate uncovered
     mound: [873, 608]   # the rubber
@@ -367,7 +361,7 @@ games:
     # GoPro chapters, 1080p 30 fps; the camera in 0059's spot, tilted further down (the bases ~55 px
     # higher in the frame, within 10 px across); the sun low in the upper left (its flare crosses the
     # third-base line); no highlight video
-    raw_dir: /mnt/windows/Videos/TinCaps_vs_Grizzlies_121226
+    raw_dir: TinCaps_vs_Grizzlies_121226
     files: [GX010065.MP4, GX020065.MP4, GX030065.MP4, GX040065.MP4, GX050065.MP4, GX060065.MP4]
     ref: {file: GX010065.MP4, time: 400.0}   # the plate uncovered
     mound: [918, 556]

@@ -29,6 +29,7 @@ import yaml
 
 import atbat
 import batters as B
+import paths
 
 DATA = B.DATA
 TRAIN = os.path.join(DATA, "batter_clips", "train")
@@ -70,7 +71,7 @@ def crops():
         if os.path.exists(done):
             continue
         os.makedirs(out, exist_ok=True)
-        raw = games[g]["raw_dir"] if os.path.isabs(games[g]["raw_dir"]) else os.path.join(DATA, "..", games[g]["raw_dir"])
+        raw = paths.raw_dir(games[g])
         name = next(f for f in games[g]["files"] if os.path.splitext(f)[0] == stem)
         tr = tracks.setdefault(stem, dict(np.load(os.path.join(DATA, "tracks", stem + ".npz"))))
         t0 = max(t - CROP_S, 0)
@@ -212,7 +213,7 @@ def reembed(game_id, source="labels"):
     path = os.path.join(DATA, "batters", f"{game_id}_{source}_looks.json")
     abs_ = json.load(open(path))
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
-    raw = game["raw_dir"] if os.path.isabs(game["raw_dir"]) else os.path.join(DATA, "..", game["raw_dir"])
+    raw = paths.raw_dir(game)
     sign = B.signature_model()
     for a in abs_:
         for l in a["looks"]:

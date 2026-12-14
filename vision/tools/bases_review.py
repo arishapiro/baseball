@@ -8,7 +8,7 @@ data/labels/bases_<file>.csv: they check base_state.py and are its training data
 A runner is anyone of the batting team on or leading off a base when the pitch is thrown.
 
 Usage: python tools/bases_review.py GAME_ID [RAW_DIR] [--port 8775]
-  RAW_DIR only for games without a raw_dir in games.yaml
+  RAW_DIR is looked in before the raw roots (tools/paths.py)
 """
 import csv
 import json
@@ -22,6 +22,7 @@ from urllib.parse import parse_qs, urlparse
 import yaml
 
 import base_state
+import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -41,7 +42,7 @@ def load_bases(stem):
 class Store:
     def __init__(self, game_id, raw_dir):
         self.game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
-        self.raw_dir = os.path.join(HERE, "..", self.game["raw_dir"]) if self.game.get("raw_dir") else raw_dir
+        self.raw_dir = paths.raw_dir(self.game, raw_dir)
         self.lock = threading.Lock()
         video = {os.path.splitext(f)[0]: f for f in self.game["files"]}
         rows = base_state.events(base_state.game_rows(game_id))

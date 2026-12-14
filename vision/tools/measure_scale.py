@@ -6,7 +6,7 @@ changes the pitcher). Prints the two values to put in data/games.yaml:
   pitcher_px:  median pitcher height (needs pitch features for a chapter)
   plate_px:    median height of the tallest person near the plate before pitches
 
-Usage: python tools/measure_scale.py GAME_ID RAW_DIR
+Usage: python tools/measure_scale.py GAME_ID [RAW_DIR]
 """
 import os
 import sys
@@ -15,13 +15,16 @@ import cv2
 import numpy as np
 import yaml
 
+import paths
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 
 
-def main(game_id, raw_dir):
+def main(game_id, raw_dir=None):
     from ultralytics import YOLO
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
+    raw_dir = paths.raw_dir(game, raw_dir)
     det = YOLO("yolo11s.pt")
     pitcher, plate = [], []
     for name in game["files"]:

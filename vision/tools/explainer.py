@@ -29,6 +29,8 @@ import numpy as np
 import yaml
 from PIL import Image, ImageDraw, ImageFont
 
+import paths
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 OUT = os.path.join(DATA, "private", "explainer")
@@ -53,7 +55,7 @@ def font(style, size):
 
 def raw_path(stem):
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][GAME]
-    return os.path.join(game["raw_dir"], stem + ".MP4")
+    return os.path.join(paths.raw_dir(game), stem + ".MP4")
 
 
 def frames(stem, start, dur):

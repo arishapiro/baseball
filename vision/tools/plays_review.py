@@ -9,7 +9,7 @@ who made the putout, hit or out, and the ball's type. They check a fielder-credi
 from the player tracks, so they're typed from the video alone.
 
 Usage: python tools/plays_review.py [GAME_ID ...] [--raw RAW_DIR] [--port 8782]
-  no GAME_ID: every game with raw video; RAW_DIR for games without a raw_dir in games.yaml
+  no GAME_ID: every game with raw video; RAW_DIR is looked in before the raw roots (tools/paths.py)
 """
 import csv
 import json
@@ -23,6 +23,7 @@ from urllib.parse import parse_qs, urlparse
 import yaml
 
 import notation
+import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -31,7 +32,6 @@ CLIPS = os.path.join(DATA, "review_clips")
 COLUMNS = ["video", "pitch_t", "notation", "source"]
 BEFORE_S = 1.0                 # the clip starts this long before release ...
 PLAY_S = 12.0                  # ... and runs this long after it (Longer: twice that)
-RAW_DEFAULT = "/home/ari/shared"
 FOUL = "FOUL"                  # typed for a pitch labeled in play that was a foul
 
 
@@ -64,7 +64,7 @@ class Store:
         self.raw, self.saved, self.items = {}, {}, []
         for gid in game_ids:
             game = games[gid]
-            raw = os.path.join(HERE, "..", game["raw_dir"]) if game.get("raw_dir") else raw_dir
+            raw = paths.raw_dir(game, raw_dir)
             for name in game["files"]:
                 stem = os.path.splitext(name)[0]
                 path = os.path.join(LABELS, f"pitches_{stem}.csv")
@@ -193,7 +193,7 @@ def handler(store):
 
 
 def main(argv):
-    raw_dir = argv[argv.index("--raw") + 1] if "--raw" in argv else RAW_DEFAULT
+    raw_dir = argv[argv.index("--raw") + 1] if "--raw" in argv else None
     port = int(argv[argv.index("--port") + 1]) if "--port" in argv else 8782
     flags = {"--raw", "--port"}
     ids = [a for i, a in enumerate(argv) if a not in flags and (i == 0 or argv[i - 1] not in flags)]

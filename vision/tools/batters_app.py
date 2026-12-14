@@ -29,6 +29,7 @@ import yaml
 import batters
 import notation
 import reel
+import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -45,8 +46,7 @@ class Store:
     def __init__(self, game_id):
         self.game_id = game_id
         self.game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
-        rd = self.game["raw_dir"]
-        self.raw_dir = rd if os.path.isabs(rd) else os.path.join(HERE, "..", rd)
+        self.raw_dir = paths.raw_dir(self.game)
         self.data = json.load(open(os.path.join(DATA, "batters", f"{game_id}.json")))
         self.moves_path = os.path.join(DATA, "batters", f"{game_id}_moves.json")
         self.names_path = os.path.join(DATA, "private", f"batters_{game_id}.json")

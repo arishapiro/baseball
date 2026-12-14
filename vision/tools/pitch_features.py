@@ -8,7 +8,7 @@ Samples a raw game chapter at 15 fps and records, for every sampled frame:
   - motion energy (frame differencing) at the mound, along the pitch lane, and
     at the plate
 
-Usage: python tools/pitch_features.py GAME_ID RAW_DIR [FILE ...]
+Usage: python tools/pitch_features.py GAME_ID [RAW_DIR] [FILE ...]
   writes data/features/<file>.npz (all of the game's files if none are given)
 """
 import os
@@ -18,6 +18,8 @@ import sys
 import cv2
 import numpy as np
 import yaml
+
+import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -178,9 +180,11 @@ def extract(path, game, ref, det_model, pose_model):
     }
 
 
-def main(game_id, raw_dir, *files):
+def main(game_id, *args):
     from ultralytics import YOLO
     game = load_game(game_id)
+    raw_dir, files = paths.split_raw(args)
+    raw_dir = paths.raw_dir(game, raw_dir)
     ref = reference(game, raw_dir)
     det_model, pose_model = YOLO(DET_MODEL), YOLO(POSE_MODEL)
     os.makedirs(os.path.join(DATA, "features"), exist_ok=True)

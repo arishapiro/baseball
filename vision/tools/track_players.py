@@ -5,7 +5,7 @@ Samples the chapter at 10 fps, detects people (YOLO, large input so outfielders
 per detection: time, track id, box, jersey color (torso, Lab) and field position
 in feet (feet point -> calibration, after removing camera drift).
 
-Usage: python tools/track_players.py GAME_ID RAW_DIR [FILE ...]
+Usage: python tools/track_players.py GAME_ID [RAW_DIR] [FILE ...]
   writes data/tracks/<file>.npz
        python tools/track_players.py GAME_ID --refield
   after recalibrating (e.g. new field dimensions) or measuring the camera's motion
@@ -21,6 +21,7 @@ import yaml
 
 import calibrate
 import camera_motion
+import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -104,11 +105,13 @@ def refield(game_id):
               f"{', camera motion' if motion is not None else ', camera shift'}", flush=True)
 
 
-def main(game_id, raw_dir=None, *files):
-    if raw_dir == "--refield":
+def main(game_id, *args):
+    if args[:1] == ("--refield",):
         return refield(game_id)
     from ultralytics import YOLO
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
+    raw_dir, files = paths.split_raw(args)
+    raw_dir = paths.raw_dir(game, raw_dir)
     cal = calibrate.load(game_id)
     os.makedirs(os.path.join(DATA, "tracks"), exist_ok=True)
     for name in files or game["files"]:

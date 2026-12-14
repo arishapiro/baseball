@@ -26,10 +26,10 @@ import calibrate
 import camera_motion
 import game_events as ge
 import track_players as tp
+import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
-RAW_DIR = "/home/ari/shared"    # games without a raw_dir in games.yaml
 CLIP_S = (-1.2, 1.7)          # around the release: before SET, through GO (base_state.py)
 UPSCALE = 2.0
 BAND_PX = (170, 150)           # the band: from this far above the highest base (outfield grass) to
@@ -93,10 +93,11 @@ def chapter(game_id, game, raw, name, model, cal):
             "lab": a[:, 9:12], "clips": np.array(clips, np.float32).reshape(-1, 2), "band": np.array([y0, y1], np.float32)}
 
 
-def main(game_id, raw_dir=None, *files):
+def main(game_id, *args):
     from ultralytics import YOLO
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
-    raw = os.path.join(HERE, "..", game["raw_dir"]) if game.get("raw_dir") else raw_dir or RAW_DIR
+    raw_dir, files = paths.split_raw(args)
+    raw = paths.raw_dir(game, raw_dir)
     cal = calibrate.load(game_id)
     os.makedirs(os.path.join(DATA, "tracks_hr"), exist_ok=True)
     model = YOLO(tp.DET_MODEL)

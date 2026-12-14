@@ -14,7 +14,7 @@ been measured, else by shifting pixels with the per-frame shift from pitch_featu
 As a check, the mound (`mound`) is mapped too: its distance from home divided by
 the base distance should match a standard field (46/60, 50/70, 54/80, 60.5/90).
 
-Usage: python tools/calibrate.py GAME_ID RAW_DIR    fits, prints the check and writes
+Usage: python tools/calibrate.py GAME_ID [RAW_DIR]    fits, prints the check and writes
        data/calibration/<game>.json plus an overlay image to eyeball
 """
 import json
@@ -25,6 +25,8 @@ import cv2
 import numpy as np
 import yaml
 from scipy.optimize import minimize_scalar
+
+import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -184,8 +186,9 @@ def overlay(cal, img):
     return out
 
 
-def main(game_id, raw_dir):
+def main(game_id, raw_dir=None):
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
+    raw_dir = paths.raw_dir(game, raw_dir)
     cap = cv2.VideoCapture(os.path.join(raw_dir, game["ref"]["file"]))
     cap.set(cv2.CAP_PROP_POS_MSEC, game["ref"]["time"] * 1000)
     ok, img = cap.read()
