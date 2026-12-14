@@ -1,0 +1,184 @@
+"""Run the whole pipeline on one game: from a folder of raw video to highlights and a line score.
+
+    python run.py FOLDER [--reel] [--from STEP]
+
+FOLDER holds one game's raw chapters (GoPro GX01..., GX02..., in order), under data/raw/ or a raw
+root (tools/paths.py). The game is named after the folder; a game already in data/games.yaml can be
+given by its id instead. A new game first gets the setup page
+(tools/setup_game.py: mark the field on one frame); then every step runs in order, each skipped
+when its output is already there, so a stopped run picks up where it was. --from STEP runs that
+step and every later one again (calibrate, features, detect, tracks, infield, sides, ball, outcome,
+highlights, metrics). --reel also cuts the captioned highlight reel.
+
+The other games' data the models learn from (player tracks, outcome features) is downloaded on the
+first run (DATA_URL). Results go to results/<game>/: metrics.txt (line score, half-innings, batting
+and pitching numbers), metrics.json, highlights.json, and reel.mp4 with --reel.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import urllib.request
+
+import yaml
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOOLS = os.path.join(HERE, "tools")
+DATA = os.path.join(HERE, "data")
+RESULTS = os.path.join(HERE, "results")
+sys.path.insert(0, TOOLS)
+import paths  # noqa: E402
+
+# BASEBALL_DATA_URL overrides it (a file:// URL for a local copy)
+DATA_URL = os.environ.get("BASEBALL_DATA_URL",
+                          "https://github.com/arishapiro/baseball/releases/download/data-v1/vision-data-v1.tar")
+STEPS = ["calibrate", "features", "detect", "tracks", "infield", "sides", "ball", "outcome", "highlights", "metrics"]
+SCALE_REDO = 0.15              # redo chapter 1's pitch features when the measured pitcher size is this far off
+
+
+def games():
+    return yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"]
+
+
+def tool(*args, out=None):
+    """Run a tool from vision/, stopping the run if it fails."""
+    print("  $ python tools/" + " ".join(map(str, args)), flush=True)
+    r = subprocess.run([sys.executable, os.path.join(TOOLS, args[0]), *map(str, args[1:])], cwd=HERE,
+                       stdout=subprocess.PIPE if out else None, text=True)
+    if r.returncode:
+        raise SystemExit(f"{args[0]} failed (exit {r.returncode})")
+    return r.stdout
+
+
+def download_data():
+    """The other games' derived data, once: tracks, outcome features, umpire poses, ball points."""
+    if os.path.exists(os.path.join(DATA, "outcome_emb.npz")):
+        return
+    print(f"downloading the training data ({DATA_URL})", flush=True)
+    tmp = os.path.join(DATA, "download.tar")
+    urllib.request.urlretrieve(DATA_URL, tmp)
+    with tarfile.open(tmp) as t:
+        for m in t.getmembers():
+            if m.name.startswith(("/", "..")) or ".." in m.name.split("/") or not (m.isfile() or m.isdir()):
+                raise SystemExit(f"unexpected file in the download: {m.name}")
+        t.extractall(DATA)
+    os.remove(tmp)
+
+
+def set_keys(game_id, values):
+    """Add keys to a game's entry in games.yaml, as text, so the file's comments stay."""
+    path = os.path.join(DATA, "games.yaml")
+    lines = open(path).read().split("\n")
+    head = next(i for i, l in enumerate(lines) if re.match(rf'\s*"?{re.escape(game_id)}"?:\s*$', l))
+    end = next((i for i in range(head + 1, len(lines)) if lines[i].strip() and not lines[i].startswith("    ")),
+               len(lines))
+    while end > head + 1 and not lines[end - 1].strip():
+        end -= 1
+    lines[end:end] = [f"    {k}: {v}" for k, v in values.items()]
+    open(path, "w").write("\n".join(lines))
+
+
+def stems(game):
+    return [os.path.splitext(f)[0] for f in game["files"]]
+
+
+def has(*parts):
+    return os.path.exists(os.path.join(DATA, *parts))
+
+
+def in_npz(path, game_id):
+    import numpy as np
+    return os.path.exists(path) and game_id in set(np.load(path)["game"].tolist())
+
+
+def run(game_id, redo, reel):
+    game = games()[game_id]
+    files, ss = game["files"], stems(game)
+    do = lambda step, done: step in redo or not done
+
+    if do("calibrate", has("calibration", f"{game_id}.json")):
+        tool("calibrate.py", game_id)
+        print(f"  check data/calibration/{game_id}_overlay.jpg: the foul lines and bases on the chalk")
+
+    if do("features", all(has("features", s + ".npz") for s in ss)):
+        todo = files if "features" in redo else [f for f, s in zip(files, ss) if not has("features", s + ".npz")]
+        if "pitcher_px" not in game:          # the players' size at the mound and plate, from chapter 1
+            tool("pitch_features.py", game_id, files[0])
+            out = tool("measure_scale.py", game_id, out=True)
+            px = {k: int(v) for k, v in re.findall(r"(pitcher_px|plate_px): (\d+)", out)}
+            set_keys(game_id, px)
+            game = games()[game_id]
+            from pitch_features import REF_PITCHER_PX
+            if abs(px["pitcher_px"] / REF_PITCHER_PX - 1) < SCALE_REDO:
+                todo = [f for f in todo if f != files[0]]
+        for f in todo:
+            tool("pitch_features.py", game_id, f)
+
+    if do("detect", all(has("detections", s + ".csv") for s in ss)):
+        tool("detect_pitches.py", *files)
+
+    if do("tracks", all(has("tracks", s + ".npz") for s in ss)):
+        for f, s in zip(files, ss):
+            if "tracks" in redo or not has("tracks", s + ".npz"):
+                tool("track_players.py", game_id, f)
+
+    if do("infield", all(has("tracks_hr", s + ".npz") for s in ss)):
+        tool("infield_detect.py", game_id)
+
+    if game.get("jerseys") and do("sides", has("sides", f"{game_id}.json")):
+        tool("batting_side.py", game_id)
+
+    points = os.path.join(DATA, "ball", "points.json")
+    if do("ball", os.path.exists(points) and any(k.startswith(game_id + "|") for k in json.load(open(points)))):
+        tool("ball_speed.py", "run", game_id)
+
+    outcome = [f"outcome_{n}.npz" for n in ("emb", "extra", "swing", "call", "umpview", "tracks", "ball", "contact", "swingnet")]
+    if do("outcome", all(in_npz(os.path.join(DATA, n), game_id) for n in outcome)):
+        ids = ",".join(games())                # every game's pitches, row for row; those done are reused
+        for c in ("embed", "extra", "swing", "call", "umpview", "tracks"):
+            tool("outcome_model.py", c, ids)
+        tool("umpire_gesture.py", "pose", ids)
+        tool("outcome_model.py", "ball")
+        tool("contact_sound.py")
+        tool("swing_net.py", "motion")
+        tool("swing_net.py", "fit")
+
+    if do("highlights", has("highlights", f"{game_id}_model.json")):
+        tool("highlights.py", game_id, "model")
+
+    out_dir = os.path.join(RESULTS, game_id)
+    os.makedirs(out_dir, exist_ok=True)
+    if do("metrics", has("metrics", f"{game_id}_model.json") and os.path.exists(os.path.join(out_dir, "metrics.txt"))):
+        text = tool("game_metrics.py", game_id, "model", out=True)
+        open(os.path.join(out_dir, "metrics.txt"), "w").write(text)
+    shutil.copy(os.path.join(DATA, "metrics", f"{game_id}_model.json"), os.path.join(out_dir, "metrics.json"))
+    shutil.copy(os.path.join(DATA, "highlights", f"{game_id}_model.json"), os.path.join(out_dir, "highlights.json"))
+    if reel:
+        tool("reel.py", game_id, "model", os.path.join(out_dir, "reel.mp4"))
+    print(open(os.path.join(out_dir, "metrics.txt")).read())
+    print(f"results in {os.path.relpath(out_dir)}/")
+
+
+def main(argv):
+    reel = "--reel" in argv
+    redo = set()
+    if "--from" in argv:
+        step = argv[argv.index("--from") + 1]
+        if step not in STEPS:
+            raise SystemExit(f"--from takes one of {', '.join(STEPS)}")
+        redo = set(STEPS[STEPS.index(step):])
+    args = [a for k, a in enumerate(argv) if not a.startswith("--") and (k == 0 or argv[k - 1] != "--from")]
+    if len(args) != 1:
+        raise SystemExit(__doc__)
+    game_id = os.path.basename(os.path.normpath(args[0]))
+    download_data()
+    if game_id not in games():
+        tool("setup_game.py", args[0])
+    run(game_id, redo, reel)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

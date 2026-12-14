@@ -618,7 +618,7 @@ def fit_partial(x, labels, c=0.1, epochs=400, proba=False):
 FEATURE_SETS = {
     "video": ["video", "umpire", "audio"],            # the model before swing features
     "swing": ["video", "umpire", "audio", "swing"],  # before the umpire's call
-    # ball: 79.6% -> 81.0% (2601 pitches); then contact + swingnet: own camera 82.9% -> 86.6%, other 73.5% -> 76.3%
+    # ball: 79.8% -> 81.3% (2601 pitches); then contact + swingnet: own camera 83.2% -> 86.5%, other 73.5% -> 77.1%
     "all": ["video", "umpire", "audio", "swing", "call", "gesture", "tracks", "ball", "contact", "swingnet"],
     "noswing": ["video", "umpire", "audio", "swing", "call", "gesture", "tracks", "ball"],
     "noball": ["video", "umpire", "audio", "swing", "call", "gesture", "tracks"],

@@ -1,0 +1,210 @@
+"""Set up a new game: mark the field on one frame and add the game to data/games.yaml.
+
+The page shows a frame of the game's first chapter (pick a moment when the plate is uncovered).
+Click the pitcher's rubber, home plate, first, second and third base, in that order, set the
+field's base and pitching distances, and save: the game is added at the end of games.yaml, named
+after its folder. tools/calibrate.py then fits the field from these points.
+
+FOLDER is the folder holding the game's raw chapters, under data/raw/ or a raw root (tools/paths.py).
+
+Usage: python tools/setup_game.py FOLDER [--port 8799]
+"""
+import json
+import os
+import subprocess
+import sys
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+import yaml
+
+import paths
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "..", "data")
+GAMES = os.path.join(DATA, "games.yaml")
+VIDEO = (".mp4", ".m4v", ".mov")
+POINTS = ["mound", "plate", "first", "second", "third"]
+
+
+def find_folder(folder):
+    """The folder's full path: as given, or under the first raw root that has it."""
+    if os.path.isdir(folder):
+        return os.path.abspath(folder)
+    for root in paths.raw_roots():
+        if os.path.isdir(os.path.join(root, folder)):
+            return os.path.join(root, folder)
+    raise SystemExit(f"no folder {folder} in {paths.raw_roots()}")
+
+
+def chapters(path):
+    return sorted(f for f in os.listdir(path) if f.lower().endswith(VIDEO) and not f.startswith("."))
+
+
+def duration(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                         capture_output=True, text=True).stdout
+    return float(out.strip() or 0)
+
+
+def entry(game_id, raw_dir, form, files):
+    """The games.yaml text for the new game (appended, so the file's comments stay as they are)."""
+    pt = lambda p: f"[{round(p[0])}, {round(p[1])}]"
+    b = form["points"]
+    return (f'\n  "{game_id}":\n'
+            f"    name: {json.dumps(form['name'])}\n"
+            f"    raw_dir: {json.dumps(raw_dir)}\n"
+            f"    files: [{', '.join(files)}]\n"
+            f"    ref: {{file: {files[0]}, time: {float(form['time']):.1f}}}\n"
+            f"    mound: {pt(b['mound'])}\n"
+            f"    plate: {pt(b['plate'])}\n"
+            f"    bases: {{home: {pt(b['plate'])}, first: {pt(b['first'])}, second: {pt(b['second'])}, "
+            f"third: {pt(b['third'])}}}\n"
+            f"    base_ft: {int(form['base_ft'])}\n"
+            f"    pitch_ft: {int(form['pitch_ft'])}\n")
+
+
+PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>Game setup</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { --bg:#111; --fg:#eee; --mute:#999; --acc:#ffd23f; }
+body { background:var(--bg); color:var(--fg); font:15px system-ui, sans-serif; margin:16px; }
+#wrap { position:relative; width:min(1400px, 100%); }
+img { width:100%; display:block; border-radius:6px; cursor:crosshair; }
+.dot { position:absolute; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:var(--acc);
+       border:2px solid #000; pointer-events:none; }
+.lab { position:absolute; transform:translate(10px, -50%); color:var(--acc); font-weight:600; pointer-events:none;
+       text-shadow:0 0 3px #000; }
+.row { display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin:10px 0; }
+input[type=range] { width:min(600px, 100%); }
+input[type=number], input[type=text] { width:7em; font:inherit; background:#222; color:var(--fg); border:1px solid #555;
+       border-radius:4px; padding:4px; }
+input[type=text] { width:20em; }
+button { font:inherit; padding:6px 16px; border-radius:6px; border:1px solid #555; background:#222; color:var(--fg); cursor:pointer; }
+button:disabled { opacity:.4; cursor:default; }
+#next b { color:var(--acc); } .mute { color:var(--mute); } #msg { color:#7c7; }
+</style></head><body>
+<p id="next"></p>
+<div id="wrap"><img id="img"></div>
+<div class="row">frame at <input type="range" id="time" min="0" step="1"> <span id="tlab"></span>
+<span class="mute">pick a moment when home plate is uncovered</span></div>
+<div class="row">name <input type="text" id="name">
+bases <input type="number" id="base_ft" value="70"> ft
+pitching <input type="number" id="pitch_ft" value="50"> ft
+<button id="undo">undo point</button><button id="save" disabled>save</button></div>
+<p id="msg"></p>
+<script>
+const NAMES = {mound: "the pitcher's rubber", plate: "home plate (its middle)", first: "first base",
+               second: "second base", third: "third base"};
+let info, pts = [];
+const img = document.getElementById("img"), wrap = document.getElementById("wrap");
+async function load() {
+  info = await (await fetch("/info")).json();
+  const t = document.getElementById("time");
+  t.max = Math.floor(info.duration); t.value = Math.floor(info.duration / 3);
+  document.getElementById("name").value = info.game_id;
+  t.oninput = frame; frame(); paint();
+}
+function frame() {
+  const t = document.getElementById("time").value;
+  document.getElementById("tlab").textContent = `${t} s`;
+  img.src = `/frame?t=${t}`;
+}
+function paint() {
+  wrap.querySelectorAll(".dot, .lab").forEach(e => e.remove());
+  pts.forEach((p, k) => {
+    for (const cls of ["dot", "lab"]) {
+      const e = document.createElement("div"); e.className = cls;
+      e.style.left = `${p[0] / 1920 * 100}%`; e.style.top = `${p[1] / 1080 * 100}%`;
+      if (cls === "lab") e.textContent = info.points[k];
+      wrap.appendChild(e);
+    }
+  });
+  const n = pts.length;
+  document.getElementById("next").innerHTML = n < info.points.length
+    ? `Click <b>${NAMES[info.points[n]]}</b> (${n + 1} of ${info.points.length})`
+    : "All five marked: check them, set the distances and save.";
+  document.getElementById("save").disabled = n < info.points.length;
+}
+img.onclick = e => {
+  if (pts.length >= info.points.length) return;
+  const r = img.getBoundingClientRect();
+  pts.push([(e.clientX - r.left) / r.width * 1920, (e.clientY - r.top) / r.height * 1080]); paint();
+};
+document.getElementById("undo").onclick = () => { pts.pop(); paint(); };
+document.getElementById("save").onclick = async () => {
+  const body = {name: document.getElementById("name").value, time: +document.getElementById("time").value,
+                base_ft: +document.getElementById("base_ft").value, pitch_ft: +document.getElementById("pitch_ft").value,
+                points: Object.fromEntries(info.points.map((k, i) => [k, pts[i]]))};
+  const r = await fetch("/save", {method: "POST", body: JSON.stringify(body)});
+  document.getElementById("msg").textContent = r.ok ? "Saved to games.yaml. You can close this page." : "not saved!";
+};
+load();
+</script></body></html>"""
+
+
+def handler(game_id, folder, files, done):
+    # under a raw root, the folder's name; anywhere else, its full path
+    roots = [os.path.abspath(r) for r in paths.raw_roots()]
+    raw_dir = game_id if os.path.dirname(os.path.abspath(folder)) in roots else os.path.abspath(folder)
+    first = os.path.join(folder, files[0])
+    info = {"game_id": game_id, "files": files, "duration": duration(first), "points": POINTS}
+
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def _send(self, body, ctype):
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            u = urlparse(self.path)
+            if u.path == "/":
+                self._send(PAGE.encode(), "text/html; charset=utf-8")
+            elif u.path == "/info":
+                self._send(json.dumps(info).encode(), "application/json")
+            elif u.path == "/frame":
+                t = float(parse_qs(u.query)["t"][0])
+                cmd = ["ffmpeg", "-v", "error", "-ss", f"{t:.2f}", "-i", first, "-frames:v", "1",
+                       "-vf", "scale=1920:1080", "-q:v", "3", "-f", "mjpeg", "-"]
+                self._send(subprocess.run(cmd, capture_output=True, check=True).stdout, "image/jpeg")
+            else:
+                self.send_error(404)
+
+        def do_POST(self):
+            form = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            if sorted(form.get("points", {})) != sorted(POINTS):
+                return self.send_error(400)
+            with open(GAMES, "a") as f:
+                f.write(entry(game_id, raw_dir, form, files))
+            self._send(b"{}", "application/json")
+            done.set()
+    return H
+
+
+def main(argv):
+    port = int(argv[argv.index("--port") + 1]) if "--port" in argv else 8799
+    folder_arg = [a for k, a in enumerate(argv) if a != "--port" and (k == 0 or argv[k - 1] != "--port")][0]
+    folder = find_folder(folder_arg)
+    game_id = os.path.basename(os.path.normpath(folder))
+    if game_id in yaml.safe_load(open(GAMES))["games"]:
+        raise SystemExit(f"{game_id} is already in games.yaml")
+    files = chapters(folder)
+    if not files:
+        raise SystemExit(f"no video files in {folder}")
+    done = threading.Event()
+    server = ThreadingHTTPServer(("127.0.0.1", port), handler(game_id, folder, files, done))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    print(f"{game_id}: {len(files)} chapters; open http://localhost:{port} and mark the field", flush=True)
+    done.wait()
+    server.shutdown()
+    print(f"added {game_id} to data/games.yaml")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

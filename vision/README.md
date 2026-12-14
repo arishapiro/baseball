@@ -4,7 +4,7 @@ Understands a youth baseball game from a single fixed camera behind home plate:
 highlights (strikeouts, hits, runs, steals, ...) and game metrics (line score, batting
 and pitching numbers), for both teams.
 
-Contents: [Setup](#setup) · [Running a new game](#running-a-new-game) ·
+Contents: [Setup](#setup) · [Quick start](#quick-start) · [Step by step](#running-a-new-game-step-by-step) ·
 [Labels and review pages](#labels-and-review-pages) · [Reference](#reference) ·
 [Data](#data)
 
@@ -23,7 +23,21 @@ networks are in git: `data/pitch_detector.pt` (`tools/train_pitch.py`),
 `tools/ball_tracknet.pt` (`tools/ball_track.py`), `tools/osnet_ain_batters.pt`
 (`tools/batters_finetune.py`), `tools/speed_release.pt` (`tools/speed_ends.py`).
 
-## Running a new game
+## Quick start
+
+Put one game's raw chapters in a folder under `data/raw/` and run
+
+    python run.py FOLDER [--reel]
+
+A new game opens a setup page first (http://localhost:8799): click the pitcher's rubber,
+home plate and the three bases on one frame and set the field's distances. Every step
+below then runs in order, each skipped when its output is there, so a stopped run picks
+up where it was (`--from STEP` redoes a step and everything after it). The first run
+downloads the other games' data the models learn from. Results go to `results/FOLDER/`:
+the line score and batting and pitching numbers (`metrics.txt`, `metrics.json`), the
+highlights (`highlights.json`) and, with `--reel`, a captioned reel.
+
+## Running a new game, step by step
 
 The game below is `G`, its raw GoPro chapters in a folder under one of your raw roots. Times are for game 0065
 (six 25-min chapters) on this machine. Steps 2-5 run per chapter, so chapters can be

@@ -16,10 +16,12 @@ numbers sample at 20 fps, which leaves 3 or 4 frames of a 0.2 s swing.
 Fit: labels come free from the outcomes (a swinging strike, foul or ball in play is a swing; a ball or a
 called strike is not). Three 1D convolutions (64 channels, kernel 5, dilations 1, 2, 4), max over time,
 a linear layer to one logit; 3 seeds averaged; the pitch time shifted up to 3 frames and the scale
-jittered in training. Each game held out: swing vs no swing right on 95.4% of 2,566 pitches, 96% of
-swinging strikes seen as swings. In the pitch-call model (outcome_model.py "swingnet" block, with
-"contact"): own camera 82.9% -> 86.6%, swinging strikes 192 -> 208 of 254; the other fixed camera
-73.5% -> 76.3%, swinging strikes 52 -> 62 of 72.
+jittered in training. Training is deterministic (cuDNN's deterministic kernels, the max over time a plain
+max), so a rerun gives the same P(swing): with the GPU's default kernels two runs differed by up to 0.65
+on a pitch, and 70 of 3,475 pitches changed sides. Each game held out: swing vs no swing right on 96.2%
+of 2,566 pitches, 96.3% of swinging strikes seen as swings. In the pitch-call model (outcome_model.py
+"swingnet" block, with "contact"): own camera 82.9% -> 86.6%, swinging strikes 192 -> 208 of 254; the
+other fixed camera 73.5% -> 76.3%, swinging strikes 52 -> 62 of 72.
 """
 import os
 import subprocess
@@ -161,14 +163,27 @@ def motion_cmd():
 
 def net(c):
     import torch.nn as nn
+    MaxTime = _max_time()
     return nn.Sequential(nn.Conv1d(c, 64, 5, padding=2), nn.ReLU(), nn.Dropout(0.2),
                          nn.Conv1d(64, 64, 5, padding=4, dilation=2), nn.ReLU(), nn.Dropout(0.2),
                          nn.Conv1d(64, 64, 5, padding=8, dilation=4), nn.ReLU(),
-                         nn.AdaptiveMaxPool1d(1), nn.Flatten(), nn.Dropout(0.3), nn.Linear(64, 1))
+                         MaxTime(), nn.Dropout(0.3), nn.Linear(64, 1))
+
+
+def _max_time():
+    import torch.nn as nn
+
+    class MaxTime(nn.Module):
+        """Max over time; AdaptiveMaxPool1d has no deterministic backward on the GPU."""
+        def forward(self, x):
+            return x.amax(2)
+    return MaxTime
 
 
 def fit_predict(xtr, ytr, xte, seed):
     import torch
+    torch.backends.cudnn.deterministic, torch.backends.cudnn.benchmark = True, False
+    torch.use_deterministic_algorithms(True)
     torch.manual_seed(seed)
     m = net(xtr.shape[2]).cuda()
     opt = torch.optim.AdamW(m.parameters(), 2e-3, weight_decay=1e-2)
@@ -190,6 +205,7 @@ def fit_predict(xtr, ytr, xte, seed):
 
 
 def fit_cmd():
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")    # deterministic cuBLAS, set before CUDA starts
     s = np.load(MOTION)
     d = np.load(os.path.join(M.DATA, "outcome_emb.npz"))
     assert (s["t"] == d["t"]).all(), "run motion on the same labels"
