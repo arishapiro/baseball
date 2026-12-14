@@ -19,7 +19,7 @@ in `data/games.yaml` is its folder under one of these (left out when the chapter
 a root itself); `tools/paths.py` finds it. A tool that takes `[RAW_DIR]` looks there first.
 
 Run everything from `vision/`. The YOLO weights download on first use. The trained
-networks aren't in git (`*.pt`): `data/pitch_detector.pt` (`tools/train_pitch.py`),
+networks are in git: `data/pitch_detector.pt` (`tools/train_pitch.py`),
 `tools/ball_tracknet.pt` (`tools/ball_track.py`), `tools/osnet_ain_batters.pt`
 (`tools/batters_finetune.py`), `tools/speed_release.pt` (`tools/speed_ends.py`).
 
@@ -275,7 +275,7 @@ walks, balls in play, batters running to first and their speed, steals, runs), a
 - Committed: labels (`data/labels/`), detections, camera motion, calibration,
   highlights, metrics, game events, captions and event datasets.
 - Git-ignored (`vision/.gitignore`): `local.yaml`, raw video, features, tracks, outcome feature files
-  (`data/outcome_*.npz`), caches, model weights (`*.pt`), and anything with kids'
+  (`data/outcome_*.npz`), caches, model weights other than the four trained ones, and anything with kids'
   pictures or names: `data/private/`, `data/ball/`, `data/pitchers/`, `data/*_clips/`.
 - Never committed, though not ignored (kids' pictures and names): `data/batters/`,
   `data/clips/`, `paper/`.

@@ -6,6 +6,11 @@ data/*_clips/
 __pycache__/
 data/features/
 *.pt
+# the trained networks a new game needs (the YOLO weights download themselves)
+!data/pitch_detector.pt
+!tools/ball_tracknet.pt
+!tools/osnet_ain_batters.pt
+!tools/speed_release.pt
 data/review_clips/
 *.log
 data/outcome_*.npz
