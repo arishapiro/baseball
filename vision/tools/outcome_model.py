@@ -737,9 +737,26 @@ def split_by_gesture(pred, gesture, proba):
 
 def heldout_predictions(by="game", features="all", proba=False):
     """{(stem, release time): predicted outcome (or class probabilities)} for every
-    raw-footage pitch, labeled or not."""
+    raw-footage pitch, labeled or not. Fitting a model per held-out game takes ~3 min, so the
+    result is kept in data/cache/ and reused until a feature file, games.yaml or this code changes."""
+    import hashlib
+    import pickle
+    key = hashlib.sha1(repr((by, features, proba)).encode())
+    inputs = sorted(f for f in os.listdir(DATA) if f.startswith("outcome_") and f.endswith(".npz"))
+    for f in inputs + ["umpire_pose.npz", "games.yaml"]:
+        p = os.path.join(DATA, f)
+        if os.path.exists(p):
+            key.update(f"{f} {os.path.getsize(p)} {os.path.getmtime(p)}".encode())
+    for f in ("outcome_model.py", "umpire_gesture.py"):
+        key.update(open(os.path.join(HERE, f), "rb").read())
+    path = os.path.join(DATA, "cache", f"heldout_{key.hexdigest()[:16]}.pkl")
+    if os.path.exists(path):
+        return pickle.load(open(path, "rb"))
     d, _, target, pred, _ = heldout(by, "with", features, proba)
-    return {(s, round(float(t), 3)): p for s, t, p in zip(d["stem"][target], d["t"][target], pred[target])}
+    out = {(s, round(float(t), 3)): p for s, t, p in zip(d["stem"][target], d["t"][target], pred[target])}
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    pickle.dump(out, open(path, "wb"))
+    return out
 
 
 def evaluate(by="chapter", highlights="with", features="all"):

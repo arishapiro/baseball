@@ -1,146 +1,275 @@
 # Baseball video AI
 
-Understands a youth baseball game from a single fixed camera behind home plate.
-Goals: (1) auto-generate highlights (strikeouts, hits, runs, steals, ...),
-(2) game metrics.
+Understands a youth baseball game from a single fixed camera behind home plate:
+highlights (strikeouts, hits, runs, steals, ...) and game metrics (line score, batting
+and pitching numbers), for both teams.
+
+Contents: [Setup](#setup) · [Running a new game](#running-a-new-game) ·
+[Labels and review pages](#labels-and-review-pages) · [Reference](#reference) ·
+[Data](#data)
 
 ## Setup
     conda env create -f environment.yml
     conda activate baseball
 
-## Labeling pipeline (from existing highlight videos)
-1. `tools/extract_captions.py HIGHLIGHT.mp4 data/captions_X.json`
-   finds the caption region automatically (any font, size or position), reads
-   the captions and splits the video into captions and shots. Players' names are stored as
-   codes ("P07 walks"); the names stay in data/private/names.csv, which isn't committed
-   (`tools/names.py`).
-2. `tools/align.py data/captions_X.json data/aligned_X.json RAW1.MP4 RAW2.MP4 ...`
-   finds each highlight in the raw game chapters by audio cross-correlation. A highlight
-   filmed by another camera matches more weakly; those matches are kept when they fall
-   in game order with the others. `tools/align_video.py` places the rest by picture when
-   the highlight is from our own camera (re-graded or with replaced audio), and
-   `tools/align_clock.py` by the player clock when it is a screen recording of a stream.
-3. `tools/build_dataset.py data/aligned_X.json data/events_X [--clips RAW_DIR]`
-   parses captions into team-agnostic event labels (`tools/parse_captions.py`)
-   and writes the dataset, optionally with review clips cut from raw footage.
+Run everything from `vision/`. The YOLO weights download on first use. The trained
+networks aren't in git (`*.pt`): `data/pitch_detector.pt` (`tools/train_pitch.py`),
+`tools/ball_tracknet.pt` (`tools/ball_track.py`), `tools/osnet_ain_batters.pt`
+(`tools/batters_finetune.py`), `tools/speed_release.pt` (`tools/speed_ends.py`).
 
-## Pitch detection
-4. `data/games.yaml`: one entry per game: chapter files, a reference frame, and
-   the mound and plate pixel positions in it (camera drift is tracked automatically).
-5. `tools/pitch_features.py GAME_ID RAW_DIR` extracts per-frame pitcher pose
-   (YOLO detect, then pose on a tight crop) and motion energy at 15 fps.
-6. `tools/train_pitch.py eval|train LABEL_DIR FILE ...` trains the release
-   detector (dilated 1D CNN, 5-seed ensemble) from `pitch_outcomes_<file>.csv`.
+## Running a new game
 
-7. `tools/detect_pitches.py FILE ...` runs the trained detector, writing data/detections/.
+The game below is `G`, its raw GoPro chapters are in `RAW`. Times are for game 0065
+(six 25-min chapters) on this machine. Steps 2-5 run per chapter, so chapters can be
+started as soon as they are copied.
 
-## Reviewing pitches
-    python tools/review_server.py 0052 /home/ari/shared --import /home/ari/shared
-then open http://localhost:8765. Keys: 1 ball, 2 called strike, 3 swinging strike,
-4 foul, 5 in play, 8 hit by pitch, 6 warmup, 7 other, 0/X not a pitch; W/P/U/S/A toggle flags;
-R replay, V full field, [ ] speed, arrows to move. Release not at the marker? Pause on it
-and press T, then pick the result: it's saved at the release. L / E slide the clip 2.5 s
-later / earlier first if the release is outside it (the "Not a pitch" list is the place
-to look). Labels save to
-`data/labels/pitches_<file>.csv`. Retrain with
-`tools/train_pitch.py train data/labels FILE ...`.
+**1. Describe the camera** in `data/games.yaml`: `name`, `raw_dir`, `files`, a
+reference frame (`ref`: a file and a time where the plate is uncovered), and on that
+frame the `mound`, `plate` and `bases` (home, first, second, third) in pixels; the
+field's `base_ft` and `pitch_ft`; `jerseys` (the pitcher's shirt color on this camera
+for each team, `us` and `them`) to know who is batting. Start `pitcher_px` / `plate_px`
+from a game with a similar camera and correct them in step 3. Other keys used by some
+games: `lens_lambda`, `bases_as_marked`, `team_colors: same`, `first_inning`,
+`umpire_visible: false`, `batter_px`; each is explained where it is set in games.yaml.
 
-## Camera placement
-Each game in `data/games.yaml` has the mound and plate marked on one reference
-frame, plus `pitcher_px` / `plate_px` (player heights there, from
-`tools/measure_scale.py`); all crops scale by these. Highlight-only games
-(`highlight_only: true`) use the highlight video itself as footage.
+**2. Calibrate** the field (seconds):
 
-## Pitch outcomes (ball / called strike / swinging strike / foul / in play)
-- `tools/highlight_labels.py GAME ...` derives final-pitch outcomes from highlight
-  captions (strikeout -> strike, walk -> ball, batted ball -> in play).
-- `tools/outcome_model.py embed|extra|swing|call GAMES RAW_DIR` (and `tracks GAMES`, from the player tracks) computes video
-  embeddings, umpire-signal and contact-sound features, batter swing features
-  (`tools/swing.py`: bat speed, running after the pitch, pose), and how loud the
-  umpire's call is 1-3.6 s after release.
-- `tools/outcome_model.py eval game with all` scores it on held-out raw games.
+    python tools/calibrate.py G RAW
 
-## Player tracking and base running
-- Mark `bases` (home, first, second, third; reference-frame pixels) in
-  `data/games.yaml`, plus `base_ft` (default 70). `tools/calibrate.py GAME RAW_DIR`
-  fits pixels -> field feet (home where the chalk foul lines meet; 1st/3rd snapped
-  onto the lines) and writes data/calibration/<game>.json plus an overlay to check.
-- `tools/track_players.py GAME RAW_DIR` tracks every person at 10 fps (YOLO +
-  ByteTrack) into data/tracks/<file>.npz: field position (ft) and jersey color.
-  About 14 min per 25-min chapter.
-- `tools/camera_motion.py GAME [RAW_DIR]` measures how the camera has turned and slid since the
-  reference frame (every 10 s, matched on fences, trees and the outfield), into data/camera/.
-  A bumped camera turns, which a plain shift can't follow: after a bump in the Tides game
-  players near the bags were placed 6-12 ft off. Then `tools/track_players.py GAME --refield`
-  re-places everyone from the stored boxes.
-- `tools/infield_detect.py GAME [RAW_DIR]` detects people again around each pitch (1.2 s before
-  the release to 1.7 s after) on the infield band of the frame only, enlarged 2x, into
-  data/tracks_hr/. On the whole shrunk frame infielders are 20-35 px tall and two people
-  overlapping (the field umpire in front of the second baseman, a runner leading off past the
-  shortstop) come out as one. base_state.py sees second and third with these: 76 -> 62 of 1410
-  pitches wrong (phantom runners at second 15 -> 7, missed at third 13 -> 5). At first they miss
-  more runners (16 -> 27), so first keeps the regular tracks. About 3 h for the nine games.
-- `tools/game_events.py GAME` finds runners going base to base after each pitch
-  (steals, walks, batter to first, runs scored), joining broken track fragments,
-  and scores the result against your pitch-label flags and the highlight captions.
-  A runner moving up without a batted ball is a stolen base if he was going before the ball
-  reached the catcher (6 ft gone by 0.8 s, or 10 ft by 1.2 s), else an advance on a wild pitch
-  or passed ball (42 of 50 of your flagged ones right).
-  A run counts only if the runner gets within 5 ft of home; on a walk the forced
-  runners may walk too; a run that starts after the next pitch belongs to that pitch. Nobody scores or
-  advances on a strikeout that ends the half-inning (third out).
-- `tools/base_state.py GAME` says who is on first, second and third at every pitch:
-  someone on or leading off a base, near the base path, off the bag or stepping
-  toward the next base on the pitch, and dressed like the batter rather than the
-  pitcher (coaches stand still in foul ground). With your reviewed answers a model weighs these, plus where everyone stands around each bag: foul ground, the line or fair ground, and a grid along the line (a coach beside third in foul ground; a runner leading off third on the line or a step foul, off first in fair ground; there's only one third-base coach, so two people just foul of the third-base line means a runner). The states are decoded over each
-  half-inning (runners only move forward; a new half-inning when the other team
-  bats, decided over the whole game from batters' and pitchers' jerseys), and a change between pitches is a steal or advance even if the runner's
-  track was lost on the way. Highlights add those to the runs found above
-  (highlight steals found: 16 -> 19 of 20).
-- `tools/bases_review.py GAME [RAW_DIR]` (port 8775) shows the infield and each base
-  close up just before every pitch, with the decoded state filled in: 1 / 2 / 3
-  toggle a base, Enter saves. Answers save to `data/labels/bases_<file>.csv`.
-- `tools/replay.py GAME RAW_DIR FILE START END OUT.mp4` renders video beside a
-  top-down field with every player as a dot.
-- `tools/xray.py GAME FILE START END OUT.mp4 [mixed] [SPEED]` shows what the pipeline
-  saw: tracked boxes with roles, the pitcher's pose, the calibrated field lines, each
-  release, the pitch model's call per outcome and what the tracks made of it, runners'
-  moves, and a timeline. Needs `data/highlights/<game>_<source>_pitches.json`, which
-  `tools/highlights.py` writes.
+Check `data/calibration/G_overlay.jpg`: the foul lines and bases should sit on the chalk.
 
-## Highlights
-- `tools/highlights.py GAME labels|model|mixed` picks the highlights of a tracked game
-  (both teams): strikeouts and walks from the ball-strike count, balls in play,
-  steals and runs from the player tracks. The count is decoded for the whole game at
-  once (`tools/atbat.py`) from each pitch's outcome probabilities and whether a new
-  batter is up by the next pitch (batter's track id, size, jersey, how far the old
-  batter walked, the gap), so a strikeout needs both strike-like pitches and a batter
-  change, and a count thrown off by a missed pitch gets corrected. `labels` uses your
-  pitch labels for outcomes (`mixed`: labels where a chapter has them, model elsewhere); `model` is fully automatic, with outcomes from a model
-  that never saw this game, corrected by the tracks (a batter sprinting to first
-  means the ball was in play; "in play" with nobody running was a foul). It scores
-  itself against your highlight video's captions.
-- `tools/batting_side.py GAME` says which team is batting at each pitch from the
-  pitcher's shirt color (games.yaml `jerseys`); with it, `highlights.py` keeps only
-  our plays: our hits, walks, steals and runs, and their strikeouts and balls in play.
-- `tools/atbat_review.py GAME RAW_DIR` (port 8766) shows the plate before two
-  consecutive pitches; press N (new batter), S (same batter) or U (can't tell).
-  Answers save to `data/labels/atbats_<file>.csv`; they train the new-batter score and
-  decide the count in `labels` / `mixed` mode (strikeouts that a missed pitch faked
-  go away). Pairs where a strikeout is in question come first. Answers marked
-  `seeded` were pre-filled by eye from thumbnails; reviewing them overwrites them.
-- `tools/reel.py GAME RAW_DIR labels|model|mixed OUT.mp4` cuts the captioned reel.
+**3. Pitcher pose and pitches** (11-18 min a chapter, then seconds):
 
-## Game metrics
-- `tools/game_metrics.py GAME [labels|model|mixed] [RAW_DIR]` prints a line score,
-  every half-inning, and batting and pitching numbers per team (pitches, strike %,
-  strikeouts, walks, balls in play, batters running to first and their speed, steals
-  and runs). After each ball in play, the batter's track says whether he reached
-  base (he stands on a bag) or was out (never ran, or went back toward the dugout):
-  27 of 30 plays your captions describe come out right. It uses the same pitches as the highlights. To know who is batting, it
-  reads the color of each batter's jersey and decodes the game at once: the batting team only
-  changes between half-innings, which come with a pause in pitching. Teams are named
-  from your highlight captions (batting / fielding). Writes `data/metrics/<game>_<source>.json`.
-  A recording that starts late sets `first_inning` in `data/games.yaml`.
+    python tools/pitch_features.py G RAW [FILE ...]
+    python tools/detect_pitches.py FILE ...
+    python tools/measure_scale.py G RAW      # after the first chapter: pitcher_px, plate_px
 
-Raw video and cached audio are not committed (see `.gitignore`).
+**4. Track every player** (18-27 min a chapter):
+
+    python tools/track_players.py G RAW [FILE ...]
+
+If the camera was bumped during the game, measure its motion and re-place everyone:
+
+    python tools/camera_motion.py G RAW
+    python tools/track_players.py G --refield
+
+**5. Infield at high resolution and the batting team** (19 min, 9 min):
+
+    python tools/infield_detect.py G RAW
+    python tools/batting_side.py G RAW       # needs jerseys in games.yaml
+
+**6. Pitch outcome features** (about 50 min for a new game). Each file holds every
+game's pitches row for row, so always pass every game's id; pitches already done are
+reused. `IDS` is the full list, as of 0065:
+
+    IDS=0052,0056,0057,0058,0043,0307,0034,0228,0037,0328,110126,110826,050926,050626,031226,051626,0059,tides_tincaps,cowboys_tides,grizzlies_tides,0063,0044,0045,0065
+    for c in embed extra swing call umpview; do python tools/outcome_model.py $c $IDS /home/ari/shared; done
+    python tools/outcome_model.py tracks $IDS
+    python tools/umpire_gesture.py pose $IDS /home/ari/shared
+    python tools/ball_speed.py run G           # the ball's flight, for the ball features
+    python tools/outcome_model.py ball
+    python tools/contact_sound.py
+    python tools/swing_net.py motion
+    python tools/swing_net.py fit
+
+The last argument is the raw folder for games without a `raw_dir` in games.yaml.
+Then check the model, every game held out in turn:
+
+    python tools/outcome_model.py eval game with all
+
+**7. Runners, highlights and metrics** (2 min, then about 4 min each, plus 12 min once
+for the pitch calls):
+
+    python tools/base_state.py G
+    python tools/highlights.py G model
+    python tools/game_metrics.py G model RAW
+
+`highlights.py` and `game_metrics.py` take the pitch calls from a model fitted with each
+game held out; the fits take about 12 minutes and are kept in `data/cache/heldout_*.pkl`
+until a feature file, games.yaml or the model code changes, so later runs reuse them.
+
+**8. Optional:**
+
+    python tools/batters.py G model                          # at-bats and lineup slots
+    python tools/pitchers.py looks G; python tools/pitchers.py poses G; python tools/pitchers.py split G
+    python tools/clips_app.py G --source model --raw RAW     # correct, title and export clips
+    python tools/reel.py G RAW model OUT.mp4                 # one captioned reel
+
+`model` is fully automatic. With reviewed pitch labels for the game, `labels` uses them
+for every pitch and `mixed` uses them where a chapter has them and the model elsewhere.
+
+## Labels and review pages
+
+Labels come from two places: highlight videos (their captions, read automatically) and
+the review pages below. Every page is local (127.0.0.1), saves each answer at once, and
+takes `--port`.
+
+| Page | Port | What you answer | Saves to |
+|---|---|---|---|
+| `review_server.py G RAW [--import DIR]` | 8765 | each pitch's outcome and flags | `data/labels/pitches_<file>.csv` |
+| `atbat_review.py G RAW` | 8766 | new batter up by the next pitch? | `data/labels/atbats_<file>.csv` |
+| `bases_review.py G [RAW]` | 8775 | who is on base at each pitch | `data/labels/bases_<file>.csv` |
+| `clips_app.py G [--source S] [--raw RAW]` | 8780 | highlight clips: kind, title, start and end | `data/clips/<game>.json` |
+| `plays_review.py [G ...] [--raw RAW]` | 8782 | balls in play in scorer's notation | `data/labels/plays_<file>.csv` |
+| `batters_app.py G` | 8790 | one card per lineup slot; move at-bats | `data/batters/<game>_moves.json` |
+| `batters_review.py G` | 8792 | which at-bats are the same kid | `data/labels/batters_<game>.csv` |
+| `ball_label.py serve` | 8795 | the ball at the plate | `data/labels/ball_plate.csv` |
+| `pitchers_review.py` | 8796 | where each team's pitcher changes | `data/labels/pitchers_<game>.csv` |
+| `speed_marks.py` | 8797 | release and mitt frames | `data/labels/speed_marks.csv` |
+
+**Pitch review keys** (`review_server.py`): 1 ball, 2 called strike, 3 swinging strike,
+4 foul, 5 in play, 8 hit by pitch, 6 warmup, 7 other, 0/X not a pitch; W/P/U/S/A toggle
+flags; R replay, V full field, [ ] speed, arrows to move. Release not at the marker?
+Pause on it and press T, then pick the result: it's saved at the release. L / E slide the
+clip 2.5 s later / earlier first if the release is outside it (the "Not a pitch" list is
+the place to look). Retrain the detector with
+`python tools/train_pitch.py train data/labels FILE ...`.
+
+**Bases review keys** (`bases_review.py`): 1 / 2 / 3 toggle a base, 0 clears, Enter
+saves and moves on, ? can't see.
+
+**At-bat review keys** (`atbat_review.py`): N new batter, S same batter, U can't tell.
+Pairs where a strikeout is in question come first. Answers marked `seeded` were filled in
+by eye from thumbnails; reviewing them overwrites them.
+
+### Labels from a highlight video
+1. `tools/extract_captions.py HIGHLIGHT.mp4 data/captions_X.json` finds the caption
+   region (any font, size or position), reads the captions and splits the video into
+   shots. Players' names are stored as codes ("P07 walks"); the names stay in
+   `data/private/names.csv`, which isn't committed (`tools/names.py`).
+2. `tools/align.py data/captions_X.json data/aligned_X.json RAW1.MP4 RAW2.MP4 ...` finds
+   each shot in the raw chapters by audio cross-correlation. A highlight filmed by another
+   camera matches more weakly; those matches are kept when they fall in game order.
+   `tools/align_video.py` places the rest by picture when the highlight is from our own
+   camera (re-graded or with replaced audio), `tools/align_clock.py` by the player clock
+   when it is a screen recording of a stream.
+3. `tools/build_dataset.py data/aligned_X.json data/events_X [--clips RAW]` parses the
+   captions into event labels (`tools/parse_captions.py`) and writes the dataset.
+4. `tools/highlight_labels.py G ...` gives the last pitch of each captioned play an
+   outcome (strikeout -> strike, walk -> ball, batted ball -> in play).
+
+A highlight-only game (`highlight_only: true`) uses the highlight video itself as
+footage; its pitches are training data only.
+
+## Reference
+
+What each step does and how well it works. Scores are against your labels and captions.
+
+### Pitches
+- `tools/pitch_features.py` samples each chapter at 15 fps: camera shift against the
+  reference frame, the pitcher's pose (YOLO detect, then pose on a tight crop), and motion
+  at the mound, along the pitch lane and at the plate. `pitcher_px` / `plate_px` (player
+  heights, `tools/measure_scale.py`) scale every crop.
+- `tools/train_pitch.py eval|train LABEL_DIR FILE ...` trains the release detector (a
+  dilated 1D CNN, 5-seed ensemble); `tools/detect_pitches.py` runs it into
+  `data/detections/`.
+
+### Pitch outcomes (ball / called strike / swinging strike / foul / in play)
+`tools/outcome_model.py` is a logistic regression over feature blocks, each computed by
+one command of step 6: video embeddings of the plate (MViT-v2-S), the sound around
+release, the batter's swing (`tools/swing.py`) and P(swing) from a network over the
+batter's motion (`tools/swing_net.py`), the umpire's arm and strike signal
+(`tools/umpire_gesture.py`) and how loud the call is, the contact sound's shape
+(`tools/contact_sound.py`), the runners and fielders after the pitch (from the tracks),
+and where the ball network last saw the pitch. Its docstring has each block's gain.
+`eval game with all` scores it with every game held out.
+
+### Player tracking and the field
+- `tools/calibrate.py` fits pixels -> field feet: a one-parameter lens model that makes
+  the chalk foul lines straight, then a homography from the bases to a diamond of
+  `base_ft` (home at the origin, second along +y). Writes `data/calibration/<game>.json`.
+- `tools/track_players.py` tracks every person at 10 fps (YOLO + ByteTrack) into
+  `data/tracks/<file>.npz`: field position (ft) and jersey color.
+- `tools/camera_motion.py` measures how the camera has turned and slid since the
+  reference frame (every 10 s, matched on fences, trees and the outfield), into
+  `data/camera/`. A bumped camera turns, which a plain shift can't follow: after a bump in
+  the Tides game players near the bags were placed 6-12 ft off.
+- `tools/infield_detect.py` detects people again around each pitch (1.2 s before the
+  release to 1.7 s after) on the infield band only, enlarged 2x, into `data/tracks_hr/`.
+  On the whole shrunk frame infielders are 20-35 px tall and two people overlapping come
+  out as one. base_state.py sees second and third with these: 76 -> 62 of 1410 pitches
+  wrong. At first they miss more runners, so first keeps the regular tracks.
+- `tools/roles.py` says who everyone is at a pitch: batter, catcher, plate umpire,
+  pitcher, fielders by position, field umpire, coaches and runners.
+
+### Base running
+- `tools/game_events.py G` finds runners going base to base after each pitch (steals,
+  walks, the batter to first, runs), joining broken track fragments, and scores the
+  result against your pitch-label flags and the highlight captions. A runner moving up
+  without a batted ball is a stolen base if they were going before the ball reached the
+  catcher (6 ft gone by 0.8 s, or 10 ft by 1.2 s), else an advance on a wild pitch or
+  passed ball (42 of 50 of your flagged ones right). A run counts only if the runner gets
+  within 5 ft of home; on a walk the forced runners may walk too; a run that starts after
+  the next pitch belongs to that pitch. A second runner from third scores on the same
+  play when they came from second, even if their track broke while they held at third.
+- `tools/base_state.py G` says who is on first, second and third at every pitch: someone
+  on or leading off a base, near the path, dressed like the batter rather than the
+  pitcher, and where everyone stands around each bag (a coach beside third in foul ground,
+  a runner leading off on the line). The states are decoded over each half-inning
+  (runners only move forward), and a change between pitches is a steal or advance even
+  if the runner's track was lost on the way. Your bases review trains and checks it.
+
+### Highlights
+- `tools/highlights.py G labels|model|mixed` picks the highlights of a tracked game:
+  strikeouts and walks from the ball-strike count, balls in play, steals and runs from
+  the tracks. The count is decoded for the whole game at once (`tools/atbat.py`) from each
+  pitch's outcome probabilities and whether a new batter is up by the next pitch, so a
+  strikeout needs both strike-like pitches and a batter change. The model's calls are
+  corrected by the tracks (a batter sprinting to first means the ball was in play; "in
+  play" with nobody running was a foul). It scores itself against the captions and
+  writes `data/highlights/<game>_<source>.json` and `..._pitches.json` (every pitch's
+  decode).
+- `tools/batting_side.py G` says which team is batting at each pitch from the pitcher's
+  shirt color; with it `highlights.py` keeps only our plays: our hits, walks, steals and
+  runs, and their strikeouts and balls in play.
+- `tools/clips_app.py` corrects and exports the clips; `tools/reel.py` cuts one reel.
+
+### Game metrics
+`tools/game_metrics.py G [labels|model|mixed] [RAW]` prints a line score, every
+half-inning, and batting and pitching numbers per team (pitches, strike %, strikeouts,
+walks, balls in play, batters running to first and their speed, steals, runs), and writes
+`data/metrics/<game>_<source>.json`.
+- **Who is batting:** each batter's shirt color, decoded over the whole game (the batting
+  team only changes between half-innings, which come with a pause in pitching). When the
+  batters' shirts make one color cluster, the pitcher's jersey (`batting_side.py`) is used
+  instead; with `team_colors: same` the half-innings come from the pauses, outs and
+  captions.
+- **Batter's fate** after a ball in play: they reached base (standing on a bag) or were
+  out (never ran, or went back toward the dugout): 27 of 30 captioned plays right.
+- **Runs:** nobody scores on a half-inning's third out when it is a strikeout or the
+  batter put out on the ball in play, nor on stray detections after it. A ball in play
+  that ends a half before the game's last scores no runs whatever the batter's fate reads
+  (the third out there is nearly always a force); the last half can end on a walk-off hit.
+- Teams are named from the highlight captions; `first_inning` in games.yaml sets where a
+  late-starting recording begins.
+
+### Batters, pitchers, pitch speed
+- `tools/batters.py G model` finds the at-bats and which ones are the same kid: side of
+  the plate, height, body shape, the bat's and helmet's colors, and a re-ID signature
+  from OSNet-AIN fine-tuned on our batters (`tools/batters_finetune.py`).
+- `tools/pitchers.py looks|poses|split G` splits each team's pitches into its pitchers by
+  how the pitcher looks at the set, with the throwing hand and delivery as a check.
+- `tools/ball_speed.py run [G ...]` finds the ball in each frame of the pitch lane with
+  the ball network (`tools/ball_track.py`, TrackNet-style; `tools/ball_find.py` is the
+  no-network baseline) and times its flight: speed = 48 ft over the frames from release to
+  the plate. `tools/speed_ends.py` refines the release frame (a small network) and the
+  catch (the mitt's pop). `tools/pitch_speeds_page.py` draws a histogram per pitcher.
+
+### Looking at what the pipeline saw
+- `tools/xray.py G FILE START END OUT.mp4 [mixed|model|labels] [SPEED]`: tracked boxes
+  with roles, the pitcher's pose, the field lines, each release, the pitch model's call,
+  runners' moves and a timeline. Needs `highlights.py` to have run.
+- `tools/replay.py G RAW FILE START END OUT.mp4`: the video beside a top-down field with
+  every player as a dot.
+- `tools/explainer.py [SCENE ...]`: an explainer video of the whole system, every face
+  blurred, into `data/private/explainer/`.
+
+## Data
+- `data/games.yaml`: one entry per game (camera, field, teams).
+- Committed: labels (`data/labels/`), detections, camera motion, calibration,
+  highlights, metrics, game events, captions and event datasets.
+- Git-ignored (`vision/.gitignore`): raw video, features, tracks, outcome feature files
+  (`data/outcome_*.npz`), caches, model weights (`*.pt`), and anything with kids'
+  pictures or names: `data/private/`, `data/ball/`, `data/pitchers/`, `data/*_clips/`.
+- Never committed, though not ignored (kids' pictures and names): `data/batters/`,
+  `data/clips/`, `paper/`.
