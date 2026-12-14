@@ -306,7 +306,7 @@
     "stem": "GX030065",
     "pitch_t": 266.867,
     "start": 263.9,
-    "end": 274.9,
+    "end": 277.9,
     "kinds": [
       "ball_in_play",
       "run"
@@ -480,7 +480,7 @@
       "ball_in_play"
     ],
     "caption": "Ball in play, batter runs to first",
-    "count": "1-1",
+    "count": "2-0",
     "fate": "safe",
     "batting": "us",
     "keep": true
@@ -735,7 +735,7 @@
     "stem": "GX050065",
     "pitch_t": 889.867,
     "start": 886.9,
-    "end": 895.0,
+    "end": 895.9,
     "kinds": [
       "advance"
     ],

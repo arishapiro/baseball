@@ -15,6 +15,11 @@ data/review_clips/
 *.log
 data/outcome_*.npz
 data/tracks/
+data/tracks_hr/
+data/sides/
+data/umpire_pose.npz
+data/highlights/*_model_pitches.json
+data/download.tar
 data/replays/
 data/calibration/*_overlay.jpg
 data/private/
