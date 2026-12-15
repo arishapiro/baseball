@@ -19,7 +19,7 @@
   .edited { color:var(--acc); font-size:11px; margin-left:4px; }
   #main { flex:1; display:flex; flex-direction:column; padding:12px; gap:10px; overflow-y:auto; }
   #main > * { flex-shrink:0; }
-  @font-face { font-family:ExportFont; src:url(/font.ttf); }
+  @font-face { font-family:ExportFont; src:url(font.ttf); }
   #vwrap { width:100%; max-width:1100px; aspect-ratio:16/9; overflow:hidden; background:#000; cursor:grab; position:relative; }
   #vwrap.drag { cursor:grabbing; }
   /* the title as the export draws it (reel.py, in px of the 1280 x 720 export): 20 px text, each line
@@ -183,7 +183,7 @@ function renderCap() {
   }
 }
 
-function videoUrl(c) { return `/video?file=${encodeURIComponent(c.file)}&w0=${c.window[0]}&w1=${c.window[1]}`; }
+function videoUrl(c) { return `video?file=${encodeURIComponent(c.file)}&w0=${c.window[0]}&w1=${c.window[1]}`; }
 
 function select(i, play = true) {
   if (i < 0 || i >= D.clips.length) return;
@@ -223,7 +223,7 @@ function renderClip() {
 async function save(change) {
   const c = D.clips[cur];
   try {
-    const n = await api("/api/update", { id:c.id, ...change });
+    const n = await api("api/update", { id:c.id, ...change });
     const winChanged = n.window[0] !== c.window[0] || n.window[1] !== c.window[1];
     D.clips[cur] = n; renderClip(); renderList();
     $("status").textContent = "saved";
@@ -252,7 +252,7 @@ function setView(nv) {
   renderView();
   clearTimeout(viewTimer);
   viewTimer = setTimeout(() => c.view ? save({ view: nv }) :
-    api("/api/view", nv).then(() => { $("status").textContent = "framing saved for all clips"; }), 400);
+    api("api/view", nv).then(() => { $("status").textContent = "framing saved for all clips"; }), 400);
 }
 $("zin").onclick = () => setView({ ...eff(), zoom: eff().zoom + 0.25 });
 $("zout").onclick = () => setView({ ...eff(), zoom: eff().zoom - 0.25 });
@@ -296,12 +296,12 @@ async function openXray() {
   $("status").textContent = "rendering the under-the-hood view…";
   try {
     for (;;) {
-      const r = await api("/api/xray", { id:c.id });
+      const r = await api("api/xray", { id:c.id });
       if (xrWant !== c.id) return;                     // closed, or asked for another clip
       if (r.state === "error") { $("status").textContent = "under the hood failed: " + r.error; return; }
       if (r.state === "ready") {
         $("status").textContent = "";
-        $("xrv").src = "/xray.mp4?name=" + encodeURIComponent(r.name);
+        $("xrv").src = "xray.mp4?name=" + encodeURIComponent(r.name);
         $("xrv").playbackRate = 1; $("xr").classList.add("open"); $("xrv").play();
         return;
       }
@@ -314,7 +314,7 @@ $("xray").onclick = openXray;
 $("xr").onclick = e => { if (e.target === $("xr")) closeXray(); };
 $("dup").onclick = async () => {
   try {
-    const d = await api("/api/duplicate", { id: D.clips[cur].id });
+    const d = await api("api/duplicate", { id: D.clips[cur].id });
     D.clips.splice(cur + 1, 0, d); $("fshow").value = "all"; $("fkind").value = "";
     select(cur + 1); $("status").textContent = "duplicated";
   } catch (e) { $("status").textContent = "duplicate failed: " + e.message; }
@@ -350,8 +350,8 @@ $("title").onkeydown = e => {
 
 async function addClip(file, t) {
   try {
-    const c = await api("/api/add", { file, t });
-    D.clips = (await api("/api/clips")).clips;      // placed in game order, after any clips you moved
+    const c = await api("api/add", { file, t });
+    D.clips = (await api("api/clips")).clips;      // placed in game order, after any clips you moved
     $("fshow").value = "all"; $("fkind").value = "";
     select(D.clips.findIndex(x => x.id === c.id)); $("title").focus();
   } catch (e) { $("status").textContent = "add failed: " + e.message; }
@@ -364,15 +364,15 @@ $("addbtn").onclick = () => {
 };
 document.querySelectorAll("[data-mv]").forEach(b => b.onclick = async () => {
   const id = D.clips[cur].id;
-  await api("/api/move", { id, d: Number(b.dataset.mv) });
-  D.clips = (await api("/api/clips")).clips;
+  await api("api/move", { id, d: Number(b.dataset.mv) });
+  D.clips = (await api("api/clips")).clips;
   cur = D.clips.findIndex(x => x.id === id); renderClip(); renderList();
   $("status").textContent = `clip ${cur + 1} of ${D.clips.length} in the reel`;
 });
 $("del").onclick = async () => {
   const c = D.clips[cur];
   if (!confirm("Delete this clip you added?")) return;
-  await api("/api/delete", { id:c.id });
+  await api("api/delete", { id:c.id });
   D.clips.splice(cur, 1); select(Math.min(cur, D.clips.length - 1));
 };
 
@@ -397,19 +397,24 @@ document.onkeydown = e => {
 $("fshow").onchange = $("fkind").onchange = renderList;
 
 async function pollExport() {
-  const s = await api("/api/export");
+  const s = await api("api/export");
   $("exportst").textContent = s.error ? "export failed: " + s.error :
     s.running ? `exporting ${s.done} of ${s.total}…` : s.out ? `exported to ${s.out}` : "";
   if (s.running) setTimeout(pollExport, 1500);
 }
 $("export").onclick = async () => {
-  try { await api("/api/export", { count: $("showcount").checked }); } catch (e) { $("exportst").textContent = e.message; }
+  try { await api("api/export", { count: $("showcount").checked }); } catch (e) { $("exportst").textContent = e.message; }
   pollExport();
 };
 
 (async () => {
-  D = await api("/api/clips");
+  D = await api("api/clips");
   $("game").textContent = D.game;
+  if (location.pathname.includes("/game/")) {       // opened from app.py: a way back to the game's results
+    const back = document.createElement("a");
+    back.href = "../#highlights"; back.textContent = "\u2190 Results"; back.style.cssText = "color:inherit;font-size:13px;opacity:.75;display:block;margin-bottom:2px";
+    $("game").before(back);
+  }
   for (const k of D.kinds) $("fkind").insertAdjacentHTML("beforeend", `<option value="${k}">${NAMES[k] || k}</option>`);
   for (const f of D.files) $("addfile").insertAdjacentHTML("beforeend", `<option>${f}</option>`);
   renderList();

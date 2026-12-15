@@ -18,7 +18,8 @@ The other games' data the models learn from (player tracks, outcome features) is
 first run (DATA_URL). Results go to results/<game>/: metrics.txt (line score, half-innings, batting
 and pitching numbers), summary.txt (batting by lineup slot, each pitcher's pitches and speeds), their
 .json, highlights.json, and reel.mp4 with --reel; each at-bat's video and each batter's reel are in
-data/batter_clips/<game>/ (not in git: kids' pictures).
+data/batter_clips/<game>/, each highlight's video and the highlight reels in data/highlight_clips/<game>/
+(not in git: kids' pictures).
 """
 import json
 import os
@@ -44,7 +45,7 @@ DATA_URL = os.environ.get("BASEBALL_DATA_URL",
 STEPS = ["calibrate", "features", "detect", "tracks", "infield", "sides", "ball", "outcome", "highlights", "batters",
          "clips", "pitchers", "speeds", "metrics"]
 # each part's own steps; every part needs the pitches first (calibrate .. highlights)
-PARTS = {"game": ["metrics"], "speeds": ["pitchers", "speeds"], "batters": ["batters", "clips"]}
+PARTS = {"game": ["metrics"], "speeds": ["pitchers", "speeds"], "batters": ["batters", "clips"]}   # clips: highlights' too
 SCALE_REDO = 0.15              # redo chapter 1's pitch features when the measured pitcher size is this far off
 
 
@@ -169,6 +170,7 @@ def run(game_id, redo, reel, only=None):
 
     if do("clips", False):                             # quick when done: the cut ones are kept
         tool("batters_app.py", game_id, "--cut")        # each at-bat's video and each batter's reel
+        tool("highlight_clips.py", game_id)             # each highlight's video and the reels
 
     if do("pitchers", has("pitchers", f"{game_id}.json")):
         for c in ("looks", "poses", "split"):          # who pitched; poses also find each release for the speeds

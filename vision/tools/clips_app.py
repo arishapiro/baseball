@@ -269,107 +269,118 @@ def _render_xray(store, file, a, b, out, job):
         job.update(state="error", error=str(e) or type(e).__name__)
 
 
+class ClipServe(BaseHTTPRequestHandler):
+    """Replies for the editor: bytes, JSON, or video with byte ranges."""
+    def log_message(self, *a):
+        pass
+
+    def _send(self, code, body, ctype):
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, obj, code=200):
+        self._send(code, json.dumps(obj).encode(), "application/json")
+
+    def _video(self, path):
+        """With byte ranges, so the player can seek."""
+        size = os.path.getsize(path)
+        m = re.match(r"bytes=(\d*)-(\d*)", self.headers.get("Range", ""))
+        a, b = 0, size - 1
+        if m and (m.group(1) or m.group(2)):
+            a = int(m.group(1)) if m.group(1) else size - int(m.group(2))
+            b = min(int(m.group(2)), size - 1) if m.group(1) and m.group(2) else size - 1
+        self.send_response(206 if m else 200)
+        self.send_header("Content-Type", "video/mp4")
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(b - a + 1))
+        if m:
+            self.send_header("Content-Range", f"bytes {a}-{b}/{size}")
+        self.send_header("Cache-Control", "max-age=3600")
+        self.end_headers()
+        with open(path, "rb") as f:
+            f.seek(a)
+            left = b - a + 1
+            try:
+                while left > 0:
+                    chunk = f.read(min(1 << 20, left))
+                    self.wfile.write(chunk)
+                    left -= len(chunk)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+
+def get(h, store, path, q):
+    """The editor page and its data; path is under the page ("/" the page itself)."""
+    if path == "/":
+        h._send(200, open(os.path.join(HERE, "clips.html"), "rb").read(), "text/html; charset=utf-8")
+    elif path == "/api/clips":
+        h._json({"game": store.game.get("name", store.game_id), "kinds": KINDS, "files": store.game["files"],
+                    "view": store.view, "speed": SPEED,
+                    "clips": [{**c, "window": store.window(c)} for c in store.clips],
+                    "export": store.export})
+    elif path == "/api/export":
+        h._json(store.export)
+    elif path == "/font.ttf":                  # the export's font, for the title on the preview
+        h._send(200, open(reel.FONT, "rb").read(), "font/ttf")
+    elif path == "/xray.mp4":
+        name = q.get("name", [""])[0]
+        if _xray.get(name, {}).get("state") != "ready":
+            return h._send(404, b"not rendered", "text/plain")
+        h._video(os.path.join(PREVIEWS, name))
+    elif path == "/video":
+        file, w0, w1 = q["file"][0], int(q["w0"][0]), int(q["w1"][0])
+        if file not in store.game["files"] or not 0 <= w0 < w1 <= w0 + 600:
+            return h._send(400, b"bad window", "text/plain")
+        try:
+            path = preview(store, file, w0, w1)
+        except subprocess.CalledProcessError:
+            return h._send(500, b"cut failed", "text/plain")
+        h._video(path)
+    else:
+        h._send(404, b"not found", "text/plain")
+
+
+def post(h, store, path, req):
+    """An edit; path is under the page."""
+    if path == "/api/update":
+        c = store.update(req.get("id"), req)
+        return h._json({**c, "window": store.window(c)}) if c else h._send(404, b"no such clip", "text/plain")
+    if path == "/api/add":
+        c = store.add(req.get("file"), req.get("t", 0))
+        return h._json({**c, "window": store.window(c)}) if c else h._send(400, b"bad file", "text/plain")
+    if path == "/api/duplicate":
+        c = store.duplicate(req.get("id"))
+        return h._json({**c, "window": store.window(c)}) if c else h._send(404, b"no such clip", "text/plain")
+    if path == "/api/xray":
+        c = store.get(req.get("id"))
+        return h._json(xray(store, c)) if c else h._send(404, b"no such clip", "text/plain")
+    if path == "/api/view":
+        return h._json(store.set_view(req))
+    if path == "/api/move":
+        return h._json({"ok": store.move(req.get("id"), req.get("d", 0))})
+    if path == "/api/delete":
+        return h._json({"ok": store.delete(req.get("id"))})
+    if path == "/api/export":
+        if store.export["running"]:
+            return h._json(store.export, 409)
+        threading.Thread(target=store.run_export, args=(bool(req.get("count")),), daemon=True).start()
+        return h._json({"started": True})
+    h._send(404, b"not found", "text/plain")
+
+
 def handler(store):
-    class H(BaseHTTPRequestHandler):
-        def log_message(self, *a):
-            pass
-
-        def _send(self, code, body, ctype):
-            self.send_response(code)
-            self.send_header("Content-Type", ctype)
-            self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            self.wfile.write(body)
-
-        def _json(self, obj, code=200):
-            self._send(code, json.dumps(obj).encode(), "application/json")
-
-        def _video(self, path):
-            """With byte ranges, so the player can seek."""
-            size = os.path.getsize(path)
-            m = re.match(r"bytes=(\d*)-(\d*)", self.headers.get("Range", ""))
-            a, b = 0, size - 1
-            if m and (m.group(1) or m.group(2)):
-                a = int(m.group(1)) if m.group(1) else size - int(m.group(2))
-                b = min(int(m.group(2)), size - 1) if m.group(1) and m.group(2) else size - 1
-            self.send_response(206 if m else 200)
-            self.send_header("Content-Type", "video/mp4")
-            self.send_header("Accept-Ranges", "bytes")
-            self.send_header("Content-Length", str(b - a + 1))
-            if m:
-                self.send_header("Content-Range", f"bytes {a}-{b}/{size}")
-            self.send_header("Cache-Control", "max-age=3600")
-            self.end_headers()
-            with open(path, "rb") as f:
-                f.seek(a)
-                left = b - a + 1
-                try:
-                    while left > 0:
-                        chunk = f.read(min(1 << 20, left))
-                        self.wfile.write(chunk)
-                        left -= len(chunk)
-                except (BrokenPipeError, ConnectionResetError):
-                    pass
-
+    class H(ClipServe):
         def do_GET(self):
             u = urlparse(self.path)
-            q = parse_qs(u.query)
-            if u.path == "/":
-                self._send(200, open(os.path.join(HERE, "clips.html"), "rb").read(), "text/html; charset=utf-8")
-            elif u.path == "/api/clips":
-                self._json({"game": store.game.get("name", store.game_id), "kinds": KINDS, "files": store.game["files"],
-                            "view": store.view, "speed": SPEED,
-                            "clips": [{**c, "window": store.window(c)} for c in store.clips],
-                            "export": store.export})
-            elif u.path == "/api/export":
-                self._json(store.export)
-            elif u.path == "/font.ttf":                  # the export's font, for the title on the preview
-                self._send(200, open(reel.FONT, "rb").read(), "font/ttf")
-            elif u.path == "/xray.mp4":
-                name = q.get("name", [""])[0]
-                if _xray.get(name, {}).get("state") != "ready":
-                    return self._send(404, b"not rendered", "text/plain")
-                self._video(os.path.join(PREVIEWS, name))
-            elif u.path == "/video":
-                file, w0, w1 = q["file"][0], int(q["w0"][0]), int(q["w1"][0])
-                if file not in store.game["files"] or not 0 <= w0 < w1 <= w0 + 600:
-                    return self._send(400, b"bad window", "text/plain")
-                try:
-                    path = preview(store, file, w0, w1)
-                except subprocess.CalledProcessError:
-                    return self._send(500, b"cut failed", "text/plain")
-                self._video(path)
-            else:
-                self._send(404, b"not found", "text/plain")
+            get(self, store, u.path, parse_qs(u.query))
 
         def do_POST(self):
-            path = urlparse(self.path).path
-            req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
-            if path == "/api/update":
-                c = store.update(req.get("id"), req)
-                return self._json({**c, "window": store.window(c)}) if c else self._send(404, b"no such clip", "text/plain")
-            if path == "/api/add":
-                c = store.add(req.get("file"), req.get("t", 0))
-                return self._json({**c, "window": store.window(c)}) if c else self._send(400, b"bad file", "text/plain")
-            if path == "/api/duplicate":
-                c = store.duplicate(req.get("id"))
-                return self._json({**c, "window": store.window(c)}) if c else self._send(404, b"no such clip", "text/plain")
-            if path == "/api/xray":
-                c = store.get(req.get("id"))
-                return self._json(xray(store, c)) if c else self._send(404, b"no such clip", "text/plain")
-            if path == "/api/view":
-                return self._json(store.set_view(req))
-            if path == "/api/move":
-                return self._json({"ok": store.move(req.get("id"), req.get("d", 0))})
-            if path == "/api/delete":
-                return self._json({"ok": store.delete(req.get("id"))})
-            if path == "/api/export":
-                if store.export["running"]:
-                    return self._json(store.export, 409)
-                threading.Thread(target=store.run_export, args=(bool(req.get("count")),), daemon=True).start()
-                return self._json({"started": True})
-            self._send(404, b"not found", "text/plain")
+            post(self, store, urlparse(self.path).path,
+                 json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}"))
     return H
 
 

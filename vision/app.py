@@ -3,23 +3,29 @@
     python app.py [--port 8800]      then open http://localhost:8800
 
 Put each game's raw video chapters (GoPro GX01..., GX02..., in order) in a folder of their own under
-data/raw/. The page lists the folders; Get results runs run.py on one (the same steps as on the
+data/raw/. The page lists the folders, each with a frame of its video; Get results runs run.py on one (the same steps as on the
 command line, each skipped when done), with its progress on the page. A new game first needs its
 field marked: the page links to the setup page while the run waits for it. A game's results page has:
 
-  Game      the line score, every half-inning, and each team's batting and pitching
-  Pitchers  each pitcher's pitches, strike % and pitch speeds
-  Batters   each batter's at-bats as videos, and a reel of all of them (tools/batters_app.py)
+  Game        the line score, every half-inning, and each team's batting and pitching
+  Highlights  every highlight as a video, by half-inning, and reels of them (tools/highlight_clips.py);
+              Edit highlights opens the highlight editor (tools/clips_app.py), and the tab then shows your edits
+  Edit        every editing page (the review pages in the README): Open starts one for the game on its own
+              port unless something is serving there already, and opens it in a new tab
+  Pitchers    each pitcher's pitches, strike % and pitch speeds
+  Batters     each batter's at-bats as videos, and a reel of all of them (tools/batters_app.py)
 
 Games that already have results (results/<game>/) are listed too.
 """
 import html
 import json
 import os
+import socket
 import subprocess
 import sys
+import time
 from http.server import ThreadingHTTPServer
-from urllib.parse import quote, unquote, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 import yaml
 
@@ -29,10 +35,37 @@ RAW = os.path.join(DATA, "raw")
 RESULTS = os.path.join(HERE, "results")
 sys.path.insert(0, os.path.join(HERE, "tools"))
 import batters_app  # noqa: E402
+import paths  # noqa: E402
+import clips_app  # noqa: E402
+import highlight_clips  # noqa: E402
+from run import STEPS  # noqa: E402
 
 VIDEO = (".mp4", ".m4v", ".mov")
 RUNS = {}                       # game -> the run.py process started from this page
+STARTED = {}                    # game -> when it started
+# each step's name on the progress bar; the setup page comes first for a new game
+LABELS = {"setup": "Mark the field", "calibrate": "Field", "features": "Pitch motion", "detect": "Find the pitches",
+          "tracks": "Track the players", "infield": "Infield", "sides": "Who is batting", "ball": "Track the ball",
+          "outcome": "Read each pitch", "highlights": "Highlights", "batters": "Batters", "clips": "At-bat videos",
+          "pitchers": "Pitchers", "speeds": "Pitch speeds", "metrics": "Line score"}
+# the editing pages that run as tools of their own: (key, name, what you answer there, tool and arguments, port);
+# {g} is the game, and a page without it covers every game
+PAGES = [("pitches", "Pitch calls", "each pitch's outcome (ball, called or swinging strike, foul, in play) and flags",
+          ["review_server.py", "{g}"], 8765),
+         ("atbats", "At-bat ends", "whether a new batter is up by the next pitch", ["atbat_review.py", "{g}"], 8766),
+         ("bases", "Runners", "who is on base at each pitch", ["bases_review.py", "{g}"], 8775),
+         ("plays", "Balls in play", "each ball in play in scorer's notation (who fielded it, hit or out)",
+          ["plays_review.py", "{g}"], 8782),
+         ("same", "Same batter?", "which at-bats are the same kid", ["batters_review.py", "{g}"], 8792),
+         ("pitchers", "Pitcher changes", "where each team's pitcher changes, every game", ["pitchers_review.py"], 8796),
+         ("marks", "Speed marks", "the release and mitt frames of pitches, to check the speeds, every game",
+          ["speed_marks.py"], 8797),
+         ("ball", "Ball at the plate", "where the ball crosses the plate, for the ball tracker, every game",
+          ["ball_label.py", "serve"], 8795)]
+OPENED = {}                     # page key -> (game, process) for the pages started from here
+PER_CHAPTER = {"features": "pitch_features.py", "tracks": "track_players.py"}   # long steps run chapter by chapter
 STORES = {}                     # game -> (batters file's mtime, batters_app.Store)
+EDITORS = {}                    # game -> clips_app.Store: the highlight editor, made when it's first opened
 
 
 def games():
@@ -57,11 +90,19 @@ def log_path(game):
     return os.path.join(RESULTS, game, "run.log")
 
 
+def chapters(game):
+    g = games().get(game)
+    if g:
+        return len(g["files"])
+    d = os.path.join(RAW, game)
+    return sum(f.lower().endswith(VIDEO) for f in os.listdir(d)) if os.path.isdir(d) else 0
+
+
 def status(game):
-    """idle (no results), done, running or failed; the step the run is on and its last lines."""
+    """idle (no results), done, running or failed; each step's state for the progress bar (done, now,
+    todo: a step skipped because it was done before counts as done) and the run's last lines."""
     p = RUNS.get(game)
     lines = open(log_path(game), errors="replace").read().splitlines() if os.path.exists(log_path(game)) else []
-    step = next((l[3:] for l in reversed(lines) if l.startswith("== step")), None)
     done = os.path.exists(os.path.join(RESULTS, game, "summary.json"))
     if p and p.poll() is None:
         state = "running"
@@ -69,8 +110,28 @@ def status(game):
         state = "failed"
     else:
         state = "done" if done else "idle"
-    setup = state == "running" and any("mark the field" in l for l in lines) and not any(l.startswith("added ") for l in lines)
-    return {"state": state, "step": step, "tail": lines[-12:], "setup": setup, "results": done}
+    marks = [(k, l.split(": ", 1)[1].strip()) for k, l in enumerate(lines) if l.startswith("== step")]
+    in_setup = any("mark the field" in l for l in lines) and not any(l.startswith("added ") for l in lines)
+    names = ["setup"] + STEPS
+    if state == "running" and in_setup:
+        now = 0
+    elif marks:
+        now = names.index(marks[-1][1])
+    else:
+        now = 0 if state == "running" else None
+    bar = [{"name": n, "label": LABELS.get(n, n),
+            "state": "done" if now is not None and k < now or state == "done" else "now" if k == now else "todo"}
+           for k, n in enumerate(names)]
+    if state == "failed" and now is not None:
+        bar[now]["state"] = "failed"
+    detail = ""
+    if marks and marks[-1][1] in PER_CHAPTER and state == "running":
+        n = sum(PER_CHAPTER[marks[-1][1]] in l for l in lines[marks[-1][0]:])
+        detail = f"chapter {n} of {chapters(game)}"
+    since = STARTED.get(game)
+    return {"state": state, "bar": bar, "now": now, "detail": detail, "tail": lines[-12:],
+            "setup": state == "running" and in_setup, "results": done,
+            "minutes": round((time.time() - since) / 60) if since and state == "running" else None}
 
 
 def start(game, only=None):
@@ -79,7 +140,72 @@ def start(game, only=None):
     os.makedirs(os.path.join(RESULTS, game), exist_ok=True)
     folder = os.path.join(RAW, game) if os.path.isdir(os.path.join(RAW, game)) else game
     cmd = [sys.executable, "-u", os.path.join(HERE, "run.py"), folder] + (["--only", only] if only else [])
+    STARTED[game] = time.time()
     RUNS[game] = subprocess.Popen(cmd, cwd=HERE, stdout=open(log_path(game), "w"), stderr=subprocess.STDOUT)
+
+
+def editor(game):
+    if game not in EDITORS:
+        EDITORS[game] = clips_app.Store(game, "model", None)
+    return EDITORS[game]
+
+
+def thumb(game):
+    """A frame of the game for its card: the setup's reference frame, else a third of the way into the first
+    chapter; cut once into results/<game>/thumb.jpg (not in git)."""
+    out = os.path.join(RESULTS, game, "thumb.jpg")
+    if not os.path.exists(out):
+        g = games().get(game)
+        if g:
+            path, t = os.path.join(paths.raw_dir(g), g["ref"]["file"]), float(g["ref"]["time"])
+        else:
+            d = os.path.join(RAW, game)
+            path = os.path.join(d, sorted(f for f in os.listdir(d) if f.lower().endswith(VIDEO))[0])
+            r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                               capture_output=True, text=True)
+            t = float(r.stdout.strip() or 0) / 3
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", path, "-frames:v", "1",
+                        "-vf", "scale=320:-2", "-q:v", "4", out], check=True)
+    return out
+
+
+def listening(port):
+    with socket.socket() as s:
+        s.settimeout(0.3)
+        return s.connect_ex(("127.0.0.1", port)) == 0
+
+
+def open_page(game, key):
+    """Start an editing page for the game (or every game) unless it's running: {url} once it serves (with a
+    note when it was started elsewhere: it may show another game), {starting} while it loads (some take
+    minutes, cutting clips: the page asks again), or {error}."""
+    _, name, _, args, port = next(p for p in PAGES if p[0] == key)
+    url, game_page = f"http://localhost:{port}", "{g}" in args
+    mine = OPENED.get(key)
+    log = os.path.join(RESULTS, game, f"{key}.log")
+    if mine and mine[1].poll() is None:
+        if mine[0] == game or not game_page:
+            return {"url": url} if listening(port) else {"starting": True}
+        mine[1].terminate()                          # one this page started, for another game
+        mine[1].wait(10)
+    elif listening(port):
+        return {"url": url, "note": f"{name} was already running (started elsewhere), so it may show another game"}
+    elif mine and mine[0] == game and mine[1].returncode:
+        OPENED.pop(key)
+        tail = open(log).read().strip().splitlines()[-3:] if os.path.exists(log) else []
+        return {"error": f"{name} stopped: " + " ".join(tail)}
+    elif listening(port):
+        return {"url": url, "note": f"{name} was already running (started elsewhere), so it may show another game"}
+    else:
+        cmd = [sys.executable, "-u", os.path.join(HERE, "tools", args[0])] + [a.format(g=game) for a in args[1:]]
+        os.makedirs(os.path.dirname(log), exist_ok=True)
+        OPENED[key] = (game, subprocess.Popen(cmd, cwd=HERE, stdout=open(log, "w"), stderr=subprocess.STDOUT))
+    for _ in range(10):
+        if listening(port):
+            return {"url": url}
+        time.sleep(0.5)
+    return {"starting": True}
 
 
 def store(game):
@@ -98,21 +224,32 @@ STYLE = """
   --line: #3a3936; --accent: #7fb0e6; --bad: #e98a63; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, sans-serif; }
-header { padding: 14px 16px 0; border-bottom: 1px solid var(--line); background: var(--bg); }
+header { padding: 14px 16px 0; border-bottom: 1px solid var(--line); background: var(--bg);
+  position: sticky; top: 0; z-index: 3; }
 h1 { font-size: 20px; margin: 0 0 4px; } h2 { font-size: 16px; margin: 20px 0 8px; }
 a { color: var(--accent); }
 .sub { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
 main { padding: 0 16px 32px; max-width: 1100px; }
 .game { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
 .game .top { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.game .name { font-weight: 600; flex: 1; min-width: 200px; }
+.game .name { font-weight: 600; flex: 1; min-width: 180px; }
+.thumb { width: 160px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; background: var(--line); flex: none; }
+@media (max-width: 480px) { .thumb { width: 100%; } }
 button, .btn { font: inherit; font-size: 14px; padding: 5px 14px; border-radius: 6px; border: 1px solid var(--accent);
   background: var(--accent); color: var(--card); cursor: pointer; text-decoration: none; }
-button.quiet { background: var(--card); color: var(--accent); }
+button.quiet, .btn.quiet { background: var(--card); color: var(--accent); }
 pre { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px; font-size: 12px;
   overflow-x: auto; margin: 8px 0 0; white-space: pre-wrap; }
 .state { font-size: 13px; color: var(--muted); }
 .state.failed { color: var(--bad); }
+.bar { display: flex; gap: 3px; margin: 10px 0 6px; }
+.seg { flex: 1; height: 10px; border-radius: 3px; background: var(--line); }
+.seg.done { background: var(--accent); }
+.seg.now { background: var(--accent); animation: pulse 1.2s ease-in-out infinite alternate; }
+.seg.failed { background: var(--bad); }
+@keyframes pulse { from { opacity: 1; } to { opacity: .3; } }
+.now-label { font-size: 14px; } .now-label b { font-weight: 600; }
+details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 6px; }
 .tabs { display: flex; gap: 4px; }
 .tabs button { background: transparent; color: var(--muted); border: none; border-bottom: 3px solid transparent;
   border-radius: 0; padding: 6px 12px; }
@@ -123,7 +260,12 @@ th, td { padding: 4px 10px; text-align: right; border-bottom: 1px solid var(--li
 th:first-child, td:first-child { text-align: left; }
 th { color: var(--muted); font-weight: 500; }
 .scroll { overflow-x: auto; }
-iframe { width: 100%; height: calc(100vh - 110px); border: 0; display: block; }
+#hlplayer { width: 100%; max-width: 960px; display: none; background: #000; border-radius: 6px; margin-top: 12px;
+  position: sticky; top: var(--head, 0); z-index: 1; }
+.reels { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 4px; }
+.hl { display: flex; gap: 10px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.hl button { padding: 2px 10px; flex: none; } .hl.theirs { color: var(--muted); }
+iframe { width: 100%; height: calc(100vh - var(--head, 110px)); border: 0; display: block; }
 .note { color: var(--muted); font-size: 13px; }
 """
 
@@ -137,10 +279,12 @@ def home():
             act = '<span class="state">running</span>'
         elif s["results"]:
             act = (f'<a class="btn" href="/game/{q}/">Open results</a>'
+                   f'<a class="btn quiet" href="/game/{q}/edit/">Edit highlights</a>'
                    f'<button class="quiet" onclick="go(\'{q}\')" title="Runs any step not done yet">Update</button>')
         else:
             act = f'<button onclick="go(\'{q}\')">Get results</button>'
-        rows.append(f'<div class="game" data-game="{q}"><div class="top"><div class="name">{html.escape(title(g))}{f' <span class="state">{html.escape(g)}</span>' if title(g) != g else ""}</div>{act}</div>'
+        rows.append(f'<div class="game" data-game="{q}"><div class="top">'
+                    f'<img class="thumb" src="/thumb/{q}.jpg" alt="" loading="lazy" onerror="this.remove()"><div class="name">{html.escape(title(g))}{f' <span class="state">{html.escape(g)}</span>' if title(g) != g else ""}</div>{act}</div>'
                     f'<div class="prog"></div></div>')
     empty = ('<p class="note">No games yet. Put a game\'s video chapters in a folder of their own under '
              f'<code>{html.escape(RAW)}</code>, then reload this page.</p>')
@@ -157,13 +301,19 @@ async function poll() {{
   for (const el of document.querySelectorAll(".game")) {{
     const s = await (await fetch("/status/" + el.dataset.game)).json();
     const p = el.querySelector(".prog");
-    if (s.state === "running") {{
-      busy = true;
+    el.querySelectorAll(".top .btn, .top button").forEach(b => b.hidden = s.state === "running");
+    if (s.state === "running" || s.state === "failed") {{
+      busy = s.state === "running" || busy;
+      const cur = s.bar[s.now] || {{label: "Starting"}};
+      const open = p.querySelector("details") && p.querySelector("details").open;   // kept across refreshes
+      const segs = s.bar.map((b, k) => '<div class="seg ' + b.state + '" title="' + (k + 1) + ". " + b.label + '"></div>').join("");
+      const head = s.state === "failed"
+        ? '<span class="state failed">Stopped at <b>' + cur.label + '</b>.</span>'
+        : 'Step ' + (s.now + 1) + ' of ' + s.bar.length + ': <b>' + cur.label + '</b>' + (s.detail ? ', ' + s.detail : "")
+          + (s.minutes != null ? ' <span class="state">&middot; ' + s.minutes + ' min so far</span>' : "");
       p.innerHTML = (s.setup ? '<p><b>Mark the field first:</b> <a href="http://localhost:8799" target="_blank">open the setup page</a></p>' : "")
-        + '<div class="state">' + (s.step || "starting") + '</div><pre></pre>';
-      p.querySelector("pre").textContent = s.tail.join("\\n");
-    }} else if (s.state === "failed") {{
-      p.innerHTML = '<div class="state failed">The run stopped. Its last lines:</div><pre></pre>';
+        + '<div class="bar">' + segs + '</div><div class="now-label">' + head + '</div>'
+        + '<details' + (s.state === "failed" || open ? " open" : "") + '><summary>Details</summary><pre></pre></details>';
       p.querySelector("pre").textContent = s.tail.join("\\n");
     }} else if (p.innerHTML && s.results) {{ location.reload(); }}
   }}
@@ -246,13 +396,68 @@ def title(game):
     return games().get(game, {}).get("name", game)
 
 
+def at(text):
+    """'GX010065 170s' -> ('GX010065', 170.0)"""
+    stem, t = text.split()
+    return stem, float(t.rstrip("s"))
+
+
+def highlights_panel(game, names):
+    hl = highlight_clips.load(game)
+    if not hl:
+        return '<p class="note">No highlights yet: run the game part (Update on the games page).</p>'
+    path = os.path.join(RESULTS, game, "metrics.json")
+    halves = json.load(open(path))["half_innings"] if os.path.exists(path) else []
+    side = {"us": "Your team", "them": "Opponent"}
+    groups = {}
+    for i, h in enumerate(hl):
+        t = (h["stem"], h["pitch_t"])
+        half = ([x for x in halves if at(x["from"]) <= (t[0], t[1] + 5)] or [None])[-1]   # the last one begun
+        head = f'{half["half"].capitalize()} {half["inning"]}: {names[half["batting"]]} batting' if half else "Other"
+        groups.setdefault(head, []).append(
+            f'<div class="hl{"" if h.get("keep", True) else " theirs"}"><button onclick="play(\'highlights/clip/{i}.mp4\', this)">'
+            f'&#9654;</button><span>{html.escape(h["caption"])}</span>'
+            f'<span class="state">{html.escape(h.get("count") or "")}</span></div>')
+    ours = sum(h.get("keep", True) for h in hl)
+    mine = os.path.exists(highlight_clips.edited(game))
+    out = (f'<video id="hlplayer" controls playsinline></video><div class="reels">'
+           f'<button onclick="play(\'highlights/reel/ours.mp4\', this)">&#9654; '
+           + (f"Your reel ({ours} kept)" if mine else f"Your team\'s highlights ({ours})") + '</button>'
+           f'<button class="quiet" onclick="play(\'highlights/reel/all.mp4\', this)">&#9654; Every highlight ({len(hl)})</button>'
+           f'<a class="btn quiet" href="edit/">Edit highlights</a></div>')
+    for head, rows in groups.items():
+        out += f"<h2>{html.escape(head)}</h2>" + "".join(rows)
+    out += ('<p class="note">' + ("With your edits from the highlight editor. Grayed: not kept, left out of your reel."
+                                  if mine else "Found by the model from the video. Grayed: the other team\'s batter "
+                                  "reaching base, left out of your team\'s reel. Edit highlights to change titles, "
+                                  "times and which are kept.") + "</p>")
+    return out
+
+
+def edit_panel(game):
+    rows = ['<div class="hl"><a class="btn" href="edit/">Open</a><span><b>Highlights</b>: each clip\'s title, start and '
+            'end, framing and speed, which are kept, and their order</span></div>',
+            '<div class="hl"><button onclick="show(\'batters\')">Open</button><span><b>Batters</b>: move an at-bat to '
+            'another batter, or mark it not a batter (the umpire), on each card\'s menu</span></div>']
+    for key, name, what, args, port in PAGES:
+        rows.append(f'<div class="hl"><button onclick="openPage(\'{key}\', this)">Open</button>'
+                    f'<span><b>{html.escape(name)}</b>: {html.escape(what)} '
+                    f'<span class="state">(port {port})</span></span></div>')
+    return ("<h2>Correct what the model read</h2>" + "".join(rows) +
+            '<p class="note" id="editmsg"></p><p class="note">Each page saves every answer at once, and the labels '
+            "train the models and check them; Update on the games page then runs the steps they change. The pages "
+            "after Batters run on their own port and open in a new tab.</p>")
+
+
 def game_page(game):
     names = team_names(game)
-    tabs = [("game", "Game", game_panel(game, names)), ("pitchers", "Pitchers", pitchers_panel(game))]
+    tabs = [("game", "Game", game_panel(game, names)), ("highlights", "Highlights", highlights_panel(game, names)),
+            ("pitchers", "Pitchers", pitchers_panel(game))]
     if store(game):
         tabs.append(("batters", "Batters", '<iframe src="batters/" title="Batters"></iframe>'))
     else:
         tabs.append(("batters", "Batters", '<p class="note">No at-bats yet: run the batters part (Update on the games page).</p>'))
+    tabs.append(("edit", "Edit", edit_panel(game)))
     buttons = "".join(f'<button data-tab="{k}" onclick="show(\'{k}\')">{label}</button>' for k, label, _ in tabs)
     panels = "".join(f'<section class="panel" id="{k}">{body}</section>' for k, _, body in tabs)
     return f"""<!doctype html><html><head><meta charset="utf-8"><title>{html.escape(title(game))}</title>
@@ -265,12 +470,38 @@ function show(k) {{
   document.querySelectorAll(".panel").forEach(p => p.classList.toggle("on", p.id === k));
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === k));
   history.replaceState(null, "", "#" + k);
+  window.scrollTo(0, 0);
+  document.querySelectorAll("video").forEach(v => v.pause());
 }}
 show(location.hash.slice(1) || "game");
+const head = () => document.documentElement.style.setProperty("--head", document.querySelector("header").offsetHeight + "px");
+head(); addEventListener("resize", head);    // the highlight player sits just under the tabs
+async function openPage(key, btn) {{           // an editing page of its own: started here if it isn't running
+  const msg = document.getElementById("editmsg"), old = btn.textContent, tab = window.open("", "_blank");
+  btn.textContent = "starting..."; btn.disabled = true; msg.textContent = "";
+  let r;
+  for (let k = 0; k < 600; k++) {{              // up to 20 min: some pages cut clips before they serve
+    r = await (await fetch("open/" + key, {{method: "POST"}})).json();
+    if (!r.starting) break;
+    if (k === 2) msg.textContent = "Getting the page ready; some take a few minutes the first time.";
+    await new Promise(res => setTimeout(res, 2000));
+  }}
+  btn.textContent = old; btn.disabled = false;
+  if (r.url) {{ tab.location = r.url; }} else {{ tab.close(); }}
+  msg.textContent = r.note || r.error || "";
+}}
+function play(url, btn) {{                    // a highlight: cut the first time it's played
+  const v = document.getElementById("hlplayer"), old = btn.innerHTML;
+  btn.innerHTML = "cutting..."; btn.disabled = true;
+  fetch(url, {{method: "HEAD"}}).then(() => {{
+    v.src = url; v.style.display = "block"; v.play(); btn.innerHTML = old; btn.disabled = false;
+    v.scrollIntoView({{behavior: "smooth", block: "nearest"}});
+  }});
+}}
 </script></body></html>"""
 
 
-class H(batters_app.Serve):
+class H(batters_app.Serve, clips_app.ClipServe):
     def page(self, text):
         self.send(text.encode(), "text/html; charset=utf-8")
 
@@ -281,6 +512,11 @@ class H(batters_app.Serve):
             return self.page(home())
         if path.endswith("/") and len(parts) >= 2:
             parts.append("")                          # /game/<g>/ is the page; /game/<g> redirects to it
+        if parts[0] == "thumb" and len(parts) == 2 and parts[1].endswith(".jpg") and parts[1][:-4] in folders():
+            try:
+                return self.send_file(thumb(parts[1][:-4]), "image/jpeg")
+            except (subprocess.CalledProcessError, OSError, IndexError, KeyError):
+                return self.send(b"", "text/plain", 404)
         if parts[0] == "status" and len(parts) == 2:
             return self.send(json.dumps(status(parts[1])).encode(), "application/json")
         if parts[0] == "game" and len(parts) >= 2 and parts[1] in folders():
@@ -292,6 +528,19 @@ class H(batters_app.Serve):
                 return self.page(game_page(parts[1]))
             if parts[2] == "batters" and store(parts[1]):
                 return batters_app.get(self, store(parts[1]), parts[3:])
+            if parts[2:] == ["edit"]:                 # its links are relative to /game/<g>/edit/
+                self.send_response(302)
+                self.send_header("Location", f"/game/{quote(parts[1])}/edit/")
+                return self.end_headers()
+            if parts[2] == "edit":                   # the highlight editor (tools/clips_app.py)
+                return clips_app.get(self, editor(parts[1]), "/" + "/".join(parts[3:]), parse_qs(urlparse(self.path).query))
+            try:
+                if parts[2:4] == ["highlights", "clip"]:
+                    return self.send_file(highlight_clips.clip(parts[1], int(parts[4].split(".")[0])), "video/mp4")
+                if parts[2:4] == ["highlights", "reel"]:
+                    return self.send_file(highlight_clips.reel_of(parts[1], parts[4] == "ours.mp4"), "video/mp4")
+            except (IndexError, ValueError):
+                pass
         self.send(b"not found", "text/plain", 404)
 
     def do_POST(self):
@@ -300,6 +549,12 @@ class H(batters_app.Serve):
         body = json.loads(self.rfile.read(n)) if n else {}
         if parts[0] == "run" and len(parts) == 2 and parts[1] in folders():
             start(parts[1], body.get("only"))
+        elif parts[0] == "game" and len(parts) == 4 and parts[2] == "open" and parts[1] in folders():
+            if not any(p[0] == parts[3] for p in PAGES):
+                return self.send(b"not found", "text/plain", 404)
+            return self.send(json.dumps(open_page(parts[1], parts[3])).encode(), "application/json")
+        elif parts[0] == "game" and len(parts) >= 4 and parts[2] == "edit" and parts[1] in folders():
+            return clips_app.post(self, editor(parts[1]), "/" + "/".join(parts[3:]), body)
         elif parts[0] == "game" and len(parts) == 4 and parts[2] == "batters" and store(parts[1]):
             batters_app.post(store(parts[1]), parts[3], body)
         else:

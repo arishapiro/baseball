@@ -36,9 +36,15 @@ with its progress on the page (several hours for a full game). The first run dow
 other games' data the models learn from. When it's done, **Open results** shows:
 
 - **Game**: the line score, every half-inning, and each team's batting numbers
+- **Highlights**: every highlight as a video, by half-inning, and two reels: your team's
+  plays, and every highlight. **Edit highlights** (here or on the games page) opens the
+  highlight editor: change a clip's title, start and end, framing and speed, which are kept,
+  and their order; the tab then shows your edits
 - **Pitchers**: each pitcher's pitches, strike % and pitch speeds
 - **Batters**: a card per batter with each at-bat as a video and a reel of all of them; an
   at-bat in the wrong slot can be moved, or marked "not a batter" (the umpire picked as one)
+- **Edit**: every page for correcting what the model read (the review pages below): Open
+  starts one for the game on its own port, unless it's running, and opens it in a new tab
 
 The same from the command line, or one part on its own:
 
@@ -50,7 +56,8 @@ The same from the command line, or one part on its own:
 Each step is skipped when its output is there, so a stopped run picks up where it was
 (`--from STEP` redoes a step and everything after it). Results go to `results/FOLDER/`
 (`metrics.txt`/`.json`, `summary.txt`/`.json`, `highlights.json`; `--reel` adds a captioned
-highlight reel); the at-bat videos to `data/batter_clips/FOLDER/` (not in git).
+highlight reel); the at-bat videos to `data/batter_clips/FOLDER/`, the highlight videos to
+`data/highlight_clips/FOLDER/` (neither in git).
 
 ## Running a new game, step by step
 
