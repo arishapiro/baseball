@@ -20,6 +20,7 @@ Games that already have results (results/<game>/) are listed too.
 import html
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -131,11 +132,62 @@ def chapters(game):
     return sum(f.lower().endswith(VIDEO) for f in os.listdir(d)) if os.path.isdir(d) else 0
 
 
+def log_lines(game):
+    """Every run's output (each run adds to run.log after a "== run started" line); of a progress line
+    rewritten in place (\r), its latest."""
+    if not os.path.exists(log_path(game)):
+        return []
+    text = open(log_path(game), errors="replace", newline="").read()
+    return [ANSI.sub("", l.rstrip("\r").rsplit("\r", 1)[-1]) for l in text.split("\n") if l.strip("\r")]
+
+
+def last_run(lines):
+    starts = [k for k, l in enumerate(lines) if l.startswith("== run started")]
+    return lines[starts[-1]:] if starts else lines
+
+
+ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")       # a terminal's colors and line clearing, from some libraries
+COUNT = re.compile(r"(\d+)\s*/\s*(\d+)")
+SEEN = {}                        # (game, where in the log a tool started) -> (time first seen, fraction then)
+
+
+def within(game, lines):
+    """How far the step's current tool is, from its last "k/N" line: (fraction, the line, minutes left or None)."""
+    start = max([k for k, l in enumerate(lines) if l.lstrip().startswith("$ python") or l.startswith("== ")] or [0])
+    for l in reversed(lines[start:]):
+        m = COUNT.search(l)
+        if m and 0 < int(m.group(2)):
+            f = min(int(m.group(1)) / int(m.group(2)), 1.0)
+            t0, f0 = SEEN.setdefault((game, len(lines[:start]), lines[start]), (time.time(), f))
+            spent = time.time() - t0
+            left = spent * (1 - f) / (f - f0) / 60 if f - f0 > 0.02 and spent > 20 else None
+            return f, l.strip(), left
+    return None, "", None
+
+
+def step_log(game, name):
+    """A step's output the last time it ran, and how long that took."""
+    lines = log_lines(game)
+    if name in ("download", "setup"):                # before the first step of the last run
+        run = last_run(lines)
+        first = next((k for k, l in enumerate(run) if l.startswith("== step")), len(run))
+        part = run[1 if run and run[0].startswith("== run started") else 0:first]
+        return {"lines": part[-400:], "took": None}
+    marks = [k for k, l in enumerate(lines) if l.startswith("== step") and l.split(": ", 1)[1].strip() == name]
+    if not marks:
+        return {"lines": [], "took": None}
+    end = next((k for k in range(marks[-1] + 1, len(lines))
+                if lines[k].startswith(("== step", "== run started", "-- took "))), len(lines))
+    took = lines[end].split()[2] if end < len(lines) and lines[end].startswith("-- took ") else None
+    return {"lines": lines[marks[-1] + 1:end][-400:], "took": took}
+
+
 def status(game):
     """idle (no results), done, running or failed; each step's state for the progress bar (done, now,
-    todo: a step skipped because it was done before counts as done) and the run's last lines."""
+    todo: a step skipped because it was done before counts as done), how far the step is, and the run's
+    last lines. Results show from the first part done (run.py writes them after the game's numbers)."""
     p = RUNS.get(game)
-    lines = open(log_path(game), errors="replace").read().splitlines() if os.path.exists(log_path(game)) else []
+    lines = last_run(log_lines(game))
     done = os.path.exists(os.path.join(RESULTS, game, "summary.json"))
     if p and p.poll() is None:
         state = "running"
@@ -156,28 +208,42 @@ def status(game):
         now = names.index(marks[-1][1])
     else:
         now = None                                   # just started: nothing in the log yet
+    one = bool(lines) and "--step" in lines[0].split()  # one step run again: the others stay as they were
     bar = [{"name": n, "label": LABELS.get(n, n),
-            "state": "done" if now is not None and k < now or state == "done" else "now" if k == now else "todo"}
+            "state": "now" if k == now and state != "done" else "done" if (now is not None and k < now) or state == "done"
+            or (one and done) else "todo"}
            for k, n in enumerate(names)]
     if state == "failed" and now is not None:
         bar[now]["state"] = "failed"
-    detail = ""
+    detail, frac, what, left = "", None, "", None
     if marks and marks[-1][1] in PER_CHAPTER and state == "running":
         n = sum(PER_CHAPTER[marks[-1][1]] in l for l in lines[marks[-1][0]:])
         detail = f"chapter {n} of {chapters(game)}"
+    if state == "running" and marks:
+        frac, what, left = within(game, lines)
+        if detail and frac is not None:                  # a step run chapter by chapter: the whole step's share
+            n, m = n or 1, max(chapters(game), 1)
+            left = left + (m - n) * left / max(1 - frac, 0.05) if left is not None else None
+            frac = (n - 1 + frac) / m
     since = STARTED.get(game)
     return {"state": state, "bar": bar, "now": now, "detail": detail, "tail": lines[-12:],
-            "setup": state == "running" and in_setup, "results": done,
+            "frac": frac, "what": what, "left": round(left) if left is not None else None,
+            "setup": state == "running" and in_setup, "results": done, "logged": bool(lines),
             "minutes": round((time.time() - since) / 60) if since and state == "running" else None}
 
 
-def start(game, only=None):
+def start(game, only=None, step=None, start_at=None):
+    """run.py on the game: everything not done yet, one part (only), one step again, or from a step on."""
     if game in RUNS and RUNS[game].poll() is None:
         return
     os.makedirs(os.path.join(RESULTS, game), exist_ok=True)
-    cmd = [sys.executable, "-u", os.path.join(HERE, "run.py"), folder(game) or game] + (["--only", only] if only else [])
+    extra = (["--only", only] if only else []) + (["--step", step] if step else []) + (["--from", start_at] if start_at else [])
+    cmd = [sys.executable, "-u", os.path.join(HERE, "run.py"), folder(game) or game] + extra
     STARTED[game] = time.time()
-    RUNS[game] = subprocess.Popen(cmd, cwd=HERE, stdout=open(log_path(game), "w"), stderr=subprocess.STDOUT)
+    log = open(log_path(game), "a")                  # each step's output is kept from the last time it ran
+    log.write(f"== run started {time.strftime('%Y-%m-%d %H:%M')} {' '.join(extra)}\n")
+    log.flush()
+    RUNS[game] = subprocess.Popen(cmd, cwd=HERE, stdout=log, stderr=subprocess.STDOUT)
 
 
 def editor(game):
@@ -286,6 +352,11 @@ pre { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; 
 .seg.failed { background: var(--bad); }
 @keyframes pulse { from { opacity: 1; } to { opacity: .3; } }
 .now-label { font-size: 14px; } .now-label b { font-weight: 600; }
+button.seg { padding: 0; border: 0; cursor: pointer; } button.seg:hover, button.seg.picked { outline: 2px solid var(--ink); outline-offset: 1px; }
+.inner { height: 6px; border-radius: 3px; background: var(--line); margin: 6px 0 2px; max-width: 420px; overflow: hidden; }
+.inner div { height: 100%; background: var(--accent); }
+.steplog { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
+.steplog .acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
 details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 6px; }
 .tabs { display: flex; gap: 4px; }
 .tabs button { background: transparent; color: var(--muted); border: none; border-bottom: 3px solid transparent;
@@ -313,7 +384,8 @@ def home():
         s = status(g)
         q = quote(g)
         if s["state"] == "running":
-            act = '<span class="state">running</span>'
+            act = '<span class="state">running</span>' + (f'<a class="btn" href="/game/{q}/">Open results so far</a>'
+                                                          if s["results"] else "")
         elif s["results"]:
             act = (f'<a class="btn" href="/game/{q}/">Open results</a>'
                    f'<a class="btn quiet" href="/game/{q}/edit/">Edit highlights</a>'
@@ -342,30 +414,68 @@ fetch("/gpu").then(r => r.json()).then(g => {{
     + "on the processor: a game takes many times longer. " + (g.error ? "(" + g.error + ")" : ""));
   else if (g.device === "mps") say("<b>Running on this Mac's GPU.</b> It works, but slower than on an NVIDIA graphics card.");
 }});
+const PICK = {{}}, LAST = {{}};                  // per game: the step whose output is open, the last status
+const esc = t => String(t).replace(/[&<>"]/g, c => ({{"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}})[c]);
 async function poll() {{
   let busy = false;
   for (const el of document.querySelectorAll(".game")) {{
-    const s = await (await fetch("/status/" + el.dataset.game)).json();
+    const g = el.dataset.game, was = LAST[g];
+    const s = LAST[g] = await (await fetch("/status/" + g)).json();
+    if (was && was.state === "running" && s.state !== "running") {{ location.reload(); return; }}
+    el.querySelectorAll(".top button").forEach(b => b.hidden = s.state === "running");
+    if (s.state !== "running" && !s.logged) continue;
+    busy = s.state === "running" || busy;
     const p = el.querySelector(".prog");
-    el.querySelectorAll(".top .btn, .top button").forEach(b => b.hidden = s.state === "running");
-    if (s.state === "running" || s.state === "failed") {{
-      busy = s.state === "running" || busy;
-      const cur = s.bar[s.now] || {{label: "Starting"}};
-      const open = p.querySelector("details") && p.querySelector("details").open;   // kept across refreshes
-      const segs = s.bar.map((b, k) => '<div class="seg ' + b.state + '" title="' + (k + 1) + ". " + b.label + '"></div>').join("");
-      const head = s.state === "failed"
-        ? '<span class="state failed">Stopped at <b>' + cur.label + '</b>.</span>'
-        : (s.now == null ? '<b>Starting</b>' : 'Step ' + (s.now + 1) + ' of ' + s.bar.length + ': <b>' + cur.label + '</b>')
-          + (s.detail ? ', ' + s.detail : "")
-          + (s.minutes != null ? ' <span class="state">&middot; ' + s.minutes + ' min so far</span>' : "");
-      p.innerHTML = (s.setup ? '<p><b>Mark the field first:</b> <a href="http://localhost:8799" target="_blank">open the setup page</a></p>' : "")
-        + '<div class="bar">' + segs + '</div><div class="now-label">' + head + '</div>'
-        + '<details' + (s.state === "failed" || open ? " open" : "") + '><summary>Details</summary><pre></pre></details>';
-      p.querySelector("pre").textContent = s.tail.join("\\n");
-    }} else if (p.innerHTML && s.results) {{ location.reload(); }}
+    if (!p.querySelector(".live")) p.innerHTML = '<div class="live"></div><div class="steplog" hidden></div>';
+    const live = p.querySelector(".live"), cur = s.bar[s.now] || {{label: "Starting"}};
+    const open = live.querySelector("details") && live.querySelector("details").open;   // kept across refreshes
+    const segs = s.bar.map((b, k) => '<button class="seg ' + b.state + (PICK[g] === b.name ? " picked" : "")
+      + '" data-step="' + b.name + '" title="' + (k + 1) + ". " + esc(b.label) + ': its output"></button>').join("");
+    const head = s.state === "failed" ? '<span class="state failed">Stopped at <b>' + esc(cur.label) + '</b>.</span>'
+      : s.state === "running" ? (s.now == null ? "<b>Starting</b>" : "Step " + (s.now + 1) + " of " + s.bar.length + ": <b>" + esc(cur.label) + "</b>")
+          + (s.detail ? ", " + s.detail : "")
+          + (s.minutes != null ? ' <span class="state">&middot; ' + s.minutes + " min so far</span>" : "")
+      : s.results ? '<span class="state">Done. Click a step to see its output, or to run it again.</span>'
+      : '<span class="state">Not finished: Get results picks up where it stopped.</span>';
+    const inner = s.frac == null ? "" : '<div class="inner"><div style="width:' + (100 * s.frac).toFixed(1) + '%"></div></div>'
+      + '<div class="state">' + esc(s.what) + (s.left != null ? " &middot; about " + s.left + " min left in this step" : "") + "</div>";
+    live.innerHTML = (s.setup ? '<p><b>Mark the field first:</b> <a href="http://localhost:8799" target="_blank">open the setup page</a></p>' : "")
+      + '<div class="bar">' + segs + '</div><div class="now-label">' + head + "</div>" + inner
+      + (s.state === "running" || s.state === "failed"
+         ? "<details" + (s.state === "failed" || open ? " open" : "") + "><summary>Latest output</summary><pre></pre></details>" : "");
+    if (live.querySelector("pre")) live.querySelector("pre").textContent = s.tail.join("\\n");
+    if (PICK[g] && s.state === "running") pick(el, PICK[g], true);   // the open step's output as it grows
   }}
   if (busy) setTimeout(poll, 3000);
 }}
+async function pick(el, step, keep) {{             // a step's output the last time it ran, and buttons to run it again
+  const g = el.dataset.game, box = el.querySelector(".steplog"), s = LAST[g];
+  if (!keep && PICK[g] === step) {{ PICK[g] = null; box.hidden = true; }}
+  else {{
+    PICK[g] = step;
+    const r = await (await fetch("/steplog/" + g + "/" + step)).json();
+    const running = s.state === "running", label = (s.bar.find(b => b.name === step) || {{}}).label || step;
+    const pre = box.querySelector("pre"), bottom = !pre || pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 4;
+    box.innerHTML = "<b>" + esc(label) + "</b>" + (r.took ? ' <span class="state">took ' + r.took + " min</span>" : "")
+      + '<pre style="max-height: 320px; overflow-y: auto"></pre><div class="acts">'
+      + (["download", "setup"].includes(step) ? "" : '<button data-run="step">Run this step again</button>'
+         + '<button class="quiet" data-run="from">Run it and every step after</button>')
+      + '<span class="state">' + (running ? "Running now: wait for the run to finish to start another." : "") + "</span></div>";
+    const out = box.querySelector("pre");
+    out.textContent = r.lines.length ? r.lines.join("\\n") : "Nothing yet: this step hasn't run.";
+    if (bottom) out.scrollTop = out.scrollHeight;
+    box.querySelectorAll("[data-run]").forEach(b => {{
+      b.disabled = running;
+      b.onclick = () => fetch("/run/" + g, {{method: "POST", body: JSON.stringify({{[b.dataset.run]: step}})}}).then(() => location.reload());
+    }});
+    box.hidden = false;
+  }}
+  el.querySelectorAll("button.seg").forEach(b => b.classList.toggle("picked", PICK[g] === b.dataset.step));
+}}
+document.addEventListener("click", e => {{
+  const b = e.target.closest("button.seg");
+  if (b) pick(b.closest(".game"), b.dataset.step);
+}});
 poll();
 </script></body></html>"""
 
@@ -422,11 +532,18 @@ def game_panel(game, names):
     return out
 
 
+def not_yet(game, what, part):
+    if status(game)["state"] == "running":
+        return (f'<p class="note">No {what} yet: the run is still working its way there (its progress is on '
+                '<a href="/">the games page</a>). Reload this page later.</p>')
+    return f'<p class="note">No {what} yet: run {part} (Update on the games page).</p>'
+
+
 def pitchers_panel(game):
     path = os.path.join(RESULTS, game, "summary.json")
     pit = json.load(open(path))["pitching"] if os.path.exists(path) else {}
     if not pit:
-        return '<p class="note">No pitchers yet: run the speeds part (Update on the games page).</p>'
+        return not_yet(game, "pitchers", "the speeds part")
     out = ""
     for team, label in (("us", "Your team"), ("them", "Opponent")):
         rows = [[f"Pitcher {n}", r["pitches"], r["strike_pct"], r["timed"], r["mph_median"], r["mph_top"]]
@@ -452,7 +569,7 @@ def at(text):
 def highlights_panel(game, names):
     hl = highlight_clips.load(game)
     if not hl:
-        return '<p class="note">No highlights yet: run the game part (Update on the games page).</p>'
+        return not_yet(game, "highlights", "the game part")
     path = os.path.join(RESULTS, game, "metrics.json")
     halves = json.load(open(path))["half_innings"] if os.path.exists(path) else []
     side = {"us": "Your team", "them": "Opponent"}
@@ -503,7 +620,7 @@ def game_page(game):
     if store(game):
         tabs.append(("batters", "Batters", '<iframe src="batters/" title="Batters"></iframe>'))
     else:
-        tabs.append(("batters", "Batters", '<p class="note">No at-bats yet: run the batters part (Update on the games page).</p>'))
+        tabs.append(("batters", "Batters", not_yet(game, "at-bats", "the batters part")))
     tabs.append(("edit", "Edit", edit_panel(game)))
     buttons = "".join(f'<button data-tab="{k}" onclick="show(\'{k}\')">{label}</button>' for k, label, _ in tabs)
     panels = "".join(f'<section class="panel" id="{k}">{body}</section>' for k, _, body in tabs)
@@ -566,6 +683,8 @@ class H(batters_app.Serve, clips_app.ClipServe):
                 return self.send(b"", "text/plain", 404)
         if parts == ["gpu"]:
             return self.send(json.dumps(GPU).encode(), "application/json")
+        if parts[0] == "steplog" and len(parts) == 3 and parts[1] in folders():
+            return self.send(json.dumps(step_log(parts[1], parts[2])).encode(), "application/json")
         if parts[0] == "status" and len(parts) == 2:
             return self.send(json.dumps(status(parts[1])).encode(), "application/json")
         if parts[0] == "game" and len(parts) >= 2 and parts[1] in folders():
@@ -599,7 +718,9 @@ class H(batters_app.Serve, clips_app.ClipServe):
         if parts == ["add"]:
             show_folder(GAMES)
         elif parts[0] == "run" and len(parts) == 2 and parts[1] in folders():
-            start(parts[1], body.get("only"))
+            ok = set(STEPS)
+            start(parts[1], body.get("only"), body.get("step") if body.get("step") in ok else None,
+                  body.get("from") if body.get("from") in ok else None)
         elif parts[0] == "game" and len(parts) == 4 and parts[2] == "open" and parts[1] in folders():
             if not any(p[0] == parts[3] for p in PAGES):
                 return self.send(b"not found", "text/plain", 404)

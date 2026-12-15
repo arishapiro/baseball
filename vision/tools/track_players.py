@@ -36,6 +36,7 @@ def frames(path, end_s=None):
     cmd = ["ffmpeg", "-v", "error", *gpu.DECODE, "-i", path, *(["-t", str(end_s)] if end_s else []), "-vf", f"fps={FPS},scale={W}:{H}",
            "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=W * H * 3 * 2)
+    total = end_s or camera_motion.duration(path)
     n = 0
     while True:
         buf = proc.stdout.read(W * H * 3)
@@ -43,7 +44,10 @@ def frames(path, end_s=None):
             break
         yield n / FPS, np.frombuffer(buf, np.uint8).reshape(H, W, 3)
         n += 1
+        if n % (10 * FPS) == 0:                        # how far it is, for app.py's progress bar
+            print(f"\r{os.path.basename(path)}: {n // FPS}/{int(total)} s of video", end="", flush=True)
     proc.wait()
+    print(flush=True)
 
 
 def torso_color(img, b):

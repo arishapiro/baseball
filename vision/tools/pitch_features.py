@@ -50,7 +50,10 @@ def load_game(game_id):
 
 
 def frames(path, end_s=None):
-    """Yield (t, bgr) at FPS using GPU decode, falling back to CPU; up to end_s if given."""
+    """Yield (t, bgr) at FPS using GPU decode, falling back to CPU; up to end_s if given. Says how far
+    it is every 10 s of video (for app.py's progress bar)."""
+    total = end_s or float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                           path], capture_output=True, text=True).stdout or 0)
     for hw in ([gpu.DECODE] if gpu.NVIDIA else []) + [[]]:
         # highlight videos may be 720p: upscale so all pixel coordinates are in 1920x1080
         cmd = ["ffmpeg", "-v", "error", *hw, "-i", path, *(["-t", str(end_s)] if end_s else []),
@@ -64,8 +67,11 @@ def frames(path, end_s=None):
                 break
             yield n / FPS, np.frombuffer(buf, np.uint8).reshape(H, W, 3)
             n += 1
+            if n % (10 * FPS) == 0 and total:
+                print(f"\r{os.path.basename(path)}: {n // FPS}/{int(total)} s of video", end="", flush=True)
         proc.wait()
         if n:
+            print(flush=True)
             return
 
 

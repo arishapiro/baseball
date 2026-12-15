@@ -46,8 +46,12 @@ zip walks through it; `python tools/make_release.py` builds the zip from what's 
 A new game asks for its field first: the page links to a setup page where you click the
 pitcher's rubber, home plate and the three bases on one frame, then a player in your team's
 shirt and one in the other team's, and check the field's distances. Then every step runs,
-with its progress on the page (several hours for a full game). The first run downloads the
-other games' data the models learn from. When it's done, **Open results** shows:
+with its progress on the page (several hours for a full game): a bar of the steps, how far the
+current one is and about how long it has left. Click a step on the bar for its output and how
+long it took, and to run it again (alone, or with every step after it: `run.py --step` and
+`--from`). The first run downloads the other games' data the models learn from. The game's
+numbers come first, then the batters, then the pitch speeds; **Open results so far** shows
+each as soon as it's done, and when the run is over **Open results** shows:
 
 - **Game**: the line score, every half-inning, and each team's batting numbers
 - **Highlights**: every highlight as a video, by half-inning, and two reels: your team's

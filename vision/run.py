@@ -1,6 +1,6 @@
 """Run the whole pipeline on one game: from a folder of raw video to the game's results.
 
-    python run.py FOLDER [--only game|speeds|batters] [--reel] [--from STEP]
+    python run.py FOLDER [--only game|speeds|batters] [--reel] [--from STEP | --step STEP]
 
 app.py runs this from a button and shows the results; this is the same from the command line.
 
@@ -10,7 +10,9 @@ given by its id instead. A new game first gets the setup page
 (tools/setup_game.py: mark the field on one frame); then every step runs in order, each skipped
 when its output is already there, so a stopped run picks up where it was. --from STEP runs that
 step and every later one again (calibrate, features, detect, tracks, infield, sides, ball, outcome,
-highlights, batters, clips, pitchers, speeds, metrics). --only runs one part and the steps it needs:
+highlights, metrics, batters, clips, pitchers, speeds); --step STEP runs only that one again. The
+results so far go to results/<game>/ after the game's numbers, after the at-bat videos and at the end,
+so the results page opens hours before the run is done. --only runs one part and the steps it needs:
 game (the line score and every pitch), speeds (each pitcher's pitch speeds) or batters (each batter's
 at-bats as videos). --reel also cuts the captioned highlight reel.
 
@@ -28,6 +30,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import time
 import urllib.request
 
 import yaml
@@ -48,8 +51,10 @@ if sys.platform == "darwin":
 # BASEBALL_DATA_URL overrides it (a file:// URL for a local copy)
 DATA_URL = os.environ.get("BASEBALL_DATA_URL",
                           "https://github.com/arishapiro/baseball/releases/download/data-v1/vision-data-v1.tar")
-STEPS = ["calibrate", "features", "detect", "tracks", "infield", "sides", "ball", "outcome", "highlights", "batters",
-         "clips", "pitchers", "speeds", "metrics"]
+# the game's numbers (metrics) as soon as the pitches are read, then the batters, then the speeds: the results
+# page opens after the first and fills in as the others finish
+STEPS = ["calibrate", "features", "detect", "tracks", "infield", "sides", "ball", "outcome", "highlights", "metrics",
+         "batters", "clips", "pitchers", "speeds"]
 # each part's own steps; every part needs the pitches first (calibrate .. highlights)
 PARTS = {"game": ["metrics"], "speeds": ["pitchers", "speeds"], "batters": ["batters", "clips"]}   # clips: highlights' too
 SCALE_REDO = 0.15              # redo chapter 1's pitch features when the measured pitcher size is this far off
@@ -123,15 +128,41 @@ def in_npz(path, game_id):
     return os.path.exists(path) and game_id in set(np.load(path)["game"].tolist())
 
 
-def run(game_id, redo, reel, only=None):
+def publish(game_id, out_dir):
+    """The results so far into results/<game>/, where app.py's results page reads them."""
+    os.makedirs(out_dir, exist_ok=True)
+    tool("game_summary.py", game_id, out_dir, out=True)
+    for kind, name in (("metrics", "metrics.json"), ("highlights", "highlights.json")):
+        if has(kind, f"{game_id}_model.json"):
+            shutil.copy(os.path.join(DATA, kind, f"{game_id}_model.json"), os.path.join(out_dir, name))
+    print(f"== results so far in {os.path.relpath(out_dir)}/", flush=True)   # app.py: Open results from here on
+
+
+def run(game_id, redo, reel, skip=frozenset()):
     game = games()[game_id]
     files, ss = game["files"], stems(game)
-    skip = {s for part, own in PARTS.items() if only and part != only for s in own}
+    out_dir = os.path.join(RESULTS, game_id)
+    began, ran = [], []
+
+    def took():
+        """How long the step that just ended ran (app.py shows it beside the step)."""
+        if began:
+            print(f"-- took {(time.time() - began.pop()) / 60:.1f} min", flush=True)
+
+    def results():
+        """The results so far, when a step ran since they were last written (or there are none yet)."""
+        took()
+        if ran or not os.path.exists(os.path.join(out_dir, "summary.json")):
+            publish(game_id, out_dir)
+        ran.clear()
 
     def do(step, done):
         if step in skip or (step not in redo and done):
             return False
+        took()
         print(f"== step {STEPS.index(step) + 1} of {len(STEPS)}: {step}", flush=True)   # app.py shows these
+        began.append(time.time())
+        ran.append(step)
         return True
 
     if do("calibrate", has("calibration", f"{game_id}.json")):
@@ -184,12 +215,20 @@ def run(game_id, redo, reel, only=None):
     if do("highlights", has("highlights", f"{game_id}_model.json")):
         tool("highlights.py", game_id, "model")
 
+    if do("metrics", has("metrics", f"{game_id}_model.json") and os.path.exists(os.path.join(out_dir, "metrics.txt"))):
+        text = tool("game_metrics.py", game_id, "model", out=True)
+        os.makedirs(out_dir, exist_ok=True)
+        open(os.path.join(out_dir, "metrics.txt"), "w").write(text)
+        print(text, flush=True)                          # the step's output on the page: the line score
+    results()
+
     if do("batters", has("batters", f"{game_id}.json")):
         tool("batters.py", game_id, "model")          # at-bats and lineup slots
 
     if do("clips", False):                             # quick when done: the cut ones are kept
         tool("batters_app.py", game_id, "--cut")        # each at-bat's video and each batter's reel
         tool("highlight_clips.py", game_id)             # each highlight's video and the reels
+    results()
 
     if do("pitchers", has("pitchers", f"{game_id}.json")):
         for c in ("looks", "poses", "split"):          # who pitched; poses also find each release for the speeds
@@ -200,15 +239,7 @@ def run(game_id, redo, reel, only=None):
         tool("speed_ends.py", "pops", game_id)        # the catch, from the mitt's pop
         tool("ball_speed.py", "remeasure")            # the speeds again with the release and the catch
 
-    out_dir = os.path.join(RESULTS, game_id)
-    os.makedirs(out_dir, exist_ok=True)
-    if do("metrics", has("metrics", f"{game_id}_model.json") and os.path.exists(os.path.join(out_dir, "metrics.txt"))):
-        text = tool("game_metrics.py", game_id, "model", out=True)
-        open(os.path.join(out_dir, "metrics.txt"), "w").write(text)
-    tool("game_summary.py", game_id, out_dir, out=True)
-    for kind, name in (("metrics", "metrics.json"), ("highlights", "highlights.json")):
-        if has(kind, f"{game_id}_model.json"):
-            shutil.copy(os.path.join(DATA, kind, f"{game_id}_model.json"), os.path.join(out_dir, name))
+    results()
     if reel:
         tool("reel.py", game_id, "model", os.path.join(out_dir, "reel.mp4"))
     for name in ("metrics.txt", "summary.txt"):
@@ -219,23 +250,28 @@ def run(game_id, redo, reel, only=None):
 
 def main(argv):
     reel = "--reel" in argv
-    redo = set()
-    if "--from" in argv:
-        step = argv[argv.index("--from") + 1]
-        if step not in STEPS:
-            raise SystemExit(f"--from takes one of {', '.join(STEPS)}")
-        redo = set(STEPS[STEPS.index(step):])
+    redo, skip = set(), set()
+    for flag in ("--from", "--step"):
+        if flag in argv:
+            step = argv[argv.index(flag) + 1]
+            if step not in STEPS:
+                raise SystemExit(f"{flag} takes one of {', '.join(STEPS)}")
+            redo = set(STEPS[STEPS.index(step):]) if flag == "--from" else {step}
+            if flag == "--step":
+                skip = set(STEPS) - {step}
     only = argv[argv.index("--only") + 1] if "--only" in argv else None
     if only and only not in PARTS:
         raise SystemExit(f"--only takes one of {', '.join(PARTS)}")
-    args = [a for k, a in enumerate(argv) if not a.startswith("--") and (k == 0 or argv[k - 1] not in ("--from", "--only"))]
+    skip |= {s for part, own in PARTS.items() if only and part != only for s in own}
+    args = [a for k, a in enumerate(argv) if not a.startswith("--")
+            and (k == 0 or argv[k - 1] not in ("--from", "--only", "--step"))]
     if len(args) != 1:
         raise SystemExit(__doc__)
     game_id = os.path.basename(os.path.normpath(args[0]))
     download_data()
     if game_id not in games():
         tool("setup_game.py", args[0])
-    run(game_id, redo, reel, only)
+    run(game_id, redo, reel, skip)
 
 
 if __name__ == "__main__":
