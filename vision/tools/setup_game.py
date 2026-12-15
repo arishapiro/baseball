@@ -1,9 +1,11 @@
 """Set up a new game: mark the field on one frame and add the game to data/games.yaml.
 
 The page shows a frame of the game's first chapter (pick a moment when the plate is uncovered).
-Click the pitcher's rubber, home plate, first, second and third base, in that order, set the
+Click the pitcher's rubber, home plate, first, second and third base, in that order, then your
+team's shirt and the other team's (on any player, at any moment: move the slider to find them), set the
 field's base and pitching distances, and save: the game is added at the end of games.yaml, named
-after its folder. tools/calibrate.py then fits the field from these points.
+after its folder. tools/calibrate.py then fits the field from these points; the two shirt colors
+(jerseys) tell tools/batting_side.py which team is batting from the pitcher's shirt, and "us" is yours.
 
 FOLDER is the folder holding the game's raw chapters, under data/raw/ or a raw root (tools/paths.py).
 
@@ -17,6 +19,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+import numpy as np
 import yaml
 
 import paths
@@ -25,7 +28,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 GAMES = os.path.join(DATA, "games.yaml")
 VIDEO = (".mp4", ".m4v", ".mov")
-POINTS = ["mound", "plate", "first", "second", "third"]
+FIELD = ["mound", "plate", "first", "second", "third"]
+SHIRTS = ["us", "them"]
+POINTS = FIELD + SHIRTS
+PATCH = 5                      # px either side of a shirt click: its median color
 
 
 def find_folder(folder):
@@ -48,21 +54,33 @@ def duration(path):
     return float(out.strip() or 0)
 
 
-def entry(game_id, raw_dir, form, files):
+def shirt_rgb(path, x, y, t):
+    """Median color of a small patch around a click on a player's shirt."""
+    x0, y0 = max(0, round(x) - PATCH), max(0, round(y) - PATCH)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.2f}", "-i", path, "-frames:v", "1", "-vf",
+                          f"scale=1920:1080,crop={2 * PATCH + 1}:{2 * PATCH + 1}:{x0}:{y0}",
+                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    px = np.frombuffer(raw, np.uint8).reshape(-1, 3)
+    return [int(v) for v in np.median(px, 0)]
+
+
+def entry(game_id, raw_dir, form, files, path):
     """The games.yaml text for the new game (appended, so the file's comments stay as they are)."""
     pt = lambda p: f"[{round(p[0])}, {round(p[1])}]"
     b = form["points"]
+    shirt = {k: shirt_rgb(path, *b[k]) for k in SHIRTS}
     return (f'\n  "{game_id}":\n'
             f"    name: {json.dumps(form['name'])}\n"
             f"    raw_dir: {json.dumps(raw_dir)}\n"
             f"    files: [{', '.join(files)}]\n"
-            f"    ref: {{file: {files[0]}, time: {float(form['time']):.1f}}}\n"
+            f"    ref: {{file: {files[0]}, time: {float(b['plate'][2]):.1f}}}\n"
             f"    mound: {pt(b['mound'])}\n"
             f"    plate: {pt(b['plate'])}\n"
             f"    bases: {{home: {pt(b['plate'])}, first: {pt(b['first'])}, second: {pt(b['second'])}, "
             f"third: {pt(b['third'])}}}\n"
             f"    base_ft: {int(form['base_ft'])}\n"
-            f"    pitch_ft: {int(form['pitch_ft'])}\n")
+            f"    pitch_ft: {int(form['pitch_ft'])}\n"
+            f"    jerseys: {{us: {shirt['us']}, them: {shirt['them']}}}   # clicked on the setup page\n")
 
 
 PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>Game setup</title>
@@ -90,13 +108,15 @@ button:disabled { opacity:.4; cursor:default; }
 <div class="row">frame at <input type="range" id="time" min="0" step="1"> <span id="tlab"></span>
 <span class="mute">pick a moment when home plate is uncovered</span></div>
 <div class="row">name <input type="text" id="name">
-bases <input type="number" id="base_ft" value="70"> ft
-pitching <input type="number" id="pitch_ft" value="50"> ft
+bases <input type="number" id="base_ft" value="80"> ft
+pitching <input type="number" id="pitch_ft" value="54"> ft
 <button id="undo">undo point</button><button id="save" disabled>save</button></div>
 <p id="msg"></p>
 <script>
 const NAMES = {mound: "the pitcher's rubber", plate: "home plate (its middle)", first: "first base",
-               second: "second base", third: "third base"};
+               second: "second base", third: "third base",
+               us: "a player in your team's shirt (the shirt's middle)", them: "a player in the other team's shirt"};
+const SHORT = {us: "your team", them: "other team"};
 let info, pts = [];
 const img = document.getElementById("img"), wrap = document.getElementById("wrap");
 async function load() {
@@ -109,6 +129,7 @@ async function load() {
 function frame() {
   const t = document.getElementById("time").value;
   document.getElementById("tlab").textContent = `${t} s`;
+  if (info) paint();
   img.src = `/frame?t=${t}`;
 }
 function paint() {
@@ -117,24 +138,26 @@ function paint() {
     for (const cls of ["dot", "lab"]) {
       const e = document.createElement("div"); e.className = cls;
       e.style.left = `${p[0] / 1920 * 100}%`; e.style.top = `${p[1] / 1080 * 100}%`;
-      if (cls === "lab") e.textContent = info.points[k];
+      if (cls === "lab") e.textContent = SHORT[info.points[k]] || info.points[k];
+      if (Math.abs(p[2] - +document.getElementById("time").value) > 1) e.style.opacity = .35;   // marked at another moment
       wrap.appendChild(e);
     }
   });
   const n = pts.length;
   document.getElementById("next").innerHTML = n < info.points.length
     ? `Click <b>${NAMES[info.points[n]]}</b> (${n + 1} of ${info.points.length})`
-    : "All five marked: check them, set the distances and save.";
+    : "All marked: check them, set the distances and save.";
   document.getElementById("save").disabled = n < info.points.length;
 }
 img.onclick = e => {
   if (pts.length >= info.points.length) return;
   const r = img.getBoundingClientRect();
-  pts.push([(e.clientX - r.left) / r.width * 1920, (e.clientY - r.top) / r.height * 1080]); paint();
+  pts.push([(e.clientX - r.left) / r.width * 1920, (e.clientY - r.top) / r.height * 1080,
+            +document.getElementById("time").value]); paint();
 };
 document.getElementById("undo").onclick = () => { pts.pop(); paint(); };
 document.getElementById("save").onclick = async () => {
-  const body = {name: document.getElementById("name").value, time: +document.getElementById("time").value,
+  const body = {name: document.getElementById("name").value,
                 base_ft: +document.getElementById("base_ft").value, pitch_ft: +document.getElementById("pitch_ft").value,
                 points: Object.fromEntries(info.points.map((k, i) => [k, pts[i]]))};
   const r = await fetch("/save", {method: "POST", body: JSON.stringify(body)});
@@ -150,6 +173,8 @@ def handler(game_id, folder, files, done):
     raw_dir = game_id if os.path.dirname(os.path.abspath(folder)) in roots else os.path.abspath(folder)
     first = os.path.join(folder, files[0])
     info = {"game_id": game_id, "files": files, "duration": duration(first), "points": POINTS}
+    if not info["duration"]:
+        raise SystemExit(f"can't read {first} (a broken link, or not a video ffprobe knows)")
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):
@@ -181,7 +206,7 @@ def handler(game_id, folder, files, done):
             if sorted(form.get("points", {})) != sorted(POINTS):
                 return self.send_error(400)
             with open(GAMES, "a") as f:
-                f.write(entry(game_id, raw_dir, form, files))
+                f.write(entry(game_id, raw_dir, form, files, first))
             self._send(b"{}", "application/json")
             done.set()
     return H

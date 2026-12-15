@@ -30,11 +30,13 @@ Put one game's raw chapters in a folder under `data/raw/` and run
     python run.py FOLDER [--reel]
 
 A new game opens a setup page first (http://localhost:8799): click the pitcher's rubber,
-home plate and the three bases on one frame and set the field's distances. Every step
+home plate and the three bases on one frame, then a player in your team's shirt and one in
+the other team's, and set the field's distances. Every step
 below then runs in order, each skipped when its output is there, so a stopped run picks
 up where it was (`--from STEP` redoes a step and everything after it). The first run
 downloads the other games' data the models learn from. Results go to `results/FOLDER/`:
-the line score and batting and pitching numbers (`metrics.txt`, `metrics.json`), the
+the line score and batting and pitching numbers (`metrics.txt`, `metrics.json`), batting
+by lineup slot and each pitcher's pitches and speeds (`summary.txt`, `summary.json`), the
 highlights (`highlights.json`) and, with `--reel`, a captioned reel.
 
 ## Running a new game, step by step
@@ -249,6 +251,10 @@ and where the ball network last saw the pitch. Its docstring has each block's ga
 half-inning, and batting and pitching numbers per team (pitches, strike %, strikeouts,
 walks, balls in play, batters running to first and their speed, steals, runs), and writes
 `data/metrics/<game>_<source>.json`.
+`tools/game_summary.py G OUT_DIR` writes `summary.txt` and `summary.json` there: each team's
+batting by lineup slot (plate appearances, strikeouts, walks, balls in play safe or out,
+pitches seen, swinging strikes, from `batters.py`'s at-bats) and each pitcher's pitches,
+strike % and speeds (`pitchers.py split`, `data/ball/speeds.csv`). `run.py` runs it last.
 - **Who is batting:** each batter's shirt color, decoded over the whole game (the batting
   team only changes between half-innings, which come with a pause in pitching). When the
   batters' shirts make one color cluster, the pitcher's jersey (`batting_side.py`) is used

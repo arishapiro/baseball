@@ -8,11 +8,12 @@ given by its id instead. A new game first gets the setup page
 (tools/setup_game.py: mark the field on one frame); then every step runs in order, each skipped
 when its output is already there, so a stopped run picks up where it was. --from STEP runs that
 step and every later one again (calibrate, features, detect, tracks, infield, sides, ball, outcome,
-highlights, metrics). --reel also cuts the captioned highlight reel.
+highlights, batters, pitchers, speeds, metrics). --reel also cuts the captioned highlight reel.
 
 The other games' data the models learn from (player tracks, outcome features) is downloaded on the
 first run (DATA_URL). Results go to results/<game>/: metrics.txt (line score, half-innings, batting
-and pitching numbers), metrics.json, highlights.json, and reel.mp4 with --reel.
+and pitching numbers), summary.txt (batting by lineup slot, each pitcher's pitches and speeds), their
+.json, highlights.json, and reel.mp4 with --reel.
 """
 import json
 import os
@@ -35,7 +36,8 @@ import paths  # noqa: E402
 # BASEBALL_DATA_URL overrides it (a file:// URL for a local copy)
 DATA_URL = os.environ.get("BASEBALL_DATA_URL",
                           "https://github.com/arishapiro/baseball/releases/download/data-v1/vision-data-v1.tar")
-STEPS = ["calibrate", "features", "detect", "tracks", "infield", "sides", "ball", "outcome", "highlights", "metrics"]
+STEPS = ["calibrate", "features", "detect", "tracks", "infield", "sides", "ball", "outcome", "highlights", "batters",
+         "pitchers", "speeds", "metrics"]
 SCALE_REDO = 0.15              # redo chapter 1's pitch features when the measured pitcher size is this far off
 
 
@@ -149,16 +151,30 @@ def run(game_id, redo, reel):
     if do("highlights", has("highlights", f"{game_id}_model.json")):
         tool("highlights.py", game_id, "model")
 
+    if do("batters", has("batters", f"{game_id}.json")):
+        tool("batters.py", game_id, "model")          # at-bats and lineup slots
+
+    if do("pitchers", has("pitchers", f"{game_id}.json")):
+        for c in ("looks", "poses", "split"):          # who pitched; poses also find each release for the speeds
+            tool("pitchers.py", c, game_id)
+
+    pops = os.path.join(DATA, "ball", "pops.json")
+    if do("speeds", os.path.exists(pops) and any(k.startswith(game_id + "|") for k in json.load(open(pops)))):
+        tool("speed_ends.py", "pops", game_id)        # the catch, from the mitt's pop
+        tool("ball_speed.py", "remeasure")            # the speeds again with the release and the catch
+
     out_dir = os.path.join(RESULTS, game_id)
     os.makedirs(out_dir, exist_ok=True)
     if do("metrics", has("metrics", f"{game_id}_model.json") and os.path.exists(os.path.join(out_dir, "metrics.txt"))):
         text = tool("game_metrics.py", game_id, "model", out=True)
         open(os.path.join(out_dir, "metrics.txt"), "w").write(text)
+    tool("game_summary.py", game_id, out_dir, out=True)
     shutil.copy(os.path.join(DATA, "metrics", f"{game_id}_model.json"), os.path.join(out_dir, "metrics.json"))
     shutil.copy(os.path.join(DATA, "highlights", f"{game_id}_model.json"), os.path.join(out_dir, "highlights.json"))
     if reel:
         tool("reel.py", game_id, "model", os.path.join(out_dir, "reel.mp4"))
     print(open(os.path.join(out_dir, "metrics.txt")).read())
+    print(open(os.path.join(out_dir, "summary.txt")).read())
     print(f"results in {os.path.relpath(out_dir)}/")
 
 
