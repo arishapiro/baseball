@@ -1,6 +1,6 @@
 """Run the whole pipeline on one game: from a folder of raw video to the game's results.
 
-    python run.py FOLDER [--only game|speeds|batters] [--reel] [--from STEP | --step STEP]
+    python run.py FOLDER [--only game|speeds|batters] [--reel] [--from STEP | --step STEP | --next]
 
 app.py runs this from a button and shows the results; this is the same from the command line.
 
@@ -10,7 +10,8 @@ given by its id instead. A new game first gets the setup page
 (tools/setup_game.py: mark the field on one frame); then every step runs in order, each skipped
 when its output is already there, so a stopped run picks up where it was. --from STEP runs that
 step and every later one again (calibrate, features, detect, tracks, infield, sides, ball, outcome,
-highlights, metrics, batters, clips, pitchers, speeds); --step STEP runs only that one again. The
+highlights, metrics, batters, clips, pitchers, speeds); --step STEP runs only that one again;
+--next runs only the first step not done yet and stops (app.py's Step by step). The
 results so far go to results/<game>/ after the game's numbers, after the at-bat videos and at the end,
 so the results page opens hours before the run is done. --only runs one part and the steps it needs:
 game (the line score and every pitch), speeds (each pitcher's pitch speeds) or batters (each batter's
@@ -138,7 +139,7 @@ def publish(game_id, out_dir):
     print(f"== results so far in {os.path.relpath(out_dir)}/", flush=True)   # app.py: Open results from here on
 
 
-def run(game_id, redo, reel, skip=frozenset()):
+def run(game_id, redo, reel, skip=frozenset(), one=False):
     game = games()[game_id]
     files, ss = game["files"], stems(game)
     out_dir = os.path.join(RESULTS, game_id)
@@ -152,13 +153,16 @@ def run(game_id, redo, reel, skip=frozenset()):
     def results():
         """The results so far, when a step ran since they were last written (or there are none yet)."""
         took()
-        if ran or not os.path.exists(os.path.join(out_dir, "summary.json")):
+        if (ran or not os.path.exists(os.path.join(out_dir, "summary.json"))) and has("metrics", f"{game_id}_model.json"):
             publish(game_id, out_dir)
         ran.clear()
 
+    count = []
+
     def do(step, done):
-        if step in skip or (step not in redo and done):
+        if step in skip or (step not in redo and done) or (one and count):
             return False
+        count.append(step)
         took()
         print(f"== step {STEPS.index(step) + 1} of {len(STEPS)}: {step}", flush=True)   # app.py shows these
         began.append(time.time())
@@ -225,7 +229,8 @@ def run(game_id, redo, reel, skip=frozenset()):
     if do("batters", has("batters", f"{game_id}.json")):
         tool("batters.py", game_id, "model")          # at-bats and lineup slots
 
-    if do("clips", False):                             # quick when done: the cut ones are kept
+    cut = all(os.path.isdir(os.path.join(DATA, d, game_id)) for d in ("batter_clips", "highlight_clips"))
+    if do("clips", one and cut):                       # quick when done (the cut ones are kept), so always run
         tool("batters_app.py", game_id, "--cut")        # each at-bat's video and each batter's reel
         tool("highlight_clips.py", game_id)             # each highlight's video and the reels
     results()
@@ -263,6 +268,7 @@ def main(argv):
     if only and only not in PARTS:
         raise SystemExit(f"--only takes one of {', '.join(PARTS)}")
     skip |= {s for part, own in PARTS.items() if only and part != only for s in own}
+    one = "--next" in argv
     args = [a for k, a in enumerate(argv) if not a.startswith("--")
             and (k == 0 or argv[k - 1] not in ("--from", "--only", "--step"))]
     if len(args) != 1:
@@ -271,7 +277,7 @@ def main(argv):
     download_data()
     if game_id not in games():
         tool("setup_game.py", args[0])
-    run(game_id, redo, reel, skip)
+    run(game_id, redo, reel, skip, one)
 
 
 if __name__ == "__main__":

@@ -41,7 +41,9 @@ zip walks through it; `python tools/make_release.py` builds the zip from what's 
 1. Put a game's video chapters (GX01..., GX02..., as they came off the camera) in a folder
    of their own under `Games/` (or `data/raw/`), named for the game. **Add a game** on the
    page opens `Games/`.
-2. Run `python app.py --open` and press **Get results** next to the game.
+2. Run `python app.py --open` and press **Get results** next to the game, or **Step by step**
+   to run one step at a time: each stops with its output open, and **Run next step** goes on
+   (**Run the rest** runs every step left; `run.py --next` from the command line).
 
 A new game asks for its field first: the page links to a setup page where you click the
 pitcher's rubber, home plate and the three bases on one frame, then a player in your team's
