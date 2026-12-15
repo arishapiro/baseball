@@ -3,14 +3,15 @@
 Reads the at-bats and lineup slots tools/batters.py found (data/batters/<game>.json). Each card shows
 the batter in the stance, every at-bat of that slot (pitch by pitch, with the count and how it
 ended) and plays it; Reel joins all of that batter's at-bats into one video. An at-bat put in the
-wrong slot can be moved to another (kept in data/batters/<game>_moves.json, so batters.py can be
-re-run). A name typed on a card stays on this machine (data/private/batters_<game>.json, not in git);
+wrong slot can be moved to another, or marked "not a batter" (the umpire picked as the batter; kept in
+data/batters/<game>_moves.json, so batters.py can be re-run). A name typed on a card stays on this machine (data/private/batters_<game>.json, not in git);
 clips with names burned in go to data/batter_clips/, also not in git.
 
 Each at-bat clip is its pitches only, the time between them cut: from PRE_S before each release to
 AFTER_S after it, longer after the pitch that ended the at-bat.
 
 Usage: python tools/batters_app.py GAME_ID [--port 8790]
+       python tools/batters_app.py GAME_ID --cut     cut every clip and reel ahead (run.py's clips step)
 """
 import csv
 import hashlib
@@ -78,7 +79,11 @@ class Store:
             if a["team"] == team and self.slot(a):
                 out.setdefault(self.slot(a), []).append(a)
         by_n = {a["n"]: a for a in self.data["at_bats"]}
+        # a slot whose at-bats were all marked not a batter's (the umpire) is no kid's: nothing missed there
+        gone = {a.get("slot") for a in self.data["at_bats"] if a["team"] == team and self.moves.get(str(a["n"])) == 0}
         for m in self.data["teams"].get(team, {}).get("missed", []):
+            if m["slot"] in gone and m["slot"] not in out:
+                continue
             p = by_n[m["after"]]["pitches"][-1]
             found = {k: m[k] for k in ("file", "stem", "start", "end") if k in m}
             out.setdefault(m["slot"], []).append({"missed": True, "n": m.get("id") if found else None, "team": team,
@@ -87,8 +92,14 @@ class Store:
         when = lambda a: a.get("when") or (a["pitches"][0]["stem"], a["pitches"][0]["t"])
         return {k: sorted(v, key=when) for k, v in sorted(out.items())}
 
+    def number(self, team, slot):
+        """The batter's place in the order: slots counted with an at-bat in them, so one emptied (the
+        umpire's, marked not a batter) leaves no gap."""
+        used = list(self.team_slots(team))
+        return used.index(slot) + 1 if slot in used else slot
+
     def who(self, team, slot):
-        return self.names.get(f"{team}/{slot}") or f"{'Our' if team == 'us' else 'Their'} batter {slot}"
+        return self.names.get(f"{team}/{slot}") or f"{'Our' if team == 'us' else 'Their'} batter {self.number(team, slot)}"
 
     def result(self, a):
         last = a["pitches"][-1]
@@ -262,8 +273,8 @@ function play(url, btn) {{
 function post(path, body) {{
   return fetch(path, {{method: "POST", headers: {{"Content-Type": "application/json"}}, body: JSON.stringify(body)}});
 }}
-function rename(el) {{ post("/name", {{key: el.dataset.key, name: el.value.trim()}}); }}
-function move(el) {{ post("/move", {{n: +el.dataset.n, slot: +el.value}}).then(() => location.reload()); }}
+function rename(el) {{ post("name", {{key: el.dataset.key, name: el.value.trim()}}); }}
+function move(el) {{ post("move", {{n: +el.dataset.n, slot: +el.value}}).then(() => location.reload()); }}
 </script></body></html>"""
 
 HIT = {"single": "1B", "double": "2B", "triple": "3B", "home run": "HR"}
@@ -277,12 +288,13 @@ def page(store):
         if not info or not info.get("lineup"):
             continue
         slots = store.team_slots(team)
+        num = {s: k for k, s in enumerate(slots, 1)}
         cards = []
         for slot, abs_ in slots.items():
             rows = []
             for k, a in enumerate(abs_, 1):
                 if a.get("missed") and a.get("start") is not None:
-                    rows.append(f'<div class="ab"><button onclick="play(\'/clip/{a["n"]}.mp4\', this)">&#9654; {k}</button>'
+                    rows.append(f'<div class="ab"><button onclick="play(\'clip/{a["n"]}.mp4\', this)">&#9654; {k}</button>'
                                 f'<span class="res">' + ("the inning ended with the batter at the plate: led off the next one"
                                                          if a.get("unfinished") else
                                                          "pitches not detected: the at-bat is on video, the result isn\'t read")
@@ -293,89 +305,116 @@ def page(store):
                                 f'not on camera: no pitches found for this time up</span></div>')
                     continue
                 seq = "".join(SEQ.get(p["outcome"], "?") for p in a["pitches"])
-                opts = "".join(f'<option value="{j}"{" selected" if j == slot else ""}>slot {j}</option>'
-                               for j in range(1, info["lineup"] + 1))
+                opts = "".join(f'<option value="{j}"{" selected" if j == slot else ""}>'
+                               + (f"batter {num[j]}" if j in num else "an empty slot") + '</option>'
+                               for j in range(1, info["lineup"] + 1)) + '<option value="0">not a batter</option>'
                 rows.append(f'<div class="ab{" check" if a.get("odd_look") else ""}">'
-                            f'<button onclick="play(\'/clip/{a["n"]}.mp4\', this)">&#9654; {k}</button>'
+                            f'<button onclick="play(\'clip/{a["n"]}.mp4\', this)">&#9654; {k}</button>'
                             f'<span class="seq">{seq}</span><span class="res">{html.escape(store.result(a))}'
                             f'{" (in two parts)" if a.get("joined") else ""}</span>'
                             f'<select data-n="{a["n"]}" onchange="move(this)" title="Move to another slot">{opts}</select></div>')
             key = f"{team}/{slot}"
-            cards.append(f'<div class="card"><img src="/crop/{team}/{slot}.jpg" alt="Batter {slot}" loading="lazy">'
+            cards.append(f'<div class="card"><img src="crop/{team}/{slot}.jpg" alt="Batter {num[slot]}" loading="lazy">'
                          f'<div class="body"><input class="name" data-key="{key}" value="{html.escape(store.names.get(key, ""))}" '
-                         f'placeholder="Batter {slot}" onchange="rename(this)"><div class="line">{store.line(abs_)}</div>{"".join(rows)}'
-                         f'<button class="reel" onclick="play(\'/reel/{team}/{slot}.mp4\', this)">&#9654; All {sum(not a.get("missed") or a.get("start") is not None for a in abs_)} at-bats</button></div></div>')
+                         f'placeholder="Batter {num[slot]}" onchange="rename(this)"><div class="line">{store.line(abs_)}</div>{"".join(rows)}'
+                         f'<button class="reel" onclick="play(\'reel/{team}/{slot}.mp4\', this)">&#9654; All {sum(not a.get("missed") or a.get("start") is not None for a in abs_)} at-bats</button></div></div>')
         n_ab = sum(len(v) for v in slots.values())
         label = "Our team" if team == "us" else "Their team"
-        blocks.append(f'<h2>{label}: {info["lineup"]} in the order, {n_ab} at-bats</h2><div class="cards">{"".join(cards)}</div>')
+        blocks.append(f'<h2>{label}: {len(slots)} in the order, {n_ab} at-bats</h2><div class="cards">{"".join(cards)}</div>')
     title = html.escape(store.game.get("name", store.game_id))
     sub = ("B ball, C called strike, S swinging strike, F foul, X in play, H hit by pitch. "
            "Clips are cut the first time you play them.")
     return PAGE.format(title=title, sub=sub, teams="".join(blocks))
 
 
+class Serve(BaseHTTPRequestHandler):
+    """Replies with bytes or a file (with byte ranges, for the video player)."""
+    def log_message(self, *a):
+        pass
+
+    def send(self, body, ctype, code=200):
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def send_file(self, path, ctype):
+        size = os.path.getsize(path)
+        rng = self.headers.get("Range")
+        a, b = 0, size - 1
+        if rng and rng.startswith("bytes="):
+            lo, _, hi = rng[6:].partition("-")
+            a = int(lo) if lo else size - int(hi)
+            b = int(hi) if lo and hi else size - 1
+        self.send_response(206 if rng else 200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(b - a + 1))
+        if rng:
+            self.send_header("Content-Range", f"bytes {a}-{b}/{size}")
+        self.end_headers()
+        if self.command != "HEAD":
+            with open(path, "rb") as f:
+                f.seek(a)
+                self.wfile.write(f.read(b - a + 1))
+
+    def do_HEAD(self):
+        self.do_GET()
+
+
+def get(h, store, parts):
+    """The batters page and its clips, crops and reels; parts: the path under the page. Links on
+    the page are relative, so it works at / (this tool) or under a game's results (app.py)."""
+    try:
+        if parts in ([], [""]):
+            return h.send(page(store).encode(), "text/html; charset=utf-8")
+        if parts[0] == "clip":
+            return h.send_file(store.at_bat_clip(int(parts[1].split(".")[0])), "video/mp4")
+        if parts[0] == "reel":
+            return h.send_file(store.slot_reel(parts[1], int(parts[2].split(".")[0])), "video/mp4")
+        if parts[0] == "crop":
+            path = store.crop(parts[1], int(parts[2].split(".")[0]))
+            return h.send_file(path, "image/jpeg") if path else h.send(b"", "text/plain", 404)
+    except (KeyError, StopIteration, ValueError):
+        pass
+    h.send(b"not found", "text/plain", 404)
+
+
+def post(store, what, body):
+    """A name typed on a card, or an at-bat moved to another slot (0: not a batter)."""
+    if what == "name":
+        if body["name"]:
+            store.names[body["key"]] = body["name"]
+        else:
+            store.names.pop(body["key"], None)
+    elif what == "move":
+        store.moves[str(body["n"])] = int(body["slot"])
+    store.save()
+
+
+def cut_all(store):
+    """Every at-bat's clip and every batter's reel, cut ahead so the page plays them at once."""
+    n = 0
+    for team in ("us", "them"):
+        for slot, abs_ in store.team_slots(team).items():
+            for a in abs_:
+                if a.get("n") is not None and (not a.get("missed") or a.get("start") is not None):
+                    store.at_bat_clip(a["n"])
+                    n += 1
+            store.slot_reel(team, slot)
+            store.crop(team, slot)
+    print(f"{n} at-bat clips and their batters' reels in {os.path.relpath(store.dir)}")
+
+
 def handler(store):
-    class H(BaseHTTPRequestHandler):
-        def log_message(self, *a):
-            pass
-
-        def send(self, body, ctype, code=200):
-            self.send_response(code)
-            self.send_header("Content-Type", ctype)
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            if self.command != "HEAD":
-                self.wfile.write(body)
-
-        def send_file(self, path, ctype):
-            size = os.path.getsize(path)
-            rng = self.headers.get("Range")
-            a, b = 0, size - 1
-            if rng and rng.startswith("bytes="):
-                lo, _, hi = rng[6:].partition("-")
-                a = int(lo) if lo else size - int(hi)
-                b = int(hi) if lo and hi else size - 1
-            self.send_response(206 if rng else 200)
-            self.send_header("Content-Type", ctype)
-            self.send_header("Accept-Ranges", "bytes")
-            self.send_header("Content-Length", str(b - a + 1))
-            if rng:
-                self.send_header("Content-Range", f"bytes {a}-{b}/{size}")
-            self.end_headers()
-            if self.command != "HEAD":
-                with open(path, "rb") as f:
-                    f.seek(a)
-                    self.wfile.write(f.read(b - a + 1))
-
-        def do_HEAD(self):
-            self.do_GET()
-
+    class H(Serve):
         def do_GET(self):
-            parts = urlparse(self.path).path.strip("/").split("/")
-            try:
-                if parts == [""]:
-                    return self.send(page(store).encode(), "text/html; charset=utf-8")
-                if parts[0] == "clip":
-                    return self.send_file(store.at_bat_clip(int(parts[1].split(".")[0])), "video/mp4")
-                if parts[0] == "reel":
-                    return self.send_file(store.slot_reel(parts[1], int(parts[2].split(".")[0])), "video/mp4")
-                if parts[0] == "crop":
-                    path = store.crop(parts[1], int(parts[2].split(".")[0]))
-                    return self.send_file(path, "image/jpeg") if path else self.send(b"", "text/plain", 404)
-            except (KeyError, StopIteration, ValueError):
-                pass
-            self.send(b"not found", "text/plain", 404)
+            get(self, store, urlparse(self.path).path.strip("/").split("/"))
 
         def do_POST(self):
-            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-            if self.path == "/name":
-                if body["name"]:
-                    store.names[body["key"]] = body["name"]
-                else:
-                    store.names.pop(body["key"], None)
-            elif self.path == "/move":
-                store.moves[str(body["n"])] = int(body["slot"])
-            store.save()
+            post(store, self.path.strip("/"), json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
             self.send(b"{}", "application/json")
     return H
 
@@ -384,6 +423,8 @@ def main(argv):
     game_id = argv[0]
     port = int(argv[argv.index("--port") + 1]) if "--port" in argv else 8790
     store = Store(game_id)
+    if "--cut" in argv:
+        return cut_all(store)
     print(f"{game_id}: http://localhost:{port}")
     ThreadingHTTPServer(("127.0.0.1", port), handler(store)).serve_forever()
 

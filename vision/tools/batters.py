@@ -274,16 +274,19 @@ MAX_BREAKS = 6            # breaks in the plain order allowed per team: a repeat
 def best_order(D, N):
     """Slot of each at-bat for a lineup of N: the plain order k -> k + 1, then breaks added one at a
     time (the one that helps the fit most) while each is worth more than BREAK.
+    A repeat (REPEAT) is in the plain order already: its kid's slot again, not a break.
     Returns (log-likelihood less BREAK per break, slots, breaks)."""
-    n, k = len(D), np.arange(len(D))
+    n, idx = len(D), np.arange(len(D))
+    rep = np.r_[False, [D[i - 1, i] < REPEAT for i in range(1, n)]]
+    k = np.cumsum(~rep) - 1                    # place in the plain order
     off = np.zeros(n, int)                     # how far each at-bat's slot is shifted from k
     cur = fit(D, k % N)
     for br in range(MAX_BREAKS):
-        cands = [(fit(D, (k + off + d * (k >= m)) % N), m, d) for m in range(1, n) for d in range(1, N)]
+        cands = [(fit(D, (k + off + d * (idx >= m)) % N), m, d) for m in range(1, n) for d in range(1, N)]
         ll, m, d = max(cands)
         if ll - cur <= BREAK:
             return cur - BREAK * br, (k + off) % N, br
-        off, cur = off + d * (k >= m), ll
+        off, cur = off + d * (idx >= m), ll
     return cur - BREAK * MAX_BREAKS, (k + off) % N, MAX_BREAKS
 
 
@@ -402,12 +405,17 @@ PRE_PITCH_S = 8.0         # before a pitch the next batter is already in the box
 
 
 LAG_SLACK = 0.15          # lineup sizes whose lag ratio is this close to the best stay in the running
+REPEAT = 8.0             # two at-bats in a row this alike are one kid's (repeats 1.0-7.8 on 18 games, two kids 9.8 and up)
 
 
 def lag_ratio(D, N):
     """How alike at-bats N apart look against any two of the team's: the median distance of the
     pairs (k, k + N) over the median of all pairs. At the lineup size it dips (to 0.2-0.6), and as
-    a ratio it holds whatever the light or the camera does to the distances themselves."""
+    a ratio it holds whatever the light or the camera does to the distances themselves. Two at-bats
+    in a row by one kid (REPEAT) count once: each one shifts every later pair off the order by one
+    (0065: two of them and the umpire made 10 kids look like 13)."""
+    keep = [0] + [k for k in range(1, len(D)) if not D[k - 1, k] < REPEAT]
+    D = D[np.ix_(keep, keep)]
     lag = [D[k, k + N] for k in range(len(D) - N) if np.isfinite(D[k, k + N])]
     return np.median(lag) / np.nanmedian(D) if len(lag) >= 3 else np.inf
 
@@ -455,7 +463,9 @@ def times_up(abs_, mine, N):
             missed.append({"slot": (p["slot"] - 1 + j) % N + 1, "after": p["n"], "before": a["n"]})
         # a half-inning that ended with the next kid already in the box, no pitch seen: a third out
         # on the bases (or the run limit), and that kid leads off the team's next half-inning
-        nxt = next(x for x in abs_[abs_.index(p) + 1:] if x["team"])
+        # (after p's last pitch: a time up joined across the half-innings already spans them)
+        last = (p["pitches"][-1]["stem"], p["pitches"][-1]["t"])
+        nxt = next(x for x in abs_ if x["team"] and (x["pitches"][0]["stem"], x["pitches"][0]["t"]) > last)
         if (a["slot"] - p["slot"]) % N == 1 and nxt["team"] != p["team"]:
             missed.append({"slot": a["slot"], "after": p["n"], "before": nxt["n"], "unfinished": True})
     return missed

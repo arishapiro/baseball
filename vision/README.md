@@ -25,19 +25,32 @@ networks are in git: `data/pitch_detector.pt` (`tools/train_pitch.py`),
 
 ## Quick start
 
-Put one game's raw chapters in a folder under `data/raw/` and run
+1. Put a game's video chapters (GX01..., GX02..., as they came off the camera) in a folder
+   of their own under `data/raw/`, named for the game.
+2. Run `python app.py`, open http://localhost:8800 and press **Get results** next to the game.
 
-    python run.py FOLDER [--reel]
+A new game asks for its field first: the page links to a setup page where you click the
+pitcher's rubber, home plate and the three bases on one frame, then a player in your team's
+shirt and one in the other team's, and check the field's distances. Then every step runs,
+with its progress on the page (several hours for a full game). The first run downloads the
+other games' data the models learn from. When it's done, **Open results** shows:
 
-A new game opens a setup page first (http://localhost:8799): click the pitcher's rubber,
-home plate and the three bases on one frame, then a player in your team's shirt and one in
-the other team's, and set the field's distances. Every step
-below then runs in order, each skipped when its output is there, so a stopped run picks
-up where it was (`--from STEP` redoes a step and everything after it). The first run
-downloads the other games' data the models learn from. Results go to `results/FOLDER/`:
-the line score and batting and pitching numbers (`metrics.txt`, `metrics.json`), batting
-by lineup slot and each pitcher's pitches and speeds (`summary.txt`, `summary.json`), the
-highlights (`highlights.json`) and, with `--reel`, a captioned reel.
+- **Game**: the line score, every half-inning, and each team's batting numbers
+- **Pitchers**: each pitcher's pitches, strike % and pitch speeds
+- **Batters**: a card per batter with each at-bat as a video and a reel of all of them; an
+  at-bat in the wrong slot can be moved, or marked "not a batter" (the umpire picked as one)
+
+The same from the command line, or one part on its own:
+
+    python run.py FOLDER                       # everything
+    python run.py FOLDER --only game           # the pitches and the line score
+    python run.py FOLDER --only speeds         # each pitcher's pitch speeds
+    python run.py FOLDER --only batters        # each batter's at-bats as videos
+
+Each step is skipped when its output is there, so a stopped run picks up where it was
+(`--from STEP` redoes a step and everything after it). Results go to `results/FOLDER/`
+(`metrics.txt`/`.json`, `summary.txt`/`.json`, `highlights.json`; `--reel` adds a captioned
+highlight reel); the at-bat videos to `data/batter_clips/FOLDER/` (not in git).
 
 ## Running a new game, step by step
 
@@ -133,7 +146,8 @@ takes `--port`.
 | `bases_review.py G` | 8775 | who is on base at each pitch | `data/labels/bases_<file>.csv` |
 | `clips_app.py G [--source S]` | 8780 | highlight clips: kind, title, start and end | `data/clips/<game>.json` |
 | `plays_review.py [G ...]` | 8782 | balls in play in scorer's notation | `data/labels/plays_<file>.csv` |
-| `batters_app.py G` | 8790 | one card per lineup slot; move at-bats | `data/batters/<game>_moves.json` |
+| `app.py` | 8800 | every game's results; Get results runs a game | `results/<game>/` |
+| `batters_app.py G` | 8790 | one card per lineup slot; move at-bats, or mark one "not a batter" | `data/batters/<game>_moves.json` |
 | `batters_review.py G` | 8792 | which at-bats are the same kid | `data/labels/batters_<game>.csv` |
 | `ball_label.py serve` | 8795 | the ball at the plate | `data/labels/ball_plate.csv` |
 | `pitchers_review.py` | 8796 | where each team's pitcher changes | `data/labels/pitchers_<game>.csv` |

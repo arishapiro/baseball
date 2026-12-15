@@ -1,6 +1,8 @@
-"""Run the whole pipeline on one game: from a folder of raw video to highlights and a line score.
+"""Run the whole pipeline on one game: from a folder of raw video to the game's results.
 
-    python run.py FOLDER [--reel] [--from STEP]
+    python run.py FOLDER [--only game|speeds|batters] [--reel] [--from STEP]
+
+app.py runs this from a button and shows the results; this is the same from the command line.
 
 FOLDER holds one game's raw chapters (GoPro GX01..., GX02..., in order), under data/raw/ or a raw
 root (tools/paths.py). The game is named after the folder; a game already in data/games.yaml can be
@@ -8,12 +10,15 @@ given by its id instead. A new game first gets the setup page
 (tools/setup_game.py: mark the field on one frame); then every step runs in order, each skipped
 when its output is already there, so a stopped run picks up where it was. --from STEP runs that
 step and every later one again (calibrate, features, detect, tracks, infield, sides, ball, outcome,
-highlights, batters, pitchers, speeds, metrics). --reel also cuts the captioned highlight reel.
+highlights, batters, clips, pitchers, speeds, metrics). --only runs one part and the steps it needs:
+game (the line score and every pitch), speeds (each pitcher's pitch speeds) or batters (each batter's
+at-bats as videos). --reel also cuts the captioned highlight reel.
 
 The other games' data the models learn from (player tracks, outcome features) is downloaded on the
 first run (DATA_URL). Results go to results/<game>/: metrics.txt (line score, half-innings, batting
 and pitching numbers), summary.txt (batting by lineup slot, each pitcher's pitches and speeds), their
-.json, highlights.json, and reel.mp4 with --reel.
+.json, highlights.json, and reel.mp4 with --reel; each at-bat's video and each batter's reel are in
+data/batter_clips/<game>/ (not in git: kids' pictures).
 """
 import json
 import os
@@ -37,7 +42,9 @@ import paths  # noqa: E402
 DATA_URL = os.environ.get("BASEBALL_DATA_URL",
                           "https://github.com/arishapiro/baseball/releases/download/data-v1/vision-data-v1.tar")
 STEPS = ["calibrate", "features", "detect", "tracks", "infield", "sides", "ball", "outcome", "highlights", "batters",
-         "pitchers", "speeds", "metrics"]
+         "clips", "pitchers", "speeds", "metrics"]
+# each part's own steps; every part needs the pitches first (calibrate .. highlights)
+PARTS = {"game": ["metrics"], "speeds": ["pitchers", "speeds"], "batters": ["batters", "clips"]}
 SCALE_REDO = 0.15              # redo chapter 1's pitch features when the measured pitcher size is this far off
 
 
@@ -96,10 +103,16 @@ def in_npz(path, game_id):
     return os.path.exists(path) and game_id in set(np.load(path)["game"].tolist())
 
 
-def run(game_id, redo, reel):
+def run(game_id, redo, reel, only=None):
     game = games()[game_id]
     files, ss = game["files"], stems(game)
-    do = lambda step, done: step in redo or not done
+    skip = {s for part, own in PARTS.items() if only and part != only for s in own}
+
+    def do(step, done):
+        if step in skip or (step not in redo and done):
+            return False
+        print(f"== step {STEPS.index(step) + 1} of {len(STEPS)}: {step}", flush=True)   # app.py shows these
+        return True
 
     if do("calibrate", has("calibration", f"{game_id}.json")):
         tool("calibrate.py", game_id)
@@ -154,6 +167,9 @@ def run(game_id, redo, reel):
     if do("batters", has("batters", f"{game_id}.json")):
         tool("batters.py", game_id, "model")          # at-bats and lineup slots
 
+    if do("clips", False):                             # quick when done: the cut ones are kept
+        tool("batters_app.py", game_id, "--cut")        # each at-bat's video and each batter's reel
+
     if do("pitchers", has("pitchers", f"{game_id}.json")):
         for c in ("looks", "poses", "split"):          # who pitched; poses also find each release for the speeds
             tool("pitchers.py", c, game_id)
@@ -169,13 +185,15 @@ def run(game_id, redo, reel):
         text = tool("game_metrics.py", game_id, "model", out=True)
         open(os.path.join(out_dir, "metrics.txt"), "w").write(text)
     tool("game_summary.py", game_id, out_dir, out=True)
-    shutil.copy(os.path.join(DATA, "metrics", f"{game_id}_model.json"), os.path.join(out_dir, "metrics.json"))
-    shutil.copy(os.path.join(DATA, "highlights", f"{game_id}_model.json"), os.path.join(out_dir, "highlights.json"))
+    for kind, name in (("metrics", "metrics.json"), ("highlights", "highlights.json")):
+        if has(kind, f"{game_id}_model.json"):
+            shutil.copy(os.path.join(DATA, kind, f"{game_id}_model.json"), os.path.join(out_dir, name))
     if reel:
         tool("reel.py", game_id, "model", os.path.join(out_dir, "reel.mp4"))
-    print(open(os.path.join(out_dir, "metrics.txt")).read())
-    print(open(os.path.join(out_dir, "summary.txt")).read())
-    print(f"results in {os.path.relpath(out_dir)}/")
+    for name in ("metrics.txt", "summary.txt"):
+        if os.path.exists(os.path.join(out_dir, name)):
+            print(open(os.path.join(out_dir, name)).read())
+    print(f"results in {os.path.relpath(out_dir)}/; to see them with the videos: python app.py")
 
 
 def main(argv):
@@ -186,14 +204,17 @@ def main(argv):
         if step not in STEPS:
             raise SystemExit(f"--from takes one of {', '.join(STEPS)}")
         redo = set(STEPS[STEPS.index(step):])
-    args = [a for k, a in enumerate(argv) if not a.startswith("--") and (k == 0 or argv[k - 1] != "--from")]
+    only = argv[argv.index("--only") + 1] if "--only" in argv else None
+    if only and only not in PARTS:
+        raise SystemExit(f"--only takes one of {', '.join(PARTS)}")
+    args = [a for k, a in enumerate(argv) if not a.startswith("--") and (k == 0 or argv[k - 1] not in ("--from", "--only"))]
     if len(args) != 1:
         raise SystemExit(__doc__)
     game_id = os.path.basename(os.path.normpath(args[0]))
     download_data()
     if game_id not in games():
         tool("setup_game.py", args[0])
-    run(game_id, redo, reel)
+    run(game_id, redo, reel, only)
 
 
 if __name__ == "__main__":
