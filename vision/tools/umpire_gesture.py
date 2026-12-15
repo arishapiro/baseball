@@ -27,6 +27,7 @@ import sys
 
 import numpy as np
 
+import gpu
 from outcome_model import DATA, cached, footage, pitches_for, shift_at
 from pitch_features import field_scale
 import paths
@@ -47,7 +48,7 @@ def umpire_pose(path, game, shift, t, det, pose):
     w = min(int(900 * k), 1920) // 2 * 2
     x0, y0 = int(max(0, min(1920 - w, px - w / 2))) // 2 * 2, int(max(0, py - 300 * k)) // 2 * 2
     h = 1080 - y0
-    cmd = ["ffmpeg", "-v", "error", "-hwaccel", "cuda", "-ss", f"{max(t + WINDOW[0], 0):.3f}", "-i", path,
+    cmd = ["ffmpeg", "-v", "error", *gpu.DECODE, "-ss", f"{max(t + WINDOW[0], 0):.3f}", "-i", path,
            "-t", f"{WINDOW[1] - WINDOW[0]:.3f}", "-vf", f"fps={FPS},scale=1920:1080,crop={w}:{h}:{x0}:{y0}",
            "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
     raw = subprocess.run(cmd, check=True, capture_output=True).stdout
@@ -85,8 +86,7 @@ def umpire_pose(path, game, shift, t, det, pose):
 
 
 def pose_cmd(game_ids, raw_dir=None):
-    from ultralytics import YOLO
-    det, pose = YOLO("yolo11s.pt"), YOLO("yolo11m-pose.pt")
+    det, pose = gpu.yolo("yolo11s.pt"), gpu.yolo("yolo11m-pose.pt")
     pitches = pitches_for(game_ids)
     out_path = os.path.join(DATA, "umpire_pose.npz")
     index, old = cached(out_path)

@@ -220,7 +220,7 @@ def release(game, stem, t, pts):
     if not _nets:
         if not os.path.exists(WEIGHTS):
             return None
-        for sd in torch.load(WEIGHTS):
+        for sd in torch.load(WEIGHTS, map_location="cpu"):
             n = network()
             n.load_state_dict(sd)
             _nets.append(n.eval())

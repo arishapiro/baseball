@@ -23,11 +23,25 @@ networks are in git: `data/pitch_detector.pt` (`tools/train_pitch.py`),
 `tools/ball_tracknet.pt` (`tools/ball_track.py`), `tools/osnet_ain_batters.pt`
 (`tools/batters_finetune.py`), `tools/speed_release.pt` (`tools/speed_ends.py`).
 
+The networks run on an NVIDIA graphics card, else on a Mac's own GPU (Apple's chips, macOS 14
+or newer; Intel Macs have no PyTorch), else the processor; ffmpeg decodes and encodes on the
+NVIDIA card when there is one. `tools/gpu.py` picks; `BASEBALL_DEVICE=cpu` (or `mps`, `cuda`)
+picks by hand, e.g. to try the processor's way on a machine with a card.
+
 ## Quick start
 
+**Without git or Python**: download `Baseball.zip` from the releases page, unzip it, and
+double-click **Start Baseball.bat** (Windows) or **Start Baseball.command** (Mac), or run
+`start-baseball.sh` (Linux). The first start sets itself up into `runtime/` beside it
+(about 10 minutes and 8 GB, once), then opens the games page. `READ ME FIRST.txt` in the
+zip walks through it; `python tools/make_release.py` builds the zip from what's committed.
+
+**From a clone** (after [Setup](#setup)):
+
 1. Put a game's video chapters (GX01..., GX02..., as they came off the camera) in a folder
-   of their own under `data/raw/`, named for the game.
-2. Run `python app.py`, open http://localhost:8800 and press **Get results** next to the game.
+   of their own under `Games/` (or `data/raw/`), named for the game. **Add a game** on the
+   page opens `Games/`.
+2. Run `python app.py --open` and press **Get results** next to the game.
 
 A new game asks for its field first: the page links to a setup page where you click the
 pitcher's rubber, home plate and the three bases on one frame, then a player in your team's

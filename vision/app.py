@@ -1,9 +1,9 @@
 """Every game's results in one place, and a button to get them for a new game.
 
-    python app.py [--port 8800]      then open http://localhost:8800
+    python app.py [--port 8800] [--open]      then open http://localhost:8800 (--open opens it)
 
 Put each game's raw video chapters (GoPro GX01..., GX02..., in order) in a folder of their own under
-data/raw/. The page lists the folders, each with a frame of its video; Get results runs run.py on one (the same steps as on the
+Games/ (Add a game on the page opens it; data/raw/ is looked in too). The page lists the folders, each with a frame of its video; Get results runs run.py on one (the same steps as on the
 command line, each skipped when done), with its progress on the page. A new game first needs its
 field marked: the page links to the setup page while the run waits for it. A game's results page has:
 
@@ -23,6 +23,7 @@ import os
 import socket
 import subprocess
 import sys
+import threading
 import time
 from http.server import ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, unquote, urlparse
@@ -31,9 +32,12 @@ import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
-RAW = os.path.join(DATA, "raw")
+GAMES = os.path.join(HERE, "Games")     # where you put each game's folder of video
+RAW = os.path.join(DATA, "raw")         # looked in too (the command-line tools' folder)
+GPU = {}                                # the graphics card the models run on, found once at start
 RESULTS = os.path.join(HERE, "results")
 sys.path.insert(0, os.path.join(HERE, "tools"))
+os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")     # as run.py: for the review pages it starts
 import batters_app  # noqa: E402
 import paths  # noqa: E402
 import clips_app  # noqa: E402
@@ -43,8 +47,9 @@ from run import STEPS  # noqa: E402
 VIDEO = (".mp4", ".m4v", ".mov")
 RUNS = {}                       # game -> the run.py process started from this page
 STARTED = {}                    # game -> when it started
-# each step's name on the progress bar; the setup page comes first for a new game
-LABELS = {"setup": "Mark the field", "calibrate": "Field", "features": "Pitch motion", "detect": "Find the pitches",
+# each step's name on the progress bar; a first run downloads the training data, and a new game's field is
+# marked before the steps
+LABELS = {"download": "Download the training data", "setup": "Mark the field", "calibrate": "Field", "features": "Pitch motion", "detect": "Find the pitches",
           "tracks": "Track the players", "infield": "Infield", "sides": "Who is batting", "ball": "Track the ball",
           "outcome": "Read each pitch", "highlights": "Highlights", "batters": "Batters", "clips": "At-bat videos",
           "pitchers": "Pitchers", "speeds": "Pitch speeds", "metrics": "Line score"}
@@ -75,15 +80,41 @@ def games():
 def folders():
     """Game folders under data/raw/ (any with video in it) and the games with results."""
     out = set()
-    if os.path.isdir(RAW):
-        for f in os.listdir(RAW):
-            d = os.path.join(RAW, f)
+    for root in (GAMES, RAW):
+        for f in os.listdir(root) if os.path.isdir(root) else []:
+            d = os.path.join(root, f)
             if os.path.isdir(d) and any(x.lower().endswith(VIDEO) for x in os.listdir(d)):
                 out.add(f)
     if os.path.isdir(RESULTS):
         known = games()
         out |= {f for f in os.listdir(RESULTS) if f in known and os.path.exists(os.path.join(RESULTS, f, "summary.json"))}
     return sorted(out)
+
+
+def folder(game):
+    """The game's folder of video under Games/ or data/raw/, or None (a game set up elsewhere)."""
+    return next((os.path.join(r, game) for r in (GAMES, RAW) if os.path.isdir(os.path.join(r, game))), None)
+
+
+def find_gpu():
+    """What the models run on (tools/gpu.py): an NVIDIA graphics card, a Mac's own GPU, or the processor."""
+    try:
+        import torch
+        import gpu
+        dev = gpu.device()
+        GPU.update(ok=dev != "cpu", device=dev,
+                   name=torch.cuda.get_device_name(0) if dev == "cuda" else "this Mac's GPU" if dev == "mps" else "")
+    except Exception as e:                               # torch missing or broken: say so on the page
+        GPU.update(ok=False, name="", error=str(e))
+
+
+def show_folder(path):
+    """Open a folder in the computer's file browser (Explorer, Finder, ...)."""
+    os.makedirs(path, exist_ok=True)
+    if sys.platform == "win32":
+        os.startfile(path)
+    else:
+        subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", path])
 
 
 def log_path(game):
@@ -94,7 +125,7 @@ def chapters(game):
     g = games().get(game)
     if g:
         return len(g["files"])
-    d = os.path.join(RAW, game)
+    d = folder(game)
     return sum(f.lower().endswith(VIDEO) for f in os.listdir(d)) if os.path.isdir(d) else 0
 
 
@@ -112,13 +143,17 @@ def status(game):
         state = "done" if done else "idle"
     marks = [(k, l.split(": ", 1)[1].strip()) for k, l in enumerate(lines) if l.startswith("== step")]
     in_setup = any("mark the field" in l for l in lines) and not any(l.startswith("added ") for l in lines)
-    names = ["setup"] + STEPS
-    if state == "running" and in_setup:
+    loading = any(l.startswith("downloading the training data") for l in lines) and not any(
+        "setup_game.py" in l or l.startswith("== step") for l in lines)
+    names = ["download", "setup"] + STEPS
+    if state == "running" and loading:
         now = 0
+    elif state == "running" and in_setup:
+        now = 1
     elif marks:
         now = names.index(marks[-1][1])
     else:
-        now = 0 if state == "running" else None
+        now = None                                   # just started: nothing in the log yet
     bar = [{"name": n, "label": LABELS.get(n, n),
             "state": "done" if now is not None and k < now or state == "done" else "now" if k == now else "todo"}
            for k, n in enumerate(names)]
@@ -138,8 +173,7 @@ def start(game, only=None):
     if game in RUNS and RUNS[game].poll() is None:
         return
     os.makedirs(os.path.join(RESULTS, game), exist_ok=True)
-    folder = os.path.join(RAW, game) if os.path.isdir(os.path.join(RAW, game)) else game
-    cmd = [sys.executable, "-u", os.path.join(HERE, "run.py"), folder] + (["--only", only] if only else [])
+    cmd = [sys.executable, "-u", os.path.join(HERE, "run.py"), folder(game) or game] + (["--only", only] if only else [])
     STARTED[game] = time.time()
     RUNS[game] = subprocess.Popen(cmd, cwd=HERE, stdout=open(log_path(game), "w"), stderr=subprocess.STDOUT)
 
@@ -159,7 +193,7 @@ def thumb(game):
         if g:
             path, t = os.path.join(paths.raw_dir(g), g["ref"]["file"]), float(g["ref"]["time"])
         else:
-            d = os.path.join(RAW, game)
+            d = folder(game)
             path = os.path.join(d, sorted(f for f in os.listdir(d) if f.lower().endswith(VIDEO))[0])
             r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
                                capture_output=True, text=True)
@@ -224,6 +258,7 @@ STYLE = """
   --line: #3a3936; --accent: #7fb0e6; --bad: #e98a63; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, sans-serif; }
+header .top { display: flex; gap: 12px; align-items: center; justify-content: space-between; max-width: 1100px; }
 header { padding: 14px 16px 0; border-bottom: 1px solid var(--line); background: var(--bg);
   position: sticky; top: 0; z-index: 3; }
 h1 { font-size: 20px; margin: 0 0 4px; } h2 { font-size: 16px; margin: 20px 0 8px; }
@@ -286,16 +321,25 @@ def home():
         rows.append(f'<div class="game" data-game="{q}"><div class="top">'
                     f'<img class="thumb" src="/thumb/{q}.jpg" alt="" loading="lazy" onerror="this.remove()"><div class="name">{html.escape(title(g))}{f' <span class="state">{html.escape(g)}</span>' if title(g) != g else ""}</div>{act}</div>'
                     f'<div class="prog"></div></div>')
-    empty = ('<p class="note">No games yet. Put a game\'s video chapters in a folder of their own under '
-             f'<code>{html.escape(RAW)}</code>, then reload this page.</p>')
+    empty = ('<p class="note">No games yet. <b>Add a game</b> opens the Games folder: put each game\'s video '
+             "files (as they came off the camera) in a folder of their own there, named for the game, then "
+             "reload this page.</p>")
     return f"""<!doctype html><html><head><meta charset="utf-8"><title>Baseball games</title>
 <meta name="viewport" content="width=device-width, initial-scale=1"><style>{STYLE}</style></head><body>
-<header><h1>Games</h1><div class="sub">Each folder of video under <code>{html.escape(RAW)}</code>. Get results runs every
-step on it: the pitches and the line score, each pitcher's speeds, and each batter's at-bats as videos.
+<header><div class="top"><h1>Games</h1><button class="quiet" onclick="fetch('/add', {{method: 'POST'}})"
+ title="Opens the Games folder: put a game's video files in a folder of their own there">Add a game</button></div>
+<div class="sub">Each folder of video in <code>{html.escape(GAMES)}</code>. Get results reads the whole game:
+the pitches and the line score, each pitcher's speeds, the highlights, and each batter's at-bats as videos.
 A full game takes several hours.</div></header>
-<main>{"".join(rows) or empty}</main>
+<main><div id="gpu"></div>{"".join(rows) or empty}</main>
 <script>
 function go(g) {{ fetch("/run/" + g, {{method: "POST"}}).then(() => location.reload()); }}
+fetch("/gpu").then(r => r.json()).then(g => {{
+  const say = m => document.getElementById("gpu").innerHTML = '<div class="game">' + m + "</div>";
+  if (g.ok === false) say("<b>No graphics card the models can use</b> (an NVIDIA card, or a Mac's own GPU), so they run "
+    + "on the processor: a game takes many times longer. " + (g.error ? "(" + g.error + ")" : ""));
+  else if (g.device === "mps") say("<b>Running on this Mac's GPU.</b> It works, but slower than on an NVIDIA graphics card.");
+}});
 async function poll() {{
   let busy = false;
   for (const el of document.querySelectorAll(".game")) {{
@@ -309,7 +353,8 @@ async function poll() {{
       const segs = s.bar.map((b, k) => '<div class="seg ' + b.state + '" title="' + (k + 1) + ". " + b.label + '"></div>').join("");
       const head = s.state === "failed"
         ? '<span class="state failed">Stopped at <b>' + cur.label + '</b>.</span>'
-        : 'Step ' + (s.now + 1) + ' of ' + s.bar.length + ': <b>' + cur.label + '</b>' + (s.detail ? ', ' + s.detail : "")
+        : (s.now == null ? '<b>Starting</b>' : 'Step ' + (s.now + 1) + ' of ' + s.bar.length + ': <b>' + cur.label + '</b>')
+          + (s.detail ? ', ' + s.detail : "")
           + (s.minutes != null ? ' <span class="state">&middot; ' + s.minutes + ' min so far</span>' : "");
       p.innerHTML = (s.setup ? '<p><b>Mark the field first:</b> <a href="http://localhost:8799" target="_blank">open the setup page</a></p>' : "")
         + '<div class="bar">' + segs + '</div><div class="now-label">' + head + '</div>'
@@ -517,6 +562,8 @@ class H(batters_app.Serve, clips_app.ClipServe):
                 return self.send_file(thumb(parts[1][:-4]), "image/jpeg")
             except (subprocess.CalledProcessError, OSError, IndexError, KeyError):
                 return self.send(b"", "text/plain", 404)
+        if parts == ["gpu"]:
+            return self.send(json.dumps(GPU).encode(), "application/json")
         if parts[0] == "status" and len(parts) == 2:
             return self.send(json.dumps(status(parts[1])).encode(), "application/json")
         if parts[0] == "game" and len(parts) >= 2 and parts[1] in folders():
@@ -547,7 +594,9 @@ class H(batters_app.Serve, clips_app.ClipServe):
         parts = [unquote(p) for p in urlparse(self.path).path.strip("/").split("/")]
         n = int(self.headers.get("Content-Length") or 0)
         body = json.loads(self.rfile.read(n)) if n else {}
-        if parts[0] == "run" and len(parts) == 2 and parts[1] in folders():
+        if parts == ["add"]:
+            show_folder(GAMES)
+        elif parts[0] == "run" and len(parts) == 2 and parts[1] in folders():
             start(parts[1], body.get("only"))
         elif parts[0] == "game" and len(parts) == 4 and parts[2] == "open" and parts[1] in folders():
             if not any(p[0] == parts[3] for p in PAGES):
@@ -564,9 +613,14 @@ class H(batters_app.Serve, clips_app.ClipServe):
 
 def main(argv):
     port = int(argv[argv.index("--port") + 1]) if "--port" in argv else 8800
-    os.makedirs(RAW, exist_ok=True)
-    print(f"open http://localhost:{port}  (game folders go in {RAW})", flush=True)
-    ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()
+    os.makedirs(GAMES, exist_ok=True)
+    threading.Thread(target=find_gpu, daemon=True).start()
+    server = ThreadingHTTPServer(("127.0.0.1", port), H)
+    print(f"open http://localhost:{port}  (game folders go in {GAMES})", flush=True)
+    if "--open" in argv:                               # the Start launcher: the page opens by itself
+        import webbrowser
+        webbrowser.open(f"http://localhost:{port}")
+    server.serve_forever()
 
 
 if __name__ == "__main__":

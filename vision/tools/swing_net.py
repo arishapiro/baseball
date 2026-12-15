@@ -30,6 +30,7 @@ import sys
 import numpy as np
 import yaml
 
+import gpu
 import outcome_model as M
 from pitch_features import field_scale
 from swing import BAT, _pick_batter, _quiet
@@ -46,7 +47,7 @@ SEEDS, EPOCHS = 3, 60
 
 
 def frames(path, t, x0, y0, w, h):
-    cmd = ["ffmpeg", "-v", "error", "-hwaccel", "cuda", "-ss", f"{max(t + T0, 0):.3f}", "-i", path, "-t", f"{T1 - T0 + 0.05:.3f}",
+    cmd = ["ffmpeg", "-v", "error", *gpu.DECODE, "-ss", f"{max(t + T0, 0):.3f}", "-i", path, "-t", f"{T1 - T0 + 0.05:.3f}",
            "-vf", f"fps={FPS:.5f},scale=1920:1080,crop={w}:{h}:{x0}:{y0}", "-frames:v", str(T), "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
     raw = subprocess.run(cmd, capture_output=True).stdout
     return list(np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3))
@@ -135,8 +136,7 @@ def motion(path, game, shift, t, det, pose):
 
 
 def motion_cmd():
-    from ultralytics import YOLO
-    det, pose = YOLO("yolo11s.pt"), YOLO("yolo11s-pose.pt")
+    det, pose = gpu.yolo("yolo11s.pt"), gpu.yolo("yolo11s-pose.pt")
     d = np.load(os.path.join(M.DATA, "outcome_emb.npz"))
     games = yaml.safe_load(open(os.path.join(M.DATA, "games.yaml")))["games"]
     index, old = M.cached(MOTION)                          # read whole: the progress saves overwrite the file
@@ -183,25 +183,25 @@ def _max_time():
 def fit_predict(xtr, ytr, xte, seed):
     import torch
     torch.backends.cudnn.deterministic, torch.backends.cudnn.benchmark = True, False
-    torch.use_deterministic_algorithms(True)
+    torch.use_deterministic_algorithms(True, warn_only=gpu.DEVICE == "mps")   # a Mac's GPU lacks some; close enough there
     torch.manual_seed(seed)
-    m = net(xtr.shape[2]).cuda()
+    m = net(xtr.shape[2]).to(gpu.DEVICE)
     opt = torch.optim.AdamW(m.parameters(), 2e-3, weight_decay=1e-2)
-    X, Y = torch.tensor(xtr).permute(0, 2, 1).cuda(), torch.tensor(ytr, dtype=torch.float32).cuda()
+    X, Y = torch.tensor(xtr).permute(0, 2, 1).to(gpu.DEVICE), torch.tensor(ytr, dtype=torch.float32).to(gpu.DEVICE)
     pos = Y.mean()
     g = torch.Generator().manual_seed(seed)
     for _ in range(EPOCHS):
         m.train()
         for idx in torch.randperm(len(X), generator=g).split(64):
             xb = torch.roll(X[idx], int(torch.randint(-3, 4, (1,), generator=g)), 2)   # the pitch time is a few frames off
-            xb = xb * (1 + 0.1 * torch.randn(len(xb), 1, 1, device="cuda"))
+            xb = xb * (1 + 0.1 * torch.randn(len(xb), 1, 1, device=gpu.DEVICE))
             loss = torch.nn.functional.binary_cross_entropy_with_logits(m(xb)[:, 0], Y[idx], pos_weight=(1 - pos) / pos)
             opt.zero_grad()
             loss.backward()
             opt.step()
     m.eval()
     with torch.no_grad():
-        return torch.sigmoid(m(torch.tensor(xte).permute(0, 2, 1).cuda())[:, 0]).cpu().numpy()
+        return torch.sigmoid(m(torch.tensor(xte).permute(0, 2, 1).to(gpu.DEVICE))[:, 0]).cpu().numpy()
 
 
 def fit_cmd():

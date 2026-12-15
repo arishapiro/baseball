@@ -11,6 +11,7 @@ import subprocess
 import cv2
 import numpy as np
 
+import gpu
 from pitch_features import field_scale
 
 FPS = 20
@@ -22,7 +23,7 @@ N_FEATURES = 16
 
 
 def _frames(path, t, x0, y0, w, h):
-    cmd = ["ffmpeg", "-v", "error", "-hwaccel", "cuda", "-ss", f"{max(t + T0, 0):.3f}", "-i", path,
+    cmd = ["ffmpeg", "-v", "error", *gpu.DECODE, "-ss", f"{max(t + T0, 0):.3f}", "-i", path,
            "-t", f"{T1 - T0:.3f}", "-vf", f"fps={FPS},scale=1920:1080,crop={w}:{h}:{x0}:{y0}",
            "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
     raw = subprocess.run(cmd, check=True, capture_output=True).stdout

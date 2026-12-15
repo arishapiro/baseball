@@ -48,6 +48,7 @@ import sys
 import numpy as np
 import yaml
 
+import gpu
 from pitch_features import field_scale
 import paths
 
@@ -151,7 +152,7 @@ def footage(game, raw_dir, name):
 
 def read_clip(path, t0, t1, vf):
     fps = N_FRAMES / (t1 - t0)
-    cmd = ["ffmpeg", "-v", "error", "-hwaccel", "cuda", "-ss", f"{max(t0, 0):.3f}", "-i", path, "-t", f"{t1 - t0:.3f}",
+    cmd = ["ffmpeg", "-v", "error", *gpu.DECODE, "-ss", f"{max(t0, 0):.3f}", "-i", path, "-t", f"{t1 - t0:.3f}",
            "-vf", f"fps={fps:.4f},scale=1920:1080,{vf}", "-frames:v", str(N_FRAMES), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
     raw = subprocess.run(cmd, check=True, capture_output=True).stdout
     frames = np.frombuffer(raw, np.uint8).reshape(-1, SIZE, SIZE, 3)
@@ -166,10 +167,10 @@ def embed(game_ids, raw_dir=None):
     import torch
     from torchvision.models.video import MViT_V2_S_Weights, mvit_v2_s
     weights = MViT_V2_S_Weights.KINETICS400_V1
-    model = mvit_v2_s(weights=weights).cuda().eval()
+    model = mvit_v2_s(weights=weights).to(gpu.DEVICE).eval()
     model.head = torch.nn.Identity()
-    mean = torch.tensor([0.45, 0.45, 0.45]).view(1, 3, 1, 1, 1).cuda()
-    std = torch.tensor([0.225, 0.225, 0.225]).view(1, 3, 1, 1, 1).cuda()
+    mean = torch.tensor([0.45, 0.45, 0.45]).view(1, 3, 1, 1, 1).to(gpu.DEVICE)
+    std = torch.tensor([0.225, 0.225, 0.225]).view(1, 3, 1, 1, 1).to(gpu.DEVICE)
     pitches = pitches_for(game_ids)
     out_path = os.path.join(DATA, "outcome_emb.npz")
     index, old = cached(out_path)
@@ -185,7 +186,7 @@ def embed(game_ids, raw_dir=None):
         for view in ("zoom", "full"):
             for a, b in WINDOWS.values():
                 fr = read_clip(footage(game, raw_dir, name), t + a, t + b, view_filter(game, shift, view))
-                x = torch.tensor(fr).cuda().permute(3, 0, 1, 2)[None].float() / 255
+                x = torch.tensor(fr).to(gpu.DEVICE).permute(3, 0, 1, 2)[None].float() / 255
                 with torch.no_grad():
                     parts.append(model((x - mean) / std)[0].cpu().numpy())
         feats.append(np.concatenate(parts))
@@ -278,7 +279,7 @@ def umpire_features(path, game, shift, t, det, pose):
     w = min(int(800 * k), 1920) // 2 * 2
     x0, y0 = int(max(0, min(1920 - w, px - w / 2))) // 2 * 2, int(max(0, py - 260 * k)) // 2 * 2
     h = 1080 - y0                                        # even sizes: ffmpeg rounds odd crops
-    cmd = ["ffmpeg", "-v", "error", "-hwaccel", "cuda", "-ss", f"{t + 0.3:.3f}", "-i", path, "-t", "2.7",
+    cmd = ["ffmpeg", "-v", "error", *gpu.DECODE, "-ss", f"{t + 0.3:.3f}", "-i", path, "-t", "2.7",
            "-vf", f"fps=15,scale=1920:1080,crop={w}:{h}:{x0}:{y0}", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
     raw = subprocess.run(cmd, check=True, capture_output=True).stdout
     frames = list(np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3))
@@ -325,12 +326,11 @@ def umpire_features(path, game, shift, t, det, pose):
 
 
 def extra(game_ids, raw_dir=None):
-    from ultralytics import YOLO
     from align import load_audio, mel_filterbank
     import align
     align.HOP, align.N_MELS = NFFT // 2, N_MELS            # mel filterbank for a 512-point FFT
     fb = mel_filterbank()
-    det, pose = YOLO("yolo11s.pt"), YOLO("yolo11s-pose.pt")
+    det, pose = gpu.yolo("yolo11s.pt"), gpu.yolo("yolo11s-pose.pt")
     pitches = pitches_for(game_ids)
     out_path = os.path.join(DATA, "outcome_extra.npz")
     index, old = cached(out_path)
@@ -374,9 +374,8 @@ def call_cmd(game_ids, raw_dir=None):
 
 
 def swing_cmd(game_ids, raw_dir=None):
-    from ultralytics import YOLO
     from swing import swing_features
-    det, pose = YOLO("yolo11s.pt"), YOLO("yolo11s-pose.pt")
+    det, pose = gpu.yolo("yolo11s.pt"), gpu.yolo("yolo11s-pose.pt")
     pitches = pitches_for(game_ids)
     out_path = os.path.join(DATA, "outcome_swing.npz")
     index, old = cached(out_path)
@@ -424,12 +423,11 @@ def umpview_cmd(game_ids, raw_dir=None):
     fist, the crossed arms breaking apart on strike three."""
     import torch
     from torchvision.models.video import MViT_V2_S_Weights, mvit_v2_s
-    from ultralytics import YOLO
-    det = YOLO("yolo11s.pt")
-    model = mvit_v2_s(weights=MViT_V2_S_Weights.KINETICS400_V1).cuda().eval()
+    det = gpu.yolo("yolo11s.pt")
+    model = mvit_v2_s(weights=MViT_V2_S_Weights.KINETICS400_V1).to(gpu.DEVICE).eval()
     model.head = torch.nn.Identity()
-    mean = torch.tensor([0.45, 0.45, 0.45]).view(1, 3, 1, 1, 1).cuda()
-    std = torch.tensor([0.225, 0.225, 0.225]).view(1, 3, 1, 1, 1).cuda()
+    mean = torch.tensor([0.45, 0.45, 0.45]).view(1, 3, 1, 1, 1).to(gpu.DEVICE)
+    std = torch.tensor([0.225, 0.225, 0.225]).view(1, 3, 1, 1, 1).to(gpu.DEVICE)
     pitches = pitches_for(game_ids)
     out_path = os.path.join(DATA, "outcome_umpview.npz")
     index, old = cached(out_path)
@@ -444,7 +442,7 @@ def umpview_cmd(game_ids, raw_dir=None):
         if vf is None:                                   # no umpire found
             feats.append(np.zeros(EMB, np.float32))
             continue
-        x = torch.tensor(read_clip(path, t + UMP_WINDOW[0], t + UMP_WINDOW[1], vf)).cuda().permute(3, 0, 1, 2)[None]
+        x = torch.tensor(read_clip(path, t + UMP_WINDOW[0], t + UMP_WINDOW[1], vf)).to(gpu.DEVICE).permute(3, 0, 1, 2)[None]
         with torch.no_grad():
             feats.append(model((x.float() / 255 - mean) / std)[0].cpu().numpy())
         if k % 20 == 0:
@@ -531,7 +529,7 @@ def ball_points_other(d, games):
             if str(g) not in HOME and not games[str(g)].get("highlight_only") and f"{g}|{s}|{float(t):.3f}" not in points]
     if jobs:
         net = ball_track.network()
-        net.load_state_dict(torch.load(ball_track.OUT))
+        net.load_state_dict(torch.load(ball_track.OUT, map_location="cpu"))
         for k, (g, s, t) in enumerate(jobs):
             frames = ball_speed.cut(games[g], s, t)
             if len(frames) >= 3:

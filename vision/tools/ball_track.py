@@ -28,6 +28,8 @@ from collections import defaultdict
 import cv2
 import numpy as np
 
+import gpu
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 PITCHES = os.path.join(DATA, "ball", "pitches.json")
@@ -128,7 +130,7 @@ def network():
             b = self.d2(torch.cat([self.up(c), b], 1))
             a = self.d1(torch.cat([self.up(b), a], 1))
             return torch.sigmoid(self.out(a).float())[:, 0]
-    return TrackNet().cuda().to(memory_format=torch.channels_last)
+    return TrackNet().to(gpu.DEVICE).to(memory_format=torch.channels_last)
 
 
 def scale(p):
@@ -153,7 +155,7 @@ def batch(frames, items, aug):
             f = np.clip(f * np.random.uniform(0.9, 1.1, 3).astype(np.float32), 0, 1)
         xs.append(np.ascontiguousarray(f.transpose(0, 3, 1, 2)).reshape(9, IN_H, IN_W))
         ys.append(np.ascontiguousarray(hm))
-    return torch.tensor(np.stack(xs)).cuda(), torch.tensor(np.stack(ys)).cuda()
+    return torch.tensor(np.stack(xs)).to(gpu.DEVICE), torch.tensor(np.stack(ys)).to(gpu.DEVICE)
 
 
 def wbce(pred, y):
@@ -177,7 +179,7 @@ def train(data, iters, frames, seed=0):
         # half the batch your marks (all of them come round often), half the finder's paths
         pick = random.sample(yours, BATCH // 2) + random.sample(finder, BATCH - BATCH // 2)
         x, y = batch(frames, pick, True)
-        with torch.autocast("cuda", dtype=torch.bfloat16):
+        with gpu.autocast():
             out = net(x.contiguous(memory_format=torch.channels_last))
         loss = wbce(out, y)
         opt.zero_grad()
@@ -205,8 +207,8 @@ def peaks_of(net, f, crop):
         js = list(range(1, len(f) - 1))
         for k in range(0, len(js), 16):
             x = np.stack([np.ascontiguousarray(f[j - 1:j + 2].transpose(0, 3, 1, 2)).reshape(9, IN_H, IN_W) for j in js[k:k + 16]])
-            x = torch.tensor(x.astype(np.float32) / 255).cuda()
-            with torch.autocast("cuda", dtype=torch.bfloat16):
+            x = torch.tensor(x.astype(np.float32) / 255).to(gpu.DEVICE)
+            with gpu.autocast():
                 hm = net(x.contiguous(memory_format=torch.channels_last)).float().cpu().numpy()
             for j, h in zip(js[k:k + 16], hm):
                 py, px = np.unravel_index(h.argmax(), h.shape)
@@ -258,7 +260,8 @@ def main(argv):
             report(res)
             total.update(res)
             del net
-            torch.cuda.empty_cache()
+            if gpu.DEVICE == "cuda":
+                torch.cuda.empty_cache()
         print("all held-out games:")
         report(total)
     elif cmd == "train":
@@ -267,7 +270,7 @@ def main(argv):
         print(f"saved {OUT}")
     elif cmd == "run":
         net = network()
-        net.load_state_dict(torch.load(OUT))
+        net.load_state_dict(torch.load(OUT, map_location="cpu"))
         out = {}
         for p, _ in data:
             out[key(p["game"], p["stem"], p["t"])] = [(j, round(x, 1), round(y, 1), round(c, 3)) for j, x, y, c in peaks(net, frames, p)]

@@ -1,0 +1,55 @@
+"""Where the work runs: an NVIDIA graphics card, a Mac's own GPU, or else the CPU.
+
+On an NVIDIA card everything runs as it always has. Elsewhere the networks run on the Mac's GPU
+(torch's "mps") or the CPU, and ffmpeg decodes and encodes on the CPU: slower, the same results
+within rounding.
+
+    DEVICE        torch's device: "cuda", "mps" or "cpu"
+    yolo(path)    an ultralytics network that runs on DEVICE
+    autocast()    bfloat16 on the NVIDIA card as before, float16 on a Mac's GPU, full precision on the CPU
+    DECODE        ffmpeg's options to decode on the NVIDIA card, [] without one
+    NVIDIA        whether there is one (for its encoder, h264_nvenc)
+
+BASEBALL_DEVICE=cpu (or mps, or cuda) picks one by hand, e.g. to try the CPU's way on a machine with a card.
+"""
+import contextlib
+import functools
+import os
+import shutil
+
+FORCED = os.environ.get("BASEBALL_DEVICE")
+NVIDIA = FORCED == "cuda" if FORCED else shutil.which("nvidia-smi") is not None
+DECODE = ["-hwaccel", "cuda"] if NVIDIA else []
+
+
+@functools.cache
+def device():
+    if FORCED:
+        return FORCED
+    import torch
+    if torch.cuda.is_available():
+        return "cuda"
+    return "mps" if torch.backends.mps.is_available() else "cpu"
+
+
+def __getattr__(name):              # DEVICE asks torch, so only when it's wanted
+    if name == "DEVICE":
+        return device()
+    raise AttributeError(name)
+
+
+def yolo(path):
+    from ultralytics import YOLO
+    model = YOLO(path)
+    if device() != "cuda":           # ultralytics takes the NVIDIA card by itself, the Mac's GPU only when asked
+        model.overrides["device"] = device()
+    return model
+
+
+def autocast():
+    import torch
+    if device() == "cuda":
+        return torch.autocast("cuda", dtype=torch.bfloat16)
+    if device() == "mps":
+        return torch.autocast("mps", dtype=torch.float16)
+    return contextlib.nullcontext()

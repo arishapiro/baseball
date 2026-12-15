@@ -29,6 +29,7 @@ import numpy as np
 import yaml
 from PIL import Image, ImageDraw, ImageFont
 
+import gpu
 import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -60,7 +61,7 @@ def raw_path(stem):
 
 def frames(stem, start, dur):
     """Full-size BGR frames of a raw chapter from START for DUR seconds, no sound."""
-    p = subprocess.Popen(["ffmpeg", "-v", "error", "-hwaccel", "cuda", "-ss", f"{start:.3f}", "-i", raw_path(stem),
+    p = subprocess.Popen(["ffmpeg", "-v", "error", *gpu.DECODE, "-ss", f"{start:.3f}", "-i", raw_path(stem),
                           "-t", f"{dur:.3f}", "-an", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
     n = W * H * 3
     while True:
@@ -97,11 +98,10 @@ class Blur:
 
     def __init__(self):
         if Blur._det is None:
-            from ultralytics import YOLO
-            Blur._det = YOLO(os.path.join(HERE, "yolo11m-pose.pt"))
+            Blur._det = gpu.yolo(os.path.join(HERE, "yolo11m-pose.pt"))
 
     def detect(self, img):
-        r = self._det.predict(img, imgsz=1920, conf=0.1, verbose=False, device=0, half=True)[0]
+        r = self._det.predict(img, imgsz=1920, conf=0.1, verbose=False, half=gpu.DEVICE == "cuda")[0]
         if r.keypoints is None or not len(r.boxes):
             return np.zeros((0, 4))
         return np.array([head(b, k) for b, k in zip(r.boxes.xyxy.cpu().numpy(), r.keypoints.data.cpu().numpy())])

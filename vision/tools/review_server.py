@@ -25,6 +25,7 @@ from urllib.parse import parse_qs, urlparse
 import numpy as np
 import yaml
 
+import gpu
 from pitch_features import field_scale
 import paths
 
@@ -200,7 +201,7 @@ def make_clip(store, stem, video, t, view):
             vf = store.crop(stem, t) if view == "zoom" else "scale=960:540"
             start = max(0.0, t - CLIP_BEFORE)
             tmp = out + ".tmp.mp4"
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-hwaccel", "cuda", "-ss", f"{start:.3f}",
+            subprocess.run(["ffmpeg", "-v", "error", "-y", *gpu.DECODE, "-ss", f"{start:.3f}",
                             "-i", os.path.join(store.raw_dir, video), "-t", f"{CLIP_BEFORE + CLIP_AFTER:.3f}",
                             "-vf", vf, "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
                             "-c:a", "aac", "-movflags", "+faststart", tmp], check=True)

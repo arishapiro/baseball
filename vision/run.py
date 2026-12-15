@@ -39,6 +39,8 @@ RESULTS = os.path.join(HERE, "results")
 sys.path.insert(0, TOOLS)
 import paths  # noqa: E402
 
+# on a Mac's GPU, the few operations it lacks run on the CPU instead of stopping the step (read when torch starts)
+os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 # BASEBALL_DATA_URL overrides it (a file:// URL for a local copy)
 DATA_URL = os.environ.get("BASEBALL_DATA_URL",
                           "https://github.com/arishapiro/baseball/releases/download/data-v1/vision-data-v1.tar")
@@ -69,12 +71,25 @@ def download_data():
         return
     print(f"downloading the training data ({DATA_URL})", flush=True)
     tmp = os.path.join(DATA, "download.tar")
-    urllib.request.urlretrieve(DATA_URL, tmp)
+    shown = [-1]
+
+    def progress(blocks, size, total):                # every 5%, for the app's page
+        pct = int(100 * blocks * size / total) // 5 * 5 if total > 0 else -1
+        if pct > shown[0]:
+            shown[0] = pct
+            print(f"  {pct}% of {total / 1e9:.1f} GB", flush=True)
+    try:
+        urllib.request.urlretrieve(DATA_URL, tmp, progress)
+    except (OSError, ValueError) as e:                   # no connection, or nothing at the address
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        raise SystemExit(f"couldn't download the training data from {DATA_URL}: {e}. Check the internet "
+                         "connection (or that the address is right) and start again")
     with tarfile.open(tmp) as t:
         for m in t.getmembers():
             if m.name.startswith(("/", "..")) or ".." in m.name.split("/") or not (m.isfile() or m.isdir()):
                 raise SystemExit(f"unexpected file in the download: {m.name}")
-        t.extractall(DATA)
+        t.extractall(DATA, filter="data")             # plain files only, nothing outside DATA
     os.remove(tmp)
 
 

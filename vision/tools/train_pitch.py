@@ -18,6 +18,8 @@ import numpy as np
 import torch
 import torch.nn as nn
 
+import gpu
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 FPS = 15
@@ -127,7 +129,7 @@ def load_file(label_dir, stem):
     return {"stem": stem, "t": d["t"], "x": f, "y": y, "w": w, "pitches": p, "negatives": n, "ambiguous": a}
 
 
-def train_one(files, seed, epochs=60, device="cuda"):
+def train_one(files, seed, epochs=60, device=gpu.DEVICE):
     torch.manual_seed(seed)
     model = Net(files[0]["x"].shape[1]).to(device)
     opt = torch.optim.AdamW(model.parameters(), 2e-3, weight_decay=1e-3)
@@ -159,7 +161,7 @@ def train(files, n_models=ENSEMBLE):
     return [train_one(files, seed) for seed in range(n_models)]
 
 
-def predict(models, x, device="cuda"):
+def predict(models, x, device=gpu.DEVICE):
     ps = []
     for model in models:
         model.eval()

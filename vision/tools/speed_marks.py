@@ -26,6 +26,7 @@ import yaml
 
 from ball_label import HOME, raw_path
 from ball_speed import BEFORE, FPS, OUT as SPEEDS
+import gpu
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -75,7 +76,7 @@ def cut(n, add=False):
         y0, y1 = int(my - 2 * pp), int(min(py + 3.2 * pp, 1080))
         w = int((y1 - y0) * 0.8) // 2 * 2
         x0 = int(np.clip((mx + px) / 2 - w / 2, 0, 1920 - w))
-        raw = subprocess.run(["ffmpeg", "-v", "error", "-hwaccel", "cuda", "-ss", f"{max(start, 0):.3f}", "-t", f"{(f1 - f0 + 1) / FPS:.3f}",
+        raw = subprocess.run(["ffmpeg", "-v", "error", *gpu.DECODE, "-ss", f"{max(start, 0):.3f}", "-t", f"{(f1 - f0 + 1) / FPS:.3f}",
                               "-i", raw_path(game, r["stem"]), "-vf", "scale=1920:1080", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"],
                              capture_output=True).stdout
         fr = np.frombuffer(raw, np.uint8).reshape(-1, 1080, 1920, 3)[:f1 - f0 + 1]

@@ -5,7 +5,7 @@ leaves raw_dir out when the chapters sit in a root itself. The roots are this ma
 are not in games.yaml:
   BASEBALL_RAW   the environment variable, folders separated by ":" (";" on Windows), or else
   local.yaml     vision/local.yaml (not in git): raw_roots: [/path/one, /path/two]
-with vision/data/raw looked in first in either case. A game's folder is the first root holding
+with vision/data/raw and vision/Games (where app.py's Add a game puts them) looked in first in either case. A game's folder is the first root holding
 its first chapter.
 
 A RAW_DIR given on a tool's command line is looked in first, so it overrides the roots for that run.
@@ -30,7 +30,7 @@ def raw_roots():
     else:
         roots = []
     roots = [r if os.path.isabs(r) else os.path.join(VISION, r) for r in roots]
-    return [os.path.join(VISION, "data", "raw")] + roots
+    return [os.path.join(VISION, "data", "raw"), os.path.join(VISION, "Games")] + roots
 
 
 def raw_dir(game, given=None):

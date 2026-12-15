@@ -29,6 +29,7 @@ import yaml
 
 import atbat
 import batters as B
+import gpu
 import paths
 
 DATA = B.DATA
@@ -75,7 +76,7 @@ def crops():
         name = next(f for f in games[g]["files"] if os.path.splitext(f)[0] == stem)
         tr = tracks.setdefault(stem, dict(np.load(os.path.join(DATA, "tracks", stem + ".npz"))))
         t0 = max(t - CROP_S, 0)
-        raw_frames = subprocess.run(["ffmpeg", "-v", "error", "-hwaccel", "cuda", "-ss", f"{t0:.3f}", "-t", f"{CROP_S}",
+        raw_frames = subprocess.run(["ffmpeg", "-v", "error", *gpu.DECODE, "-ss", f"{t0:.3f}", "-t", f"{CROP_S}",
                                      "-i", os.path.join(raw, name), "-vf", f"fps={CROP_FPS},scale=1920:1080",
                                      "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], capture_output=True).stdout
         size = 1080 * 1920 * 3
@@ -129,7 +130,7 @@ def network(weights):
     net = osnet_ain.osnet_ain_x1_0(num_classes=1, pretrained=False, loss="triplet")
     state = torch.load(weights, map_location="cpu", weights_only=True)
     net.load_state_dict({k: v for k, v in state.items() if not k.startswith("classifier")}, strict=False)
-    return net.cuda()
+    return net.to(gpu.DEVICE)
 
 
 def embed(net, x):
@@ -151,7 +152,7 @@ def score(net, data):
             for kid, pitches in kids.items():
                 for paths in pitches.values():
                     ims = [prep(cv2.imread(p), False) for p in paths]
-                    x = torch.tensor(np.stack(ims + [i[:, :, ::-1].copy() for i in ims]), device="cuda")
+                    x = torch.tensor(np.stack(ims + [i[:, :, ::-1].copy() for i in ims]), device=gpu.DEVICE)
                     vecs.append(F.normalize(embed(net, x).mean(0), dim=0).cpu().numpy())
                     ids.append(kid)
             if len(set(ids)) > 1:
@@ -180,8 +181,8 @@ def train(games, iters, seed=0):
             for p in random.choices(paths, k=K):
                 ims.append(prep(cv2.imread(p), True))
                 lab.append(i)
-        v = embed(net, torch.tensor(np.stack(ims), device="cuda"))
-        lab = torch.tensor(lab, device="cuda")
+        v = embed(net, torch.tensor(np.stack(ims), device=gpu.DEVICE))
+        lab = torch.tensor(lab, device=gpu.DEVICE)
         d = torch.cdist(v, v)
         same = lab[:, None] == lab[None]
         loss = torch.relu((d * same).max(1).values - (d + same * 10).min(1).values + MARGIN).mean()

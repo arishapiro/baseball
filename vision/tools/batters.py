@@ -37,6 +37,7 @@ import numpy as np
 import yaml
 
 import atbat
+import gpu
 import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -111,7 +112,7 @@ def signature_model():
     net = osnet_ain.osnet_ain_x1_0(num_classes=1, pretrained=False)
     state = torch.load(REID_TUNED if os.path.exists(REID_TUNED) else REID_MODEL, map_location="cpu", weights_only=True)
     net.load_state_dict({k: v for k, v in state.items() if not k.startswith("classifier")}, strict=False)
-    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    dev = gpu.DEVICE
     net = net.eval().to(dev)
     mean, std = np.array([0.485, 0.456, 0.406]), np.array([0.229, 0.224, 0.225])
 
@@ -181,7 +182,6 @@ def bat_color(crop, hand, h):
 
 
 def describe(game_id, source="labels"):
-    from ultralytics import YOLO
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
     raw_dir = paths.raw_dir(game)
     ps = json.load(open(os.path.join(DATA, "highlights", f"{game_id}_{source}_pitches.json")))
@@ -189,7 +189,7 @@ def describe(game_id, source="labels"):
     sides_path = os.path.join(DATA, "sides", f"{game_id}.json")
     sides = json.load(open(sides_path)) if os.path.exists(sides_path) else {}
     tracks = {s: dict(np.load(os.path.join(DATA, "tracks", s + ".npz"))) for s in {p["stem"] for p in ps}}
-    pose, reid = YOLO(POSE_MODEL), signature_model()
+    pose, reid = gpu.yolo(POSE_MODEL), signature_model()
     abs_ = at_bats(ps)
     for n, ab in enumerate(abs_):
         looks = []
@@ -530,11 +530,10 @@ def find_missed(game_id, abs_, missed):
     On Lugnuts vs Grizzlies this finds all three at-bats the detector missed (1.9-3.6 from the kid)."""
     if not missed:
         return
-    from ultralytics import YOLO
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
     raw_dir = paths.raw_dir(game)
     by_n = {a["n"]: a for a in abs_}
-    pose, reid, tracks = YOLO(POSE_MODEL), signature_model(), {}
+    pose, reid, tracks = gpu.yolo(POSE_MODEL), signature_model(), {}
     team = by_n[missed[0]["after"]]["team"]
     jerseys = {t: np.array([l["jersey"] for x in abs_ if x["team"] == t for l in x["looks"] if "jersey" in l])
                for t in ("us", "them")}
@@ -630,10 +629,18 @@ def main(game_id, source="labels"):
                   + (" (candidate)" if r["candidate"] else ""))
         cands = [n for n in score if score[n]["candidate"]]
         N = max(cands, key=lambda n: score[n]["ll"]) if cands else None
+        if N is not None:
+            s = np.array(score[N]["slots"])
+        elif mine:
+            # too few at-bats to tell the lineup's size (fewer than one time through the order and a bit;
+            # a game cut short, a test on one chapter): each its own kid in order, a repeat (REPEAT) the same
+            s = np.cumsum([0] + [not D[k - 1, k] < REPEAT for k in range(1, len(mine))])
+            N = int(s[-1]) + 1
         out["teams"][team] = {"lineup": N, "score": {n: {k: v for k, v in r.items() if k != "slots"} for n, r in score.items()}}
         if N is None:
             continue
-        s = np.array(score[N]["slots"])
+        if not score:
+            out["teams"][team]["short"] = True        # the size is only the at-bats seen
         for k, a in enumerate(mine):
             same = D[k, (s == s[k]) & (np.arange(len(s)) != k)]
             a["slot"] = int(s[k]) + 1

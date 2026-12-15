@@ -11,12 +11,13 @@ import sys
 import numpy as np
 import torch
 
+import gpu
 from train_pitch import DATA, Net, frame_features, peaks, predict
 
 MIN_PROB = 0.15                # keep weak peaks too; the review page sorts them out
 
 
-def load_models(device="cuda"):
+def load_models(device=gpu.DEVICE):
     states = torch.load(os.path.join(DATA, "pitch_detector.pt"), map_location=device)
     n_in = states[0]["net.0.weight"].shape[1]
     models = []

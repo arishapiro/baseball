@@ -21,6 +21,7 @@ import yaml
 
 import calibrate
 import camera_motion
+import gpu
 import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -32,7 +33,7 @@ IMGSZ = 1280
 
 
 def frames(path, end_s=None):
-    cmd = ["ffmpeg", "-v", "error", "-hwaccel", "cuda", "-i", path, *(["-t", str(end_s)] if end_s else []), "-vf", f"fps={FPS},scale={W}:{H}",
+    cmd = ["ffmpeg", "-v", "error", *gpu.DECODE, "-i", path, *(["-t", str(end_s)] if end_s else []), "-vf", f"fps={FPS},scale={W}:{H}",
            "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=W * H * 3 * 2)
     n = 0
@@ -108,7 +109,6 @@ def refield(game_id):
 def main(game_id, *args):
     if args[:1] == ("--refield",):
         return refield(game_id)
-    from ultralytics import YOLO
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
     raw_dir, files = paths.split_raw(args)
     raw_dir = paths.raw_dir(game, raw_dir)
@@ -116,7 +116,7 @@ def main(game_id, *args):
     os.makedirs(os.path.join(DATA, "tracks"), exist_ok=True)
     for name in files or game["files"]:
         stem = os.path.splitext(name)[0]
-        model = YOLO(DET_MODEL)                   # fresh tracker state per chapter
+        model = gpu.yolo(DET_MODEL)                   # fresh tracker state per chapter
         out = track(os.path.join(raw_dir, name), cal, stem, model, game.get("end_s"))
         np.savez_compressed(os.path.join(DATA, "tracks", stem + ".npz"), **out)
         n_frames = len(np.unique(out["t"]))

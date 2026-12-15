@@ -71,6 +71,7 @@ import yaml
 
 import ball_track
 import game_events
+import gpu
 from ball_label import HOME, W, H, lane, raw_path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -208,7 +209,7 @@ def cut(game, stem, t):
     """The lane frames from BEFORE s before t, resized for the network."""
     x0, y0, x1, y1 = lane(game)
     t0 = max(t - BEFORE, 0)
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-hwaccel", "cuda", "-ss", f"{t0:.3f}", "-t", f"{BEFORE + AFTER:.2f}",
+    raw = subprocess.run(["ffmpeg", "-v", "error", *gpu.DECODE, "-ss", f"{t0:.3f}", "-t", f"{BEFORE + AFTER:.2f}",
                           "-i", raw_path(game, stem), "-vf", f"scale={W}:{H},crop={x1 - x0}:{y1 - y0}:{x0}:{y0}",
                           "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], capture_output=True).stdout
     fr = np.frombuffer(raw, np.uint8).reshape(-1, y1 - y0, x1 - x0, 3)
@@ -219,7 +220,7 @@ def run(game_ids):
     import torch
     games = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"]
     net = ball_track.network()
-    net.load_state_dict(torch.load(ball_track.OUT))
+    net.load_state_dict(torch.load(ball_track.OUT, map_location="cpu"))
     rows, points = [], {}
     if os.path.exists(OUT):                           # other games' rows are kept
         rows = [r for r in csv.DictReader(open(OUT)) if r["game"] not in game_ids]

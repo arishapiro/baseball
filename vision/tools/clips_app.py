@@ -207,7 +207,7 @@ class Store:
                     parts.append(p)
                     self.export["done"] = i + 1
                 lst = os.path.join(tmp, "list.txt")
-                open(lst, "w").write("".join(f"file '{os.path.abspath(p)}'\n" for p in parts))
+                open(lst, "w").write("".join(reel.concat_line(p) for p in parts))
                 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy",
                                 "-write_tmcd", "0", "-movflags", "+faststart",
                                 os.path.join(out_dir, f"{self.game_id}_reel.mp4")], check=True)

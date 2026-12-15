@@ -21,6 +21,7 @@ import sys
 import numpy as np
 import yaml
 
+import gpu
 import base_state as bs
 import calibrate
 import camera_motion
@@ -94,13 +95,12 @@ def chapter(game_id, game, raw, name, model, cal):
 
 
 def main(game_id, *args):
-    from ultralytics import YOLO
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
     raw_dir, files = paths.split_raw(args)
     raw = paths.raw_dir(game, raw_dir)
     cal = calibrate.load(game_id)
     os.makedirs(os.path.join(DATA, "tracks_hr"), exist_ok=True)
-    model = YOLO(tp.DET_MODEL)
+    model = gpu.yolo(tp.DET_MODEL)
     for name in files or game["files"]:
         stem = os.path.splitext(name)[0]
         if not os.path.exists(os.path.join(DATA, "tracks", stem + ".npz")):

@@ -19,6 +19,7 @@ import cv2
 import numpy as np
 import yaml
 
+import gpu
 import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -50,7 +51,7 @@ def load_game(game_id):
 
 def frames(path, end_s=None):
     """Yield (t, bgr) at FPS using GPU decode, falling back to CPU; up to end_s if given."""
-    for hw in (["-hwaccel", "cuda"], []):
+    for hw in ([gpu.DECODE] if gpu.NVIDIA else []) + [[]]:
         # highlight videos may be 720p: upscale so all pixel coordinates are in 1920x1080
         cmd = ["ffmpeg", "-v", "error", *hw, "-i", path, *(["-t", str(end_s)] if end_s else []),
                "-vf", f"fps={FPS},scale={W}:{H}",
@@ -181,12 +182,11 @@ def extract(path, game, ref, det_model, pose_model):
 
 
 def main(game_id, *args):
-    from ultralytics import YOLO
     game = load_game(game_id)
     raw_dir, files = paths.split_raw(args)
     raw_dir = paths.raw_dir(game, raw_dir)
     ref = reference(game, raw_dir)
-    det_model, pose_model = YOLO(DET_MODEL), YOLO(POSE_MODEL)
+    det_model, pose_model = gpu.yolo(DET_MODEL), gpu.yolo(POSE_MODEL)
     os.makedirs(os.path.join(DATA, "features"), exist_ok=True)
     for name in files or game["files"]:
         out = os.path.join(DATA, "features", os.path.splitext(name)[0] + ".npz")

@@ -39,6 +39,7 @@ import yaml
 
 import batters
 import game_events
+import gpu
 from ball_label import HOME, raw_path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -85,7 +86,7 @@ def set_view(game, stem, t, d, det):
     X0 = int(np.clip((m[0] + m[2]) / 2 - side / 2, 0, 1920 - side))
     Y0 = int(np.clip((m[1] + m[3]) / 2 - side / 2, 0, 1080 - side))
     t0 = max(t + SET_WIN[0], 0)
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-hwaccel", "cuda", "-ss", f"{t0:.3f}", "-t", f"{SET_WIN[1] - SET_WIN[0]:.2f}",
+    raw = subprocess.run(["ffmpeg", "-v", "error", *gpu.DECODE, "-ss", f"{t0:.3f}", "-t", f"{SET_WIN[1] - SET_WIN[0]:.2f}",
                           "-i", raw_path(game, stem), "-vf", f"scale=1920:1080,crop={side}:{side}:{X0}:{Y0},select='not(mod(n\\,{SET_STEP}))'",
                           "-vsync", "0", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
     fr = np.frombuffer(raw, np.uint8).reshape(-1, side, side, 3)
@@ -128,8 +129,7 @@ def looks(game_id):
     pitches = [dict(stem=os.path.splitext(f)[0], t=t) for f in game["files"]
                for t, _ in game_events.pitches_for(os.path.splitext(f)[0])]
     embed = batters.signature_model()
-    from ultralytics import YOLO
-    det = YOLO(os.path.join(HERE, "yolo11s.pt"))
+    det = gpu.yolo(os.path.join(HERE, "yolo11s.pt"))
     feats, out = {}, dict(stem=[], t=[], team=[], h=[], sig=[])
     for k, r in enumerate(pitches):
         stem, t = r["stem"], float(r["t"])
@@ -166,10 +166,9 @@ DELIVERY = ["hand", "kick", "tempo", "stride", "drop", "cock_h"]
 
 def poses(game_id):
     import cv2  # noqa: F401  (ultralytics wants it loaded)
-    from ultralytics import YOLO
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
     lk = np.load(os.path.join(OUT, f"{game_id}_looks.npz"))
-    model = YOLO(os.path.join(HERE, POSE_MODEL))
+    model = gpu.yolo(os.path.join(HERE, POSE_MODEL))
     n_fr = int(round((POSE_S[1] - POSE_S[0]) * 30))
     feats, out = {}, dict(stem=[], t=[], h=[], kp=[])
     for n, (stem, t) in enumerate(zip(lk["stem"], lk["t"])):
@@ -191,7 +190,7 @@ def poses(game_id):
         side = int(max(x1 - x0, y1 - y0)) // 2 * 2
         X0 = int(np.clip((x0 + x1 - side) / 2, 0, 1920 - side))
         Y0 = int(np.clip((y0 + y1 - side) / 2, 0, 1080 - side))
-        raw = subprocess.run(["ffmpeg", "-v", "error", "-hwaccel", "cuda", "-ss", f"{max(t + POSE_S[0], 0):.3f}", "-t", f"{POSE_S[1] - POSE_S[0]:.2f}",
+        raw = subprocess.run(["ffmpeg", "-v", "error", *gpu.DECODE, "-ss", f"{max(t + POSE_S[0], 0):.3f}", "-t", f"{POSE_S[1] - POSE_S[0]:.2f}",
                               "-i", raw_path(game, stem), "-vf", f"scale=1920:1080,crop={side}:{side}:{X0}:{Y0},scale={POSE_PX}:{POSE_PX}:flags=bicubic",
                               "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], capture_output=True).stdout
         fr = np.frombuffer(raw, np.uint8).reshape(-1, POSE_PX, POSE_PX, 3)[:n_fr]
@@ -402,8 +401,9 @@ def delivery_clip(game, stem, t, out):
     x0, y0 = int(np.clip(cx - side / 2, 0, 1920 - side)), int(np.clip(cy - side * 0.45, 0, 1080 - side))
     vf = f"scale=1920:1080,crop={side}:{side}:{x0}:{y0},scale={CLIP_PX}:{CLIP_PX}:flags=bicubic"
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    for enc in (["-c:v", "h264_nvenc", "-cq", "28"], ["-c:v", "libx264", "-crf", "26", "-preset", "veryfast"]):
-        r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-hwaccel", "cuda", "-ss", f"{max(t + CLIP_S[0], 0):.3f}", "-t", f"{CLIP_S[1] - CLIP_S[0]:.2f}",
+    nvenc = [["-c:v", "h264_nvenc", "-cq", "28"]] if gpu.NVIDIA else []
+    for enc in nvenc + [["-c:v", "libx264", "-crf", "26", "-preset", "veryfast"]]:
+        r = subprocess.run(["ffmpeg", "-v", "error", "-y", *gpu.DECODE, "-ss", f"{max(t + CLIP_S[0], 0):.3f}", "-t", f"{CLIP_S[1] - CLIP_S[0]:.2f}",
                             "-i", raw_path(game, stem), "-an", "-vf", vf, *enc, "-pix_fmt", "yuv420p", "-movflags", "+faststart", out])
         if r.returncode == 0:
             return True

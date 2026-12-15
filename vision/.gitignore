@@ -27,3 +27,8 @@ data/ball/
 data/pitchers/
 local.yaml
 results/
+# your games' video (Games/: the app's Add a game) and anything else in their folders
+Games/
+data/raw/
+runtime/
+dist/

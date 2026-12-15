@@ -22,6 +22,7 @@ from urllib.parse import parse_qs, urlparse
 
 import yaml
 
+import gpu
 import notation
 import paths
 
@@ -135,7 +136,7 @@ def make_clip(store, it, long):
     with lock:
         if not os.path.exists(out):
             tmp = out + ".tmp.mp4"
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-hwaccel", "cuda", "-ss", f"{max(0.0, it['t'] - BEFORE_S):.3f}",
+            subprocess.run(["ffmpeg", "-v", "error", "-y", *gpu.DECODE, "-ss", f"{max(0.0, it['t'] - BEFORE_S):.3f}",
                             "-i", store.raw[it["stem"]], "-t", f"{dur:.3f}", "-vf", "scale=1280:720",
                             "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
                             "-c:a", "aac", "-movflags", "+faststart", tmp], check=True)

@@ -15,14 +15,28 @@ import textwrap
 
 import yaml
 
+import gpu
 import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
-FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+# a bold font for the captions: the first of these that's there (Linux, Windows, Mac)
+FONTS = ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "C:/Windows/Fonts/arialbd.ttf",
+         "C:/Windows/Fonts/segoeuib.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/Library/Fonts/Arial Bold.ttf"]
+FONT = next((f for f in FONTS if os.path.exists(f)), FONTS[0])
 WRAP = 86                       # characters per line of the caption: a longer description wraps onto more lines
 LINE_PX = 36                    # caption line pitch (20 px text on a box 6 px bigger all round)
 BOTTOM_PX = 8                   # the last line's box above the bottom edge, below home plate
+
+
+def in_filter(path):
+    """A file path as an ffmpeg filter option: forward slashes, the drive's colon escaped (C\\:/...), quoted."""
+    return "'" + path.replace("\\", "/").replace(":", "\\:") + "'"
+
+
+def concat_line(path):
+    """A line of an ffmpeg concat list: forward slashes (Windows too), the path quoted."""
+    return "file '" + os.path.abspath(path).replace("\\", "/").replace("'", "'\\''") + "'\n"
 
 
 def next_chapter(files, file):
@@ -49,7 +63,7 @@ def source(raw_dir, file, nxt, start, end, tmp):
     # the start as the list's inpoint: an -ss on the joined input decodes the chapter from its beginning
     lst = os.path.join(tmp, f"{os.path.splitext(file)[0]}_{start:.0f}.txt")
     with open(lst, "w") as f:
-        f.write(f"file '{os.path.abspath(path)}'\ninpoint {start:.2f}\nfile '{os.path.abspath(os.path.join(raw_dir, nxt))}'\n")
+        f.write(f"{concat_line(path)}inpoint {start:.2f}\n{concat_line(os.path.join(raw_dir, nxt))}")
     return ["-f", "concat", "-safe", "0", *span[2:], "-i", lst]
 
 
@@ -63,7 +77,7 @@ def clip(raw_dir, h, out, tmp):
         text = os.path.join(tmp, f"{os.path.basename(out)}.{i}.txt")
         with open(text, "w") as f:                   # textfile: no escaping of , ; : in captions
             f.write(line)
-        draw += (f",drawtext=fontfile={FONT}:textfile={text}:fontsize=20:fontcolor=white:box=1:boxcolor=black@0.55:"
+        draw += (f",drawtext=fontfile={in_filter(FONT)}:textfile={in_filter(text)}:fontsize=20:fontcolor=white:box=1:boxcolor=black@0.55:"
                  f"boxborderw=6:y_align=font:x=(w-tw)/2:y=h-{BOTTOM_PX + LINE_PX * (len(lines) - i) - 6}")
     # optional framing (zoom >= 1; x, y: where the zoomed view sits, 0 left/top .. 1 right/bottom)
     # and speed (0.5: half speed)
@@ -79,8 +93,8 @@ def clip(raw_dir, h, out, tmp):
     af = ",".join(f"atempo={t}" for t in tempo + [f"{a:.4f}"]) if speed != 1 else "anull"
     # the GoPro's HEVC decodes on the GPU (NVDEC) 6x faster than on the CPU, the most of a clip's time
     # (60 s of video: 33 s on the CPU, 6 s on the GPU with NVENC); the CPU when there is no GPU
-    for dec, enc in ((["-hwaccel", "cuda"], ["-c:v", "h264_nvenc", "-preset", "p4", "-rc", "vbr", "-cq", "28", "-b:v", "0"]),
-                     ([], ["-c:v", "libx264", "-crf", "23", "-preset", "veryfast"])):
+    nvenc = [(gpu.DECODE, ["-c:v", "h264_nvenc", "-preset", "p4", "-rc", "vbr", "-cq", "28", "-b:v", "0"])] if gpu.NVIDIA else []
+    for dec, enc in nvenc + [([], ["-c:v", "libx264", "-crf", "23", "-preset", "veryfast"])]:
         done = subprocess.run(["ffmpeg", "-v", "error", "-y", *dec,   # -t of the input: a slowed clip runs longer
                                *source(raw_dir, h["file"], h.get("next"), h["start"], h["end"], tmp),
                                "-map", "0:v:0", "-map", "0:a:0", "-dn",     # no GoPro telemetry or timecode track:
@@ -104,7 +118,7 @@ def main(game_id, *args):
             clip(raw_dir, {**h, "next": next_chapter(files, h["file"])}, p, tmp)
             parts.append(p)
         lst = os.path.join(tmp, "list.txt")
-        open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
+        open(lst, "w").write("".join(concat_line(p) for p in parts))
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", "-write_tmcd", "0",
                         "-movflags", "+faststart", out],
                        check=True)

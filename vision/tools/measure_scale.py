@@ -15,6 +15,7 @@ import cv2
 import numpy as np
 import yaml
 
+import gpu
 import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -22,10 +23,9 @@ DATA = os.path.join(HERE, "..", "data")
 
 
 def main(game_id, raw_dir=None):
-    from ultralytics import YOLO
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
     raw_dir = paths.raw_dir(game, raw_dir)
-    det = YOLO("yolo11s.pt")
+    det = gpu.yolo("yolo11s.pt")
     pitcher, plate = [], []
     for name in game["files"]:
         stem = os.path.splitext(name)[0]
