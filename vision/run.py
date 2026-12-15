@@ -41,6 +41,10 @@ import paths  # noqa: E402
 
 # on a Mac's GPU, the few operations it lacks run on the CPU instead of stopping the step (read when torch starts)
 os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
+# on a Mac, PyTorch and scikit-learn each bring their own OpenMP (libomp.dylib) and the second one stops the
+# program ("OMP: Error #15") unless told it may load
+if sys.platform == "darwin":
+    os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
 # BASEBALL_DATA_URL overrides it (a file:// URL for a local copy)
 DATA_URL = os.environ.get("BASEBALL_DATA_URL",
                           "https://github.com/arishapiro/baseball/releases/download/data-v1/vision-data-v1.tar")

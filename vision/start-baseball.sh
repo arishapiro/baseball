@@ -5,6 +5,7 @@
 set -e
 cd "$(dirname "$0")"
 export PYTHONUTF8=1 MAMBA_ROOT_PREFIX="$PWD/runtime/mamba"
+[ "$(uname -s)" = Darwin ] && export KMP_DUPLICATE_LIB_OK=TRUE   # PyTorch and scikit-learn each bring an OpenMP
 if [ ! -x runtime/env/bin/python ]; then
   echo "Setting up for the first time: downloading Python and the AI libraries (about 10 minutes and 8 GB, once)."
   mkdir -p runtime

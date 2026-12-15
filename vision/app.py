@@ -38,6 +38,8 @@ GPU = {}                                # the graphics card the models run on, f
 RESULTS = os.path.join(HERE, "results")
 sys.path.insert(0, os.path.join(HERE, "tools"))
 os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")     # as run.py: for the review pages it starts
+if sys.platform == "darwin":                                   # as run.py: two copies of OpenMP on a Mac
+    os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
 import batters_app  # noqa: E402
 import paths  # noqa: E402
 import clips_app  # noqa: E402
