@@ -419,7 +419,7 @@ pre { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; 
   overflow-x: auto; margin: 8px 0 0; white-space: pre-wrap; }
 .state { font-size: 13px; color: var(--muted); }
 .state.failed { color: var(--bad); }
-.stages { display: flex; flex-direction: column; gap: 1px; margin: 10px 0 6px; max-width: 680px; }
+.stages { display: flex; flex-direction: column; gap: 1px; margin: 10px 0 6px; }
 .stage-t { font-size: 12px; font-weight: 600; color: var(--muted); margin: 8px 0 2px 4px; }
 .stage-t:first-child { margin-top: 0; }
 button.step { display: grid; grid-template-columns: 14px minmax(9em, 13em) minmax(50px, 1fr) 4.5em; align-items: center; gap: 10px;
@@ -445,6 +445,17 @@ details.steps > summary { margin-top: 8px; }
 @keyframes pulse { from { opacity: 1; } to { opacity: .3; } }
 .now-label { font-size: 14px; } .now-label b { font-weight: 600; }
 .steplog { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
+.panes { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 0 22px; align-items: start; margin-top: 6px; }
+.panes .left { position: sticky; top: calc(var(--head, 0px) + 8px); max-height: calc(100vh - var(--head, 0px) - 16px); overflow-y: auto; }
+.panes .left .stages { margin-top: 4px; }
+.panes .right { border-left: 1px solid var(--line); padding-left: 20px; min-width: 0; min-height: 120px; }
+.panes .right .steplog { margin-top: 0; border-top: 0; padding-top: 0; }
+@media (max-width: 860px) {
+  .panes { grid-template-columns: minmax(0, 1fr); }
+  .panes .left { position: static; max-height: none; }
+  .panes .right { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 8px; }
+}
+a.back { display: inline-block; font-size: 13px; margin-bottom: 8px; }
 .steplog .acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
 details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 6px; }
 .tabs { display: flex; gap: 4px; }
@@ -708,7 +719,18 @@ async function update(el) {{
     SEEN_S[g] = text;
     el.querySelectorAll(".top button").forEach(b => b.hidden = s.state === "running");
     const p = el.querySelector(".prog");
-    if (!p.querySelector(".live")) p.innerHTML = '<div class="live"></div><div class="steplog" hidden></div>';
+    const quiet = s.state === "done" || s.state === "idle";   // nothing going on: the steps folded away until asked for
+    if (quiet && SHOW[g] === undefined) SHOW[g] = false;
+    const mode = quiet ? "fold" : "open";
+    if (p.dataset.mode !== mode) {{                  // the steps on the left, on the right the run or the step clicked
+      const panes = '<div class="now-label"></div><div class="panes"><div class="left"></div>'
+        + '<div class="right"><div class="live"></div><div class="steplog" hidden></div></div></div>';
+      p.innerHTML = '<div class="setup"></div>' + (quiet ? '<details class="steps"><summary></summary>' + panes + "</details>" : panes);
+      p.dataset.mode = mode;
+      const fold = p.querySelector("details.steps");
+      if (fold) {{ fold.open = !!SHOW[g]; fold.ontoggle = () => {{ SHOW[g] = fold.open; if (!fold.open && PICK[g]) pick(el, PICK[g]); }}; }}
+      if (PICK[g]) setTimeout(() => pick(el, PICK[g], true));
+    }}
     const live = p.querySelector(".live"), cur = s.bar[s.now] || {{label: "Starting"}};
     const was_out = live.querySelector("details.out"), open = was_out ? was_out.open : null;   // kept across refreshes
     const was_pre = live.querySelector("pre.tail"), at_end = !was_pre || was_pre.scrollTop + was_pre.clientHeight >= was_pre.scrollHeight - 4;
@@ -725,8 +747,6 @@ async function update(el) {{
       + names.map(n => '<button class="step ' + step[n].state + (PICK[g] === n ? " picked" : "") + '" data-step="' + n
         + '" title="' + esc(step[n].about) + '"><i>' + ({{done: "&#10003;", failed: "!"}}[step[n].state] || "") + "</i><span>"
         + esc(step[n].label) + "</span>" + meter(n) + "</button>").join("")).join("") + "</div>";
-    const quiet = s.state === "done" || s.state === "idle";   // nothing going on: the steps folded away until asked for
-    if (quiet && SHOW[g] === undefined) SHOW[g] = false;
     const ndone = s.bar.filter(b => b.state === "done").length;
     const head = s.state === "failed" ? '<span class="state failed">Stopped at <b>' + esc(cur.label) + '</b>.</span>'
       : s.state === "stopped" ? 'Stopped by you at <b>' + esc(cur.label) + '</b>. <span class="state">Get results or Update '
@@ -736,8 +756,8 @@ async function update(el) {{
           + (s.minutes != null ? ' <span class="state">&middot; ' + s.minutes + " min so far</span>" : "")
           + ' <button class="quiet small stop">Stop</button>'
       : s.state === "stepped" ? "Step " + (s.now + 1) + " of " + s.bar.length + " done: <b>" + esc(cur.label) + "</b>. "
-          + '<span class="state">Its output is below; Run next step when you have looked. Click any step to see its output.</span>'
-      : s.results ? (SHOW[g] ? '<span class="state">Click a step to see what it found, or to run it again.</span>' : "")
+          + '<span class="state">What it found is on the right; Run next step when you have looked. Click any step to see its output.</span>'
+      : s.results ? ""
       : s.logged ? '<span class="state">Not finished: Get results picks up where it stopped.</span>' : "";
     const inner = s.frac == null ? "" : '<div class="state">' + esc(s.what) + (s.left != null ? " &middot; about " + s.left + " min left in this step" : "") + "</div>";
     const about = (cur.about && (s.state === "running" || s.state === "failed") ? '<div class="about">' + esc(cur.about) + "</div>" : "")
@@ -745,21 +765,22 @@ async function update(el) {{
          + (s.quiet != null ? ' <span class="state">&middot; ' + (s.quiet < 60 ? "last output " + s.quiet + " s ago"
             : "no output for " + Math.round(s.quiet / 60) + " min: some tools say nothing until a chapter is done") + "</span>" : "")
          + "</div>" : "");
-    live.innerHTML = (s.setup ? '<p><b>Mark the field first:</b> <a href="http://localhost:8799" target="_blank">open the setup page</a></p>' : "")
-      + (quiet ? '<details class="steps"' + (SHOW[g] ? " open" : "") + "><summary>"
-                 + (s.results ? "All " + s.bar.length + " steps done: see what each one found"
-                    : s.logged ? ndone + " of " + s.bar.length + " steps done" : "The " + s.bar.length + " steps it will take")
-                 + "</summary>" + stages + "</details>"
-               : stages)
-      + '<div class="now-label">' + head + "</div>" + about + inner
+    p.querySelector(".setup").innerHTML = s.setup
+      ? '<p><b>Mark the field first:</b> <a href="http://localhost:8799" target="_blank">open the setup page</a></p>' : "";
+    const sum = p.querySelector("details.steps > summary");
+    if (sum) sum.textContent = s.results ? "All " + s.bar.length + " steps done: see what each one found"
+      : s.logged ? ndone + " of " + s.bar.length + " steps done" : "The " + s.bar.length + " steps it will take";
+    p.querySelector(".now-label").innerHTML = head;
+    p.querySelector(".left").innerHTML = stages;
+    const now = about + inner
       + (s.state === "running" || s.state === "failed" || s.state === "stopped"
          ? '<details class="out"' + (open ?? s.state !== "stopped" ? " open" : "") + "><summary>"
            + (s.state === "running" ? "Live output" : "Its last output") + '</summary><pre class="tail"></pre></details>' : "");
-    const fold = live.querySelector("details.steps");
-    if (fold) fold.ontoggle = () => {{ SHOW[g] = fold.open; if (!fold.open && PICK[g]) pick(el, PICK[g]); }};
+    live.innerHTML = now || '<p class="state">Click a step on the left to see what it found and its output.</p>';
+    live.hidden = !!PICK[g];
     const tail = live.querySelector("pre.tail");
     if (tail) {{ tail.textContent = s.tail.join("\\n"); if (at_end) tail.scrollTop = tail.scrollHeight; }}
-    const halt = live.querySelector("button.stop");
+    const halt = p.querySelector("button.stop");
     if (halt) halt.onclick = () => {{
       if (!confirm("Stop the run? The step it is on stops partway and runs again from its start next time.")) return;
       halt.disabled = true; halt.textContent = "Stopping...";
@@ -770,14 +791,17 @@ async function update(el) {{
     return s.state === "running";
 }}
 async function pick(el, step, keep) {{             // a step's output the last time it ran, and buttons to run it again
-  const g = el.dataset.game, box = el.querySelector(".steplog"), s = LAST[g];
-  if (!keep && PICK[g] === step) {{ PICK[g] = null; box.hidden = true; }}
+  const g = el.dataset.game, box = el.querySelector(".steplog"), live = el.querySelector(".live"), s = LAST[g];
+  if (!keep && PICK[g] === step) {{ PICK[g] = null; box.hidden = true; live.hidden = false; }}
   else {{
     PICK[g] = step;
+    live.hidden = true;
     const r = await (await fetch("/steplog/" + g + "/" + step)).json();
     const running = s.state === "running", b = s.bar.find(b => b.name === step) || {{}}, label = b.label || step;
     if (!keep || !box.querySelector(".logpart")) {{
-      box.innerHTML = '<div class="view"></div><div class="logpart"></div>';
+      const run = {{running: "Back to the run", failed: "Back to where it stopped", stopped: "Back to where it stopped"}}[s.state];
+      box.innerHTML = (run ? '<a href="#" class="back">&larr; ' + run + ": " + esc((s.bar[s.now] || {{}}).label || "starting") + "</a>" : "")
+        + '<div class="view"></div><div class="logpart"></div>';
       showView(box.querySelector(".view"), g, step, label, b.about);
     }}
     const part = box.querySelector(".logpart");
@@ -785,7 +809,7 @@ async function pick(el, step, keep) {{             // a step's output the last t
     part.innerHTML = "<b>Its output</b>" + (r.took ? ' <span class="state">took ' + r.took + " min</span>" : "")
       + '<pre style="max-height: 320px; overflow-y: auto"></pre><div class="acts">'
       + (running ? '<span class="state">A run is going (' + esc((s.bar[s.now] || {{}}).label || "starting")
-           + "). To run this step instead, Stop that run first (beside the step above).</span>"
+           + "). To run this step instead, Stop that run first (the Stop button above the steps).</span>"
          : ["download", "setup"].includes(step) ? "" : '<button data-run="step">Run this step again</button>'
            + '<button class="quiet" data-run="from">Run it and every step after</button>')
       + "</div>";
@@ -801,7 +825,11 @@ async function pick(el, step, keep) {{             // a step's output the last t
   el.querySelectorAll("button.step").forEach(b => b.classList.toggle("picked", PICK[g] === b.dataset.step));
 }}
 {VIEW_JS}
+const fitHead = () => document.documentElement.style.setProperty("--head", document.querySelector("header").offsetHeight + "px");
+fitHead(); addEventListener("resize", fitHead);    // the steps stay in view just under the page's header
 document.addEventListener("click", e => {{
+  const back = e.target.closest("a.back");
+  if (back) {{ e.preventDefault(); const el = back.closest(".game"); pick(el, PICK[el.dataset.game]); return; }}
   const b = e.target.closest("button.step");
   if (b) pick(b.closest(".game"), b.dataset.step);
 }});
