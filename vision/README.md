@@ -330,6 +330,8 @@ strike % and speeds (`pitchers.py split`, `data/ball/speeds.csv`). `run.py` runs
   every player as a dot.
 - `tools/explainer.py [SCENE ...]`: an explainer video of the whole system, every face
   blurred, into `data/private/explainer/`.
+- `tools/steps_video.py [SCENE ...]`: a plainer video of the 16 steps the games page runs,
+  one scene each, every face blurred, into `data/private/explainer/steps/`.
 
 ## Data
 - `data/games.yaml`: one entry per game (camera, field, teams).
