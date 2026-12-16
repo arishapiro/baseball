@@ -5,14 +5,17 @@ umpire strike calls (explainer.py's sounds/).
     python tools/voiceover_video.py [SCENE ...]     # data/private/explainer/voiceover/voiceover.mp4
 
 Game 0052 from the home camera, scene by scene in the script's order: the field marked, pitchers throwing,
-each kind of call, the umpire's voice, a runner stealing, the highlights, then the statistics (balls and
-strikes, a pitch's speed, every pitch to one batter, a sprint to first, the line score).
+each kind of call, the umpire's voice, a runner stealing, the highlights and two of the highlight videos the
+app cuts, then the statistics (balls and strikes, a pitch's speed, every pitch to one batter, a sprint to
+first, the line score) and the app's results page (app.py must be running; team names hidden, pictures
+blurred).
 """
 import csv
 import json
 import os
 import subprocess
 import sys
+import tempfile
 import textwrap
 
 import cv2
@@ -37,6 +40,23 @@ SPRINT = ("GX020052", 356.933)         # a batter runs out a ball in play, safe 
 PLAYS = [("Strikeout", "GX020052", 90.867, 3.0), ("Walk", "GX020052", 898.4, 4.5), ("Hit", "GX040052", 1215.0, 5.0),
          ("Stolen base", "GX020052", 643.133, 4.0)]   # (title, stem, pitch, seconds after it)
 BATTER = ("us", 3)                     # the lineup spot whose every pitch is shown
+REEL = [19, 54]                        # highlight_clips.load(GAME): a hit that scores a run, a strikeout with a steal
+APP = os.environ.get("APP", "http://localhost:8800")   # app.py, running, for its results page
+RESULTS = "0065"                       # a game the app has run every step of (0052 isn't one of its folders)
+TABS = [("game", "Everything is summarized on one results page: the score and every half-inning,"),
+        ("pitchers", "each pitcher's pitches, strikes and speed,"),
+        ("batters", "and every batter's at-bats.")]
+HIDE = """(() => {                       // team names to Home Team and Opponent, every picture blurred
+  const docs = [document, ...[...document.querySelectorAll("iframe")].map(f => f.contentDocument).filter(Boolean)];
+  for (const d of docs) {
+    const w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());)
+      n.nodeValue = / vs .* \\d{4}-\\d\\d-\\d\\d$/.test(n.nodeValue.trim()) ? "Home Team vs Opponent"
+                                                                       : n.nodeValue.replace(/Your team|Our team/g, "Home Team");
+    const st = d.createElement("style"); st.textContent = "img, video { filter: blur(10px); }"; d.head.appendChild(st);
+  }
+  return docs.length;
+})()"""
 SWING = {"swinging_strike": "swing, miss", "foul": "swing, foul", "ball_in_play": "swing, in play",
          "ball": "take, ball", "called_strike": "take, strike"}
 
@@ -297,6 +317,38 @@ def v07_highlights():
     c.close()
 
 
+def v07b_reel():
+    """Two of the highlight videos the app makes (highlight_clips.py), caption and count burned in, faces blurred."""
+    import paths
+    import reel
+    import yaml
+    from highlight_clips import load
+    hl = load(GAME)
+    game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][GAME]
+    vids = []
+    for i in REEL:
+        out = os.path.join(OUT, f"_reel_{i}.mp4")
+        with tempfile.TemporaryDirectory() as tmp:
+            reel.clip(paths.raw_dir(game), {**hl[i], "next": reel.next_chapter(game["files"], hl[i]["file"])}, out, tmp)
+        vids.append(out)
+    ns = [int(float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", v],
+                                   capture_output=True, text=True).stdout) * FPS) for v in vids]
+    vw, vh = 1408, 792
+    c = Clip("v07b_reel", ["Each one is cut into its own video, with the call and the count on it."], sum(ns))
+    for v in vids:
+        raw = subprocess.Popen(["ffmpeg", "-v", "error", "-i", v, "-an", "-vf", f"scale={W}:{H}", "-r", f"{FPS:.5f}",
+                                "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
+        it = iter(lambda: raw.stdout.read(W * H * 3), b"")
+        for img in ex.Blur().run(np.frombuffer(b, np.uint8).reshape(H, W, 3).copy() for b in it if len(b) == W * H * 3):
+            canvas = np.full((H, W, 3), BG, np.uint8)
+            x, y = (W - vw) // 2, 24
+            canvas[y:y + vh, x:x + vw] = cv2.resize(img, (vw, vh), interpolation=cv2.INTER_AREA)
+            c.write(canvas)
+        raw.wait()
+        os.remove(v)
+    c.close()
+
+
 def v08_balls_strikes():
     m = json.load(open(os.path.join(DATA, "metrics", f"{GAME}_model.json")))
     home = sv.gm()["name"].split(" vs ")[0]
@@ -400,8 +452,36 @@ def v12_score():
     hold("v12_score", cv2.cvtColor(np.asarray(pil), cv2.COLOR_RGB2BGR), 6, ["and game scoring."])
 
 
-ORDER = [v01_intro, v02_field, v03_pitches, v04_calls, v05_umpire, v06_runners, v07_highlights, v08_balls_strikes,
-         v09_speed, v10_batter, v11_running, v12_score]
+def v13_results():
+    """The app's results page, each tab scrolled through slowly: team names hidden, pictures blurred."""
+    from page_shots import Chrome
+    scale = 1.4                                       # the page's type big enough to read in a video
+    br = Chrome(int(W / scale), int(H / scale), scale)
+    br.go(f"{APP}/game/{RESULTS}/", 2)
+    pages = []
+    for tab, _ in TABS:
+        br.js(f"show('{tab}')")
+        br.js("new Promise(r => setTimeout(r, 2500))")
+        br.js(HIDE)
+        img = br.full()
+        pages.append(cv2.resize(img, (W, int(img.shape[0] * W / img.shape[1])), interpolation=cv2.INTER_AREA))
+    br.close()
+    per = 5.0
+    n = nframes(per)
+    c = Clip("v13_results", [line for _, line in TABS], n * len(TABS))
+    for page in pages:
+        if page.shape[0] < H:
+            page = np.vstack([page, np.full((H - page.shape[0], W, 3), page[-1, -1], np.uint8)])
+        travel = min(page.shape[0] - H, 900)          # down the page, eased, no farther than it needs
+        for i in range(n):
+            e = 0.5 - 0.5 * np.cos(np.pi * min(1, max(0, (i / n - 0.15) / 0.7)))
+            y = int(travel * e)
+            c.write(page[y:y + H].copy())
+    c.close()
+
+
+ORDER = [v01_intro, v02_field, v03_pitches, v04_calls, v05_umpire, v06_runners, v07_highlights, v07b_reel,
+         v08_balls_strikes, v09_speed, v10_batter, v11_running, v12_score, v13_results]
 SCENES = {f.__name__: f for f in ORDER}
 FADE = 0.3
 
