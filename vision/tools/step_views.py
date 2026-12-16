@@ -1,7 +1,9 @@
 """What each step found, for the games page (app.py): a picture, a few numbers, and one timeline of the
 game that each step adds a row to.
 
-    view(game, step)     {"note", "stats", "images", "table", "timeline"} for the step's panel (JSON)
+    view(game, step)     {"note", "stats", "images", "table", "text", "timeline"} for the step's panel (JSON);
+                         the timeline only for the steps that add a row to it, a short summary of what it made for
+                         the others
     frame(game, stem, t, zoom)   a JPEG of the chapter at t, with the pitcher's box and pose from the
                          pitch features drawn on (zoom: cropped around the pitcher)
     clip(game, stem, t)  an 8 s MP4 around t, to play on the page
@@ -42,6 +44,8 @@ BONES = [(5, 6), (5, 7), (7, 9), (6, 8), (8, 10), (5, 11), (6, 12), (11, 12), (1
          (0, 5), (0, 6)]
 DURATIONS = {}                  # chapter path -> seconds
 CUT = threading.Lock()          # a video asks for its clip more than once at a time: cut it once
+ROW = {"features": "motion", "detect": "pitches", "sides": "batting", "outcome": "calls", "highlights": "calls"}   # the timeline row each adds
+TEAM = {"us": "your team", "them": "the other team"}
 
 
 def game_of(game_id):
@@ -187,10 +191,94 @@ def view(game_id, step):
                                             CALL_NAMES.get(p.get("model"), p.get("model") or ""),
                                             f"{100 * sure(p):.0f}%", p.get("count") or ""],
                                   "stem": p["stem"], "t": p["t"]} for p in unsure]}
+    elif step == "highlights":
+        out["note"] = "Not run yet."
     elif step == "outcome":
         out["note"] = ("This step measures each pitch (the batter's swing, the umpire, the sound); the Highlights "
                        "step makes the calls from it, and they show here after it.")
+    else:
+        out.update(made(game_id, game, step, chs, tl["rows"]))
+    if step == "sides" and "batting" in tl["rows"]:
+        b = tl["rows"]["batting"]
+        out["stats"] = [[f"pitches with {TEAM[k]} batting", str(sum(s == k for _, s in b))] for k in ("us", "them")]
+    if ROW.get(step) not in tl["rows"]:               # the timeline only with the step's own row on it
+        del out["timeline"]
     return out
+
+
+def made(game_id, game, step, chs, rows):
+    """What a step without a timeline row made, from the files it wrote: a few numbers, or a line saying it
+    hasn't run."""
+    def keys(name):                                   # this game's pitches in one of data/ball's files
+        path = os.path.join(DATA, "ball", name)
+        return [k for k in json.load(open(path)) if k.startswith(game_id + "|")] if os.path.exists(path) else []
+
+    def jfile(*parts):
+        path = os.path.join(DATA, *parts)
+        return json.load(open(path)) if os.path.exists(path) else None
+    if step == "download":
+        ok = os.path.exists(os.path.join(DATA, "outcome_emb.npz"))
+        return {"note": "The models' training data is here: it was downloaded once, and every game uses it." if ok
+                else "Not downloaded yet."}
+    if step == "setup":
+        return {"stats": [["video files", str(len(chs))], ["video", f"{sum(c['dur'] for c in chs) / 60:.0f} min"],
+                          ["mound, plate and bases", "marked" if game.get("bases") else "not marked"],
+                          ["team colors", "marked" if game.get("jerseys") else "not marked (Who is batting is skipped)"]]}
+    if step in ("tracks", "infield"):
+        kind = "tracks" if step == "tracks" else "tracks_hr"
+        done = [c for c in chs if os.path.exists(os.path.join(DATA, kind, c["stem"] + ".npz"))]
+        if not done:
+            return {"note": "Not run yet."}
+        n = sum(len(np.load(os.path.join(DATA, kind, c["stem"] + ".npz"))["t"]) for c in done)
+        return {"stats": [["video files done", f"{len(done)} of {len(chs)}"],
+                          ["players found" if step == "tracks" else "infielders found", f"{n:,} times"]]}
+    if step == "ball":
+        found = keys("points.json")
+        return {"stats": [["pitches with the ball followed", str(len(found))]],   # the unsure ones too
+                "note": "Its speeds are measured again in Pitch speeds, with each pitch's release and catch."} \
+            if found else {"note": "Not run yet."}
+    if step == "metrics":
+        path = os.path.join(RESULTS, game_id, "metrics.txt")
+        if not os.path.exists(path):
+            return {"note": "Not run yet."}
+        text = open(path).read().split("half-innings")[0].strip()
+        return {"text": text, "note": "The line score as the tool read it. Open results has the rest: each half-inning, "
+                                      "the batting and the pitching."}
+    if step == "batters":
+        d = jfile("batters", f"{game_id}.json")
+        if not d:
+            return {"note": "Not run yet."}
+        abs_ = d.get("at_bats", [])
+        teams = d.get("teams", {})
+        return {"stats": [[TEAM[k], f"{sum(a.get('team') == k for a in abs_)} at-bats, "
+                           f"{teams[k].get('lineup', '?')} in the lineup"] for k in ("us", "them") if k in teams]}
+    if step == "clips":
+        def count(kind, test):
+            d = os.path.join(DATA, kind, game_id)
+            return sum(f.endswith(".mp4") and test(f) for f in os.listdir(d)) if os.path.isdir(d) else None
+        ab, hl = count("batter_clips", lambda f: f.startswith("ab")), count("highlight_clips", lambda f: f[0].isdigit())
+        reels = (count("batter_clips", lambda f: not f.startswith("ab")) or 0) + (count("highlight_clips", lambda f: f.startswith("reel")) or 0)
+        if not ab and not hl:
+            return {"note": "Not run yet."}
+        return {"stats": [["at-bat videos", str(ab or 0)], ["highlight videos", str(hl or 0)], ["reels", str(reels)]],
+                "note": "Open results plays them: each batter's at-bats, and the highlights."}
+    if step == "pitchers":
+        d = jfile("pitchers", f"{game_id}.json")
+        if d is None:
+            return {"note": "Not run yet."}
+        return {"stats": [[TEAM[k], f"{len({p['pitcher'] for p in d if p.get('team') == k})} pitchers"]
+                          for k in ("us", "them") if any(p.get("team") == k for p in d)]}
+    if step == "speeds":
+        s = jfile("..", "results", game_id, "summary.json")
+        if not s or not s.get("pitching"):
+            return {"note": "Not run yet."}
+        rows_ = [{"cells": [TEAM.get(k, k), f"pitcher {n}", str(v["pitches"]), str(v["timed"]),
+                            f"{v['mph_median']} mph" if v.get("mph_median") else "", f"{v['mph_top']} mph" if v.get("mph_top") else ""]}
+                 for k in ("us", "them") for n, v in sorted(s["pitching"].get(k, {}).items(), key=lambda x: int(x[0]))]
+        return {"stats": [["pitches timed", str(sum(int(r["cells"][3]) for r in rows_))]],
+                "table": {"head": ["team", "pitcher", "pitches", "timed", "median", "top (90th percentile)"],
+                          "note": "Each pitcher's speeds", "rows": rows_}}
+    return {}
 
 
 def look_dir(game_id):

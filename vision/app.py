@@ -541,7 +541,9 @@ async function showView(box, g, step, label, about) {
     + esc(m.caption) + "</figcaption></figure>").join("") + "</div>";
   if (v.table) h += '<div class="note">' + esc(v.table.note) + '</div><div class="scroll"><table><tr>'
     + v.table.head.map(x => "<th>" + esc(x) + "</th>").join("") + "</tr>" + v.table.rows.map((r, k) =>
-    '<tr class="go" data-k="' + k + '">' + r.cells.map(x => "<td>" + esc(x) + "</td>").join("") + "</tr>").join("") + "</table></div>";
+    "<tr" + (r.stem ? ' class="go"' : "") + ' data-k="' + k + '">' + r.cells.map(x => "<td>" + esc(x) + "</td>").join("") + "</tr>").join("")
+    + "</table></div>";
+  if (v.text) h += '<pre class="text">' + esc(v.text) + "</pre>";
   if (v.timeline && Object.keys(v.timeline.rows).length) h += timeline(v.timeline, ROW_OF[step]);
   h += '<div class="peek"></div>';
   box.innerHTML = h;
