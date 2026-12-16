@@ -19,6 +19,7 @@ any moment of it as a frame or 8 s of video) above its output, and to run it aga
 
 Games that already have results (results/<game>/) are listed too.
 """
+import hashlib
 import html
 import json
 import os
@@ -46,6 +47,7 @@ if sys.platform == "darwin":                                   # as run.py: one 
     one_openmp.link()
 import batters_app  # noqa: E402
 import paths  # noqa: E402
+import reel  # noqa: E402
 import step_views  # noqa: E402
 import clips_app  # noqa: E402
 import highlight_clips  # noqa: E402
@@ -412,8 +414,15 @@ th, td { padding: 4px 10px; text-align: right; border-bottom: 1px solid var(--li
 th:first-child, td:first-child { text-align: left; }
 th { color: var(--muted); font-weight: 500; }
 .scroll { overflow-x: auto; }
-#hlplayer { width: 100%; max-width: 960px; display: none; background: #000; border-radius: 6px; margin-top: 12px;
+#hlplayer, #halfplayer { width: 100%; max-width: 960px; display: none; background: #000; border-radius: 6px; margin-top: 12px;
   position: sticky; top: var(--head, 0); z-index: 1; }
+#halfplayer { position: static; max-height: 60vh; margin: 0 0 8px; }
+.tip { border-bottom: 1px dotted var(--muted); cursor: help; }
+.check { color: var(--bad); font-size: 13px; }
+button.small { font-size: 13px; padding: 1px 10px; }
+details.terms { margin: 0 0 8px; max-width: 760px; }
+details.terms dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; font-size: 13px; margin: 6px 0; }
+details.terms dt { font-weight: 600; } details.terms dd { margin: 0; color: var(--muted); }
 .reels { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 4px; }
 .hl { display: flex; gap: 10px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .hl button { padding: 2px 10px; flex: none; } .hl.theirs { color: var(--muted); }
@@ -724,18 +733,95 @@ def team_names(game):
     return {"first to bat": "First to bat", "second to bat": "Second to bat"}
 
 
+def tip(text, what):
+    """A heading that says what it means on hover."""
+    return Markup(f'<span class="tip" title="{html.escape(what)}">{html.escape(text)}</span>')
+
+
+class Markup(str):
+    """Table text that is already HTML."""
+
+
 def table(head, rows):
-    th = "".join(f"<th>{html.escape(str(h))}</th>" for h in head)
-    tr = "".join("<tr>" + "".join(f"<td>{'' if v is None else html.escape(str(v))}</td>" for v in r) + "</tr>" for r in rows)
+    cell = lambda v: "" if v is None else v if isinstance(v, Markup) else html.escape(str(v))
+    th = "".join(f"<th>{cell(h)}</th>" for h in head)
+    tr = "".join("<tr>" + "".join(f"<td>{cell(v)}</td>" for v in r) + "</tr>" for r in rows)
     return f'<div class="scroll"><table><tr>{th}</tr>{tr}</table></div>'
 
 
-BATTING = [("pitches", "pitches seen"), ("strike_pct", "strike %"), ("balls", "balls"), ("called_strikes", "called strikes"),
-           ("swinging_strikes", "swinging strikes"), ("fouls", "fouls"), ("batters", "batters"),
-           ("strikeouts", "strikeouts"), ("walks", "walks"), ("hit_by_pitch", "hit by pitch"),
-           ("balls_in_play", "balls in play"), ("reached_on_bip", "  reached base"), ("out_on_bip", "  out"),
-           ("steals", "steals"), ("advances_on_wp_pb", "wild pitch / passed ball advances"), ("runs", "runs"),
-           ("sprint_to_first_mph", "sprint to first (mph)")]
+def glossary(terms):
+    """What the headings mean, for a phone, where nothing shows on hover."""
+    return ('<details class="terms"><summary>What these mean</summary><dl>'
+            + "".join(f"<dt>{html.escape(t)}</dt><dd>{html.escape(w)}</dd>" for t, w in terms) + "</dl></details>")
+
+
+REACHED = "Of the balls in play, the batters who got on base: a hit, an error or a fielder's choice, from following the batter."
+# the half-innings table's headings and what each means
+HALF = [("batting", "The team at bat."), ("pitches", "Pitches thrown."), ("batters", "Batters who came to the plate."),
+        ("K", "Strikeouts."), ("BB", "Walks (base on balls)."), ("in play", "Batters who hit the ball into play."),
+        ("reached", REACHED), ("out", "Of the balls in play, the batters put out."),
+        ("steals", "Bases stolen by runners."), ("runs", "Runs scored."),
+        ("check", "What the model was least sure of here: pitch calls it gave under 60%, and balls in play where it "
+                  "couldn't see whether the batter was safe or out."),
+        ("video", "The half-inning's at-bats, back to back.")]
+BATTING = [("pitches", "pitches seen", "Pitches thrown to this team's batters."),
+           ("strike_pct", "strike %", "The share of pitches that were strikes, counting fouls and balls hit into play."),
+           ("balls", "balls", ""), ("called_strikes", "called strikes", "Strikes the batter didn't swing at."),
+           ("swinging_strikes", "swinging strikes", "Swings and misses."), ("fouls", "fouls", ""),
+           ("batters", "batters", "Batters who came to the plate."), ("strikeouts", "strikeouts", ""),
+           ("walks", "walks", ""), ("hit_by_pitch", "hit by pitch", ""),
+           ("balls_in_play", "balls in play", "Batters who hit the ball into play."),
+           ("reached_on_bip", "  reached base", REACHED),
+           ("out_on_bip", "  out", "Of the balls in play, the batters put out."),
+           ("steals", "steals", "Bases stolen by runners."),
+           ("advances_on_wp_pb", "wild pitch / passed ball advances",
+            "Runners who moved up a base on a pitch the catcher didn't catch cleanly."),
+           ("runs", "runs", ""),
+           ("sprint_to_first_mph", "sprint to first (mph)", "How fast batters ran to first base, on average, from following them.")]
+UNSURE = 0.6                    # a pitch call the model gives less than this is one to check
+
+
+def half_of(halves, stem, t):
+    """The index of the half-inning a moment is in (the last one begun by then), or None."""
+    k = [i for i, h in enumerate(halves) if at(h["from"]) <= (stem, t + 1)]
+    return k[-1] if k else None
+
+
+def checks(game, halves):
+    """Per half-inning: (unsure pitch calls, balls in play with the batter's fate unknown)."""
+    path = os.path.join(DATA, "highlights", f"{game}_model_pitches.json")
+    out = [[0, h["balls_in_play"] - h["reached_on_bip"] - h["out_on_bip"]] for h in halves]
+    for p in json.load(open(path)) if os.path.exists(path) else []:
+        i = half_of(halves, p["stem"], p["t"])
+        if i is not None and p.get("outcome") and not p.get("labeled") and max((p.get("proba") or {}).values() or [1]) < UNSURE:
+            out[i][0] += 1
+    return out
+
+
+def check_text(calls, fates):
+    said = ([f"{calls} call{'s' * (calls != 1)}"] if calls else []) + ([f"{fates} safe or out"] if fates > 0 else [])
+    return Markup('<span class="check">' + html.escape(", ".join(said)) + "</span>") if said else ""
+
+
+def half_clip(game, i):
+    """The half-inning's at-bats back to back: the at-bat videos (cut by the clips step) joined, cut no more."""
+    st = store(game)
+    halves = json.load(open(os.path.join(RESULTS, game, "metrics.json")))["half_innings"]
+    ns = [a["n"] for a in st.data["at_bats"] if a.get("pitches") and half_of(halves, a["stem"], a["t0"]) == i]
+    if not ns:
+        raise KeyError(i)
+    with step_views.CUT:
+        parts = [st.at_bat_clip(n) for n in ns]
+        key = hashlib.sha1("|".join(parts).encode()).hexdigest()[:10]
+        out = os.path.join(step_views.look_dir(game), f"half_{i:02d}_{key}.mp4")
+        if not os.path.exists(out):
+            lst = out + ".txt"
+            open(lst, "w").write("".join(reel.concat_line(p) for p in parts))
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy",
+                            "-movflags", "+faststart", out + ".part.mp4"], check=True)
+            os.replace(out + ".part.mp4", out)
+            os.remove(lst)
+    return out
 
 
 def game_panel(game, names):
@@ -751,16 +837,24 @@ def game_panel(game, names):
         runs = {h["inning"]: h["runs"] for h in hs if h["batting"] == side}
         line.append([names[side]] + [runs.get(i, "") for i in inns] + [sum(runs.values())])
     out = "<h2>Line score</h2>" + table([""] + inns + ["R"], line)
-    out += "<h2>Half-innings</h2>" + table(
-        ["", "batting", "pitches", "batters", "K", "BB", "in play", "reached", "out", "steals", "runs", "video"],
+    watch = store(game) is not None and os.path.isdir(os.path.join(DATA, "batter_clips", game))
+    chk = checks(game, hs)
+    out += "<h2>Half-innings</h2>" + '<video id="halfplayer" class="player" controls playsinline></video>' + table(
+        [""] + [tip(t, w) for t, w in HALF if t != "video" or watch],
         [[f'{h["half"]} {h["inning"]}', names[h["batting"]], h["pitches"], h["batters"], h["strikeouts"], h["walks"],
-          h["balls_in_play"], h["reached_on_bip"], h["out_on_bip"], h["steals"], h["runs"], f'{h["from"]} to {h["to"]}']
-         for h in hs])
+          h["balls_in_play"], h["reached_on_bip"], h["out_on_bip"], h["steals"], h["runs"], check_text(*chk[i])]
+         + ([Markup(f'<button class="quiet small" onclick="play(\'half/{i}.mp4\', this, \'halfplayer\')">&#9654; Watch</button>')]
+            if watch else [])
+         for i, h in enumerate(hs)])
+    out += glossary(HALF if watch else HALF[:-1])
     t = m["teams"]
     out += "<h2>Batting</h2>" + table([""] + [names[s] for s in order],
-                                     [[label] + [t[s]["batting"].get(k) for s in order] for k, label in BATTING])
+                                     [[tip(label, what) if what else label] + [t[s]["batting"].get(k) for s in order]
+                                      for k, label, what in BATTING])
+    out += glossary([(label.strip(), what) for _, label, what in BATTING if what])
     out += ('<p class="note">Read from the video by the model: about 86% of pitches are called right, so '
-            "counts can be off by a few.</p>")
+            "counts can be off by a few. The check column says where: the calls it was least sure of, which you can "
+            "correct on the Edit tab (Pitch calls).</p>")
     return out
 
 
@@ -886,8 +980,8 @@ async function openPage(key, btn) {{           // an editing page of its own: st
   if (r.url) {{ tab.location = r.url; }} else {{ tab.close(); }}
   msg.textContent = r.note || r.error || "";
 }}
-function play(url, btn) {{                    // a highlight: cut the first time it's played
-  const v = document.getElementById("hlplayer"), old = btn.innerHTML;
+function play(url, btn, id) {{                // a highlight or a half-inning: cut the first time it's played
+  const v = document.getElementById(id || "hlplayer"), old = btn.innerHTML;
   btn.innerHTML = "cutting..."; btn.disabled = true;
   fetch(url, {{method: "HEAD"}}).then(() => {{
     v.src = url; v.style.display = "block"; v.play(); btn.innerHTML = old; btn.disabled = false;
@@ -951,9 +1045,11 @@ class H(batters_app.Serve, clips_app.ClipServe):
             try:
                 if parts[2:4] == ["highlights", "clip"]:
                     return self.send_file(highlight_clips.clip(parts[1], int(parts[4].split(".")[0])), "video/mp4")
+                if parts[2] == "half" and store(parts[1]):
+                    return self.send_file(half_clip(parts[1], int(parts[3].split(".")[0])), "video/mp4")
                 if parts[2:4] == ["highlights", "reel"]:
                     return self.send_file(highlight_clips.reel_of(parts[1], parts[4] == "ours.mp4"), "video/mp4")
-            except (IndexError, ValueError):
+            except (IndexError, ValueError, KeyError, subprocess.CalledProcessError):
                 pass
         self.send(b"not found", "text/plain", 404)
 
