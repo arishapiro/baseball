@@ -673,14 +673,29 @@ fetch("/gpu").then(r => r.json()).then(g => {{
 }});
 const PICK = {{}}, LAST = {{}}, SHOW = {{}};      // per game: the step whose output is open, the last status, the steps unfolded
 const esc = t => String(t).replace(/[&<>"]/g, c => ({{"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}})[c]);
-async function poll() {{
+let TIMER, POLLING = false;
+async function poll() {{                         // every 3 s while a game runs, else every 15 s (a run started elsewhere shows up)
+  if (POLLING) return;
+  POLLING = true; clearTimeout(TIMER);
   let busy = false;
   for (const el of document.querySelectorAll(".game")) {{
+    try {{ busy = await update(el) || busy; }}
+    catch (e) {{ busy = busy || (LAST[el.dataset.game] || {{}}).state === "running"; }}   // a missed reply: try again next time
+  }}
+  POLLING = false;
+  TIMER = setTimeout(poll, busy ? 3000 : 15000);
+}}
+document.addEventListener("visibilitychange", () => {{ if (!document.hidden) poll(); }});   // back to the tab: up to date at once
+const SEEN_S = {{}};                              // per game: the last status drawn, so an unchanged one isn't redrawn
+async function update(el) {{
     const g = el.dataset.game, was = LAST[g];
-    const s = LAST[g] = await (await fetch("/status/" + g)).json();
-    if (was && was.state === "running" && s.state !== "running") {{ location.reload(); return; }}
+    const r = await fetch("/status/" + g, {{cache: "no-store"}});
+    if (!r.ok) throw new Error(r.status);
+    const text = await r.text(), s = LAST[g] = JSON.parse(text);
+    if (was && was.state === "running" && s.state !== "running") {{ location.reload(); return true; }}
+    if (SEEN_S[g] === text && s.state !== "running") return false;
+    SEEN_S[g] = text;
     el.querySelectorAll(".top button").forEach(b => b.hidden = s.state === "running");
-    busy = s.state === "running" || busy;
     const p = el.querySelector(".prog");
     if (!p.querySelector(".live")) p.innerHTML = '<div class="live"></div><div class="steplog" hidden></div>';
     const live = p.querySelector(".live"), cur = s.bar[s.now] || {{label: "Starting"}};
@@ -734,8 +749,7 @@ async function poll() {{
     }};
     if (PICK[g] && s.state === "running") pick(el, PICK[g], true);   // the open step's output as it grows
     if (s.state === "stepped" && PICK[g] === undefined) pick(el, s.bar[s.now].name);   // the step just run
-  }}
-  if (busy) setTimeout(poll, 3000);
+    return s.state === "running";
 }}
 async function pick(el, step, keep) {{             // a step's output the last time it ran, and buttons to run it again
   const g = el.dataset.game, box = el.querySelector(".steplog"), s = LAST[g];
