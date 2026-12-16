@@ -332,6 +332,8 @@ strike % and speeds (`pitchers.py split`, `data/ball/speeds.csv`). `run.py` runs
   blurred, into `data/private/explainer/`.
 - `tools/steps_video.py [SCENE ...]`: a plainer video of the 16 steps the games page runs,
   one scene each, every face blurred, into `data/private/explainer/steps/`.
+- `tools/voiceover_video.py [SCENE ...]`: a two-minute overview to talk over, its script as
+  subtitles, every face blurred, into `data/private/explainer/voiceover/`.
 
 ## Data
 - `data/games.yaml`: one entry per game (camera, field, teams).
