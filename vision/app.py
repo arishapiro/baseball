@@ -414,6 +414,7 @@ main { padding: 0 16px 32px; max-width: 1100px; }
 button, .btn { font: inherit; font-size: 14px; padding: 5px 14px; border-radius: 6px; border: 1px solid var(--accent);
   background: var(--accent); color: var(--card); cursor: pointer; text-decoration: none; }
 button.quiet, .btn.quiet { background: var(--card); color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
 pre { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px; font-size: 12px;
   overflow-x: auto; margin: 8px 0 0; white-space: pre-wrap; }
 .state { font-size: 13px; color: var(--muted); }
@@ -663,7 +664,12 @@ gets the pitches and the line score, each pitcher's speeds, the highlights, and 
 <main><div id="gpu"></div>{"".join(rows) or empty}</main>
 <script>
 function go(g, one) {{                          // every step left, or (one) only the next
-  fetch("/run/" + g, {{method: "POST", body: one ? '{{"next": true}}' : ""}}).then(() => location.reload());
+  fetch("/run/" + g, {{method: "POST", body: one ? '{{"next": true}}' : ""}}).then(started);
+}}
+async function started(r) {{                    // a run asked for: refused if one is going (Stop it first), else the page shows it
+  const j = await r.json().catch(() => ({{}}));
+  if (j.error) alert(j.error);
+  location.reload();
 }}
 fetch("/gpu").then(r => r.json()).then(g => {{
   const say = m => document.getElementById("gpu").innerHTML = '<div class="game">' + m + "</div>";
@@ -766,16 +772,17 @@ async function pick(el, step, keep) {{             // a step's output the last t
     const pre = part.querySelector("pre"), bottom = !pre || pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 4;
     part.innerHTML = "<b>Its output</b>" + (r.took ? ' <span class="state">took ' + r.took + " min</span>" : "")
       + '<pre style="max-height: 320px; overflow-y: auto"></pre><div class="acts">'
-      + (["download", "setup"].includes(step) ? "" : '<button data-run="step">Run this step again</button>'
-         + '<button class="quiet" data-run="from">Run it and every step after</button>')
-      + '<span class="state">' + (running ? "Running now: wait for the run to finish to start another." : "") + "</span></div>";
+      + (running ? '<span class="state">A run is going (' + esc((s.bar[s.now] || {{}}).label || "starting")
+           + "). To run this step instead, Stop that run first (beside the step above).</span>"
+         : ["download", "setup"].includes(step) ? "" : '<button data-run="step">Run this step again</button>'
+           + '<button class="quiet" data-run="from">Run it and every step after</button>')
+      + "</div>";
     const out = part.querySelector("pre");
     out.textContent = r.lines.length ? r.lines.join("\\n") : b.state === "done"
       ? "Done, but its output wasn't kept: it ran before this page kept each step's output." : "Nothing yet: this step hasn't run.";
     if (bottom) out.scrollTop = out.scrollHeight;
     part.querySelectorAll("[data-run]").forEach(b => {{
-      b.disabled = running;
-      b.onclick = () => fetch("/run/" + g, {{method: "POST", body: JSON.stringify({{[b.dataset.run]: step}})}}).then(() => location.reload());
+      b.onclick = () => fetch("/run/" + g, {{method: "POST", body: JSON.stringify({{[b.dataset.run]: step}})}}).then(started);
     }});
     box.hidden = false;
   }}
@@ -1131,6 +1138,9 @@ class H(batters_app.Serve, clips_app.ClipServe):
         elif parts[0] == "stop" and len(parts) == 2 and parts[1] in folders():
             stop(parts[1])
         elif parts[0] == "run" and len(parts) == 2 and parts[1] in folders():
+            if parts[1] in RUNS and RUNS[parts[1]].poll() is None:
+                return self.send(json.dumps({"error": "This game is already running a step. Stop it first, "
+                                             "then start the one you want."}).encode(), "application/json", 409)
             ok = set(STEPS)
             start(parts[1], body.get("only"), body.get("step") if body.get("step") in ok else None,
                   body.get("from") if body.get("from") in ok else None, bool(body.get("next")))
