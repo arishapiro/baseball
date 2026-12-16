@@ -5,7 +5,9 @@
 Put each game's raw video chapters (GoPro GX01..., GX02..., in order) in a folder of their own under
 Games/ (Add a game on the page opens it; data/raw/ is looked in too). The page lists the folders, each with a frame of its video; Get results runs run.py on one (the same steps as on the
 command line, each skipped when done), with its progress on the page. A new game first needs its
-field marked: the page links to the setup page while the run waits for it. A game's results page has:
+field marked: the page links to the setup page while the run waits for it. Click a step on the progress bar for
+what it found (tools/step_views.py: its pictures and numbers, and the game's timeline with a row per step,
+any moment of it as a frame or 8 s of video) above its output, and to run it again. A game's results page has:
 
   Game        the line score, every half-inning, and each team's batting and pitching
   Highlights  every highlight as a video, by half-inning, and reels of them (tools/highlight_clips.py);
@@ -44,6 +46,7 @@ if sys.platform == "darwin":                                   # as run.py: one 
     one_openmp.link()
 import batters_app  # noqa: E402
 import paths  # noqa: E402
+import step_views  # noqa: E402
 import clips_app  # noqa: E402
 import highlight_clips  # noqa: E402
 from run import STEPS  # noqa: E402
@@ -385,6 +388,145 @@ iframe { width: 100%; height: calc(100vh - var(--head, 110px)); border: 0; displ
 """
 
 
+# the games page's view of what a step found (tools/step_views.py): its pictures, numbers and closest calls, the
+# game's timeline with a row per step so far, and any moment of it as a frame or 8 s of video
+VIEW_CSS = """
+:root { --c-ball: #2a78d6; --c-called: #eb6834; --c-swing: #1baf7a; --c-foul: #eda100; --c-play: #e87ba4; --c-us: #6250d6; }
+@media (prefers-color-scheme: dark) { :root { --c-ball: #3987e5; --c-called: #d95926; --c-swing: #199e70;
+  --c-foul: #c98500; --c-play: #d55181; --c-us: #9085e9; } }
+.view { margin: 4px 0 14px; } .view h3 { font-size: 15px; margin: 0 0 6px; }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 6px 0; font-size: 14px; }
+.stats b { font-size: 16px; }
+.figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 8px 0; }
+.figs.one { grid-template-columns: minmax(0, 720px); }
+.figs figure { margin: 0; cursor: pointer; } .figs img { width: 100%; border-radius: 6px; display: block; background: var(--line); }
+.figs figcaption { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.view table { font-size: 13px; } .view tr.go { cursor: pointer; } .view tr.go:hover td { background: var(--bg); }
+.tl { position: relative; margin: 10px 0 4px; user-select: none; }
+.tlrow { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+.tllab { width: 112px; flex: none; font-size: 12px; color: var(--muted); text-align: right; }
+.tlrow.on .tllab { color: var(--ink); font-weight: 600; }
+.tlrow svg { flex: 1; min-width: 0; display: block; background: var(--bg); border-radius: 3px; cursor: crosshair; }
+.tlaxis { position: relative; height: 16px; margin-left: 120px; font-size: 11px; color: var(--muted); }
+.tlaxis span { position: absolute; white-space: nowrap; }
+.tlaxis .tlaxlab { right: calc(100% + 8px); }
+.tlhair { position: absolute; top: 16px; bottom: 0; width: 1px; background: var(--ink); opacity: .5; pointer-events: none; display: none; }
+.tltip { position: absolute; top: -6px; transform: translate(-50%, -100%); background: var(--card); border: 1px solid var(--line);
+  border-radius: 6px; padding: 3px 8px; font-size: 12px; white-space: nowrap; pointer-events: none; display: none; z-index: 2; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin: 4px 0 0 120px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.peek { margin: 10px 0; } .peek img, .peek video { width: 100%; max-width: 720px; border-radius: 6px; display: block; background: #000; }
+.peek .acts { margin-top: 4px; }
+@media (max-width: 480px) { .tllab { width: 64px; } .tlaxis, .legend { margin-left: 72px; } }
+"""
+VIEW_JS = """
+const CALLS = [["ball", "ball", "--c-ball"], ["called_strike", "called strike", "--c-called"],
+  ["swinging_strike", "swinging strike", "--c-swing"], ["foul", "foul", "--c-foul"], ["ball_in_play", "in play", "--c-play"]];
+const ROW_OF = {features: "motion", detect: "pitches", sides: "batting", outcome: "calls", highlights: "calls"};
+const VIEWS = {};                                 // game -> the last view, for the timeline's hover and clicks
+const clock = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+function where(tl, gt) {                          // game seconds -> {stem, t, label}
+  const chs = tl.chapters, k = Math.max(0, chs.findLastIndex(c => c.off <= gt)), c = chs[k];
+  const t = Math.max(0, Math.min(gt - c.off, c.dur - 0.1));
+  return {stem: c.stem, t: t, label: (chs.length > 1 ? "chapter " + (k + 1) + ", " : "") + clock(t)};
+}
+async function showView(box, g, step, label) {
+  box.innerHTML = "<h3>" + esc(label) + '</h3><span class="state">Looking...</span>';
+  const v = VIEWS[g] = await (await fetch("/view/" + g + "/" + step)).json();
+  let h = "<h3>" + esc(label) + "</h3>";
+  if (v.note) h += '<div class="note">' + esc(v.note) + "</div>";
+  if (v.stats) h += '<div class="stats">' + v.stats.map(([k, x]) => "<span>" + esc(k) + ": <b>" + esc(x) + "</b></span>").join("") + "</div>";
+  if (v.images) h += '<div class="figs' + (v.images.length === 1 ? " one" : "") + '">' + v.images.map((m, k) =>
+    '<figure data-k="' + k + '"><img loading="lazy" src="/look/' + g + "/" + m.src + '" alt=""><figcaption>'
+    + esc(m.caption) + "</figcaption></figure>").join("") + "</div>";
+  if (v.table) h += '<div class="note">' + esc(v.table.note) + '</div><div class="scroll"><table><tr>'
+    + v.table.head.map(x => "<th>" + esc(x) + "</th>").join("") + "</tr>" + v.table.rows.map((r, k) =>
+    '<tr class="go" data-k="' + k + '">' + r.cells.map(x => "<td>" + esc(x) + "</td>").join("") + "</tr>").join("") + "</table></div>";
+  if (v.timeline && Object.keys(v.timeline.rows).length) h += timeline(v.timeline, ROW_OF[step]);
+  h += '<div class="peek"></div>';
+  box.innerHTML = h;
+  const pk = box.querySelector(".peek");
+  box.querySelectorAll("figure").forEach(f => {
+    const m = v.images[f.dataset.k];
+    f.onclick = () => m.stem ? peek(pk, g, m.stem, m.t, m.caption) : window.open(f.querySelector("img").src);
+  });
+  box.querySelectorAll("tr.go").forEach(r => {
+    const x = v.table.rows[r.dataset.k];
+    r.onclick = () => peek(pk, g, x.stem, x.t, x.cells.join(" · "));
+  });
+  const tl = box.querySelector(".tl");
+  if (tl) hover(tl, v.timeline, pk, g);
+}
+function timeline(tl, on) {
+  const chs = tl.chapters, T = chs.reduce((a, c) => Math.max(a, c.off + c.dur), 1), R = tl.rows;
+  const svg = (h, body) => '<svg viewBox="0 0 ' + T + ' 1" preserveAspectRatio="none" style="height:' + h + 'px">'
+    + '<path d="' + chs.slice(1).map(c => "M" + c.off + " 0V1").join("") + '" stroke="var(--line)" vector-effect="non-scaling-stroke"/>'
+    + body + "</svg>";
+  const ticks = (ps, y0, y1) => ps.map(([t, y]) => "M" + t + " " + y0(y) + "V" + y1(y)).join("");
+  const line = (d, color, op, w) => '<path d="' + d + '" stroke="' + color + '" stroke-opacity="' + op + '" stroke-width="' + (w || 1.5)
+    + '" vector-effect="non-scaling-stroke" fill="none"/>';
+  const row = (key, name, h, body) => '<div class="tlrow' + (key === on ? " on" : "") + '"><span class="tllab">' + name + "</span>" + svg(h, body) + "</div>";
+  let h = '<div class="tl"><div class="tlaxis">' + chs.map((c, k) => chs.length > 1
+    ? '<span style="left:' + (100 * c.off / T) + '%">' + (k + 1) + "</span>" : "").join("")
+    + (chs.length > 1 ? '<span class="tlaxlab">chapter</span>' : "")
+    + "</div>";
+  if (R.motion) h += row("motion", "Mound motion", 34, '<path d="M0 1' + R.motion.map(([t, v]) => "L" + t + " " + (1 - v)).join("")
+    + "L" + T + ' 1Z" fill="var(--accent)" fill-opacity=".55"/>');
+  if (R.pitches) h += row("pitches", "Pitches found", 26,
+    line(ticks(R.pitches.filter(p => p[1] < 0.5), () => 1, p => 1 - p), "var(--muted)", .6)
+    + line(ticks(R.pitches.filter(p => p[1] >= 0.5), () => 1, p => 1 - p), "var(--ink)", .9));
+  if (R.batting) {
+    const b = R.batting.slice().sort((a, c) => a[0] - c[0]), d = {us: "", them: ""};
+    b.forEach(([t, side], k) => { const n = k + 1 < b.length && b[k + 1][0] - t < 90 ? b[k + 1][0] : t + 8;
+      d[side] = (d[side] || "") + "M" + t + " .1H" + n + "V.9H" + t + "Z"; });
+    h += row("batting", "Batting", 14, '<path d="' + d.us + '" fill="var(--c-us)"/><path d="' + d.them + '" fill="var(--muted)" fill-opacity=".6"/>');
+  }
+  if (R.calls) h += row("calls", "Calls", 44, CALLS.map(([k, , c], i) =>
+    line(ticks(R.calls.filter(p => p[1] === k), () => i / 5 + .03, () => (i + 1) / 5 - .03), "var(" + c + ")", 1, 2)).join(""));
+  h += '<div class="tlhair"></div><div class="tltip"></div></div><div class="legend">';
+  if (R.batting) h += '<span><i style="background:var(--c-us)"></i>your team batting</span><span><i style="background:var(--muted)"></i>the other team</span>';
+  if (R.calls) h += CALLS.map(([, name, c]) => '<span><i style="background:var(' + c + ')"></i>' + name + "</span>").join("");
+  return h + '<span>Hover for details; click for that moment</span></div>';
+}
+function hover(el, tl, pk, g) {
+  const T = tl.chapters.reduce((a, c) => Math.max(a, c.off + c.dur), 1), R = tl.rows;
+  const hair = el.querySelector(".tlhair"), tip = el.querySelector(".tltip");
+  const pitches = R.calls ? R.calls.map(p => ({gt: p[0], stem: p[2], t: p[3], say: (CALLS.find(c => c[0] === p[1]) || [, p[1]])[1] + (p[4] ? ", count " + p[4] : "")}))
+    : R.pitches ? R.pitches.map(p => ({gt: p[0], stem: p[2], t: p[3], say: "pitch, " + Math.round(100 * p[1]) + "% sure"})) : [];
+  const at = e => {
+    const r = el.querySelector("svg").getBoundingClientRect(), x = Math.max(0, Math.min(e.clientX - r.left, r.width));
+    const gt = T * x / r.width, near = pitches.reduce((a, p) => Math.abs(p.gt - gt) < Math.abs((a || {gt: 1e9}).gt - gt) ? p : a, null);
+    const hit = near && Math.abs(near.gt - gt) * r.width / T < 8 ? near : null;
+    return {x: r.left - el.getBoundingClientRect().left + (hit ? hit.gt * r.width / T : x), gt: hit ? hit.gt : gt, hit: hit};
+  };
+  el.onmousemove = e => {
+    if (!e.target.closest("svg")) { hair.style.display = tip.style.display = "none"; return; }
+    const a = at(e), w = where(tl, a.gt);
+    hair.style.display = tip.style.display = "block";
+    hair.style.left = tip.style.left = a.x + "px";
+    tip.textContent = w.label + (a.hit ? ": " + a.hit.say : "");
+  };
+  el.onmouseleave = () => { hair.style.display = tip.style.display = "none"; };
+  el.onclick = e => {
+    if (!e.target.closest("svg")) return;
+    const a = at(e), w = a.hit ? {stem: a.hit.stem, t: a.hit.t, label: where(tl, a.gt).label + ": " + a.hit.say} : where(tl, a.gt);
+    peek(pk, g, w.stem, w.t, w.label);
+  };
+}
+function peek(pk, g, stem, t, label) {             // one moment: its frame, and 8 s of video around it
+  const q = "?stem=" + encodeURIComponent(stem) + "&t=" + t.toFixed(3);
+  pk.innerHTML = '<img src="/look/' + g + "/frame" + q + '" alt=""><div class="acts"><span class="state">' + esc(label)
+    + '</span> <button class="quiet">Play 8 s</button></div>';
+  pk.querySelector("button").onclick = e => {
+    e.target.textContent = "cutting..."; e.target.disabled = true;
+    pk.querySelector("img").outerHTML = '<video controls autoplay src="/look/' + g + "/clip" + q + '"></video>';
+    pk.querySelector("video").onloadeddata = () => e.target.remove();
+  };
+  pk.scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+"""
+
+
 def home():
     rows = []
     for g in folders():
@@ -412,7 +554,7 @@ def home():
              "files (as they came off the camera) in a folder of their own there, named for the game, then "
              "reload this page.</p>")
     return f"""<!doctype html><html><head><meta charset="utf-8"><title>Baseball games</title>
-<meta name="viewport" content="width=device-width, initial-scale=1"><style>{STYLE}</style></head><body>
+<meta name="viewport" content="width=device-width, initial-scale=1"><style>{STYLE}{VIEW_CSS}</style></head><body>
 <header><div class="top"><h1>Games</h1><button class="quiet" onclick="fetch('/add', {{method: 'POST'}})"
  title="Opens the Games folder: put a game's video files in a folder of their own there">Add a game</button></div>
 <div class="sub">Each folder of video in <code>{html.escape(GAMES)}</code>. Get results reads the whole game:
@@ -438,7 +580,7 @@ async function poll() {{
     const s = LAST[g] = await (await fetch("/status/" + g)).json();
     if (was && was.state === "running" && s.state !== "running") {{ location.reload(); return; }}
     el.querySelectorAll(".top button").forEach(b => b.hidden = s.state === "running");
-    if (s.state !== "running" && !s.logged) continue;
+    if (s.state !== "running" && !s.logged && !s.results) continue;   // a finished game run before the page: its steps still to look at
     busy = s.state === "running" || busy;
     const p = el.querySelector(".prog");
     if (!p.querySelector(".live")) p.innerHTML = '<div class="live"></div><div class="steplog" hidden></div>';
@@ -473,16 +615,21 @@ async function pick(el, step, keep) {{             // a step's output the last t
     PICK[g] = step;
     const r = await (await fetch("/steplog/" + g + "/" + step)).json();
     const running = s.state === "running", label = (s.bar.find(b => b.name === step) || {{}}).label || step;
-    const pre = box.querySelector("pre"), bottom = !pre || pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 4;
-    box.innerHTML = "<b>" + esc(label) + "</b>" + (r.took ? ' <span class="state">took ' + r.took + " min</span>" : "")
+    if (!keep || !box.querySelector(".logpart")) {{
+      box.innerHTML = '<div class="view"></div><div class="logpart"></div>';
+      showView(box.querySelector(".view"), g, step, label);
+    }}
+    const part = box.querySelector(".logpart");
+    const pre = part.querySelector("pre"), bottom = !pre || pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 4;
+    part.innerHTML = "<b>Its output</b>" + (r.took ? ' <span class="state">took ' + r.took + " min</span>" : "")
       + '<pre style="max-height: 320px; overflow-y: auto"></pre><div class="acts">'
       + (["download", "setup"].includes(step) ? "" : '<button data-run="step">Run this step again</button>'
          + '<button class="quiet" data-run="from">Run it and every step after</button>')
       + '<span class="state">' + (running ? "Running now: wait for the run to finish to start another." : "") + "</span></div>";
-    const out = box.querySelector("pre");
+    const out = part.querySelector("pre");
     out.textContent = r.lines.length ? r.lines.join("\\n") : "Nothing yet: this step hasn't run.";
     if (bottom) out.scrollTop = out.scrollHeight;
-    box.querySelectorAll("[data-run]").forEach(b => {{
+    part.querySelectorAll("[data-run]").forEach(b => {{
       b.disabled = running;
       b.onclick = () => fetch("/run/" + g, {{method: "POST", body: JSON.stringify({{[b.dataset.run]: step}})}}).then(() => location.reload());
     }});
@@ -490,6 +637,7 @@ async function pick(el, step, keep) {{             // a step's output the last t
   }}
   el.querySelectorAll("button.seg").forEach(b => b.classList.toggle("picked", PICK[g] === b.dataset.step));
 }}
+{VIEW_JS}
 document.addEventListener("click", e => {{
   const b = e.target.closest("button.seg");
   if (b) pick(b.closest(".game"), b.dataset.step);
@@ -703,6 +851,20 @@ class H(batters_app.Serve, clips_app.ClipServe):
             return self.send(json.dumps(GPU).encode(), "application/json")
         if parts[0] == "steplog" and len(parts) == 3 and parts[1] in folders():
             return self.send(json.dumps(step_log(parts[1], parts[2])).encode(), "application/json")
+        if parts[0] == "view" and len(parts) == 3 and parts[1] in folders():
+            return self.send(json.dumps(step_views.view(parts[1], parts[2])).encode(), "application/json")
+        if parts[0] == "look" and len(parts) == 3 and parts[1] in folders():   # a step's picture, a frame, a clip
+            q = parse_qs(urlparse(self.path).query)
+            try:
+                if parts[2] == "overlay.jpg":
+                    return self.send_file(os.path.join(DATA, "calibration", f"{parts[1]}_overlay.jpg"), "image/jpeg")
+                stem, t = q["stem"][0], float(q["t"][0])
+                if parts[2] == "frame":
+                    return self.send_file(step_views.frame(parts[1], stem, t, q.get("zoom") == ["1"]), "image/jpeg")
+                if parts[2] == "clip":
+                    return self.send_file(step_views.clip(parts[1], stem, t), "video/mp4")
+            except (KeyError, ValueError, StopIteration, OSError, subprocess.CalledProcessError):
+                return self.send(b"not found", "text/plain", 404)
         if parts[0] == "status" and len(parts) == 2:
             return self.send(json.dumps(status(parts[1])).encode(), "application/json")
         if parts[0] == "game" and len(parts) >= 2 and parts[1] in folders():
