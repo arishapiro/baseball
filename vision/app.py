@@ -419,11 +419,18 @@ pre { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; 
   overflow-x: auto; margin: 8px 0 0; white-space: pre-wrap; }
 .state { font-size: 13px; color: var(--muted); }
 .state.failed { color: var(--bad); }
-.stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 16px; margin: 10px 0 6px; }
-@media (max-width: 700px) { .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.stage-t { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 2px 4px; }
-button.step { display: flex; align-items: center; gap: 7px; width: 100%; padding: 2px 4px; border: 0; border-radius: 4px;
-  background: transparent; color: var(--ink); font-size: 13px; text-align: left; }
+.stages { display: flex; flex-direction: column; gap: 1px; margin: 10px 0 6px; max-width: 680px; }
+.stage-t { font-size: 12px; font-weight: 600; color: var(--muted); margin: 8px 0 2px 4px; }
+.stage-t:first-child { margin-top: 0; }
+button.step { display: grid; grid-template-columns: 14px minmax(9em, 13em) minmax(50px, 1fr) 4.5em; align-items: center; gap: 10px;
+  width: 100%; padding: 3px 6px; border: 0; border-radius: 4px; background: transparent; color: var(--ink); font-size: 13px; text-align: left; }
+button.step .bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+button.step .bar span { display: block; height: 100%; border-radius: 4px; background: var(--accent); transition: width .5s; }
+button.step.failed .bar span { background: var(--bad); }
+button.step .bar span.busy { width: 35%; animation: busy 1.4s ease-in-out infinite alternate; }   /* working, how far unknown */
+button.step .pct { font-size: 12px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+button.step.now .pct { color: var(--ink); }
+@keyframes busy { from { margin-left: 0; } to { margin-left: 65%; } }
 button.step i { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--muted); box-sizing: border-box;
   font: 600 9px/11px system-ui, sans-serif; font-style: normal; text-align: center; color: var(--card); }
 button.step.done i { background: var(--accent); border-color: var(--accent); }
@@ -437,8 +444,6 @@ button.step:hover, button.step.picked { background: var(--bg); outline: 1px soli
 details.steps > summary { margin-top: 8px; }
 @keyframes pulse { from { opacity: 1; } to { opacity: .3; } }
 .now-label { font-size: 14px; } .now-label b { font-weight: 600; }
-.inner { height: 6px; border-radius: 3px; background: var(--line); margin: 6px 0 2px; max-width: 420px; overflow: hidden; }
-.inner div { height: 100%; background: var(--accent); }
 .steplog { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
 .steplog .acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
 details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 6px; }
@@ -708,10 +713,18 @@ async function update(el) {{
     const was_out = live.querySelector("details.out"), open = was_out ? was_out.open : null;   // kept across refreshes
     const was_pre = live.querySelector("pre.tail"), at_end = !was_pre || was_pre.scrollTop + was_pre.clientHeight >= was_pre.scrollHeight - 4;
     const step = Object.fromEntries(s.bar.map(b => [b.name, b]));
-    const stages = '<div class="stages">' + s.phases.map(([title, names]) => '<div><div class="stage-t">' + esc(title) + "</div>"
+    const stopped_at = s.state === "stopped" && s.now != null ? s.bar[s.now].name : null;
+    const meter = n => {{                          // how far a step is: its bar and a word or a percent
+      const st = step[n].state, f = st === "now" && s.state === "running" ? s.frac : null;
+      const [w, word] = st === "done" ? [100, "done"] : st === "failed" ? [100, "failed"] : n === stopped_at ? [0, "stopped"]
+        : st !== "now" ? [0, ""] : f != null ? [100 * f, Math.floor(100 * f) + "%"] : [null, s.state === "running" ? "working" : ""];
+      return '<span class="bar">' + (w == null ? '<span class="busy"></span>' : '<span style="width:' + w.toFixed(1) + '%"></span>')
+        + '</span><span class="pct">' + word + "</span>";
+    }};
+    const stages = '<div class="stages">' + s.phases.map(([title, names]) => '<div class="stage-t">' + esc(title) + "</div>"
       + names.map(n => '<button class="step ' + step[n].state + (PICK[g] === n ? " picked" : "") + '" data-step="' + n
-        + '" title="' + esc(step[n].about) + '"><i>' + ({{done: "&#10003;", failed: "!"}}[step[n].state] || "") + "</i>"
-        + esc(step[n].label) + "</button>").join("") + "</div>").join("") + "</div>";
+        + '" title="' + esc(step[n].about) + '"><i>' + ({{done: "&#10003;", failed: "!"}}[step[n].state] || "") + "</i><span>"
+        + esc(step[n].label) + "</span>" + meter(n) + "</button>").join("")).join("") + "</div>";
     const quiet = s.state === "done" || s.state === "idle";   // nothing going on: the steps folded away until asked for
     if (quiet && SHOW[g] === undefined) SHOW[g] = false;
     const ndone = s.bar.filter(b => b.state === "done").length;
@@ -726,8 +739,7 @@ async function update(el) {{
           + '<span class="state">Its output is below; Run next step when you have looked. Click any step to see its output.</span>'
       : s.results ? (SHOW[g] ? '<span class="state">Click a step to see what it found, or to run it again.</span>' : "")
       : s.logged ? '<span class="state">Not finished: Get results picks up where it stopped.</span>' : "";
-    const inner = s.frac == null ? "" : '<div class="inner"><div style="width:' + (100 * s.frac).toFixed(1) + '%"></div></div>'
-      + '<div class="state">' + esc(s.what) + (s.left != null ? " &middot; about " + s.left + " min left in this step" : "") + "</div>";
+    const inner = s.frac == null ? "" : '<div class="state">' + esc(s.what) + (s.left != null ? " &middot; about " + s.left + " min left in this step" : "") + "</div>";
     const about = (cur.about && (s.state === "running" || s.state === "failed") ? '<div class="about">' + esc(cur.about) + "</div>" : "")
       + (s.state === "running" && s.cmd ? '<div class="cmd">Running now: <code>' + esc(s.cmd) + "</code>"
          + (s.quiet != null ? ' <span class="state">&middot; ' + (s.quiet < 60 ? "last output " + s.quiet + " s ago"
