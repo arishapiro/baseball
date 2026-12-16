@@ -54,12 +54,35 @@ from run import STEPS  # noqa: E402
 VIDEO = (".mp4", ".m4v", ".mov")
 RUNS = {}                       # game -> the run.py process started from this page
 STARTED = {}                    # game -> when it started
-# each step's name on the progress bar; a first run downloads the training data, and a new game's field is
-# marked before the steps
-LABELS = {"download": "Download the training data", "setup": "Mark the field", "calibrate": "Field", "features": "Pitch motion", "detect": "Find the pitches",
-          "tracks": "Track the players", "infield": "Infield", "sides": "Who is batting", "ball": "Track the ball",
-          "outcome": "Read each pitch", "highlights": "Highlights", "batters": "Batters", "clips": "At-bat videos",
-          "pitchers": "Pitchers", "speeds": "Pitch speeds", "metrics": "Line score"}
+# each step's name on the progress bar, and what it does in a sentence; a first run downloads the training
+# data, and a new game's field is marked before the steps
+LABELS = {"download": "Download the training data", "setup": "Mark the field", "calibrate": "Find the field",
+          "features": "Watch the pitcher", "detect": "Find each pitch", "tracks": "Follow the players",
+          "infield": "Follow the infielders", "sides": "Who is batting", "ball": "Follow the ball",
+          "outcome": "Call each pitch", "highlights": "Pick the highlights", "metrics": "Line score",
+          "batters": "Sort at-bats by batter", "clips": "Make the at-bat videos", "pitchers": "Sort pitches by pitcher",
+          "speeds": "Pitch speeds"}
+ABOUT = {"download": "Once, the first time: what the models learned from other games.",
+         "setup": "Once per field: you click the bases on a frame so the tool knows where everything is.",
+         "calibrate": "Fits the bases and foul lines to the video, so places on the field can be measured.",
+         "features": "Watches the mound through the whole video: who is there and how they move.",
+         "detect": "Picks out the moments the pitcher throws, from that motion.",
+         "tracks": "Finds every player in every moment and follows each one. The longest step.",
+         "infield": "Looks closer at the infield, where players are small and bunched up.",
+         "sides": "Tells which team is batting in each half-inning, from the jerseys.",
+         "ball": "Finds the ball after each pitch: where it went and how fast.",
+         "outcome": "Calls each pitch: ball, called or swinging strike, foul, or in play.",
+         "highlights": "Picks the hits, strikeouts, steals and other plays worth a clip.",
+         "metrics": "Adds it all up: the line score and each half-inning. The results page opens after this.",
+         "batters": "Groups the at-bats by batter, from how each kid looks.",
+         "clips": "Cuts a video of each at-bat, each batter's reel, and the highlight clips.",
+         "pitchers": "Groups the pitches by who threw them.",
+         "speeds": "Each pitch's speed, from the ball's flight."}
+# the steps in four stages, as the page shows them
+PHASES = [("Get ready", ["download", "setup", "calibrate"]),
+          ("Watch the video", ["features", "detect", "tracks", "infield", "sides", "ball"]),
+          ("Read the game", ["outcome", "highlights", "metrics"]),
+          ("Make the videos", ["batters", "clips", "pitchers", "speeds"])]
 # the editing pages that run as tools of their own: (key, name, what you answer there, tool and arguments, port);
 # {g} is the game, and a page without it covers every game
 PAGES = [("pitches", "Pitch calls", "each pitch's outcome (ball, called or swinging strike, foul, in play) and flags",
@@ -216,7 +239,7 @@ def status(game):
     one = "--step" in args                           # one step run again: the others stay as they were
     if state in ("done", "idle") and "--next" in args and marks and marks[-1][1] != STEPS[-1]:
         state = "stepped"                            # Step by step: up to this one done, the rest to come
-    bar = [{"name": n, "label": LABELS.get(n, n),
+    bar = [{"name": n, "label": LABELS.get(n, n), "about": ABOUT.get(n, ""),
             "state": "done" if (now is not None and (k < now or k == now and state == "stepped")) or state == "done"
             or (one and done) else "now" if k == now else "todo"}
            for k, n in enumerate(names)]
@@ -237,7 +260,8 @@ def status(game):
             "frac": frac, "what": what, "left": round(left) if left is not None else None,
             "setup": state == "running" and in_setup, "results": done, "logged": bool(lines),
             "next": LABELS.get(names[now + 1], names[now + 1]) if state == "stepped" else None,
-            "minutes": round((time.time() - since) / 60) if since and state == "running" else None}
+            "minutes": round((time.time() - since) / 60) if since and state == "running" else None,
+            "phases": PHASES}
 
 
 def start(game, only=None, step=None, start_at=None, one=False):
@@ -355,14 +379,24 @@ pre { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; 
   overflow-x: auto; margin: 8px 0 0; white-space: pre-wrap; }
 .state { font-size: 13px; color: var(--muted); }
 .state.failed { color: var(--bad); }
-.bar { display: flex; gap: 3px; margin: 10px 0 6px; }
-.seg { flex: 1; height: 10px; border-radius: 3px; background: var(--line); }
-.seg.done { background: var(--accent); }
-.seg.now { background: var(--accent); animation: pulse 1.2s ease-in-out infinite alternate; }
-.seg.failed { background: var(--bad); }
+.stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 16px; margin: 10px 0 6px; }
+@media (max-width: 700px) { .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stage-t { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 2px 4px; }
+button.step { display: flex; align-items: center; gap: 7px; width: 100%; padding: 2px 4px; border: 0; border-radius: 4px;
+  background: transparent; color: var(--ink); font-size: 13px; text-align: left; }
+button.step i { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--muted); box-sizing: border-box;
+  font: 600 9px/11px system-ui, sans-serif; font-style: normal; text-align: center; color: var(--card); }
+button.step.done i { background: var(--accent); border-color: var(--accent); }
+button.step.now { font-weight: 600; } button.step.now i { border-color: var(--accent); background: var(--accent); animation: pulse 1.2s ease-in-out infinite alternate; }
+button.step.failed i { background: var(--bad); border-color: var(--bad); }
+button.step.todo { color: var(--muted); }
+button.step:hover, button.step.picked { background: var(--bg); outline: 1px solid var(--line); }
+.about { font-size: 13px; color: var(--muted); margin: 2px 0 4px; }
+.hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; max-width: 760px; }
+.hint b { color: var(--ink); font-weight: 600; }
+details.steps > summary { margin-top: 8px; }
 @keyframes pulse { from { opacity: 1; } to { opacity: .3; } }
 .now-label { font-size: 14px; } .now-label b { font-weight: 600; }
-button.seg { padding: 0; border: 0; cursor: pointer; } button.seg:hover, button.seg.picked { outline: 2px solid var(--ink); outline-offset: 1px; }
 .inner { height: 6px; border-radius: 3px; background: var(--line); margin: 6px 0 2px; max-width: 420px; overflow: hidden; }
 .inner div { height: 100%; background: var(--accent); }
 .steplog { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
@@ -430,10 +464,11 @@ function where(tl, gt) {                          // game seconds -> {stem, t, l
   const t = Math.max(0, Math.min(gt - c.off, c.dur - 0.1));
   return {stem: c.stem, t: t, label: (chs.length > 1 ? "chapter " + (k + 1) + ", " : "") + clock(t)};
 }
-async function showView(box, g, step, label) {
-  box.innerHTML = "<h3>" + esc(label) + '</h3><span class="state">Looking...</span>';
+async function showView(box, g, step, label, about) {
+  const top = "<h3>" + esc(label) + "</h3>" + (about ? '<div class="about">' + esc(about) + "</div>" : "");
+  box.innerHTML = top + '<span class="state">Looking...</span>';
   const v = VIEWS[g] = await (await fetch("/view/" + g + "/" + step)).json();
-  let h = "<h3>" + esc(label) + "</h3>";
+  let h = top;
   if (v.note) h += '<div class="note">' + esc(v.note) + "</div>";
   if (v.stats) h += '<div class="stats">' + v.stats.map(([k, x]) => "<span>" + esc(k) + ": <b>" + esc(x) + "</b></span>").join("") + "</div>";
   if (v.images) h += '<div class="figs' + (v.images.length === 1 ? " one" : "") + '">' + v.images.map((m, k) =>
@@ -527,11 +562,20 @@ function peek(pk, g, stem, t, label) {             // one moment: its frame, and
 """
 
 
+def video_minutes(game):
+    """How long the game's video is, in minutes (0 when its folder isn't here)."""
+    d = folder(game)
+    if not d:
+        return 0
+    return round(sum(step_views.duration(os.path.join(d, f)) for f in os.listdir(d) if f.lower().endswith(VIDEO)) / 60)
+
+
 def home():
     rows = []
     for g in folders():
         s = status(g)
         q = quote(g)
+        hint = ""
         if s["state"] == "running":
             act = '<span class="state">running</span>' + (f'<a class="btn" href="/game/{q}/">Open results so far</a>'
                                                           if s["results"] else "")
@@ -539,17 +583,26 @@ def home():
             act = (f'<button onclick="go(\'{q}\', true)">Run next step: {html.escape(s["next"])}</button>'
                    + (f'<a class="btn quiet" href="/game/{q}/">Open results so far</a>' if s["results"] else "")
                    + f'<button class="quiet" onclick="go(\'{q}\')" title="Every step left, one after another">Run the rest</button>')
+            hint = (f'<b>Run next step</b> runs {html.escape(s["next"])} and stops again, so you can look at what it found. '
+                    "<b>Run the rest</b> runs every step left without stopping.")
         elif s["results"]:
             act = (f'<a class="btn" href="/game/{q}/">Open results</a>'
                    f'<a class="btn quiet" href="/game/{q}/edit/">Edit highlights</a>'
                    f'<button class="quiet" onclick="go(\'{q}\')" title="Runs any step not done yet">Update</button>')
+            hint = ("<b>Open results</b>: the line score, the pitchers, each batter's at-bats and the highlights. "
+                    "<b>Edit highlights</b>: change a clip's title or which plays go in the reels. "
+                    "<b>Update</b>: runs any step not done yet, such as after you add more video to the game's folder.")
         else:
             act = (f'<button onclick="go(\'{q}\')" title="Every step, one after another">Get results</button>'
                    f'<button class="quiet" onclick="go(\'{q}\', true)" title="One step at a time: each stops so you can '
                    f'look at its output">Step by step</button>')
+            mins = video_minutes(g)
+            hint = ((f"{mins} min of video in {chapters(g)} files. " if mins else "")
+                    + "<b>Get results</b> runs every step, one after another, and can be left alone: a full game takes "
+                    "several hours. <b>Step by step</b> runs one step and stops, so you can look at what it found before the next.")
         rows.append(f'<div class="game" data-game="{q}"><div class="top">'
                     f'<img class="thumb" src="/thumb/{q}.jpg" alt="" loading="lazy" onerror="this.remove()"><div class="name">{html.escape(title(g))}{f' <span class="state">{html.escape(g)}</span>' if title(g) != g else ""}</div>{act}</div>'
-                    f'<div class="prog"></div></div>')
+                    + (f'<div class="hint">{hint}</div>' if hint else "") + '<div class="prog"></div></div>')
     empty = ('<p class="note">No games yet. <b>Add a game</b> opens the Games folder: put each game\'s video '
              "files (as they came off the camera) in a folder of their own there, named for the game, then "
              "reload this page.</p>")
@@ -557,9 +610,8 @@ def home():
 <meta name="viewport" content="width=device-width, initial-scale=1"><style>{STYLE}{VIEW_CSS}</style></head><body>
 <header><div class="top"><h1>Games</h1><button class="quiet" onclick="fetch('/add', {{method: 'POST'}})"
  title="Opens the Games folder: put a game's video files in a folder of their own there">Add a game</button></div>
-<div class="sub">Each folder of video in <code>{html.escape(GAMES)}</code>. Get results reads the whole game:
-the pitches and the line score, each pitcher's speeds, the highlights, and each batter's at-bats as videos.
-A full game takes several hours.</div></header>
+<div class="sub">Each folder of video in <code>{html.escape(GAMES)}</code> is a game. From its video the tool
+gets the pitches and the line score, each pitcher's speeds, the highlights, and each batter's at-bats as videos.</div></header>
 <main><div id="gpu"></div>{"".join(rows) or empty}</main>
 <script>
 function go(g, one) {{                          // every step left, or (one) only the next
@@ -571,7 +623,7 @@ fetch("/gpu").then(r => r.json()).then(g => {{
     + "on the processor: a game takes many times longer. " + (g.error ? "(" + g.error + ")" : ""));
   else if (g.device === "mps") say("<b>Running on this Mac's GPU.</b> It works, but slower than on an NVIDIA graphics card.");
 }});
-const PICK = {{}}, LAST = {{}};                  // per game: the step whose output is open, the last status
+const PICK = {{}}, LAST = {{}}, SHOW = {{}};      // per game: the step whose output is open, the last status, the steps unfolded
 const esc = t => String(t).replace(/[&<>"]/g, c => ({{"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}})[c]);
 async function poll() {{
   let busy = false;
@@ -580,28 +632,41 @@ async function poll() {{
     const s = LAST[g] = await (await fetch("/status/" + g)).json();
     if (was && was.state === "running" && s.state !== "running") {{ location.reload(); return; }}
     el.querySelectorAll(".top button").forEach(b => b.hidden = s.state === "running");
-    if (s.state !== "running" && !s.logged && !s.results) continue;   // a finished game run before the page: its steps still to look at
     busy = s.state === "running" || busy;
     const p = el.querySelector(".prog");
     if (!p.querySelector(".live")) p.innerHTML = '<div class="live"></div><div class="steplog" hidden></div>';
     const live = p.querySelector(".live"), cur = s.bar[s.now] || {{label: "Starting"}};
-    const open = live.querySelector("details") && live.querySelector("details").open;   // kept across refreshes
-    const segs = s.bar.map((b, k) => '<button class="seg ' + b.state + (PICK[g] === b.name ? " picked" : "")
-      + '" data-step="' + b.name + '" title="' + (k + 1) + ". " + esc(b.label) + ': its output"></button>').join("");
+    const open = live.querySelector("details.out") && live.querySelector("details.out").open;   // kept across refreshes
+    const step = Object.fromEntries(s.bar.map(b => [b.name, b]));
+    const stages = '<div class="stages">' + s.phases.map(([title, names]) => '<div><div class="stage-t">' + esc(title) + "</div>"
+      + names.map(n => '<button class="step ' + step[n].state + (PICK[g] === n ? " picked" : "") + '" data-step="' + n
+        + '" title="' + esc(step[n].about) + '"><i>' + ({{done: "&#10003;", failed: "!"}}[step[n].state] || "") + "</i>"
+        + esc(step[n].label) + "</button>").join("") + "</div>").join("") + "</div>";
+    const quiet = s.state === "done" || s.state === "idle";   // nothing going on: the steps folded away until asked for
+    if (quiet && SHOW[g] === undefined) SHOW[g] = false;
+    const ndone = s.bar.filter(b => b.state === "done").length;
     const head = s.state === "failed" ? '<span class="state failed">Stopped at <b>' + esc(cur.label) + '</b>.</span>'
       : s.state === "running" ? (s.now == null ? "<b>Starting</b>" : "Step " + (s.now + 1) + " of " + s.bar.length + ": <b>" + esc(cur.label) + "</b>")
           + (s.detail ? ", " + s.detail : "")
           + (s.minutes != null ? ' <span class="state">&middot; ' + s.minutes + " min so far</span>" : "")
       : s.state === "stepped" ? "Step " + (s.now + 1) + " of " + s.bar.length + " done: <b>" + esc(cur.label) + "</b>. "
           + '<span class="state">Its output is below; Run next step when you have looked. Click any step to see its output.</span>'
-      : s.results ? '<span class="state">Done. Click a step to see its output, or to run it again.</span>'
-      : '<span class="state">Not finished: Get results picks up where it stopped.</span>';
+      : s.results ? (SHOW[g] ? '<span class="state">Click a step to see what it found, or to run it again.</span>' : "")
+      : s.logged ? '<span class="state">Not finished: Get results picks up where it stopped.</span>' : "";
     const inner = s.frac == null ? "" : '<div class="inner"><div style="width:' + (100 * s.frac).toFixed(1) + '%"></div></div>'
       + '<div class="state">' + esc(s.what) + (s.left != null ? " &middot; about " + s.left + " min left in this step" : "") + "</div>";
+    const about = cur.about && (s.state === "running" || s.state === "failed") ? '<div class="about">' + esc(cur.about) + "</div>" : "";
     live.innerHTML = (s.setup ? '<p><b>Mark the field first:</b> <a href="http://localhost:8799" target="_blank">open the setup page</a></p>' : "")
-      + '<div class="bar">' + segs + '</div><div class="now-label">' + head + "</div>" + inner
+      + (quiet ? '<details class="steps"' + (SHOW[g] ? " open" : "") + "><summary>"
+                 + (s.results ? "All " + s.bar.length + " steps done: see what each one found"
+                    : s.logged ? ndone + " of " + s.bar.length + " steps done" : "The " + s.bar.length + " steps it will take")
+                 + "</summary>" + stages + "</details>"
+               : stages)
+      + '<div class="now-label">' + head + "</div>" + about + inner
       + (s.state === "running" || s.state === "failed"
-         ? "<details" + (s.state === "failed" || open ? " open" : "") + "><summary>Latest output</summary><pre></pre></details>" : "");
+         ? '<details class="out"' + (s.state === "failed" || open ? " open" : "") + "><summary>Latest output</summary><pre></pre></details>" : "");
+    const fold = live.querySelector("details.steps");
+    if (fold) fold.ontoggle = () => {{ SHOW[g] = fold.open; if (!fold.open && PICK[g]) pick(el, PICK[g]); }};
     if (live.querySelector("pre")) live.querySelector("pre").textContent = s.tail.join("\\n");
     if (PICK[g] && s.state === "running") pick(el, PICK[g], true);   // the open step's output as it grows
     if (s.state === "stepped" && PICK[g] === undefined) pick(el, s.bar[s.now].name);   // the step just run
@@ -614,10 +679,10 @@ async function pick(el, step, keep) {{             // a step's output the last t
   else {{
     PICK[g] = step;
     const r = await (await fetch("/steplog/" + g + "/" + step)).json();
-    const running = s.state === "running", label = (s.bar.find(b => b.name === step) || {{}}).label || step;
+    const running = s.state === "running", b = s.bar.find(b => b.name === step) || {{}}, label = b.label || step;
     if (!keep || !box.querySelector(".logpart")) {{
       box.innerHTML = '<div class="view"></div><div class="logpart"></div>';
-      showView(box.querySelector(".view"), g, step, label);
+      showView(box.querySelector(".view"), g, step, label, b.about);
     }}
     const part = box.querySelector(".logpart");
     const pre = part.querySelector("pre"), bottom = !pre || pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 4;
@@ -627,7 +692,8 @@ async function pick(el, step, keep) {{             // a step's output the last t
          + '<button class="quiet" data-run="from">Run it and every step after</button>')
       + '<span class="state">' + (running ? "Running now: wait for the run to finish to start another." : "") + "</span></div>";
     const out = part.querySelector("pre");
-    out.textContent = r.lines.length ? r.lines.join("\\n") : "Nothing yet: this step hasn't run.";
+    out.textContent = r.lines.length ? r.lines.join("\\n") : b.state === "done"
+      ? "Done, but its output wasn't kept: it ran before this page kept each step's output." : "Nothing yet: this step hasn't run.";
     if (bottom) out.scrollTop = out.scrollHeight;
     part.querySelectorAll("[data-run]").forEach(b => {{
       b.disabled = running;
@@ -635,11 +701,11 @@ async function pick(el, step, keep) {{             // a step's output the last t
     }});
     box.hidden = false;
   }}
-  el.querySelectorAll("button.seg").forEach(b => b.classList.toggle("picked", PICK[g] === b.dataset.step));
+  el.querySelectorAll("button.step").forEach(b => b.classList.toggle("picked", PICK[g] === b.dataset.step));
 }}
 {VIEW_JS}
 document.addEventListener("click", e => {{
-  const b = e.target.closest("button.seg");
+  const b = e.target.closest("button.step");
   if (b) pick(b.closest(".game"), b.dataset.step);
 }});
 poll();
