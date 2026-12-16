@@ -24,6 +24,7 @@ import html
 import json
 import os
 import re
+import signal
 import socket
 import subprocess
 import sys
@@ -56,6 +57,9 @@ from run import STEPS  # noqa: E402
 VIDEO = (".mp4", ".m4v", ".mov")
 RUNS = {}                       # game -> the run.py process started from this page
 STARTED = {}                    # game -> when it started
+STOPPED = set()                 # games whose run was stopped with Stop
+# run.py in a process group of its own, so Stop ends the tool it is running too
+GROUP = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
 # each step's name on the progress bar, and what it does in a sentence; a first run downloads the training
 # data, and a new game's field is marked before the steps
 LABELS = {"download": "Download the training data", "setup": "Mark the field", "calibrate": "Find the field",
@@ -220,6 +224,8 @@ def status(game):
     done = os.path.exists(os.path.join(RESULTS, game, "summary.json"))
     if p and p.poll() is None:
         state = "running"
+    elif p and p.returncode and game in STOPPED:
+        state = "stopped"
     elif p and p.returncode:
         state = "failed"
     else:
@@ -243,10 +249,12 @@ def status(game):
         state = "stepped"                            # Step by step: up to this one done, the rest to come
     bar = [{"name": n, "label": LABELS.get(n, n), "about": ABOUT.get(n, ""),
             "state": "done" if (now is not None and (k < now or k == now and state == "stepped")) or state == "done"
-            or (one and done) else "now" if k == now else "todo"}
+            or (one and done and (k != now or state != "running")) else "now" if k == now else "todo"}
            for k, n in enumerate(names)]
     if state == "failed" and now is not None:
         bar[now]["state"] = "failed"
+    elif state == "stopped" and now is not None:
+        bar[now]["state"] = "todo"
     detail, frac, what, left = "", None, "", None
     if marks and marks[-1][1] in PER_CHAPTER and state == "running":
         n = sum(PER_CHAPTER[marks[-1][1]] in l for l in lines[marks[-1][0]:])
@@ -258,7 +266,10 @@ def status(game):
             left = left + (m - n) * left / max(1 - frac, 0.05) if left is not None else None
             frac = (n - 1 + frac) / m
     since = STARTED.get(game)
-    return {"state": state, "bar": bar, "now": now, "detail": detail, "tail": lines[-12:],
+    cmd = next((l.strip()[2:] for l in reversed(lines) if l.lstrip().startswith("$ python")), "")
+    log = log_path(game)
+    return {"state": state, "bar": bar, "now": now, "detail": detail, "tail": lines[-40:], "cmd": cmd,
+            "quiet": round(time.time() - os.path.getmtime(log)) if state == "running" and os.path.exists(log) else None,
             "frac": frac, "what": what, "left": round(left) if left is not None else None,
             "setup": state == "running" and in_setup, "results": done, "logged": bool(lines),
             "next": LABELS.get(names[now + 1], names[now + 1]) if state == "stepped" else None,
@@ -279,7 +290,33 @@ def start(game, only=None, step=None, start_at=None, one=False):
     log = open(log_path(game), "a")                  # each step's output is kept from the last time it ran
     log.write(f"== run started {time.strftime('%Y-%m-%d %H:%M')} {' '.join(extra)}\n")
     log.flush()
-    RUNS[game] = subprocess.Popen(cmd, cwd=HERE, stdout=log, stderr=subprocess.STDOUT)
+    STOPPED.discard(game)
+    RUNS[game] = subprocess.Popen(cmd, cwd=HERE, stdout=log, stderr=subprocess.STDOUT, **GROUP)
+
+
+def stop(game):
+    """Ends the game's run and the tool it is running; the step it was on runs again next time."""
+    p = RUNS.get(game)
+    if not p or p.poll() is not None:
+        return
+    STOPPED.add(game)
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
+    else:
+        os.killpg(p.pid, signal.SIGTERM)
+        try:
+            p.wait(10)
+        except subprocess.TimeoutExpired:          # a tool that doesn't stop when asked
+            os.killpg(p.pid, signal.SIGKILL)
+    p.wait()
+    for _ in range(50) if os.name != "nt" else []:   # the tool's ffmpeg says its last after run.py is gone
+        try:
+            os.killpg(p.pid, 0)
+        except ProcessLookupError:
+            break
+        time.sleep(0.1)
+    with open(log_path(game), "a") as f:
+        f.write("== stopped by you\n")
 
 
 def editor(game):
@@ -417,6 +454,8 @@ th { color: var(--muted); font-weight: 500; }
 #hlplayer, #halfplayer { width: 100%; max-width: 960px; display: none; background: #000; border-radius: 6px; margin-top: 12px;
   position: sticky; top: var(--head, 0); z-index: 1; }
 #halfplayer { position: static; max-height: 60vh; margin: 0 0 8px; }
+pre.tail { max-height: 360px; overflow-y: auto; }
+.cmd { font-size: 13px; margin: 4px 0; overflow-wrap: anywhere; }
 .tip { border-bottom: 1px dotted var(--muted); cursor: help; }
 .check { color: var(--bad); font-size: 13px; }
 button.small { font-size: 13px; padding: 1px 10px; }
@@ -645,7 +684,8 @@ async function poll() {{
     const p = el.querySelector(".prog");
     if (!p.querySelector(".live")) p.innerHTML = '<div class="live"></div><div class="steplog" hidden></div>';
     const live = p.querySelector(".live"), cur = s.bar[s.now] || {{label: "Starting"}};
-    const open = live.querySelector("details.out") && live.querySelector("details.out").open;   // kept across refreshes
+    const was_out = live.querySelector("details.out"), open = was_out ? was_out.open : null;   // kept across refreshes
+    const was_pre = live.querySelector("pre.tail"), at_end = !was_pre || was_pre.scrollTop + was_pre.clientHeight >= was_pre.scrollHeight - 4;
     const step = Object.fromEntries(s.bar.map(b => [b.name, b]));
     const stages = '<div class="stages">' + s.phases.map(([title, names]) => '<div><div class="stage-t">' + esc(title) + "</div>"
       + names.map(n => '<button class="step ' + step[n].state + (PICK[g] === n ? " picked" : "") + '" data-step="' + n
@@ -655,16 +695,23 @@ async function poll() {{
     if (quiet && SHOW[g] === undefined) SHOW[g] = false;
     const ndone = s.bar.filter(b => b.state === "done").length;
     const head = s.state === "failed" ? '<span class="state failed">Stopped at <b>' + esc(cur.label) + '</b>.</span>'
+      : s.state === "stopped" ? 'Stopped by you at <b>' + esc(cur.label) + '</b>. <span class="state">Get results or Update '
+          + "picks up there, running that step again from its start.</span>"
       : s.state === "running" ? (s.now == null ? "<b>Starting</b>" : "Step " + (s.now + 1) + " of " + s.bar.length + ": <b>" + esc(cur.label) + "</b>")
           + (s.detail ? ", " + s.detail : "")
           + (s.minutes != null ? ' <span class="state">&middot; ' + s.minutes + " min so far</span>" : "")
+          + ' <button class="quiet small stop">Stop</button>'
       : s.state === "stepped" ? "Step " + (s.now + 1) + " of " + s.bar.length + " done: <b>" + esc(cur.label) + "</b>. "
           + '<span class="state">Its output is below; Run next step when you have looked. Click any step to see its output.</span>'
       : s.results ? (SHOW[g] ? '<span class="state">Click a step to see what it found, or to run it again.</span>' : "")
       : s.logged ? '<span class="state">Not finished: Get results picks up where it stopped.</span>' : "";
     const inner = s.frac == null ? "" : '<div class="inner"><div style="width:' + (100 * s.frac).toFixed(1) + '%"></div></div>'
       + '<div class="state">' + esc(s.what) + (s.left != null ? " &middot; about " + s.left + " min left in this step" : "") + "</div>";
-    const about = cur.about && (s.state === "running" || s.state === "failed") ? '<div class="about">' + esc(cur.about) + "</div>" : "";
+    const about = (cur.about && (s.state === "running" || s.state === "failed") ? '<div class="about">' + esc(cur.about) + "</div>" : "")
+      + (s.state === "running" && s.cmd ? '<div class="cmd">Running now: <code>' + esc(s.cmd) + "</code>"
+         + (s.quiet != null ? ' <span class="state">&middot; ' + (s.quiet < 60 ? "last output " + s.quiet + " s ago"
+            : "no output for " + Math.round(s.quiet / 60) + " min: some tools say nothing until a chapter is done") + "</span>" : "")
+         + "</div>" : "");
     live.innerHTML = (s.setup ? '<p><b>Mark the field first:</b> <a href="http://localhost:8799" target="_blank">open the setup page</a></p>' : "")
       + (quiet ? '<details class="steps"' + (SHOW[g] ? " open" : "") + "><summary>"
                  + (s.results ? "All " + s.bar.length + " steps done: see what each one found"
@@ -672,11 +719,19 @@ async function poll() {{
                  + "</summary>" + stages + "</details>"
                : stages)
       + '<div class="now-label">' + head + "</div>" + about + inner
-      + (s.state === "running" || s.state === "failed"
-         ? '<details class="out"' + (s.state === "failed" || open ? " open" : "") + "><summary>Latest output</summary><pre></pre></details>" : "");
+      + (s.state === "running" || s.state === "failed" || s.state === "stopped"
+         ? '<details class="out"' + (open ?? s.state !== "stopped" ? " open" : "") + "><summary>"
+           + (s.state === "running" ? "Live output" : "Its last output") + '</summary><pre class="tail"></pre></details>' : "");
     const fold = live.querySelector("details.steps");
     if (fold) fold.ontoggle = () => {{ SHOW[g] = fold.open; if (!fold.open && PICK[g]) pick(el, PICK[g]); }};
-    if (live.querySelector("pre")) live.querySelector("pre").textContent = s.tail.join("\\n");
+    const tail = live.querySelector("pre.tail");
+    if (tail) {{ tail.textContent = s.tail.join("\\n"); if (at_end) tail.scrollTop = tail.scrollHeight; }}
+    const halt = live.querySelector("button.stop");
+    if (halt) halt.onclick = () => {{
+      if (!confirm("Stop the run? The step it is on stops partway and runs again from its start next time.")) return;
+      halt.disabled = true; halt.textContent = "Stopping...";
+      fetch("/stop/" + g, {{method: "POST"}});
+    }};
     if (PICK[g] && s.state === "running") pick(el, PICK[g], true);   // the open step's output as it grows
     if (s.state === "stepped" && PICK[g] === undefined) pick(el, s.bar[s.now].name);   // the step just run
   }}
@@ -1059,6 +1114,8 @@ class H(batters_app.Serve, clips_app.ClipServe):
         body = json.loads(self.rfile.read(n)) if n else {}
         if parts == ["add"]:
             show_folder(GAMES)
+        elif parts[0] == "stop" and len(parts) == 2 and parts[1] in folders():
+            stop(parts[1])
         elif parts[0] == "run" and len(parts) == 2 and parts[1] in folders():
             ok = set(STEPS)
             start(parts[1], body.get("only"), body.get("step") if body.get("step") in ok else None,
