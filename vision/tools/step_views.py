@@ -10,7 +10,8 @@ game that each step adds a row to.
 
 The timeline's rows, each there once its step has run:
     motion    the mound's motion every 2 s (Pitch motion): each pitch is a spike
-    pitches   each pitch the detector found, as tall as it is sure (Find the pitches)
+    pitches   each pitch the detector found, as tall as it is sure (Find the pitches); once the players are
+              followed, a sure one with no batter up (game_events.batter_up) is a warm-up throw, not a pitch
     batting   which team is batting at each pitch (Who is batting)
     calls     each pitch's call (Highlights reads them, from the outcome step's features)
 
@@ -26,6 +27,7 @@ import cv2
 import numpy as np
 import yaml
 
+import game_events
 import gpu
 import paths
 
@@ -43,6 +45,7 @@ CALL_NAMES = {"ball": "ball", "called_strike": "called strike", "swinging_strike
 BONES = [(5, 6), (5, 7), (7, 9), (6, 8), (8, 10), (5, 11), (6, 12), (11, 12), (11, 13), (13, 15), (12, 14), (14, 16),
          (0, 5), (0, 6)]
 DURATIONS = {}                  # chapter path -> seconds
+UP = {}                         # (tracks file, its time) -> {detection time: a batter up at it}
 CUT = threading.Lock()          # a video asks for its clip more than once at a time: cut it once
 ROW = {"features": "motion", "detect": "pitches", "sides": "batting", "outcome": "calls", "highlights": "calls"}   # the timeline row each adds
 TEAM = {"us": "your team", "them": "the other team"}
@@ -90,6 +93,20 @@ def calls(game_id):
     return [p for p in json.load(open(path)) if p.get("outcome") in CALLS]
 
 
+def batter_up(stem, times, plate_px):
+    """For each time, whether a batter (and the umpire) are at the plate, from the players followed; None
+    before Follow the players has run for the chapter."""
+    path = os.path.join(DATA, "tracks", stem + ".npz")
+    if not os.path.exists(path):
+        return [None] * len(times)
+    key = (path, os.path.getmtime(path))
+    if key not in UP:
+        z = np.load(path)
+        tr = {k: z[k] for k in ("t", "xy", "box", "id")}
+        UP[key] = {t: game_events.batter_up(tr, t, plate_px) for t, _ in detections(stem) or []}
+    return [UP[key].get(t) for t in times]
+
+
 def timeline(game_id, game):
     chs = chapters(game_id, game)
     start = {c["stem"]: c["off"] for c in chs}
@@ -106,8 +123,12 @@ def timeline(game_id, game):
     if motion:
         top = np.percentile([v for _, v in motion], 99) or 1
         rows["motion"] = [[t, round(min(v / top, 1), 3)] for t, v in motion]
-    found = [[round(start[c["stem"]] + t, 2), round(p, 3), c["stem"], t]
-             for c in chs for t, p in (detections(c["stem"]) or [])]
+    found = []
+    for c in chs:
+        ds = detections(c["stem"]) or []
+        ups = batter_up(c["stem"], [t for t, _ in ds], game.get("plate_px"))
+        found += [[round(c["off"] + t, 2), round(p, 3), c["stem"], t, None if up is None else int(up)]
+                  for (t, p), up in zip(ds, ups)]
     if any(detections(c["stem"]) is not None for c in chs):
         rows["pitches"] = found
     path = os.path.join(DATA, "sides", f"{game_id}.json")
@@ -173,11 +194,18 @@ def view(game_id, step):
     elif step == "detect" and "pitches" in tl["rows"]:
         ps = tl["rows"]["pitches"]
         strong = [p for p in ps if p[1] >= STRONG]
-        out["stats"] = [["pitches", str(len(strong))], ["unsure ones left for the later steps", str(len(ps) - len(strong))]]
-        close = sorted(ps, key=lambda p: abs(p[1] - STRONG))[:8]
+        warm = [p for p in strong if p[4] == 0]           # thrown with nobody at the plate
+        known = any(p[4] is not None for p in ps)
+        out["stats"] = ([["pitches with a batter up", str(len(strong) - len(warm))], ["warm-ups (no batter)", str(len(warm))]]
+                        if known else [["pitches", str(len(strong))]]) \
+            + [["unsure ones left for the later steps", str(len(ps) - len(strong))]]
+        out["note"] = ("A throw with nobody at the plate is a warm-up, not a pitch: on the timeline it is a short gray "
+                       "mark, and it isn't counted." if known else
+                       "Once Follow the players has run, a throw with nobody at the plate shows as a warm-up, not a pitch.")
+        close = sorted([p for p in ps if p[4] != 0 or p[1] < STRONG], key=lambda p: abs(p[1] - STRONG))[:8]
         out["table"] = {"head": ["where", "how sure"], "note": "The closest calls: click one to see it",
                         "rows": [{"cells": [at(chs, s, t), f"{100 * p:.0f}%"], "stem": s, "t": t}
-                                 for _, p, s, t in sorted(close)]}
+                                 for _, p, s, t, _ in sorted(close)]}
     elif step in ("outcome", "highlights") and calls(game_id) is not None:
         cs = calls(game_id)
         out["stats"] = [[CALL_NAMES[k], str(sum(p["outcome"] == k for p in cs))] for k in CALLS]
@@ -199,7 +227,8 @@ def view(game_id, step):
     else:
         out.update(made(game_id, game, step, chs, tl["rows"]))
     if step == "sides" and "batting" in tl["rows"]:
-        b = tl["rows"]["batting"]
+        warm = {p[0] for p in tl["rows"].get("pitches", []) if p[1] >= STRONG and p[4] == 0}
+        b = [(t, s) for t, s in tl["rows"]["batting"] if t not in warm]   # a warm-up has nobody batting
         out["stats"] = [[f"pitches with {TEAM[k]} batting", str(sum(s == k for _, s in b))] for k in ("us", "them")]
     if ROW.get(step) not in tl["rows"]:               # the timeline only with the step's own row on it
         del out["timeline"]

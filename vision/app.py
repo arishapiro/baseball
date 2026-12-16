@@ -576,7 +576,8 @@ function timeline(tl, on) {
     + "L" + T + ' 1Z" fill="var(--accent)" fill-opacity=".55"/>');
   if (R.pitches) h += row("pitches", "Pitches found", 26,
     line(ticks(R.pitches.filter(p => p[1] < 0.5), () => 1, p => 1 - p), "var(--muted)", .6)
-    + line(ticks(R.pitches.filter(p => p[1] >= 0.5), () => 1, p => 1 - p), "var(--ink)", .9));
+    + line(ticks(R.pitches.filter(p => p[1] >= 0.5 && p[4] === 0), () => 1, () => .65), "var(--muted)", .9)   // warm-ups: short
+    + line(ticks(R.pitches.filter(p => p[1] >= 0.5 && p[4] !== 0), () => 1, p => 1 - p), "var(--ink)", .9));
   if (R.batting) {
     const b = R.batting.slice().sort((a, c) => a[0] - c[0]), d = {us: "", them: ""};
     b.forEach(([t, side], k) => { const n = k + 1 < b.length && b[k + 1][0] - t < 90 ? b[k + 1][0] : t + 8;
@@ -586,6 +587,7 @@ function timeline(tl, on) {
   if (R.calls) h += row("calls", "Calls", 44, CALLS.map(([k, , c], i) =>
     line(ticks(R.calls.filter(p => p[1] === k), () => i / 5 + .03, () => (i + 1) / 5 - .03), "var(" + c + ")", 1, 2)).join(""));
   h += '<div class="tlhair"></div><div class="tltip"></div></div><div class="legend">';
+  if (R.pitches && R.pitches.some(p => p[4] === 0)) h += '<span>Pitches found: tall black, a pitch (taller, surer); short gray, a warm-up (no batter)</span>';
   if (R.batting) h += '<span><i style="background:var(--c-us)"></i>your team batting</span><span><i style="background:var(--muted)"></i>the other team</span>';
   if (R.calls) h += CALLS.map(([, name, c]) => '<span><i style="background:var(' + c + ')"></i>' + name + "</span>").join("");
   return h + '<span>Hover for details; click for that moment</span></div>';
@@ -594,7 +596,8 @@ function hover(el, tl, pk, g) {
   const T = tl.chapters.reduce((a, c) => Math.max(a, c.off + c.dur), 1), R = tl.rows;
   const hair = el.querySelector(".tlhair"), tip = el.querySelector(".tltip");
   const pitches = R.calls ? R.calls.map(p => ({gt: p[0], stem: p[2], t: p[3], say: (CALLS.find(c => c[0] === p[1]) || [, p[1]])[1] + (p[4] ? ", count " + p[4] : "")}))
-    : R.pitches ? R.pitches.map(p => ({gt: p[0], stem: p[2], t: p[3], say: "pitch, " + Math.round(100 * p[1]) + "% sure"})) : [];
+    : R.pitches ? R.pitches.map(p => ({gt: p[0], stem: p[2], t: p[3], say: p[1] >= 0.5 && p[4] === 0
+        ? "warm-up: no batter up" : "pitch, " + Math.round(100 * p[1]) + "% sure"})) : [];
   const at = e => {
     const r = el.querySelector("svg").getBoundingClientRect(), x = Math.max(0, Math.min(e.clientX - r.left, r.width));
     const gt = T * x / r.width, near = pitches.reduce((a, p) => Math.abs(p.gt - gt) < Math.abs((a || {gt: 1e9}).gt - gt) ? p : a, null);
