@@ -57,6 +57,7 @@ HIDE = """(() => {                       // team names to Home Team and Opponent
   }
   return docs.length;
 })()"""
+SLOT = 6                               # the results page's batter whose every swing ends the video
 SWING = {"swinging_strike": "swing, miss", "foul": "swing, foul", "ball_in_play": "swing, in play",
          "ball": "take, ball", "called_strike": "take, strike"}
 
@@ -480,8 +481,39 @@ def v13_results():
     c.close()
 
 
+def results_frames(stem, start, dur):
+    """Full-size frames of the results page's game (RESULTS), its faces blurred."""
+    import paths
+    import yaml
+    game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][RESULTS]
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{start:.3f}", "-i", os.path.join(paths.raw_dir(game), stem + ".MP4"),
+                          "-t", f"{dur:.3f}", "-an", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
+    it = iter(lambda: p.stdout.read(W * H * 3), b"")
+    yield from ex.Blur().run(np.frombuffer(b, np.uint8).reshape(H, W, 3).copy() for b in it if len(b) == W * H * 3)
+    p.wait()
+
+
+def v14_swings():
+    """Batter SLOT of the home team from the results page, each of their swings in turn, close up at the plate."""
+    import yaml
+    plate = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][RESULTS]["bases"]["home"]
+    b = json.load(open(os.path.join(DATA, "batters", f"{RESULTS}.json")))
+    ps = [p for a in b["at_bats"] if a["team"] == "us" and a.get("slot") == SLOT for p in a["pitches"]
+          if p["outcome"] in ("swinging_strike", "foul", "ball_in_play")]
+    pre, dur = 1.0, 2.6
+    c = Clip("v14_swings", [f"And every swing batter {SLOT} took, all {len(ps)} of them."], nframes(dur) * len(ps))
+    for k, p in enumerate(ps):
+        for img in results_frames(p["stem"], float(p["t"]) - pre, dur):
+            z, _ = zoom(img, (plate[0] - 40, plate[1] - 90), (640, 360))
+            big(z, f"Batter {SLOT}, Home Team")
+            label(z, f"Swing {k + 1} of {len(ps)}: {SWING[p['outcome']]}", (60, 150), 40)
+            c.write(z)
+    c.close()
+
+
 ORDER = [v01_intro, v02_field, v03_pitches, v04_calls, v05_umpire, v06_runners, v07_highlights, v07b_reel,
-         v08_balls_strikes, v09_speed, v10_batter, v11_running, v12_score, v13_results]
+         v08_balls_strikes, v09_speed, v10_batter, v11_running, v12_score, v13_results,
+         v14_swings]
 SCENES = {f.__name__: f for f in ORDER}
 FADE = 0.3
 
