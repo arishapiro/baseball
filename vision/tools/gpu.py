@@ -1,13 +1,14 @@
 """Where the work runs: an NVIDIA graphics card, a Mac's own GPU, or else the CPU.
 
 On an NVIDIA card everything runs as it always has. Elsewhere the networks run on the Mac's GPU
-(torch's "mps") or the CPU, and ffmpeg decodes and encodes on the CPU: slower, the same results
-within rounding.
+(torch's "mps") or the CPU, and ffmpeg encodes on the CPU and decodes on a Mac's media engine or the CPU:
+slower, the same results within rounding.
 
     DEVICE        torch's device: "cuda", "mps" or "cpu"
     yolo(path)    an ultralytics network that runs on DEVICE
     autocast()    bfloat16 on the NVIDIA card as before, float16 on a Mac's GPU, full precision on the CPU
-    DECODE        ffmpeg's options to decode on the NVIDIA card, [] without one
+    DECODE        ffmpeg's options to decode on the NVIDIA card, or a Mac's media engine (VideoToolbox; ffmpeg
+                  goes back to the CPU by itself for a video it can't take), [] elsewhere
     NVIDIA        whether there is one (for its encoder, h264_nvenc)
 
 BASEBALL_DEVICE=cpu (or mps, or cuda) picks one by hand, e.g. to try the CPU's way on a machine with a card.
@@ -16,10 +17,11 @@ import contextlib
 import functools
 import os
 import shutil
+import sys
 
 FORCED = os.environ.get("BASEBALL_DEVICE")
 NVIDIA = FORCED == "cuda" if FORCED else shutil.which("nvidia-smi") is not None
-DECODE = ["-hwaccel", "cuda"] if NVIDIA else []
+DECODE = ["-hwaccel", "cuda"] if NVIDIA else ["-hwaccel", "videotoolbox"] if sys.platform == "darwin" else []
 
 
 @functools.cache

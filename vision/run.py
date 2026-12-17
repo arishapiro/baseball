@@ -254,6 +254,40 @@ def run(game_id, redo, reel, skip=frozenset(), one=False):
     print(f"results in {os.path.relpath(out_dir)}/; to see them with the videos: python app.py")
 
 
+def pid_path(game_id):
+    return os.path.join(RESULTS, game_id, "run.pid")
+
+
+def alive(pid, game_id):
+    """Whether process PID is still a run.py on the game (not a later process that got the same number)."""
+    if os.name == "nt":                              # os.kill(pid, 0) would end it on Windows
+        out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH", "/FO", "CSV"], capture_output=True,
+                             text=True).stdout
+        return "python" in out.lower()
+    out = subprocess.run(["ps", "-p", str(pid), "-o", "command="], capture_output=True, text=True).stdout
+    return "run.py" in out and game_id in out
+
+
+def running(game_id):
+    """The pid of the run.py running on the game now (started by app.py, an app.py since closed, or by hand),
+    or None."""
+    try:
+        pid = int(open(pid_path(game_id)).read())
+    except (OSError, ValueError):
+        return None
+    return pid if pid != os.getpid() and alive(pid, game_id) else None
+
+
+def claim(game_id):
+    """One run per game at a time: two would split the computer between them and write the same files."""
+    other = running(game_id)
+    if other:
+        raise SystemExit(f"{game_id} is already running (process {other}): stop that run first")
+    os.makedirs(os.path.dirname(pid_path(game_id)), exist_ok=True)
+    with open(pid_path(game_id), "w") as f:
+        f.write(str(os.getpid()))
+
+
 def main(argv):
     reel = "--reel" in argv
     redo, skip = set(), set()
@@ -275,6 +309,7 @@ def main(argv):
     if len(args) != 1:
         raise SystemExit(__doc__)
     game_id = os.path.basename(os.path.normpath(args[0]))
+    claim(game_id)
     download_data()
     if game_id not in games():
         tool("setup_game.py", args[0])

@@ -52,7 +52,7 @@ import reel  # noqa: E402
 import step_views  # noqa: E402
 import clips_app  # noqa: E402
 import highlight_clips  # noqa: E402
-from run import STEPS  # noqa: E402
+from run import STEPS, running  # noqa: E402
 
 VIDEO = (".mp4", ".m4v", ".mov")
 RUNS = {}                       # game -> the run.py process started from this page
@@ -60,6 +60,37 @@ STARTED = {}                    # game -> when it started
 STOPPED = set()                 # games whose run was stopped with Stop
 # run.py in a process group of its own, so Stop ends the tool it is running too
 GROUP = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
+
+
+class Found:
+    """A run.py this page didn't start (one from before the app was restarted, or from a terminal), seen through
+    its pid, so it shows as running and Stop ends it."""
+    def __init__(self, game, pid):
+        self.game, self.pid, self.returncode = game, pid, None
+
+    def poll(self):
+        if self.returncode is None and running(self.game) != self.pid:
+            self.returncode = 0                  # how it ended isn't known: its log says
+        return self.returncode
+
+    def wait(self, timeout=None):
+        end = time.time() + (timeout if timeout is not None else 1e9)
+        while self.poll() is None:
+            if time.time() > end:
+                raise subprocess.TimeoutExpired("run.py", timeout)
+            time.sleep(0.2)
+        return self.returncode
+
+
+def proc(game):
+    """The game's run: the one this page started, else one already running on it."""
+    p = RUNS.get(game)
+    if p is None or p.poll() is not None:
+        pid = running(game)
+        if pid:
+            p = RUNS[game] = Found(game, pid)
+            STARTED.setdefault(game, os.path.getmtime(os.path.join(RESULTS, game, "run.pid")))
+    return p
 # each step's name on the progress bar, and what it does in a sentence; a first run downloads the training
 # data, and a new game's field is marked before the steps
 LABELS = {"download": "Download the training data", "setup": "Mark the field", "calibrate": "Find the field",
@@ -219,7 +250,7 @@ def status(game):
     """idle (no results), done, running, failed, or stepped (Step by step ran one and stopped); each step's state for the progress bar (done, now,
     todo: a step skipped because it was done before counts as done), how far the step is, and the run's
     last lines. Results show from the first part done (run.py writes them after the game's numbers)."""
-    p = RUNS.get(game)
+    p = proc(game)
     lines = last_run(log_lines(game))
     done = os.path.exists(os.path.join(RESULTS, game, "summary.json"))
     if p and p.poll() is None:
@@ -280,7 +311,7 @@ def status(game):
 def start(game, only=None, step=None, start_at=None, one=False):
     """run.py on the game: everything not done yet, one part (only), one step again, from a step on, or
     only the next step not done (one: Step by step)."""
-    if game in RUNS and RUNS[game].poll() is None:
+    if proc(game) and proc(game).poll() is None:
         return
     os.makedirs(os.path.join(RESULTS, game), exist_ok=True)
     extra = ((["--only", only] if only else []) + (["--step", step] if step else []) + (["--from", start_at] if start_at else [])
@@ -296,22 +327,26 @@ def start(game, only=None, step=None, start_at=None, one=False):
 
 def stop(game):
     """Ends the game's run and the tool it is running; the step it was on runs again next time."""
-    p = RUNS.get(game)
+    p = proc(game)
     if not p or p.poll() is not None:
         return
     STOPPED.add(game)
     if os.name == "nt":
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
     else:
-        os.killpg(p.pid, signal.SIGTERM)
+        group = os.getpgid(p.pid)                  # a run started in a terminal shares that terminal's group:
+        end = os.killpg if group != os.getpgrp() else lambda _, sig: os.kill(p.pid, sig)   # never this page's own
+        end(group, signal.SIGTERM)
         try:
             p.wait(10)
         except subprocess.TimeoutExpired:          # a tool that doesn't stop when asked
-            os.killpg(p.pid, signal.SIGKILL)
+            end(group, signal.SIGKILL)
     p.wait()
-    for _ in range(50) if os.name != "nt" else []:   # the tool's ffmpeg says its last after run.py is gone
-        try:
-            os.killpg(p.pid, 0)
+    if isinstance(p, Found):
+        p.returncode = -signal.SIGTERM
+    for _ in range(50) if os.name != "nt" and group != os.getpgrp() else []:   # the tool's ffmpeg says its last
+        try:                                                                  # after run.py is gone
+            os.killpg(group, 0)
         except ProcessLookupError:
             break
         time.sleep(0.1)
@@ -1183,7 +1218,7 @@ class H(batters_app.Serve, clips_app.ClipServe):
         elif parts[0] == "stop" and len(parts) == 2 and parts[1] in folders():
             stop(parts[1])
         elif parts[0] == "run" and len(parts) == 2 and parts[1] in folders():
-            if parts[1] in RUNS and RUNS[parts[1]].poll() is None:
+            if proc(parts[1]) and proc(parts[1]).poll() is None:
                 return self.send(json.dumps({"error": "This game is already running a step. Stop it first, "
                                              "then start the one you want."}).encode(), "application/json", 409)
             ok = set(STEPS)
