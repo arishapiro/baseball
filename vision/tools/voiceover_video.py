@@ -1,13 +1,14 @@
-"""A short video to go with a spoken overview of the system, the script's own words as subtitles, so it
-can be talked over or watched on its own. Every face is blurred; the only sound is three of the vetted
-umpire strike calls (explainer.py's sounds/).
+"""A short video to go with a spoken overview of the system, for the script to be said over it. Every face
+is blurred; the only sounds are three of the vetted umpire strike calls and four mitt pops (explainer.py's
+sounds/).
 
     python tools/voiceover_video.py [SCENE ...]     # data/private/explainer/voiceover/voiceover.mp4
+    SUBTITLES=1 python tools/voiceover_video.py      # the script's words on it too, to watch without the voice
 
 Game 0052 from the home camera, scene by scene in the script's order: the field marked, pitchers throwing,
-each kind of call, the umpire's voice, a runner stealing, the highlights and two of the highlight videos the
-app cuts, then the statistics (balls and strikes, a pitch's speed, every pitch to one batter, a sprint to
-first, the line score) and the app's results page (app.py must be running; team names hidden, pictures
+each kind of call, the umpire's voice, a runner stealing, the highlights, two of the highlight videos the
+app cuts and its highlight editor, then the statistics (balls and strikes, a pitch's speed, every pitch to one batter, a sprint to
+first, the line score) with the mitt's pop after the speed, the app's results page (app.py must be running; team names hidden, pictures
 blurred).
 """
 import csv
@@ -34,7 +35,9 @@ YELLOW, ORANGE = sv.YELLOW, sv.ORANGE
 TEAM = sv.TEAM
 CALLS = [("ball", "GX040052", 926.25), ("called_strike", "GX010052", 508.133), ("swinging_strike", "GX010052", 221.2),
          ("foul", "GX010052", 635.0), ("ball_in_play", "GX020052", 1457.867)]   # each called right, the model sure
+SUBTITLES = os.environ.get("SUBTITLES") == "1"
 UMP = ["call_01_0043_392.35.wav", "call_05_0063_1214.22.wav", "call_07_0058_1410.85.wav"]  # 2 s each, the call at 1.2 s
+POPS = ["pop_02_0059_844.58.wav", "pop_03_0052_1410.80.wav", "pop_05_0057_891.37.wav", "pop_07_0056_535.85.wav"]  # 1.2 s, the pop at 0.5 s
 STEAL = ("GX020052", 643.133)          # a runner steals second on a swinging strike three
 SPRINT = ("GX020052", 356.933)         # a batter runs out a ball in play, safe at first
 PLAYS = [("Strikeout", "GX020052", 90.867, 3.0), ("Walk", "GX020052", 898.4, 4.5), ("Hit", "GX040052", 1215.0, 5.0),
@@ -83,13 +86,13 @@ def subtitle(img, lines, i, n):
 
 
 class Clip:
-    """A Writer that puts the subtitles on, given the scene's length in frames up front."""
+    """A Writer that puts the script's words on (with SUBTITLES), given the scene's length in frames up front."""
 
     def __init__(self, name, lines, n, speed=1.0):
         self.w, self.lines, self.n, self.i = Writer(clip_path(name), speed), lines, n, 0
 
     def write(self, img):
-        self.w.write(subtitle(img, self.lines, self.i, self.n))
+        self.w.write(subtitle(img, self.lines, self.i, self.n) if SUBTITLES else img)
         self.i += 1
 
     def close(self):
@@ -213,13 +216,15 @@ def v04_calls():
     c.close()
 
 
-def v05_umpire():
-    """Three umpire strike calls, each over its own sound's loudness, with the sound itself."""
+def sound_scene(name, files, at, word, heading, lines):
+    """FILES (explainer.py's vetted sounds) one after another, each over its own loudness with WORD marked AT
+    seconds in, a playhead running across, the sound itself on the clip."""
     gap = 0.5
-    a = []
-    for f in UMP:
-        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(ex.SOUNDS, "calls", f), "-ac", "1", "-ar", "48000",
+    a, starts = [], []
+    for f in files:
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(ex.SOUNDS, f), "-ac", "1", "-ar", "48000",
                               "-f", "s16le", "-"], capture_output=True).stdout
+        starts.append(sum(len(x) for x in a) / 48000)
         a.append(np.frombuffer(raw, np.int16).astype(np.float32) / 32768)
         a.append(np.zeros(int(gap * 48000), np.float32))
     a = np.concatenate(a)
@@ -228,18 +233,17 @@ def v05_umpire():
     env = env / env.max()
     gx, gy, gw, gh = 120, 260, 1680, 420
     base = np.full((H, W, 3), BG, np.uint8)
-    label(base, "The umpire calling strikes, as the camera hears it", (W // 2, 80), 50, anchor="ma", bg=None, style="Black")
+    label(base, heading, (W // 2, 80), 50, anchor="ma", bg=None, style="Black")
     pts = np.array([(int(gx + k / len(env) * gw), int(gy + gh / 2 - v * gh / 2)) for k, v in enumerate(env)] +
                    [(int(gx + k / len(env) * gw), int(gy + gh / 2 + v * gh / 2)) for k, v in enumerate(env)][::-1], np.int32)
     cv2.fillPoly(base, [pts], (120, 120, 120), cv2.LINE_AA)
-    starts = [k * (2.0 + gap) for k in range(len(UMP))]
-    X = lambda s: int(gx + s / dur * gw)
-    for s in starts:
-        label(base, "“Strike!”", (X(s + 1.2), gy - 20), 36, YELLOW, anchor="md", bg=None, style="Black")
-    tmp = clip_path("_v05_silent")
+    X = lambda t: int(gx + t / dur * gw)
+    for t in starts:
+        label(base, word, (X(t + at), gy - 20), 36, YELLOW, anchor="md", bg=None, style="Black")
+    tmp = clip_path(f"_{name}_silent")
     lead = 0.6
     n = nframes(lead + dur + 0.4)
-    c = Clip("_v05_silent", ["The umpire's voice is used to help track strike calls."], n)
+    c = Clip(f"_{name}_silent", lines, n)
     for i in range(n):
         t = i / FPS - lead
         f = base.copy()
@@ -247,15 +251,20 @@ def v05_umpire():
             cv2.line(f, (X(t), gy - 10), (X(t), gy + gh + 10), (255, 255, 255), 3)
         c.write(f)
     c.close()
-    wav = clip_path("_v05").replace(".mp4", ".wav")
+    wav = clip_path(f"_{name}").replace(".mp4", ".wav")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", "48000", "-ac", "1", "-i", "-", wav],
                    input=a.tobytes(), check=True)
     ms = int(lead * 1000)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-i", wav, "-filter_complex", f"[1:a]adelay={ms}|{ms},apad[a]",
                     "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
-                    "-shortest", clip_path("v05_umpire")], check=True)
+                    "-shortest", clip_path(name)], check=True)
     os.remove(tmp)
     os.remove(wav)
+
+
+def v05_umpire():
+    sound_scene("v05_umpire", [os.path.join("calls", f) for f in UMP], 1.2, "“Strike!”",
+                "The umpire calling strikes, as the camera hears it", ["The umpire's voice is used to help track strike calls."])
 
 
 def find_run(stem, t, kind):
@@ -350,6 +359,35 @@ def v07b_reel():
     c.close()
 
 
+def v07c_editor():
+    """The app's highlight editor for the results page's game, the clip list's own titles swapped for the
+    software's captions (yours name the kids), team names hidden, the video blurred; held, slowly closer."""
+    from page_shots import Chrome
+    clips = json.load(open(os.path.join(DATA, "clips", f"{RESULTS}.json")))["clips"]
+    auto = {c["title"].strip(): c.get("auto_caption") or ", ".join(k.replace("_", " ").capitalize() for k in c["kinds"])
+            for c in clips if c["title"].strip()}
+    scale = 1.4
+    br = Chrome(int(W / scale), int(H / scale), scale)
+    br.go(f"{APP}/game/{RESULTS}/edit/", 4)
+    br.js(f"""(() => {{
+      const auto = {json.dumps(auto)};
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n; (n = w.nextNode());) if (auto[n.nodeValue.trim()] !== undefined) n.nodeValue = auto[n.nodeValue.trim()];
+      document.querySelectorAll("input").forEach(e => {{ if (auto[e.value.trim()] !== undefined) e.value = auto[e.value.trim()]; }});
+    }})()""")
+    br.js(HIDE)
+    img = br.full()
+    br.close()
+    img = cv2.resize(img, (W, H), interpolation=cv2.INTER_AREA)
+    n = nframes(6)
+    c = Clip("v07c_editor", ["Each one can be edited on the highlight editor: its title, where it starts and ends, and which go in the reel."], n)
+    for i in range(n):
+        z = 1 + 0.08 * i / n                          # a slow push in toward the clip list
+        m = cv2.getRotationMatrix2D((0, H * 0.3), 0, z)
+        c.write(cv2.warpAffine(img, m, (W, H), borderMode=cv2.BORDER_REPLICATE))
+    c.close()
+
+
 def v08_balls_strikes():
     m = json.load(open(os.path.join(DATA, "metrics", f"{GAME}_model.json")))
     home = sv.gm()["name"].split(" vs ")[0]
@@ -393,6 +431,12 @@ def v09_speed():
         label(z, "quarter speed", (W - 60, 50), 26, style="Regular", anchor="ra")
         c.write(z)
     c.close()
+
+
+def v09b_pops():
+    sound_scene("v09b_pops", [os.path.join("pops", f) for f in POPS], 0.5, "pop",
+                "The ball in the catcher's mitt, as the camera hears it",
+                ["Its pop in the mitt times the end of the pitch."])
 
 
 def v10_batter():
@@ -511,8 +555,8 @@ def v14_swings():
     c.close()
 
 
-ORDER = [v01_intro, v02_field, v03_pitches, v04_calls, v05_umpire, v06_runners, v07_highlights, v07b_reel,
-         v08_balls_strikes, v09_speed, v10_batter, v11_running, v12_score, v13_results,
+ORDER = [v01_intro, v02_field, v03_pitches, v04_calls, v05_umpire, v06_runners, v07_highlights, v07b_reel, v07c_editor,
+         v08_balls_strikes, v09_speed, v09b_pops, v10_batter, v11_running, v12_score, v13_results,
          v14_swings]
 SCENES = {f.__name__: f for f in ORDER}
 FADE = 0.3
