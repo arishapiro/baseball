@@ -11,7 +11,7 @@ data/features/
 !tools/ball_tracknet.pt
 !tools/osnet_ain_batters.pt
 !tools/speed_release.pt
-data/review_clips/
+data/review_clips
 *.log
 data/outcome_*.npz
 data/tracks/
@@ -32,3 +32,7 @@ Games/
 data/raw/
 runtime/
 dist/
+# kids' names and pictures: your highlight titles, the at-bats and how batters move, the paper's figures
+data/clips/
+data/batters/
+paper/
