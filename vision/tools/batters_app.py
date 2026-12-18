@@ -144,11 +144,13 @@ class Store:
         parts += [f"{n} {w}" for n, w in ((walks, "BB"), (hbp, "HBP"), (ks, "K"), (reached, "on error/FC"), (sac, "SAC"),
                                           (unscored, "in play, not scored"),
                                           (unseen, "end not seen"), (missed, "not on camera"),
-                                          (ended, "inning ended at the plate")) if n]
+                                          (ended, "inning ended at the plate, led off the next")) if n]
         ps = [p for a in abs_ for p in a["pitches"]]
         swings = sum(p["outcome"] in ("swinging_strike", "foul", "ball_in_play") for p in ps)
         misses = sum(p["outcome"] == "swinging_strike" for p in ps)
-        return (f"{len(abs_) + missed + undetected + ended} times up: " + ", ".join(parts) +
+        # an at-bat the inning's end cut short is not a time up: the batter leads off the next inning and
+        # that one counts, as in the scorebook
+        return (f"{len(abs_) + missed + undetected} times up: " + ", ".join(parts) +
                 f" &middot; {len(ps)} pitches, {swings} swings, {misses} missed")
 
     def save(self):
@@ -292,13 +294,19 @@ def page(store):
         cards = []
         for slot, abs_ in slots.items():
             rows = []
-            for k, a in enumerate(abs_, 1):
+            k = 0
+            for a in abs_:
+                if a.get("unfinished") and a.get("start") is not None:
+                    # not a time up of its own: shown, unnumbered, above the time up it carried into
+                    rows.append(f'<div class="ab"><button onclick="play(\'clip/{a["n"]}.mp4\', this)">&#9654;</button>'
+                                f'<span class="res">the inning ended with the batter at the plate: led off the next one'
+                                f'</span></div>')
+                    continue
+                k += 1
                 if a.get("missed") and a.get("start") is not None:
                     rows.append(f'<div class="ab"><button onclick="play(\'clip/{a["n"]}.mp4\', this)">&#9654; {k}</button>'
-                                f'<span class="res">' + ("the inning ended with the batter at the plate: led off the next one"
-                                                         if a.get("unfinished") else
-                                                         "pitches not detected: the at-bat is on video, the result isn\'t read")
-                                + '</span></div>')
+                                f'<span class="res">pitches not detected: the at-bat is on video, the result isn\'t read'
+                                f'</span></div>')
                     continue
                 if a.get("missed"):
                     rows.append(f'<div class="ab missed"><span class="num">{k}</span><span class="res">'
@@ -317,8 +325,8 @@ def page(store):
             cards.append(f'<div class="card"><img src="crop/{team}/{slot}.jpg" alt="Batter {num[slot]}" loading="lazy">'
                          f'<div class="body"><input class="name" data-key="{key}" value="{html.escape(store.names.get(key, ""))}" '
                          f'placeholder="Batter {num[slot]}" onchange="rename(this)"><div class="line">{store.line(abs_)}</div>{"".join(rows)}'
-                         f'<button class="reel" onclick="play(\'reel/{team}/{slot}.mp4\', this)">&#9654; All {sum(not a.get("missed") or a.get("start") is not None for a in abs_)} at-bats</button></div></div>')
-        n_ab = sum(len(v) for v in slots.values())
+                         f'<button class="reel" onclick="play(\'reel/{team}/{slot}.mp4\', this)">&#9654; All {sum(not a.get("missed") or a.get("start") is not None and not a.get("unfinished") for a in abs_)} at-bats</button></div></div>')
+        n_ab = sum(not a.get("unfinished") for v in slots.values() for a in v)
         label = "Our team" if team == "us" else "Their team"
         blocks.append(f'<h2>{label}: {len(slots)} in the order, {n_ab} at-bats</h2><div class="cards">{"".join(cards)}</div>')
     title = html.escape(store.game.get("name", store.game_id))
