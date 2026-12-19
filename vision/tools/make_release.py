@@ -30,9 +30,14 @@ def main(out=os.path.join(VISION, "dist", "Baseball.zip")):
         subprocess.run(["git", "archive", "--format=zip", "--prefix=Baseball/", "-o", tree, "HEAD:vision"],
                        cwd=top, check=True)
         with zipfile.ZipFile(tree) as src, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as dst:
-            for item in src.infolist():
+            for item in src.infolist():               # git leaves a plain file's mode out, and writestr would
+                if not item.external_attr >> 16:       # make it 0600; a folder without x can't be opened
+                    item.external_attr |= (0o40755 if item.is_dir() else 0o100644) << 16
+                item.create_system = 3                     # Unix, so unzip reads the mode at all
                 dst.writestr(item, src.read(item))
-            dst.writestr(zipfile.ZipInfo("Baseball/Games/"), b"")      # where Add a game puts the videos
+            games = zipfile.ZipInfo("Baseball/Games/")      # where Add a game puts the videos
+            games.external_attr, games.create_system = 0o40755 << 16 | 0x10, 3
+            dst.writestr(games, b"")
     n = len(zipfile.ZipFile(out).namelist())
     print(f"wrote {out}: {n} files, {os.path.getsize(out) / 1e6:.0f} MB")
 
