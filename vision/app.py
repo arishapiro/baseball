@@ -841,6 +841,13 @@ const NO_PICTURE = ["download", "setup", "detect", "metrics", "speeds"];   // st
 const PICK = {{}}, LAST = {{}}, SHOW = {{}};      // per game: the step whose output is open, the last status, the steps unfolded
 const esc = t => String(t).replace(/[&<>"]/g, c => ({{"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}})[c]);
 let TIMER, POLLING = false;
+setInterval(async () => {{                       // a game folder added or removed (in the file browser): the list redraws
+  try {{
+    const now = await (await fetch("/games")).json();
+    const shown = [...document.querySelectorAll(".game[data-game]")].map(e => decodeURIComponent(e.dataset.game));
+    if (now.slice().sort().join("\\n") !== shown.slice().sort().join("\\n")) location.reload();
+  }} catch (e) {{}}                                 // a missed reply: next time
+}}, 5000);
 async function poll() {{                         // every 3 s while a game runs, else every 15 s (a run started elsewhere shows up)
   if (POLLING) return;
   POLLING = true; clearTimeout(TIMER);
@@ -1306,6 +1313,8 @@ class H(batters_app.Serve, clips_app.ClipServe):
                 return self.send_file(thumb(parts[1][:-4]), "image/jpeg")
             except (subprocess.CalledProcessError, OSError, IndexError, KeyError):
                 return self.send(b"", "text/plain", 404)
+        if parts == ["games"]:                     # the games there are now (the page redraws when they change)
+            return self.send(json.dumps(folders()).encode(), "application/json")
         if parts == ["gpu"]:
             return self.send(json.dumps(GPU).encode(), "application/json")
         if parts[0] == "live" and len(parts) == 3 and parts[1] in folders() and parts[2][:-4] in ["download", "setup"] + STEPS:
