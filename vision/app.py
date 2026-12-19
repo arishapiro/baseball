@@ -731,7 +731,7 @@ fetch("/gpu").then(r => r.json()).then(g => {{
   const say = m => document.getElementById("gpu").innerHTML = '<div class="game">' + m + "</div>";
   if (g.ok === false) say("<b>No graphics card the models can use</b> (an NVIDIA card, or a Mac's own GPU), so they run "
     + "on the processor: a game takes many times longer. " + (g.error ? "(" + g.error + ")" : ""));
-  else if (g.device === "mps") say("<b>Running on this Mac's GPU.</b> It works, but slower than on an NVIDIA graphics card.");
+  else if (g.device === "mps") say("<b>Running on this Mac's GPU.</b> A full game takes several hours: start it and leave it to run.");
 }});
 const PICK = {{}}, LAST = {{}}, SHOW = {{}};      // per game: the step whose output is open, the last status, the steps unfolded
 const esc = t => String(t).replace(/[&<>"]/g, c => ({{"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}})[c]);

@@ -6,7 +6,7 @@ each pitcher's pitch speeds, the highlights, and each batter's at-bats as videos
 
 WHAT YOU NEED
   Best: a Windows or Linux computer with an NVIDIA graphics card (most gaming PCs).
-  Also works: a Mac with Apple's own chip (M1 or later, macOS 14 or newer), slower.
+  Also works: a Mac with Apple's own chip (M1 or later, macOS 14 or newer), on its own GPU.
   Other computers run it on the processor alone: it works, but a game takes many times longer.
   About 10 GB free for the program (8 GB of it Python and the AI libraries), plus room for your videos.
 
