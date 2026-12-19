@@ -31,6 +31,7 @@ import numpy as np
 import yaml
 
 import gpu
+import live
 import outcome_model as M
 from pitch_features import field_scale
 from swing import BAT, _pick_batter, _quiet
@@ -132,6 +133,19 @@ def motion(path, game, shift, t, det, pose):
     out[:, 2 * len(KP)] = conf
     out[:, 2 * len(KP) + 1:2 * len(KP) + 4] = bat
     out[:, 2 * len(KP) + 4:] = grid
+    if live.due():                                       # the moment of most motion: the batter, the bat, the grid
+        i = int(grid.sum(1).argmax())
+        def draw(im, i=i):
+            for x in xs:
+                cv2.line(im, (int(x), int(ys[0])), (int(x), int(ys[-1])), live.BLUE, live.scale(im))
+            for y in ys:
+                cv2.line(im, (int(xs.min()), int(y)), (int(xs.max()), int(y)), live.BLUE, live.scale(im))
+            live.pose(im, np.nan_to_num(kp[i], nan=-1))
+            if bats[i] is not None:
+                cv2.circle(im, (int(bats[i][0]), int(bats[i][1])), 8 * live.scale(im), live.ORANGE, -1)
+            live.banner(im, f"{os.path.basename(path)}  {t:.1f} s  swing or not?")
+        live.show(fr[i], "Calling each pitch: did the batter swing? The batter's pose, the bat (orange) and how much "
+                         "each part of the picture moves.", draw=draw)
     return out, True
 
 
@@ -218,12 +232,18 @@ def fit_cmd():
     lab = np.where(np.isin(y, list(SWING)), 1, np.where(np.isin(y, list(NOSWING)), 0, -1))
     known = found & (lab >= 0)
     p = np.full(len(y), 0.5, np.float32)
+    scores = []                                       # each held-out game's score, for the live picture
     for gname in np.unique(group[found]):
         test = found & (group == gname)
         train = known & (group != gname)
         p[test] = np.mean([fit_predict(x[train], lab[train], x[test], seed) for seed in range(SEEDS)], 0)
         m = test & (lab >= 0)
         print(f"{gname:16s} swing right {np.mean((p[m] > 0.5) == lab[m]):.3f} ({m.sum()})", flush=True)
+        if m.sum():
+            scores.append(f"game {gname}: {np.mean((p[m] > 0.5) == lab[m]):.0%} of {m.sum()} swings told right")
+        live.show(live.card(scores[-8:], title="Learning swings: each game in turn, kept out of the lessons and then "
+                                              "tested"), "Calling each pitch: the swing model learns from every game but "
+                  "one, then is tested on that one.")
     print(f"all: swing vs no swing right {np.mean((p[known] > 0.5) == lab[known]):.3f} ({known.sum()}), "
           f"swinging strikes seen as swings {np.mean(p[known & (y == 'swinging_strike')] > 0.5):.3f}")
     np.savez(OUT, x=np.c_[p, found.astype(np.float32)], t=d["t"], stem=d["stem"], game=d["game"])

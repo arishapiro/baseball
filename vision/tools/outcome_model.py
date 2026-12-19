@@ -49,6 +49,7 @@ import numpy as np
 import yaml
 
 import gpu
+import live
 from pitch_features import field_scale
 import paths
 
@@ -191,6 +192,10 @@ def embed(game_ids, raw_dir=None):
                     parts.append(model((x - mean) / std)[0].cpu().numpy())
         feats.append(np.concatenate(parts))
         meta.append((gid, stem, t, outcome))
+        if live.due():                                   # the last clip the video model watched, in order
+            live.show(live.sheet(fr, rgb=True, title=f"{stem}  {int(t // 60)}:{int(t % 60):02d}  what the video model sees"),
+                      f"Calling each pitch: a video model watches the plate and the whole field around each pitch "
+                      f"(pitch {k + 1} of {len(pitches)}).")
         if k % 20 == 0:
             print(f"{k}/{len(pitches)}", flush=True)
     np.savez(out_path, x=np.stack(feats), game=[m[0] for m in meta],
@@ -313,6 +318,13 @@ def umpire_features(path, game, shift, t, det, pose):
             continue
         series.append((max((p[0] - sx) / span for p in wr), max((sx - p[0]) / span for p in wr),
                        max((sy - p[1]) / span for p in wr)))
+        if live.due():                                   # the umpire's pose, enlarged
+            z = 540 / tight.shape[0]
+            big = cv2.resize(tight, None, fx=z, fy=z)
+            kk = kp.copy()
+            kk[:, :2] *= z
+            live.show(big, "Calling each pitch: how far the umpire's arms reach out or up after the pitch.",
+                      draw=lambda im: live.pose(im, kk))
     s = np.array(series, np.float32)
     if np.all(np.isnan(s)):
         return np.zeros(12, np.float32)
@@ -415,6 +427,14 @@ def umpire_view(path, game, shift, t, det):
     side = min(int(1.5 * (b[3] - b[1])) // 2 * 2, 1080)
     x0 = int(max(0, min(1920 - side, (b[0] + b[2]) / 2 - side / 2))) // 2 * 2
     y0 = int(max(0, min(1080 - side, b[1] - 0.25 * (b[3] - b[1])))) // 2 * 2
+    if live.due():                                       # the umpire found, and the close-up watched for the call
+        def draw(im):
+            live.box(im, b, live.GREEN, "umpire")
+            cv2.rectangle(im, (x0, y0), (x0 + side, y0 + side), live.BLUE, 2 * live.scale(im))
+            live.inset(im, (x0, y0, x0 + side, y0 + side), corner="right")
+            live.banner(im, f"{os.path.basename(path)}  {int(t // 60)}:{int(t % 60):02d}  the umpire's call")
+        live.show(frame, "Calling each pitch: the plate umpire, close up, for the next three seconds: a fist or a "
+                         "point is a strike.", draw=draw)
     return f"crop={side}:{side}:{x0}:{y0},scale={SIZE}:{SIZE}"
 
 
@@ -705,13 +725,21 @@ def heldout(by="chapter", highlights="with", features="all", proba=False):
     known = np.isin(y, CLASSES + list(PARTIAL))
     target = testable | (~hl & (y == UNKNOWN))          # unlabeled pitches are predicted, never trained on
     pred = np.zeros((len(y), len(CLASSES)), np.float32) if proba else np.empty_like(y)
-    for s in np.unique(group[target]):
+    scores, parts = [], np.unique(group[target])          # each held-out part's score, for the live picture
+    for n, s in enumerate(parts):
         test = target & (group == s)
         train = known & (group != s) & (~hl | use_hl)
         scaled = [(StandardScaler().fit(b[train]), b, w) for b, w in blocks]
         xtr = np.hstack([sc.transform(b[train]) * w for sc, b, w in scaled])
         xte = np.hstack([sc.transform(b[test]) * w for sc, b, w in scaled])
         pred[test] = fit_partial(xtr, y[train], proba=proba)(xte)
+        m = test & testable
+        if m.sum():
+            said = np.array(CLASSES)[pred[m].argmax(1)] if proba else pred[m]
+            scores.append(f"{s}: {np.mean(said == y[m]):.0%} of {m.sum()} pitches called right")
+        live.show(live.card(scores[-8:], title=f"Learning the calls: {n + 1} of {len(parts)}, each kept out and tested"),
+                  "Learning to call pitches (ball, strike, foul, in play) from every other game, and testing each "
+                  "part on what it never saw.")
     if "gesture" in FEATURE_SETS[features]:
         split_by_gesture(pred, available["gesture"][0], proba)
     return d, testable, target, pred, hl & use_hl

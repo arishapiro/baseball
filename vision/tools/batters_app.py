@@ -28,6 +28,7 @@ import cv2
 import yaml
 
 import batters
+import live
 import notation
 import reel
 import paths
@@ -409,8 +410,11 @@ def cut_all(store):
         for slot, abs_ in store.team_slots(team).items():
             for a in abs_:
                 if a.get("n") is not None and (not a.get("missed") or a.get("start") is not None):
-                    store.at_bat_clip(a["n"])
+                    out = store.at_bat_clip(a["n"])
                     n += 1
+                    if live.due() and out:               # a frame of the at-bat video just made
+                        live.show(live.grab(out, 2.0, (1280, 720)), f"Making the at-bat videos: {n} cut so far, each "
+                                  "batter's pitches back to back.")
             store.slot_reel(team, slot)
             store.crop(team, slot)
     print(f"{n} at-bat clips and their batters' reels in {os.path.relpath(store.dir)}")

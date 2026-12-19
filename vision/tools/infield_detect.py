@@ -22,6 +22,7 @@ import numpy as np
 import yaml
 
 import gpu
+import live
 import base_state as bs
 import calibrate
 import camera_motion
@@ -69,7 +70,8 @@ def chapter(game_id, game, raw, name, model, cal):
     st, sh = tp.shift_lookup(stem)
     motion = camera_motion.load(stem)
     rows, clips = [], []
-    for c, t in enumerate(pitch_times(game_id, stem, tracks, game)):
+    times = pitch_times(game_id, stem, tracks, game)
+    for c, t in enumerate(times):
         clips.append((t + CLIP_S[0], t + CLIP_S[1]))
         for k, (ft, img) in enumerate(clip_frames(os.path.join(raw, name), t + CLIP_S[0], t + CLIP_S[1])):
             s = sh[min(np.searchsorted(st, ft), len(st) - 1)]
@@ -89,6 +91,15 @@ def chapter(game_id, game, raw, name, model, cal):
                 xy = calibrate.to_field(cal, feet, s)
             for bx, i, cf, p in zip(boxes, ids, conf, xy):
                 rows.append((ft, ID_BASE + c * 1000 + i, *bx, cf, *p, *tp.torso_color(img, bx)))
+            if live.due():                     # the band it looks at closely, the infielders in it, the map
+                def draw(im, boxes=boxes, xy=xy, a=a, b=b, c=c):
+                    cv2.rectangle(im, (0, a), (im.shape[1] - 1, b), live.BLUE, 2 * live.scale(im))
+                    for bx in boxes:
+                        live.box(im, bx, live.GREEN)
+                    live.field_map(im, xy, cal["base_ft"])
+                    live.banner(im, f"{stem}  pitch {c + 1} of {len(times)}  {len(boxes)} in the infield")
+                live.show(img, "Following the infielders: the blue band is looked at twice as closely, around "
+                               "each pitch, to see who fields the ball and who runs.", draw=draw)
     a = np.array(rows, np.float32).reshape(-1, 12)
     return {"t": a[:, 0], "id": a[:, 1].astype(np.int64), "box": a[:, 2:6], "conf": a[:, 6], "xy": a[:, 7:9],
             "lab": a[:, 9:12], "clips": np.array(clips, np.float32).reshape(-1, 2), "band": np.array([y0, y1], np.float32)}

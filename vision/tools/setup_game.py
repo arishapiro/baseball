@@ -7,9 +7,11 @@ field's base and pitching distances, and save: the game is added at the end of g
 after its folder. tools/calibrate.py then fits the field from these points; the two shirt colors
 (jerseys) tell tools/batting_side.py which team is batting from the pitcher's shirt, and "us" is yours.
 
-FOLDER is the folder holding the game's raw chapters, under data/raw/ or a raw root (tools/paths.py).
+FOLDER is the folder holding the game's raw chapters, under data/raw/ or a raw root (tools/paths.py). Or
+give the game's video files (one GoPro chapter brings the others of its recording) and --name for the game.
 
 Usage: python tools/setup_game.py FOLDER [--port 8799]
+       python tools/setup_game.py VIDEO [VIDEO ...] [--name NAME] [--port 8799]
 """
 import json
 import os
@@ -126,12 +128,17 @@ async function load() {
   document.getElementById("name").value = info.game_id;
   t.oninput = frame; frame(); paint();
 }
-function frame() {
+let shown = null, loading = false;      // one frame cut at a time, always the slider's latest: dragging asked for
+function frame() {                      // dozens at once, each a second's work, and the picture fell far behind
   const t = document.getElementById("time").value;
   document.getElementById("tlab").textContent = `${t} s`;
   if (info) paint();
+  if (loading || t === shown) return;
+  loading = true; shown = t;
+  img.style.opacity = .6;
   img.src = `/frame?t=${t}`;
 }
+img.onload = img.onerror = () => { loading = false; img.style.opacity = 1; frame(); };
 function paint() {
   wrap.querySelectorAll(".dot, .lab").forEach(e => e.remove());
   pts.forEach((p, k) => {
@@ -170,7 +177,7 @@ load();
 def handler(game_id, folder, files, done):
     # under a raw root, the folder's name; anywhere else, its full path
     roots = [os.path.abspath(r) for r in paths.raw_roots()]
-    raw_dir = game_id if os.path.dirname(os.path.abspath(folder)) in roots else os.path.abspath(folder)
+    raw_dir = os.path.basename(os.path.normpath(folder)) if os.path.dirname(os.path.abspath(folder)) in roots else os.path.abspath(folder)
     first = os.path.join(folder, files[0])
     info = {"game_id": game_id, "files": files, "duration": duration(first), "points": POINTS}
     if not info["duration"]:
@@ -214,16 +221,29 @@ def handler(game_id, folder, files, done):
 
 def main(argv):
     port = int(argv[argv.index("--port") + 1]) if "--port" in argv else 8799
-    folder_arg = [a for k, a in enumerate(argv) if a != "--port" and (k == 0 or argv[k - 1] != "--port")][0]
-    folder = find_folder(folder_arg)
-    game_id = os.path.basename(os.path.normpath(folder))
+    args = [a for k, a in enumerate(argv) if not a.startswith("--") and (k == 0 or argv[k - 1] not in ("--port", "--name"))]
+    if os.path.isfile(args[0]):                  # the game's video files, in one folder
+        videos = paths.in_order(args) if len(args) > 1 else paths.recording(args[0])
+        folder = os.path.dirname(os.path.abspath(videos[0]))
+        if any(os.path.dirname(os.path.abspath(v)) != folder for v in videos):
+            raise SystemExit("a game's video files must be in one folder")
+        files = [os.path.basename(v) for v in videos]
+        game_id = paths.game_name(videos)
+    else:
+        folder = find_folder(args[0])
+        game_id = os.path.basename(os.path.normpath(folder))
+        files = chapters(folder)
+    game_id = argv[argv.index("--name") + 1] if "--name" in argv else game_id
     if game_id in yaml.safe_load(open(GAMES))["games"]:
         raise SystemExit(f"{game_id} is already in games.yaml")
-    files = chapters(folder)
     if not files:
         raise SystemExit(f"no video files in {folder}")
     done = threading.Event()
-    server = ThreadingHTTPServer(("127.0.0.1", port), handler(game_id, folder, files, done))
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", port), handler(game_id, folder, files, done))
+    except OSError:                              # one setup page at a time: another game's is open
+        raise SystemExit("Another game is waiting for its field to be marked. Mark that one (or stop it), "
+                         f"then start {game_id} again.")
     threading.Thread(target=server.serve_forever, daemon=True).start()
     print(f"{game_id}: {len(files)} chapters; open http://localhost:{port} and mark the field", flush=True)
     done.wait()

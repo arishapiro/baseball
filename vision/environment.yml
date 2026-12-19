@@ -19,3 +19,4 @@ dependencies:
       - ultralytics
       - lap             # ByteTrack (ultralytics tracker)
       - scikit-learn
+      - pywebview       # the app's own window (tools/app_window.py); Linux also needs WebKitGTK: start-baseball.sh

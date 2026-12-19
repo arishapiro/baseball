@@ -28,6 +28,7 @@ import sys
 import numpy as np
 
 import gpu
+import live
 from outcome_model import DATA, cached, footage, pitches_for, shift_at
 from pitch_features import field_scale
 import paths
@@ -82,6 +83,13 @@ def umpire_pose(path, game, shift, t, det, pose):
         out[i, :, 0] = kp[:, 0] / s + X0 + x0
         out[i, :, 1] = kp[:, 1] / s + Y0 + y0
         out[i, :, 2] = kp[:, 2]
+        if live.due():                                    # the umpire's pose, frame by frame through the call
+            def draw(im, kk=out[i] - [x0, y0, 0], b=b, i=i):
+                live.box(im, b, live.GREEN, "umpire")
+                live.pose(im, kk)
+                live.banner(im, f"{os.path.basename(path)}  {t + WINDOW[0] + i / FPS:.1f} s  the umpire's arms")
+            live.show(f, "Calling each pitch: the umpire's arms through the call. A raised fist or a point is a strike.",
+                      draw=draw)
     return out
 
 

@@ -17,16 +17,16 @@ START
   Linux: run start-baseball.sh in a terminal.
 
   The first time, it sets itself up: about 10 minutes and 8 GB, downloaded once. Everything
-  goes into the "runtime" folder here; delete this folder to remove it all. Then the games page
-  opens in your browser. Keep the black window open while you use it; close it to stop.
+  goes into the "runtime" folder here; delete this folder to remove it all. Then Baseball opens
+  in a window of its own and the setup window closes. Close Baseball's window to stop it.
 
 READ A GAME
-  1. Press "Add a game": the Games folder opens. Make a folder in it named for the game and put
-     the game's video files in it, as they came off the camera (GX01..., GX02..., ...).
-  2. Reload the games page and press "Get results" next to the game.
-  3. A new game asks you to mark the field on one picture (the pitcher's rubber, home plate,
-     the bases, and a player from each team), then reads the whole game: a few hours. The page
-     shows each step as it goes.
+  1. Press "Add a game" and choose the game's video, wherever it is. From a GoPro, which
+     splits a game into several files (GX01..., GX02..., ...), any one of them is enough.
+  2. Press "Get results" next to the game.
+  3. A new game opens a window to mark the field on one picture (the pitcher's rubber, home
+     plate, the bases, and a player from each team), then reads the whole game: several hours.
+     The page shows each step as it goes.
   4. "Open results": the line score, the highlights, each pitcher's speeds and each batter's
      at-bats, all as videos. The Edit tab corrects anything the computer read wrong.
 

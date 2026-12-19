@@ -71,6 +71,7 @@ import yaml
 
 import ball_track
 import game_events
+import live
 import gpu
 from ball_label import HOME, W, H, lane, raw_path
 
@@ -242,6 +243,14 @@ def run(game_ids):
                     row.update(mph=f"{m['mph']:.1f}", frames=m["frames"], release=m["release"], mitt=m["mitt"], first=m["first"], last=m["last"], points=m["points"])
                 rows.append(row)
                 print(f"\r{g}: pitch {k + 1}/{len(jobs)}", end="", flush=True)
+                if pts and live.due():               # the ball's path, the lane enlarged, and its speed
+                    said = f"{m['mph']:.0f} mph" if m.get("status") == "ok" else m.get("status", "")
+                    def draw(im, pts=pts, said=said, k=k):
+                        live.path(im, [(x, y) for _, x, y in pts])
+                        live.inset(im, crop)
+                        live.banner(im, f"{stem}  pitch {k + 1} of {len(jobs)}  {said}")
+                    live.show(live.grab(raw_path(game, stem), t), f"Following the ball: its path from the "
+                              f"pitcher's hand toward the plate, frame by frame. This pitch: {said}.", draw=draw)
         print()
     rows.sort(key=lambda r: (r["game"], r["stem"], float(r["t"])))
     with open(OUT, "w", newline="") as f:

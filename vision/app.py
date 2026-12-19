@@ -1,6 +1,7 @@
 """Every game's results in one place, and a button to get them for a new game.
 
-    python app.py [--port 8800] [--open]      then open http://localhost:8800 (--open opens it)
+    python app.py [--port 8800] [--open | --window]    then open http://localhost:8800 (--open opens it in the
+                                                       browser, --window in a window of its own: tools/app_window.py)
 
 Put each game's raw video chapters (GoPro GX01..., GX02..., in order) in a folder of their own under
 Games/ (Add a game on the page opens it; data/raw/ is looked in too). The page lists the folders, each with a frame of its video; Get results runs run.py on one (the same steps as on the
@@ -39,6 +40,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 GAMES = os.path.join(HERE, "Games")     # where you put each game's folder of video
 RAW = os.path.join(DATA, "raw")         # looked in too (the command-line tools' folder)
+CHOSEN = os.path.join(HERE, "my_games.json")    # Add a game in the app's window: game -> its video files, anywhere
+WINDOW = {}                             # on: the pages are in the app's own window, not a browser
 GPU = {}                                # the graphics card the models run on, found once at start
 RESULTS = os.path.join(HERE, "results")
 sys.path.insert(0, os.path.join(HERE, "tools"))
@@ -58,8 +61,17 @@ VIDEO = (".mp4", ".m4v", ".mov")
 RUNS = {}                       # game -> the run.py process started from this page
 STARTED = {}                    # game -> when it started
 STOPPED = set()                 # games whose run was stopped with Stop
+PY = sys.executable
+if os.name == "nt":             # the app's window has no console (pythonw), so every tool it starts (ffmpeg, run.py
+    _Popen = subprocess.Popen   # and theirs) would open one of its own: they run with a hidden one
+    class _NoWindow(_Popen):
+        def __init__(self, *a, creationflags=0, **k):
+            super().__init__(*a, creationflags=creationflags | subprocess.CREATE_NO_WINDOW, **k)
+    subprocess.Popen = _NoWindow
+    if os.path.basename(PY).lower() == "pythonw.exe":     # python.exe for the tools: their own tools then share
+        PY = os.path.join(os.path.dirname(PY), "python.exe")    # its hidden console instead of each opening one
 # run.py in a process group of its own, so Stop ends the tool it is running too
-GROUP = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
+GROUP ={"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
 
 
 class Found:
@@ -152,14 +164,67 @@ def folders():
             d = os.path.join(root, f)
             if os.path.isdir(d) and any(x.lower().endswith(VIDEO) for x in os.listdir(d)):
                 out.add(f)
+    out |= {g for g, v in chosen().items() if os.path.exists(v[0])}
     if os.path.isdir(RESULTS):
         known = games()
         out |= {f for f in os.listdir(RESULTS) if f in known and os.path.exists(os.path.join(RESULTS, f, "summary.json"))}
     return sorted(out)
 
 
+def chosen():
+    try:
+        return json.load(open(CHOSEN))
+    except (OSError, ValueError):
+        return {}
+
+
+def add_videos(picked):
+    """A game from video files anywhere (Add a game's file dialog): one GoPro chapter brings the others of its
+    recording (tools/paths.py), several picked are the game's files. {game}, or {error} to show."""
+    picked = [os.path.abspath(p) for p in picked]
+    files = paths.in_order(picked) if len(picked) > 1 else paths.recording(picked[0])
+    if len({os.path.dirname(f) for f in files}) > 1:
+        return {"error": "A game's video files must be in one folder. Put them together, then add the game again."}
+    if not all(f.lower().endswith(VIDEO) for f in files):
+        return {"error": "Choose the game's video files (.mp4, .mov)."}
+    for g, v in chosen().items():
+        if v == files:
+            return {"game": g}               # added before
+    name = base = paths.game_name(files)
+    k = 2
+    while name in folders() or name in games():
+        name, k = f"{base} {k}", k + 1
+    have = chosen()                      # read before the file is opened to write
+    with open(CHOSEN, "w") as f:
+        json.dump({**have, name: files}, f, indent=1)
+    return {"game": name}
+
+
+def videos(game):
+    """The game's video files (full paths): those added with Add a game, else the video in its folder."""
+    if game in chosen():
+        return chosen()[game]
+    d = folder(game)
+    return paths.in_order(os.path.join(d, f) for f in os.listdir(d) if f.lower().endswith(VIDEO)) if d else []
+
+
+def running_games():
+    return [g for g in folders() if proc(g) and proc(g).poll() is None]
+
+
+def stop_all():
+    for g in running_games():
+        stop(g)
+    for _, p in OPENED.values():
+        if p.poll() is None:
+            p.terminate()
+
+
 def folder(game):
-    """The game's folder of video under Games/ or data/raw/, or None (a game set up elsewhere)."""
+    """The game's folder of video: that of the files added with Add a game, else under Games/ or data/raw/, or
+    None (a game set up elsewhere)."""
+    if game in chosen():
+        return os.path.dirname(chosen()[game][0])
     return next((os.path.join(r, game) for r in (GAMES, RAW) if os.path.isdir(os.path.join(r, game))), None)
 
 
@@ -192,8 +257,7 @@ def chapters(game):
     g = games().get(game)
     if g:
         return len(g["files"])
-    d = folder(game)
-    return sum(f.lower().endswith(VIDEO) for f in os.listdir(d)) if os.path.isdir(d) else 0
+    return len(videos(game))
 
 
 def log_lines(game):
@@ -298,11 +362,27 @@ def status(game):
             frac = (n - 1 + frac) / m
     since = STARTED.get(game)
     cmd = next((l.strip()[2:] for l in reversed(lines) if l.lstrip().startswith("$ python")), "")
+    live = None                                      # the running step's latest picture (tools/live.py), this run's
+    if state == "running":
+        try:
+            live = json.load(open(os.path.join(RESULTS, game, "live.json")))
+        except (OSError, ValueError):
+            pass
+        if live and live.get("time", 0) < (STARTED.get(game) or 0):
+            live = None
+    pictures = {}                                    # each step's last picture: {step: {caption, time}}
+    shots = os.path.join(RESULTS, game, "live")
+    for f in os.listdir(shots) if os.path.isdir(shots) else []:
+        if f.endswith(".json"):
+            try:
+                pictures[f[:-5]] = json.load(open(os.path.join(shots, f)))
+            except (OSError, ValueError):
+                pass
     log = log_path(game)
     return {"state": state, "bar": bar, "now": now, "detail": detail, "tail": lines[-40:], "cmd": cmd,
             "quiet": round(time.time() - os.path.getmtime(log)) if state == "running" and os.path.exists(log) else None,
             "frac": frac, "what": what, "left": round(left) if left is not None else None,
-            "setup": state == "running" and in_setup, "results": done, "logged": bool(lines),
+            "setup": state == "running" and in_setup, "started": STARTED.get(game), "live": live, "pictures": pictures, "results": done, "logged": bool(lines),
             "next": LABELS.get(names[now + 1], names[now + 1]) if state == "stepped" else None,
             "minutes": round((time.time() - since) / 60) if since and state == "running" else None,
             "phases": PHASES}
@@ -316,7 +396,8 @@ def start(game, only=None, step=None, start_at=None, one=False):
     os.makedirs(os.path.join(RESULTS, game), exist_ok=True)
     extra = ((["--only", only] if only else []) + (["--step", step] if step else []) + (["--from", start_at] if start_at else [])
              + (["--next"] if one else []))
-    cmd = [sys.executable, "-u", os.path.join(HERE, "run.py"), folder(game) or game] + extra
+    source = chosen()[game] + ["--name", game] if game in chosen() else [folder(game) or game]
+    cmd = [PY, "-u", os.path.join(HERE, "run.py"), *source] + extra
     STARTED[game] = time.time()
     log = open(log_path(game), "a")                  # each step's output is kept from the last time it ran
     log.write(f"== run started {time.strftime('%Y-%m-%d %H:%M')} {' '.join(extra)}\n")
@@ -369,8 +450,7 @@ def thumb(game):
         if g:
             path, t = os.path.join(paths.raw_dir(g), g["ref"]["file"]), float(g["ref"]["time"])
         else:
-            d = folder(game)
-            path = os.path.join(d, sorted(f for f in os.listdir(d) if f.lower().endswith(VIDEO))[0])
+            path = videos(game)[0]
             r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
                                capture_output=True, text=True)
             t = float(r.stdout.strip() or 0) / 3
@@ -408,7 +488,7 @@ def open_page(game, key):
     elif listening(port):
         return {"url": url, "note": f"{name} was already running (started elsewhere), so it may show another game"}
     else:
-        cmd = [sys.executable, "-u", os.path.join(HERE, "tools", args[0])] + [a.format(g=game) for a in args[1:]]
+        cmd = [PY, "-u", os.path.join(HERE, "tools", args[0])] + [a.format(g=game) for a in args[1:]]
         os.makedirs(os.path.dirname(log), exist_ok=True)
         OPENED[key] = (game, subprocess.Popen(cmd, cwd=HERE, stdout=open(log, "w"), stderr=subprocess.STDOUT))
     for _ in range(10):
@@ -485,6 +565,14 @@ details.steps > summary { margin-top: 8px; }
 .panes .left .stages { margin-top: 4px; }
 .panes .right { border-left: 1px solid var(--line); padding-left: 20px; min-width: 0; min-height: 120px; }
 .panes .right .steplog { margin-top: 0; border-top: 0; padding-top: 0; }
+figure.livepic { margin: 0 0 10px; }
+figure.livepic .frame { width: 100%; max-width: 960px; aspect-ratio: 16 / 9; background: #111; border-radius: 6px;
+  overflow: hidden; display: flex; align-items: center; justify-content: center; }
+figure.livepic img { display: block; width: 100%; height: 100%; object-fit: contain; }
+figure.livepic [hidden] { display: none; }
+figure.livepic .wait { color: #bbb; font-size: 15px; text-align: center; line-height: 1.6; padding: 24px; max-width: 460px; }
+figure.livepic .wait b { color: #fff; font-size: 17px; }
+figure.livepic figcaption { font-size: 14px; margin-top: 6px; }
 @media (max-width: 860px) {
   .panes { grid-template-columns: minmax(0, 1fr); }
   .panes .left { position: static; max-height: none; }
@@ -553,6 +641,12 @@ VIEW_CSS = """
 .peek .acts { margin-top: 4px; }
 @media (max-width: 480px) { .tllab { width: 64px; } .tlaxis, .legend { margin-left: 72px; } }
 """
+# the app's own window (tools/app_window.py) gives the pages window.pywebview.api: a page of its own opens in that
+# window (it adds the way back); in a browser, in a new tab
+WIN_JS = """
+const APP = () => window.pywebview && window.pywebview.api;
+function openWin(url) { if (APP()) location.href = url; else window.open(url, "_blank"); }
+"""
 VIEW_JS = """
 const CALLS = [["ball", "ball", "--c-ball"], ["called_strike", "called strike", "--c-called"],
   ["swinging_strike", "swinging strike", "--c-swing"], ["foul", "foul", "--c-foul"], ["ball_in_play", "in play", "--c-play"]];
@@ -585,7 +679,7 @@ async function showView(box, g, step, label, about) {
   const pk = box.querySelector(".peek");
   box.querySelectorAll("figure").forEach(f => {
     const m = v.images[f.dataset.k];
-    f.onclick = () => m.stem ? peek(pk, g, m.stem, m.t, m.caption) : window.open(f.querySelector("img").src);
+    f.onclick = () => m.stem ? peek(pk, g, m.stem, m.t, m.caption) : openWin(f.querySelector("img").src);
   });
   box.querySelectorAll("tr.go").forEach(r => {
     const x = v.table.rows[r.dataset.k];
@@ -668,11 +762,8 @@ function peek(pk, g, stem, t, label) {             // one moment: its frame, and
 
 
 def video_minutes(game):
-    """How long the game's video is, in minutes (0 when its folder isn't here)."""
-    d = folder(game)
-    if not d:
-        return 0
-    return round(sum(step_views.duration(os.path.join(d, f)) for f in os.listdir(d) if f.lower().endswith(VIDEO)) / 60)
+    """How long the game's video is, in minutes (0 when it isn't here)."""
+    return round(sum(step_views.duration(v) for v in videos(game)) / 60)
 
 
 def home():
@@ -708,17 +799,30 @@ def home():
         rows.append(f'<div class="game" data-game="{q}"><div class="top">'
                     f'<img class="thumb" src="/thumb/{q}.jpg" alt="" loading="lazy" onerror="this.remove()"><div class="name">{html.escape(title(g))}{f' <span class="state">{html.escape(g)}</span>' if title(g) != g else ""}</div>{act}</div>'
                     + (f'<div class="hint">{hint}</div>' if hint else "") + '<div class="prog"></div></div>')
-    empty = ('<p class="note">No games yet. <b>Add a game</b> opens the Games folder: put each game\'s video '
-             "files (as they came off the camera) in a folder of their own there, named for the game, then "
-             "reload this page.</p>")
+    if WINDOW:
+        empty = ('<p class="note">No games yet. Press <b>Add a game</b> and choose the game\'s video. From a GoPro, '
+                 "any one of its files is enough: the rest of that recording comes along.</p>")
+        add, where = ("Choose the game's video (from a GoPro, any one of its files)", "Each game is its video, wherever it is on this computer.")
+    else:
+        empty = ('<p class="note">No games yet. <b>Add a game</b> opens the Games folder: put each game\'s video '
+                 "files (as they came off the camera) in a folder of their own there, named for the game, then "
+                 "reload this page.</p>")
+        add = "Opens the Games folder: put a game's video files in a folder of their own there"
+        where = f"Each folder of video in <code>{html.escape(GAMES)}</code> is a game."
     return f"""<!doctype html><html><head><meta charset="utf-8"><title>Baseball games</title>
 <meta name="viewport" content="width=device-width, initial-scale=1"><style>{STYLE}{VIEW_CSS}</style></head><body>
-<header><div class="top"><h1>Games</h1><button class="quiet" onclick="fetch('/add', {{method: 'POST'}})"
- title="Opens the Games folder: put a game's video files in a folder of their own there">Add a game</button></div>
-<div class="sub">Each folder of video in <code>{html.escape(GAMES)}</code> is a game. From its video the tool
+<header><div class="top"><h1>Games</h1><button class="quiet" onclick="addGame()"
+ title="{add}">Add a game</button></div>
+<div class="sub">{where} From its video the tool
 gets the pitches and the line score, each pitcher's speeds, the highlights, and each batter's at-bats as videos.</div></header>
 <main><div id="gpu"></div>{"".join(rows) or empty}</main>
-<script>
+<script>{WIN_JS}
+async function addGame() {{                     // the app's window: a folder dialog; a browser: the Games folder opens
+  if (!APP()) return fetch("/add", {{method: "POST"}});
+  const r = await APP().add_game();
+  if (r && r.error) alert(r.error);
+  else if (r) location.reload();
+}}
 function go(g, one) {{                          // every step left, or (one) only the next
   fetch("/run/" + g, {{method: "POST", body: one ? '{{"next": true}}' : ""}}).then(started);
 }}
@@ -733,6 +837,7 @@ fetch("/gpu").then(r => r.json()).then(g => {{
     + "on the processor: a game takes many times longer. " + (g.error ? "(" + g.error + ")" : ""));
   else if (g.device === "mps") say("<b>Running on this Mac's GPU.</b> A full game takes several hours: start it and leave it to run.");
 }});
+const NO_PICTURE = ["download", "setup", "detect", "metrics", "speeds"];   // steps with no video in hand
 const PICK = {{}}, LAST = {{}}, SHOW = {{}};      // per game: the step whose output is open, the last status, the steps unfolded
 const esc = t => String(t).replace(/[&<>"]/g, c => ({{"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}})[c]);
 let TIMER, POLLING = false;
@@ -764,7 +869,7 @@ async function update(el) {{
     const mode = quiet ? "fold" : "open";
     if (p.dataset.mode !== mode) {{                  // the steps on the left, on the right the run or the step clicked
       const panes = '<div class="now-label"></div><div class="panes"><div class="left"></div>'
-        + '<div class="right"><div class="live"></div><div class="steplog" hidden></div></div></div>';
+        + '<div class="right"><figure class="livepic" hidden><div class="frame"><img alt="" hidden><div class="wait"></div></div><figcaption></figcaption></figure><div class="live"></div><div class="steplog" hidden></div></div></div>';
       p.innerHTML = '<div class="setup"></div>' + (quiet ? '<details class="steps"><summary></summary>' + panes + "</details>" : panes);
       p.dataset.mode = mode;
       const fold = p.querySelector("details.steps");
@@ -806,7 +911,14 @@ async function update(el) {{
             : "no output for " + Math.round(s.quiet / 60) + " min: some tools say nothing until a chapter is done") + "</span>" : "")
          + "</div>" : "");
     p.querySelector(".setup").innerHTML = s.setup
-      ? '<p><b>Mark the field first:</b> <a href="http://localhost:8799" target="_blank">open the setup page</a></p>' : "";
+      ? '<p><b>Mark the field first:</b> <a href="http://localhost:8799" onclick="openWin(this.href); return false">'
+        + "open the setup page</a></p>" : "";
+    if (s.setup && APP()) {{                     // the app's window: the setup page opens by itself, once a run
+      const k = "setup " + g + " " + (s.started || "");
+      let seen = false;
+      try {{ seen = sessionStorage.getItem(k); sessionStorage.setItem(k, 1); }} catch (e) {{}}
+      if (!seen) openWin("http://localhost:8799");
+    }}
     const sum = p.querySelector("details.steps > summary");
     if (sum) sum.textContent = s.results ? "All " + s.bar.length + " steps done: see what each one found"
       : s.logged ? ndone + " of " + s.bar.length + " steps done" : "The " + s.bar.length + " steps it will take";
@@ -818,6 +930,7 @@ async function update(el) {{
            + (s.state === "running" ? "Live output" : "Its last output") + '</summary><pre class="tail"></pre></details>' : "");
     live.innerHTML = now || '<p class="state">Click a step on the left to see what it found and its output.</p>';
     live.hidden = !!PICK[g];
+    showPic(el, s);
     const tail = live.querySelector("pre.tail");
     if (tail) {{ tail.textContent = s.tail.join("\\n"); if (at_end) tail.scrollTop = tail.scrollHeight; }}
     const halt = p.querySelector("button.stop");
@@ -830,12 +943,41 @@ async function update(el) {{
     if (s.state === "stepped" && PICK[g] === undefined) pick(el, s.bar[s.now].name);   // the step just run
     return s.state === "running";
 }}
+function showPic(el, s) {{                       // the picture box: the running step's latest picture, or the
+  const g = el.dataset.game, fig = el.querySelector("figure.livepic");          // last one of the step clicked
+  if (!fig || !s) return;
+  const now = s.now != null && s.bar[s.now] ? s.bar[s.now].name : null;
+  const step = PICK[g] || (s.state === "running" ? now : null);
+  fig.hidden = !step;
+  if (!step) return;
+  const pic = fig.querySelector("img"), wait = fig.querySelector(".wait"), cap = fig.querySelector("figcaption");
+  const label = (s.bar.find(b => b.name === step) || {{}}).label || step;
+  const current = s.state === "running" && step === now;
+  let shot = (s.pictures || {{}})[step];
+  if (current && !(s.live && s.live.step === step)) shot = null;    // this run's, not one from before
+  if (!shot) {{
+    pic.hidden = true; wait.hidden = false; cap.textContent = ""; delete fig.dataset.k;
+    wait.innerHTML = "<b>" + esc(label) + "</b><br>" + (NO_PICTURE.includes(step)
+      ? "This step works with numbers, not video, so it has no picture." + (current ? " It takes a few minutes at most." : "")
+      : current ? "A picture of what it's working on appears here in a moment."
+      : "No picture of this step yet: one shows here the next time it runs.");
+    return;
+  }}
+  const k = step + " " + shot.time;
+  if (fig.dataset.k === k) return;
+  fig.dataset.k = k;
+  const im = new Image();                         // swapped in once loaded: no blank between pictures
+  im.onload = () => {{ if (fig.dataset.k !== k) return; pic.src = im.src; pic.hidden = false; wait.hidden = true;
+                       cap.textContent = shot.caption; }};
+  im.src = "/live/" + g + "/" + encodeURIComponent(step) + ".jpg?t=" + shot.time;
+}}
 async function pick(el, step, keep) {{             // a step's output the last time it ran, and buttons to run it again
   const g = el.dataset.game, box = el.querySelector(".steplog"), live = el.querySelector(".live"), s = LAST[g];
-  if (!keep && PICK[g] === step) {{ PICK[g] = null; box.hidden = true; live.hidden = false; }}
+  if (!keep && PICK[g] === step) {{ PICK[g] = null; box.hidden = true; live.hidden = false; showPic(el, s); }}
   else {{
     PICK[g] = step;
     live.hidden = true;
+    showPic(el, s);
     const r = await (await fetch("/steplog/" + g + "/" + step)).json();
     const running = s.state === "running", b = s.bar.find(b => b.name === step) || {{}}, label = b.label || step;
     if (!keep || !box.querySelector(".logpart")) {{
@@ -1111,7 +1253,7 @@ def game_page(game):
 <header><div class="sub"><a href="/">All games</a></div><h1>{html.escape(title(game))}</h1>
 <nav class="tabs">{buttons}</nav></header>
 <main>{panels}</main>
-<script>
+<script>{WIN_JS}
 function show(k) {{
   document.querySelectorAll(".panel").forEach(p => p.classList.toggle("on", p.id === k));
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === k));
@@ -1123,7 +1265,8 @@ show(location.hash.slice(1) || "game");
 const head = () => document.documentElement.style.setProperty("--head", document.querySelector("header").offsetHeight + "px");
 head(); addEventListener("resize", head);    // the highlight player sits just under the tabs
 async function openPage(key, btn) {{           // an editing page of its own: started here if it isn't running
-  const msg = document.getElementById("editmsg"), old = btn.textContent, tab = window.open("", "_blank");
+  const msg = document.getElementById("editmsg"), old = btn.textContent,
+    tab = APP() ? null : window.open("", "_blank");   // a browser's tab opened now, on the click, or it's blocked
   btn.textContent = "starting..."; btn.disabled = true; msg.textContent = "";
   let r;
   for (let k = 0; k < 600; k++) {{              // up to 20 min: some pages cut clips before they serve
@@ -1133,7 +1276,7 @@ async function openPage(key, btn) {{           // an editing page of its own: st
     await new Promise(res => setTimeout(res, 2000));
   }}
   btn.textContent = old; btn.disabled = false;
-  if (r.url) {{ tab.location = r.url; }} else {{ tab.close(); }}
+  if (r.url) {{ if (tab) tab.location = r.url; else openWin(r.url); }} else if (tab) tab.close();
   msg.textContent = r.note || r.error || "";
 }}
 function play(url, btn, id) {{                // a highlight or a half-inning: cut the first time it's played
@@ -1165,6 +1308,9 @@ class H(batters_app.Serve, clips_app.ClipServe):
                 return self.send(b"", "text/plain", 404)
         if parts == ["gpu"]:
             return self.send(json.dumps(GPU).encode(), "application/json")
+        if parts[0] == "live" and len(parts) == 3 and parts[1] in folders() and parts[2][:-4] in ["download", "setup"] + STEPS:
+            path = os.path.join(RESULTS, parts[1], "live", parts[2])      # a step's last picture
+            return self.send_file(path, "image/jpeg") if os.path.exists(path) else self.send(b"", "text/plain", 404)
         if parts[0] == "steplog" and len(parts) == 3 and parts[1] in folders():
             return self.send(json.dumps(step_log(parts[1], parts[2])).encode(), "application/json")
         if parts[0] == "view" and len(parts) == 3 and parts[1] in folders():
@@ -1241,11 +1387,34 @@ def main(argv):
     port = int(argv[argv.index("--port") + 1]) if "--port" in argv else 8800
     os.makedirs(GAMES, exist_ok=True)
     threading.Thread(target=find_gpu, daemon=True).start()
-    server = ThreadingHTTPServer(("127.0.0.1", port), H)
-    print(f"open http://localhost:{port}  (game folders go in {GAMES})", flush=True)
-    if "--open" in argv:                               # the Start launcher: the page opens by itself
+    url = f"http://localhost:{port}"
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", port), H)
+    except OSError:
+        if "--window" not in argv or not listening(port):
+            raise
+        server = None                                  # the app is running already: another window onto it
+    print(f"open {url}  (game folders go in {GAMES})", flush=True)
+    if "--window" in argv:                             # the Start launcher: the app's own window
+        import types
+        import app_window
+        if server:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+        WINDOW["on"] = True
+        if app_window.show(url, types.SimpleNamespace(add_videos=add_videos, running=running_games,
+                                                      stop_all=stop_all)):
+            if server:
+                server.shutdown()
+            return
+        if not server:
+            return
+        WINDOW.clear()                                 # no window here: the browser, as with --open
+        argv = argv + ["--open"]
+    if "--open" in argv:                               # the page opens by itself in the browser
         import webbrowser
-        webbrowser.open(f"http://localhost:{port}")
+        webbrowser.open(url)
+    if "--window" in argv:
+        threading.Event().wait()                       # the server is already serving in its thread
     server.serve_forever()
 
 

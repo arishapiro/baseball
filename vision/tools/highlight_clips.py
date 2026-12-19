@@ -20,6 +20,7 @@ import yaml
 
 import paths
 import reel
+import live
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -84,7 +85,10 @@ def reel_of(game_id, ours):
 def cut_all(game_id):
     hl = load(game_id)
     for i in range(len(hl)):
-        clip(game_id, i)
+        out = clip(game_id, i)
+        if live.due():                                   # a frame of the highlight just made, and its caption
+            live.show(live.grab(out, 1.5, (1280, 720)), f"Making the highlight videos ({i + 1} of {len(hl)}): "
+                      f"{hl[i].get('caption', '')}")
     for ours in (True, False):
         reel_of(game_id, ours)
     print(f"{len(hl)} highlight clips and two reels in {os.path.relpath(os.path.join(CLIPS, game_id))}")

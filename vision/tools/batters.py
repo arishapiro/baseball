@@ -38,6 +38,7 @@ import yaml
 
 import atbat
 import gpu
+import live
 import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -205,6 +206,14 @@ def describe(game_id, source="labels"):
             f.update(side=float(np.sign(tr["xy"][j, 0])), h=float(tr["box"][j, 3] - tr["box"][j, 1]),
                      t=float(tr["t"][j]), box=tr["box"][j].round(1).tolist())
             looks.append(f)
+            if live.due():                               # the batter, enlarged: how the at-bats are told apart
+                box = tr["box"][j]
+                def draw(im, box=box, n=n):
+                    live.zoom(im, box, pad=0.25)
+                    live.box(im, box, live.GREEN, "batter")
+                    live.banner(im, f"at-bat {n + 1} of {len(abs_)}")
+                live.show(np.ascontiguousarray(img[..., ::-1]), "Sorting at-bats by batter: how each batter looks "
+                          "(shirt, pants, helmet, build), to tell the kids apart.", draw=draw)
         p0 = ab["pitches"][0]
         ab.update(n=n, file=p0["file"], stem=p0["stem"], t0=p0["t"], t1=ab["pitches"][-1]["t"],
                   team=batting(sides, p0["stem"], p0["t"]), looks=looks,

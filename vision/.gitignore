@@ -26,6 +26,7 @@ data/private/
 data/ball/
 data/pitchers/
 local.yaml
+my_games.json
 results/
 # your games' video (Games/: the app's Add a game) and anything else in their folders
 Games/

@@ -40,6 +40,7 @@ import yaml
 import batters
 import game_events
 import gpu
+import live
 from ball_label import HOME, raw_path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -131,6 +132,7 @@ def looks(game_id):
     embed = batters.signature_model()
     det = gpu.yolo(os.path.join(HERE, "yolo11s.pt"))
     feats, out = {}, dict(stem=[], t=[], team=[], h=[], sig=[])
+    seen = []                                         # the latest pitchers seen, for the live picture
     for k, r in enumerate(pitches):
         stem, t = r["stem"], float(r["t"])
         if stem not in feats:
@@ -146,6 +148,10 @@ def looks(game_id):
             os.makedirs(os.path.join(CROPS, game_id), exist_ok=True)
             th = cv2.resize(crop[..., ::-1], (max(int(crop.shape[1] * THUMB / crop.shape[0]), 1), THUMB))
             cv2.imwrite(os.path.join(CROPS, game_id, f"{stem}_{t:.3f}.jpg"), th, [cv2.IMWRITE_JPEG_QUALITY, 85])
+            seen.append(live.fit(crop[..., ::-1], (160, 240)))
+            del seen[:-12]
+            live.show(live.sheet(seen, cols=6, every=1, title=f"pitch {k + 1} of {len(pitches)}"),
+                      "Sorting pitches by pitcher: each pitch's pitcher, to tell who threw it.")
         out["stem"].append(stem)
         out["t"].append(t)
         out["team"].append(pitching_team(game_id, stem, t, abs_, sides) or "")

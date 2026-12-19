@@ -26,6 +26,7 @@ import numpy as np
 import yaml
 from scipy.optimize import minimize_scalar
 
+import live
 import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -207,8 +208,11 @@ def main(game_id, raw_dir=None):
           f"(ratio {STANDARD[best] / best:.3f}) -> implied pitching distance "
           f"{ratio * cal['base_ft']:.1f} ft")
     out = os.path.join(DATA, "calibration", f"{game_id}_overlay.jpg")
-    cv2.imwrite(out, overlay(cal, img))
+    drawn = overlay(cal, img)
+    cv2.imwrite(out, drawn)
     print("overlay:", out)
+    live.show(drawn, f"The field it found: {cal['base_ft']} ft bases, the mound {ratio * cal['base_ft']:.0f} ft from home "
+              "plate. The lines should sit on the chalk.", force=True)
 
 
 if __name__ == "__main__":

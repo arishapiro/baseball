@@ -18,6 +18,7 @@ import sys
 import numpy as np
 import yaml
 
+import live
 import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -62,6 +63,18 @@ def main(game_id, raw_dir=None):
             if float(r["prob"]) >= DETECTION_PROB:
                 t = float(r["timestamp_seconds"])
                 rows.append([t, torso_rgb(os.path.join(raw_dir, name), feats, t)])
+                c = rows[-1][1]
+                if c is not None and live.due():     # the pitcher's shirt beside the two teams' colors
+                    i = int(np.argmin(abs(feats["t"] - (t - 1.0))))
+                    side = "your team" if np.linalg.norm(c - us) < np.linalg.norm(c - them) else "the other team"
+                    def draw(im, kp=feats["kp"][i], box=feats["box"][i], c=c, side=side, t=t):
+                        live.zoom(im, box, kp)           # first: the enlargement of the clean frame
+                        live.box(im, box, live.GREEN, "pitcher")
+                        live.swatches(im, [(c, "the pitcher's shirt"), (us, "your team's"), (them, "the other team's")],
+                                      (24 * live.scale(im), 70 * live.scale(im)))
+                        live.banner(im, f"{stem}  {int(t // 60)}:{int(t % 60):02d}  pitcher in {side}'s colors")
+                    live.show(live.grab(os.path.join(raw_dir, name), t - 1.0),
+                              f"Who is batting: the pitcher wears {side}'s colors, so the other team is up.", draw=draw)
         # the pitcher in our colors: they're fielding, so we're not batting
         pitching_us = [None if c is None else bool(np.linalg.norm(c - us) < np.linalg.norm(c - them)) for _, c in rows]
         for i, (t, c) in enumerate(rows):

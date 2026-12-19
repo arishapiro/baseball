@@ -1,12 +1,14 @@
 """Run the whole pipeline on one game: from a folder of raw video to the game's results.
 
     python run.py FOLDER [--only game|speeds|batters] [--reel] [--from STEP | --step STEP | --next]
+    python run.py VIDEO [VIDEO ...] [--name NAME] [the same options]
 
 app.py runs this from a button and shows the results; this is the same from the command line.
 
 FOLDER holds one game's raw chapters (GoPro GX01..., GX02..., in order), under data/raw/ or a raw
 root (tools/paths.py). The game is named after the folder; a game already in data/games.yaml can be
-given by its id instead. A new game first gets the setup page
+given by its id instead. Or give the game's video files, anywhere: one GoPro chapter brings the others of its
+recording (tools/paths.py recording); the game is named NAME, else after them (paths.game_name). A new game first gets the setup page
 (tools/setup_game.py: mark the field on one frame); then every step runs in order, each skipped
 when its output is already there, so a stopped run picks up where it was. --from STEP runs that
 step and every later one again (calibrate, features, detect, tracks, infield, sides, ball, outcome,
@@ -166,6 +168,7 @@ def run(game_id, redo, reel, skip=frozenset(), one=False):
         count.append(step)
         took()
         print(f"== step {STEPS.index(step) + 1} of {len(STEPS)}: {step}", flush=True)   # app.py shows these
+        os.environ["BASEBALL_STEP"] = step       # for the tools' live pictures (tools/live.py)
         began.append(time.time())
         ran.append(step)
         return True
@@ -305,14 +308,21 @@ def main(argv):
     skip |= {s for part, own in PARTS.items() if only and part != only for s in own}
     one = "--next" in argv
     args = [a for k, a in enumerate(argv) if not a.startswith("--")
-            and (k == 0 or argv[k - 1] not in ("--from", "--only", "--step"))]
-    if len(args) != 1:
+            and (k == 0 or argv[k - 1] not in ("--from", "--only", "--step", "--name"))]
+    files = len(args) > 1 or args and os.path.isfile(args[0])     # video files, not a folder
+    if not args or len(args) > 1 and not all(os.path.isfile(a) for a in args):
         raise SystemExit(__doc__)
-    game_id = os.path.basename(os.path.normpath(args[0]))
+    if "--name" in argv:
+        game_id = argv[argv.index("--name") + 1]
+    elif files:
+        game_id = paths.game_name(args if len(args) > 1 else paths.recording(args[0]))
+    else:
+        game_id = os.path.basename(os.path.normpath(args[0]))
     claim(game_id)
+    os.environ["BASEBALL_GAME"] = game_id        # the tools' live pictures go to results/<game>/ (tools/live.py)
     download_data()
     if game_id not in games():
-        tool("setup_game.py", args[0])
+        tool("setup_game.py", *args, "--name", game_id)
     run(game_id, redo, reel, skip, one)
 
 

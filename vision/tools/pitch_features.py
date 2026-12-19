@@ -20,6 +20,7 @@ import numpy as np
 import yaml
 
 import gpu
+import live
 import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -179,6 +180,16 @@ def extract(path, game, ref, det_model, pose_model):
         shift_all.append(shift.copy())
         if len(crops) == BATCH:
             flush()
+            if live.due():                       # the pitcher found in this frame, and their pose
+                def draw(im, pb=box_all[-1], pk=kp_all[-1], t=t):     # (kp is the loop's own: not reused)
+                    found = np.isfinite(pb).all()
+                    if found:
+                        live.zoom(im, pb, pk)            # first: the enlargement of the clean frame
+                        live.box(im, pb, live.GREEN, "pitcher")
+                    live.banner(im, f"{os.path.basename(path)}  {int(t // 60)}:{int(t % 60):02d}  "
+                                    + ("pitcher found" if found else "looking for the pitcher"))
+                live.show(f, "Watching the pitcher: where they are and how they move, 15 times a second, to find "
+                             "each pitch.", draw=draw)
     flush()
     return {
         "t": np.array(t_all, np.float32), "shift": np.array(shift_all, np.float32),

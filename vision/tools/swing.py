@@ -6,12 +6,14 @@ and then tracked. Everything is measured in batter heights and mirrored so the
 plate is always on the batter's +x side, so left- and right-handed batters and
 any camera zoom look the same.
 """
+import os
 import subprocess
 
 import cv2
 import numpy as np
 
 import gpu
+import live
 from pitch_features import field_scale
 
 FPS = 20
@@ -94,6 +96,16 @@ def swing_features(path, game, shift, t, det, pose):
         return np.zeros(N_FEATURES, np.float32)
     bh0 = first[3] - first[1]
     side = np.sign(pxl - (first[0] + first[2]) / 2) or 1.0     # +1: plate to the batter's right
+    if live.due():                                       # the batter through the pitch, and where the bat went
+        mid = len(frames) // 2
+        def draw(im):
+            for b in track[::4]:
+                if b is not None:
+                    live.box(im, b, live.GREEN)
+            live.path(im, [b for b in bats if b is not None])
+            live.banner(im, f"{os.path.basename(path)}  {t:.1f} s  the batter and the bat (orange)")
+        live.show(frames[mid], "Calling each pitch: the batter through the pitch, and the bat's path. A bat that "
+                               "comes around is a swing.", draw=draw)
 
     # pose on a tight crop of the batter in each frame
     tights, metas = [], []

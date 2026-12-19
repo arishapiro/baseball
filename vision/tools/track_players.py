@@ -22,6 +22,7 @@ import yaml
 import calibrate
 import camera_motion
 import gpu
+import live
 import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -82,6 +83,14 @@ def track(path, cal, stem, model, end_s=None):
         field = calibrate.to_field(cal, feet, shift)
         for b, i, c, p in zip(boxes, ids, conf, field):
             rows.append((t, i, *b, c, *p, *torso_color(f, b)))
+        if live.due():                         # every player it follows, and where each one is on the field
+            def draw(im, boxes=boxes, ids=ids, field=field, t=t):
+                for b, i in zip(boxes, ids):
+                    live.box(im, b, live.GREEN, f"#{i}")
+                live.field_map(im, field, cal["base_ft"])
+                live.banner(im, f"{stem}  {int(t // 60)}:{int(t % 60):02d}  {len(ids)} players followed")
+            live.show(f, "Following the players: each one keeps a number from frame to frame, and the map "
+                         "puts them on the field.", draw=draw)
     a = np.array(rows, np.float32)
     return {"t": a[:, 0], "id": a[:, 1].astype(np.int32), "box": a[:, 2:6], "conf": a[:, 6],
             "xy": a[:, 7:9], "lab": a[:, 9:12]}
