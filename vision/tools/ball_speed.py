@@ -232,7 +232,10 @@ def run(game_ids):
         jobs = []
         for f in game["files"]:
             stem = os.path.splitext(f)[0]
-            jobs += [(stem, t, (r or {}).get("outcome", "")) for t, r in game_events.pitches_for(stem)]
+            tp = os.path.join(DATA, "tracks", stem + ".npz")       # a warm-up (no batter up) isn't measured
+            tracks = dict(np.load(tp)) if os.path.exists(tp) else None
+            jobs += [(stem, t, (r or {}).get("outcome", ""))
+                     for t, r in game_events.pitches_for(stem, tracks, game.get("plate_px"))]
         with ThreadPoolExecutor(4) as pool:
             for k, ((stem, t, outcome), frames) in enumerate(zip(jobs, pool.map(lambda j: cut(game, j[0], j[1]), jobs))):
                 pts = [(j, round(x, 1), round(y, 1)) for j, x, y, c in ball_track.peaks_of(net, frames, crop) if c > ball_track.PEAK]

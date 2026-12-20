@@ -91,7 +91,10 @@ def titled(game_id):
 def labeled_pitches(game, game_id=None):
     """Labeled pitches, plus the detector's pitches (outcome "unknown") in chapters
     nobody labeled, so the model can predict them; those your clip titles settle take
-    the titles' outcome."""
+    the titles' outcome. Of the detector's, only those with a batter and umpire at the plate
+    (game_events.batter_up, once the chapter's players are tracked): a warm-up between innings
+    (a fifth of the throws) is left out of the game anyway, and was worked on for nothing."""
+    import game_events
     out, titles = [], titled(game_id) if game_id else {}
     for name in game["files"]:
         stem = os.path.splitext(name)[0]
@@ -102,10 +105,13 @@ def labeled_pitches(game, game_id=None):
                 if r["outcome"] in CLASSES or r["outcome"] in PARTIAL:
                     out.append((stem, name, float(r["timestamp_seconds"]), r["outcome"]))
         elif os.path.exists(det) and not game.get("highlight_only"):
+            tp = os.path.join(DATA, "tracks", stem + ".npz")
+            tracks = dict(np.load(tp)) if os.path.exists(tp) else None
             for r in csv.DictReader(open(det)):
                 t = float(r["timestamp_seconds"])
                 title = [o for (f, tt), o in titles.items() if f == name and abs(tt - t) < TITLE_MATCH_S]
-                if title or float(r["prob"]) >= DETECTION_PROB:
+                if title or (float(r["prob"]) >= DETECTION_PROB
+                             and (tracks is None or game_events.batter_up(tracks, t, game.get("plate_px")))):
                     out.append((stem, name, t, title[0] if title else UNKNOWN))
     return out
 

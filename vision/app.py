@@ -53,6 +53,7 @@ import batters_app  # noqa: E402
 import paths  # noqa: E402
 import reel  # noqa: E402
 import step_views  # noqa: E402
+import to_first  # noqa: E402
 import clips_app  # noqa: E402
 import highlight_clips  # noqa: E402
 from run import STEPS, running  # noqa: E402
@@ -594,6 +595,14 @@ th { color: var(--muted); font-weight: 500; }
 #hlplayer, #halfplayer { width: 100%; max-width: 960px; display: none; background: #000; border-radius: 6px; margin-top: 12px;
   position: sticky; top: var(--head, 0); z-index: 1; }
 #halfplayer { position: static; max-height: 60vh; margin: 0 0 8px; }
+#tfplayer { width: 100%; max-width: 960px; display: none; background: #000; border-radius: 6px; margin: 8px 0;
+  position: sticky; top: var(--head, 0); z-index: 1; }
+.tfs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 8px 0 16px; }
+.tf { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--card, #fff); }
+.tf img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #222; }
+.tf-t { padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: 14px; }
+.tf-t b { font-size: 18px; } .tf-t .state { width: 100%; } .tf-t button { margin-top: 4px; }
+.tf.walk { opacity: .7; }
 pre.tail { max-height: 360px; overflow-y: auto; }
 .cmd { font-size: 13px; margin: 4px 0; overflow-wrap: anywhere; }
 .tip { border-bottom: 1px dotted var(--muted); cursor: help; }
@@ -1229,6 +1238,44 @@ def highlights_panel(game, names):
     return out
 
 
+def to_first_panel(game, names):
+    """Every batter's run to first base with its speed: each team's average and fastest, then every run, with a
+    picture of the runner's path and the run on video (tools/to_first.py)."""
+    rs = to_first.runs(game, names, store(game))
+    if not rs:
+        return not_yet(game, "runs to first", "the game part")
+    bip = [r for r in rs if r["kind"] == "ball in play"]          # a walked batter jogs: not in the speeds
+
+    def card(r):
+        fate = {"safe": "safe", "out": "out"}.get(r["fate"], "")
+        what = "walk, jogging" if r["kind"] == "walk" else ", ".join(x for x in ("ball in play", fate) if x) \
+            if r["kind"] == "ball in play" else ""
+        return (f'<div class="tf{" walk" if r["kind"] == "walk" else ""}"><img loading="lazy" alt="" '
+                f'src="to_first/pic/{r["i"]}.jpg" onerror="this.style.visibility=\'hidden\'">'
+                f'<div class="tf-t"><b>{r["mph"]:.1f} mph</b> <span>{html.escape(r["who"] or r["team"] or "")}</span>'
+                f'<span class="state">{html.escape(r["half"])}{" &middot; " + html.escape(what) if what else ""}</span>'
+                f'<button onclick="play(\'to_first/clip/{r["i"]}.mp4\', this, \'tfplayer\')">&#9654; Watch</button></div></div>')
+    rows = []
+    for team in dict.fromkeys(r["team"] for r in rs if r["team"]):
+        mine = [r["mph"] for r in bip if r["team"] == team]
+        rows.append([team, len([r for r in rs if r["team"] == team]), len(mine),
+                     f"{sum(mine) / len(mine):.1f}" if mine else "", f"{max(mine):.1f}" if mine else ""])
+    out = ('<video id="tfplayer" controls playsinline></video>'
+           + table(["", "runs to first", "on balls in play", "average mph", "fastest mph"], rows))
+    top = sorted(bip, key=lambda r: -r["mph"])[:5]
+    if top:
+        out += "<h2>Fastest</h2>" + '<div class="tfs">' + "".join(card(r) for r in top) + "</div>"
+    halves = {}
+    for r in rs:
+        halves.setdefault(r["half"] or "Other", []).append(r)
+    for head, group in halves.items():
+        out += f"<h2>{html.escape(head)}</h2>" + '<div class="tfs">' + "".join(card(r) for r in group) + "</div>"
+    out += ('<p class="note">The speed is the runner\'s average over the stretch the computer followed them toward '
+            "first, in the line of the yellow path. A walked batter jogs: shown, but left out of the average and the "
+            "fastest.</p>")
+    return out
+
+
 def edit_panel(game):
     rows = ['<div class="hl"><a class="btn" href="edit/">Open</a><span><b>Highlights</b>: each clip\'s title, start and '
             'end, framing and speed, which are kept, and their order</span></div>',
@@ -1247,7 +1294,7 @@ def edit_panel(game):
 def game_page(game):
     names = team_names(game)
     tabs = [("game", "Game", game_panel(game, names)), ("highlights", "Highlights", highlights_panel(game, names)),
-            ("pitchers", "Pitchers", pitchers_panel(game))]
+            ("pitchers", "Pitchers", pitchers_panel(game)), ("to_first", "To first", to_first_panel(game, names))]
     if store(game):
         tabs.append(("batters", "Batters", '<iframe src="batters/" title="Batters"></iframe>'))
     else:
@@ -1353,6 +1400,14 @@ class H(batters_app.Serve, clips_app.ClipServe):
                 return self.end_headers()
             if parts[2] == "edit":                   # the highlight editor (tools/clips_app.py)
                 return clips_app.get(self, editor(parts[1]), "/" + "/".join(parts[3:]), parse_qs(urlparse(self.path).query))
+            if parts[2] == "to_first" and len(parts) == 5 and parts[3] in ("pic", "clip"):   # a run to first
+                try:
+                    r = to_first.runs(parts[1], team_names(parts[1]), store(parts[1]))[int(parts[4].split(".")[0])]
+                    if parts[3] == "pic":
+                        return self.send_file(to_first.picture(parts[1], r), "image/jpeg")
+                    return self.send_file(to_first.clip(parts[1], r), "video/mp4")
+                except (IndexError, ValueError, KeyError, OSError, subprocess.CalledProcessError):
+                    return self.send(b"not found", "text/plain", 404)
             try:
                 if parts[2:4] == ["highlights", "clip"]:
                     return self.send_file(highlight_clips.clip(parts[1], int(parts[4].split(".")[0])), "video/mp4")
