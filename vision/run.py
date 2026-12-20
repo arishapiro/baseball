@@ -43,6 +43,7 @@ TOOLS = os.path.join(HERE, "tools")
 DATA = os.path.join(HERE, "data")
 RESULTS = os.path.join(HERE, "results")
 sys.path.insert(0, TOOLS)
+import awake  # noqa: E402
 import paths  # noqa: E402
 
 # on a Mac's GPU, the few operations it lacks run on the CPU instead of stopping the step (read when torch starts)
@@ -319,6 +320,7 @@ def main(argv):
     else:
         game_id = os.path.basename(os.path.normpath(args[0]))
     claim(game_id)
+    awake.hold()                                 # no sleep until the run ends (tools/awake.py)
     os.environ["BASEBALL_GAME"] = game_id        # the tools' live pictures go to results/<game>/ (tools/live.py)
     download_data()
     if game_id not in games():
