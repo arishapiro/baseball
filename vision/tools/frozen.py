@@ -6,7 +6,7 @@ each model on every past game, once for each game held out, to call the one new 
 
 For a game nobody labeled they are the models the held-out training fits for it anyway (it has no labels to
 keep out), so its calls come out the same. A game they learned from, run again, is held out as before, and so
-is every game once a label of theirs changes (they know what they learned from).
+is every game once a labeled pitch of theirs changes (they know what they learned from).
 
     calls     the pitch-call model (outcome_model.py): each feature block's scaling, the umpire-out-of-view
               fill, the weights
@@ -32,16 +32,11 @@ _loaded = {}
 
 
 def fingerprint(games):
-    """What the models learned from: the labels of the games they trained on, and their labeled pitches
-    (a warm-up throw dropped or found changes nothing)."""
+    """What the pitch-call models learned from: the labeled pitches of the games they trained on, as the data
+    holds them (the same on every install; a warm-up throw dropped or marked changes nothing). The label files
+    themselves differ from one checkout to the next, so make_data.py checks those against the models' age."""
     import outcome_model as M
     h = hashlib.sha1()
-    stems = sorted({os.path.splitext(f)[0] for g, v in yaml.safe_load(open(os.path.join(DATA, "games.yaml")))[
-        "games"].items() if g in games for f in v["files"]})
-    lab = os.path.join(DATA, "labels")
-    for f in sorted(os.listdir(lab)):
-        if any(s in f for s in stems):
-            h.update(f.encode() + open(os.path.join(lab, f), "rb").read())
     d = np.load(os.path.join(DATA, "outcome_emb.npz"))
     m = np.isin(d["game"].astype(str), sorted(games)) & np.isin(d["y"], M.CLASSES + list(M.PARTIAL))
     for k in ("stem", "t", "y"):

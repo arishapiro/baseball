@@ -2,7 +2,7 @@
 data the models learn from that git doesn't hold. Numbers only (features, tracks, poses, ball points), the models a new
 game is called with (tools/frozen.py build first) and the field model, no pictures, video or names.
 
-    python tools/make_data.py [OUT.tar]        (default dist/vision-data-v2.tar)
+    python tools/make_data.py [OUT.tar]        (default dist/vision-data-v3.tar)
 
 The outcome caches must match the committed labels row for row (a past pitch missing from them is
 recomputed from video a fresh install doesn't have): build from a clean data/labels.
@@ -44,15 +44,19 @@ def members():
     return list(dict.fromkeys(out))
 
 
-def main(out=os.path.join(VISION, "dist", "vision-data-v2.tar")):
+def main(out=os.path.join(VISION, "dist", "vision-data-v3.tar")):
     dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", "data/labels"],
                            cwd=VISION, capture_output=True, text=True, check=True).stdout
     if dirty:
         print("data/labels has uncommitted changes; the outcome caches may not match the committed labels:\n"
               + dirty, file=sys.stderr)
     import frozen
-    if os.path.exists(frozen.PATH) and frozen.saved() is None:
-        raise SystemExit("data/models.npz is older than the labels: python tools/frozen.py build")
+    lab = os.path.join(DATA, "labels")
+    newer = [f for f in os.listdir(lab) if os.path.exists(frozen.PATH)
+             and os.path.getmtime(os.path.join(lab, f)) > os.path.getmtime(frozen.PATH)]
+    if os.path.exists(frozen.PATH) and (frozen.saved() is None or newer):
+        raise SystemExit(f"data/models.npz is older than the labels ({', '.join(newer[:3]) or 'pitches'}): "
+                         "python tools/frozen.py build")
     names = members()
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with tarfile.open(out, "w") as t:
