@@ -24,8 +24,9 @@ READ A GAME
   1. Press "Add a game" and choose the game's video, wherever it is. From a GoPro, which
      splits a game into several files (GX01..., GX02..., ...), any one of them is enough.
   2. Press "Get results" next to the game.
-  3. A new game opens a window to mark the field on one picture (the pitcher's rubber, home
-     plate, the bases, and a player from each team), then reads the whole game: several hours.
+  3. A new game opens a window with the field already marked on one picture (the pitcher's
+     rubber, home plate and the bases: drag any that's off) and asks you to click a player from
+     each team, then reads the whole game: several hours.
      The page shows each step as it goes.
   4. "Open results": the line score, the highlights, each pitcher's speeds and each batter's
      at-bats, all as videos. The Edit tab corrects anything the computer read wrong.

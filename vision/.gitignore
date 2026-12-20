@@ -24,6 +24,7 @@ data/replays/
 data/calibration/*_overlay.jpg
 data/private/
 data/ball/
+data/field_marks/
 data/pitchers/
 local.yaml
 my_games.json

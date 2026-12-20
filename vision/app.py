@@ -107,14 +107,14 @@ def proc(game):
     return p
 # each step's name on the progress bar, and what it does in a sentence; a first run downloads the training
 # data, and a new game's field is marked before the steps
-LABELS = {"download": "Download the training data", "setup": "Mark the field", "calibrate": "Find the field",
+LABELS = {"download": "Download the training data", "setup": "Check the field", "calibrate": "Find the field",
           "features": "Watch the pitcher", "detect": "Find each pitch", "tracks": "Follow the players",
           "infield": "Follow the infielders", "sides": "Who is batting", "ball": "Follow the ball",
           "outcome": "Call each pitch", "highlights": "Pick the highlights", "metrics": "Line score",
           "batters": "Sort at-bats by batter", "clips": "Make the at-bat videos", "pitchers": "Sort pitches by pitcher",
           "speeds": "Pitch speeds"}
 ABOUT = {"download": "Once, the first time: what the models learned from other games.",
-         "setup": "Once per field: you click the bases on a frame so the tool knows where everything is.",
+         "setup": "Once per game: the bases are found for you; check them and click a player from each team.",
          "calibrate": "Fits the bases and foul lines to the video, so places on the field can be measured.",
          "features": "Watches the mound through the whole video: who is there and how they move.",
          "detect": "Picks out the moments the pitcher throws, from that motion.",
@@ -938,7 +938,7 @@ async function update(el) {{
             : "no output for " + Math.round(s.quiet / 60) + " min: some tools say nothing until a chapter is done") + "</span>" : "")
          + "</div>" : "");
     p.querySelector(".setup").innerHTML = s.setup
-      ? '<p><b>Mark the field first:</b> <a href="http://localhost:8799" onclick="openWin(this.href); return false">'
+      ? '<p><b>Check the field first:</b> <a href="http://localhost:8799" onclick="openWin(this.href); return false">'
         + "open the setup page</a></p>" : "";
     if (s.setup && APP()) {{                     // the app's window: the setup page opens by itself, once a run
       const k = "setup " + g + " " + (s.started || "");

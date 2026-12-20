@@ -1,8 +1,8 @@
 """Build the training data a fresh install downloads on its first run (run.py's DATA_URL): the past games'
-data the models learn from that git doesn't hold. Numbers only (features, tracks, poses, ball points), no
+data the models learn from that git doesn't hold. Numbers only (features, tracks, poses, ball points) and the field model, no
 pictures, video or names.
 
-    python tools/make_data.py [OUT.tar]        (default dist/vision-data-v1.tar)
+    python tools/make_data.py [OUT.tar]        (default dist/vision-data-v2.tar)
 
 The outcome caches must match the committed labels row for row (a past pitch missing from them is
 recomputed from video a fresh install doesn't have): build from a clean data/labels.
@@ -24,6 +24,7 @@ FILES = [f"outcome_{n}.npz" for n in ("emb", "extra", "swing", "call", "umpview"
     "ball/speeds.csv",                        # without it ball_speed.py run keeps only the new game's points
     "ball/pops.json",
     "labels/speed_skip.csv",
+    "field_marks.pt",                         # finds the field on a new game's setup page (field_marks.py)
 ]
 GLOBS = ["tracks/*.npz", "tracks_hr/*.npz", "detections/*.csv"]
 
@@ -41,7 +42,7 @@ def members():
     return list(dict.fromkeys(out))
 
 
-def main(out=os.path.join(VISION, "dist", "vision-data-v1.tar")):
+def main(out=os.path.join(VISION, "dist", "vision-data-v2.tar")):
     dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", "data/labels"],
                            cwd=VISION, capture_output=True, text=True, check=True).stdout
     if dirty:

@@ -1,9 +1,10 @@
 """Set up a new game: mark the field on one frame and add the game to data/games.yaml.
 
-The page shows a frame of the game's first chapter (pick a moment when the plate is uncovered).
-Click the pitcher's rubber, home plate, first, second and third base, in that order, then your
-team's shirt and the other team's (on any player, at any moment: move the slider to find them), set the
-field's base and pitching distances, and save: the game is added at the end of games.yaml, named
+The page shows a frame of the game's first chapter with the field already marked (tools/field_marks.py
+finds the pitcher's rubber, home plate and the three bases; drag any that's off). Click your team's shirt
+and the other team's (on any player, at any moment: move the slider to find them), check the field's base
+and pitching distances, and save. Without the field model (data/field_marks.pt) the page asks for the
+five field points too: the rubber, home plate, first, second and third base, in that order. Saved, the game is added at the end of games.yaml, named
 after its folder. tools/calibrate.py then fits the field from these points; the two shirt colors
 (jerseys) tell tools/batting_side.py which team is batting from the pitcher's shirt, and "us" is yours.
 
@@ -103,6 +104,7 @@ input[type=number], input[type=text] { width:7em; font:inherit; background:#222;
 input[type=text] { width:20em; }
 button { font:inherit; padding:6px 16px; border-radius:6px; border:1px solid #555; background:#222; color:var(--fg); cursor:pointer; }
 button:disabled { opacity:.4; cursor:default; }
+.dot.drag { pointer-events:auto; cursor:grab; width:16px; height:16px; margin:-8px 0 0 -8px; }
 #next b { color:var(--acc); } .mute { color:var(--mute); } #msg { color:#7c7; }
 </style></head><body>
 <p id="next"></p>
@@ -119,7 +121,7 @@ const NAMES = {mound: "the pitcher's rubber", plate: "home plate (its middle)", 
                second: "second base", third: "third base",
                us: "a player in your team's shirt (the shirt's middle)", them: "a player in the other team's shirt"};
 const SHORT = {us: "your team", them: "other team"};
-let info, pts = [];
+let info, pts = [], auto = null;
 const img = document.getElementById("img"), wrap = document.getElementById("wrap");
 async function load() {
   info = await (await fetch("/info")).json();
@@ -127,6 +129,17 @@ async function load() {
   t.max = Math.floor(info.duration); t.value = Math.floor(info.duration / 3);
   document.getElementById("name").value = info.game_id;
   t.oninput = frame; frame(); paint();
+  while (info.finding) {                // the field model looking at the video: a few seconds
+    await new Promise(r => setTimeout(r, 1000));
+    info = await (await fetch("/info")).json();
+  }
+  auto = info.auto;
+  if (auto && !pts.length) {            // the field marked for you, on the frame it found best
+    t.value = Math.floor(auto.ref.time);
+    pts = info.points.slice(0, 5).map(k => [...auto.points[k], auto.ref.time]);
+    frame();
+  }
+  paint();
 }
 let shown = null, loading = false;      // one frame cut at a time, always the slider's latest: dragging asked for
 function frame() {                      // dozens at once, each a second's work, and the picture fell far behind
@@ -144,6 +157,7 @@ function paint() {
   pts.forEach((p, k) => {
     for (const cls of ["dot", "lab"]) {
       const e = document.createElement("div"); e.className = cls;
+      if (cls === "dot" && k < 5) { e.classList.add("drag"); e.onpointerdown = ev => drag(ev, k); }
       e.style.left = `${p[0] / 1920 * 100}%`; e.style.top = `${p[1] / 1080 * 100}%`;
       if (cls === "lab") e.textContent = SHORT[info.points[k]] || info.points[k];
       if (Math.abs(p[2] - +document.getElementById("time").value) > 1) e.style.opacity = .35;   // marked at another moment
@@ -151,18 +165,30 @@ function paint() {
     }
   });
   const n = pts.length;
-  document.getElementById("next").innerHTML = n < info.points.length
-    ? `Click <b>${NAMES[info.points[n]]}</b> (${n + 1} of ${info.points.length})`
+  const check = auto ? Object.keys(auto.points).filter(k => auto.conf[k] < 0.5).map(k => NAMES[k]) : [];
+  document.getElementById("next").innerHTML = info.finding ? "Finding the field&hellip;"
+    : n < info.points.length
+    ? (auto && n === 5 ? `The field is marked for you: drag any mark that's off${check.length ? ` (look at ${check.join(", ")})` : ""}. `
+                       : "") + `Click <b>${NAMES[info.points[n]]}</b> (${n + 1} of ${info.points.length})`
     : "All marked: check them, set the distances and save.";
   document.getElementById("save").disabled = n < info.points.length;
 }
+function drag(ev, k) {                  // a field mark moved by hand
+  ev.preventDefault();
+  const r = img.getBoundingClientRect();
+  const move = e => { pts[k] = [Math.min(1920, Math.max(0, (e.clientX - r.left) / r.width * 1920)),
+                                Math.min(1080, Math.max(0, (e.clientY - r.top) / r.height * 1080)),
+                                +document.getElementById("time").value]; paint(); };
+  const up = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); };
+  addEventListener("pointermove", move); addEventListener("pointerup", up);
+}
 img.onclick = e => {
-  if (pts.length >= info.points.length) return;
+  if (pts.length >= info.points.length || info.finding) return;
   const r = img.getBoundingClientRect();
   pts.push([(e.clientX - r.left) / r.width * 1920, (e.clientY - r.top) / r.height * 1080,
             +document.getElementById("time").value]); paint();
 };
-document.getElementById("undo").onclick = () => { pts.pop(); paint(); };
+document.getElementById("undo").onclick = () => { if (!auto || pts.length > 5) pts.pop(); paint(); };
 document.getElementById("save").onclick = async () => {
   const body = {name: document.getElementById("name").value,
                 base_ft: +document.getElementById("base_ft").value, pitch_ft: +document.getElementById("pitch_ft").value,
@@ -174,6 +200,23 @@ load();
 </script></body></html>"""
 
 
+def find_field(info, videos):
+    """The field's marks found by the field model while the page opens (info["auto"]), when it's there."""
+    import field_marks
+    if not os.path.exists(field_marks.MODEL):
+        return
+
+    def run():
+        try:
+            info["auto"] = field_marks.find(videos)
+        except Exception as e:                 # the page asks for the marks instead
+            print(f"field_marks: {e}", file=sys.stderr)
+        finally:
+            info["finding"] = False
+    info["finding"] = True
+    threading.Thread(target=run, daemon=True).start()
+
+
 def handler(game_id, folder, files, done):
     # under a raw root, the folder's name; anywhere else, its full path
     roots = [os.path.abspath(r) for r in paths.raw_roots()]
@@ -182,6 +225,7 @@ def handler(game_id, folder, files, done):
     info = {"game_id": game_id, "files": files, "duration": duration(first), "points": POINTS}
     if not info["duration"]:
         raise SystemExit(f"can't read {first} (a broken link, or not a video ffprobe knows)")
+    find_field(info, [os.path.join(folder, f) for f in files])
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):

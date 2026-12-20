@@ -54,7 +54,7 @@ if sys.platform == "darwin":
     one_openmp.link()
 # BASEBALL_DATA_URL overrides it (a file:// URL for a local copy)
 DATA_URL = os.environ.get("BASEBALL_DATA_URL",
-                          "https://github.com/arishapiro/baseball/releases/download/data-v1/vision-data-v1.tar")
+                          "https://github.com/arishapiro/baseball/releases/download/data-v2/vision-data-v2.tar")
 # the game's numbers (metrics) as soon as the pitches are read, then the batters, then the speeds: the results
 # page opens after the first and fills in as the others finish
 STEPS = ["calibrate", "features", "detect", "tracks", "infield", "sides", "ball", "outcome", "highlights", "metrics",
@@ -80,7 +80,7 @@ def tool(*args, out=None):
 
 def download_data():
     """The other games' derived data, once: tracks, outcome features, umpire poses, ball points."""
-    if os.path.exists(os.path.join(DATA, "outcome_emb.npz")):
+    if os.path.exists(os.path.join(DATA, "field_marks.pt")):       # in the data since v2
         return
     print(f"downloading the training data ({DATA_URL})", flush=True)
     tmp = os.path.join(DATA, "download.tar")

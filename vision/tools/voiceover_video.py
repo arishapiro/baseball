@@ -4,6 +4,7 @@ sounds/).
 
     python tools/voiceover_video.py [SCENE ...]     # data/private/explainer/voiceover/voiceover.mp4
     SUBTITLES=1 python tools/voiceover_video.py      # the script's words on it too, to watch without the voice
+    LABELS=1 python tools/voiceover_video.py         # the words on the video too ("PITCH!", "51.8 mph", ...)
 
 Game 0052 from the home camera, scene by scene in the script's order: the field marked, pitchers throwing,
 each kind of call, the umpire's voice, a runner stealing, the highlights, two of the highlight videos the
@@ -36,6 +37,7 @@ TEAM = sv.TEAM
 CALLS = [("ball", "GX040052", 926.25), ("called_strike", "GX010052", 508.133), ("swinging_strike", "GX010052", 221.2),
          ("foul", "GX010052", 635.0), ("ball_in_play", "GX020052", 1457.867)]   # each called right, the model sure
 SUBTITLES = os.environ.get("SUBTITLES") == "1"
+LABELS = os.environ.get("LABELS") == "1"          # words drawn over the game's video; the charts keep theirs
 UMP = ["call_01_0043_392.35.wav", "call_05_0063_1214.22.wav", "call_07_0058_1410.85.wav"]  # 2 s each, the call at 1.2 s
 POPS = ["pop_02_0059_844.58.wav", "pop_03_0052_1410.80.wav", "pop_05_0057_891.37.wav", "pop_07_0056_535.85.wav"]  # 1.2 s, the pop at 0.5 s
 STEAL = ("GX020052", 643.133)          # a runner steals second on a swinging strike three
@@ -111,8 +113,34 @@ def nframes(dur):
     return int(round(dur * FPS))
 
 
+def over(img, *a, **k):
+    """A label on the game's video, only with LABELS: the voice says it."""
+    if LABELS:
+        label(img, *a, **k)
+
+
 def big(img, s, color=YELLOW):
-    label(img, s, (60, 50), 64, color, style="Black")
+    over(img, s, (60, 50), 64, color, style="Black")
+
+
+class NumberBlur(ex.Blur):
+    """Faces and the shirt between the shoulders and the hips too, where a jersey number is."""
+
+    def detect(self, img):
+        r = self._det.predict(img, imgsz=1920, conf=0.1, verbose=False, half=ex.gpu.DEVICE == "cuda")[0]
+        if r.keypoints is None or not len(r.boxes):
+            return np.zeros((0, 4))
+        out = []
+        for b, k in zip(r.boxes.xyxy.cpu().numpy(), r.keypoints.data.cpu().numpy()):
+            out.append(ex.head(b, k))
+            torso = k[[5, 6, 11, 12]]
+            torso = torso[torso[:, 2] > 0.3, :2]
+            if len(torso) >= 3:
+                (x0, y0), (x1, y1) = torso.min(0), torso.max(0)
+                w = max(x1 - x0, 0.3 * (b[2] - b[0]))
+                cx = (x0 + x1) / 2
+                out.append((cx - 0.75 * w, y0 - 0.1 * (y1 - y0), cx + 0.75 * w, y1 + 0.1 * (y1 - y0)))
+        return np.array(out).reshape(-1, 4)
 
 
 # ---- the scenes ----------------------------------------------------------------------------------------
@@ -152,7 +180,7 @@ def v02_field():
                 continue
             cv2.circle(img, (x, y), int(14 + 30 * max(0, 0.25 - age) / 0.25), YELLOW, 3, cv2.LINE_AA)
             cv2.circle(img, (x, y), 4, YELLOW, -1, cv2.LINE_AA)
-            label(img, name, (x, y + 30) if name == "mound" else (x, y - 30), 30, anchor="ma" if name == "mound" else "md")
+            over(img, name, (x, y + 30) if name == "mound" else (x, y - 30), 30, anchor="ma" if name == "mound" else "md")
         c.write(img)
     c.close()
 
@@ -186,10 +214,10 @@ def v03_pitches():
             bh = feats["box"][j][3] - feats["box"][j][1]
             if abs(feats["t"][j] - t) < 0.07 and bh > 0.7 * ex.PITCHER_PX:
                 ex.pose(z, feats["kp"][j], to, 6)
-            label(z, f"{TEAM[team]} pitcher {num}", (60, 50), 40)
+            over(z, f"{TEAM[team]} pitcher {num}", (60, 50), 40)
             if any(0 <= t - d < 0.8 for d in dets):
-                label(z, "PITCH!", (W - 60, 50), 80, YELLOW, style="Black", anchor="ra")
-            label(z, "half speed", (60, 130), 26, style="Regular")
+                over(z, "PITCH!", (W - 60, 50), 80, YELLOW, style="Black", anchor="ra")
+            over(z, "half speed", (60, 130), 26, style="Regular")
             c.write(z)
     c.close()
 
@@ -322,7 +350,7 @@ def v07_highlights():
         for img in blurred(stem, t0 - 1.5, 1.5 + after):
             big(img, title)
             if cap:
-                label(img, cap, (60, 150), 30, style="Regular")
+                over(img, cap, (60, 150), 30, style="Regular")
             c.write(img)
     c.close()
 
@@ -427,8 +455,8 @@ def v09_speed():
             cv2.polylines(z, [np.array([to(q[1:]) for q in seen[-8:]], np.int32)], False, ex.BALL, 4, cv2.LINE_AA)
         if i >= mitt:
             big(z, f"{mph:.1f} mph")
-            label(z, f"{(mitt - rel) / FPS:.2f} s from the hand to the mitt", (60, 150), 30, style="Regular")
-        label(z, "quarter speed", (W - 60, 50), 26, style="Regular", anchor="ra")
+            over(z, f"{(mitt - rel) / FPS:.2f} s from the hand to the mitt", (60, 150), 30, style="Regular")
+        over(z, "quarter speed", (W - 60, 50), 26, style="Regular", anchor="ra")
         c.write(z)
     c.close()
 
@@ -459,7 +487,7 @@ def v10_batter():
             canvas[y:y + ch, x:x + cw] = frames_[i % m]
             cv2.rectangle(canvas, (x, y), (x + cw - 1, y + ch - 1), BG, 3)
             s = SWING.get(p["outcome"], p["outcome"] or "")
-            label(canvas, f"{k + 1}  {s}", (x + 14, y + 12), 24, ORANGE if s.startswith("swing") else (200, 200, 200))
+            over(canvas, f"{k + 1}  {s}", (x + 14, y + 12), 24, ORANGE if s.startswith("swing") else (200, 200, 200))
         c.write(canvas)
     c.close()
 
@@ -525,15 +553,16 @@ def v13_results():
     c.close()
 
 
-def results_frames(stem, start, dur):
-    """Full-size frames of the results page's game (RESULTS), its faces blurred."""
+def results_frames(stem, start, dur, numbers=False):
+    """Full-size frames of the results page's game (RESULTS), its faces blurred (and with NUMBERS, the shirts)."""
     import paths
     import yaml
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][RESULTS]
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{start:.3f}", "-i", os.path.join(paths.raw_dir(game), stem + ".MP4"),
                           "-t", f"{dur:.3f}", "-an", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
     it = iter(lambda: p.stdout.read(W * H * 3), b"")
-    yield from ex.Blur().run(np.frombuffer(b, np.uint8).reshape(H, W, 3).copy() for b in it if len(b) == W * H * 3)
+    yield from (NumberBlur() if numbers else ex.Blur()).run(np.frombuffer(b, np.uint8).reshape(H, W, 3).copy()
+                                                             for b in it if len(b) == W * H * 3)
     p.wait()
 
 
@@ -547,10 +576,10 @@ def v14_swings():
     pre, dur = 1.0, 2.6
     c = Clip("v14_swings", [f"And every swing batter {SLOT} took, all {len(ps)} of them."], nframes(dur) * len(ps))
     for k, p in enumerate(ps):
-        for img in results_frames(p["stem"], float(p["t"]) - pre, dur):
+        for img in results_frames(p["stem"], float(p["t"]) - pre, dur, numbers=True):   # batter 6's number shows
             z, _ = zoom(img, (plate[0] - 40, plate[1] - 90), (640, 360))
             big(z, f"Batter {SLOT}, Home Team")
-            label(z, f"Swing {k + 1} of {len(ps)}: {SWING[p['outcome']]}", (60, 150), 40)
+            over(z, f"Swing {k + 1} of {len(ps)}: {SWING[p['outcome']]}", (60, 150), 40)
             c.write(z)
     c.close()
 
