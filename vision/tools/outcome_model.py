@@ -592,17 +592,25 @@ def ball_cmd():
 def tracks_cmd(game_ids, raw_dir=None):
     from calibrate import field_points, load as load_cal
     pitches = pitches_for(game_ids)
+    out = os.path.join(DATA, "outcome_tracks.npz")
+    done, prev = cached(out)
+    made = os.path.getmtime(out) if prev is not None else 0
     feats, tracks, stem_loaded = [], None, None
     for gid, game, stem, name, t, outcome in pitches:
         path = os.path.join(DATA, "tracks", stem + ".npz")
         if game.get("highlight_only") or not os.path.exists(path):
             feats.append(np.zeros(N_TRACK + 1, np.float32))       # last column: found
             continue
+        i = done.get((stem, round(float(t), 3)))
+        cal = os.path.join(DATA, "calibration", f"{gid}.json")
+        if i is not None and max(os.path.getmtime(path), os.path.getmtime(cal)) < made:   # unchanged since: reused
+            feats.append(prev["x"][i])
+            continue
         if stem != stem_loaded:
             tracks, stem_loaded = dict(np.load(path)), stem
         fp = field_points(load_cal(gid)["base_ft"])
         feats.append(np.r_[track_features(tracks, t, fp), 1].astype(np.float32))
-    np.savez(os.path.join(DATA, "outcome_tracks.npz"), x=np.stack(feats), game=[p[0] for p in pitches],
+    np.savez(out, x=np.stack(feats), game=[p[0] for p in pitches],
              stem=[p[2] for p in pitches], t=[p[4] for p in pitches], y=[p[5] for p in pitches])
     print(f"track features for {len(pitches)} pitches ({sum(f[-1] for f in feats):.0f} with tracks)")
 
@@ -635,8 +643,11 @@ def fit_partial(x, labels, c=0.1, epochs=400, proba=False):
         return loss
     opt.step(closure)
     if proba:                                            # class probabilities, in CLASSES order
-        return lambda z: torch.softmax(lin(torch.tensor(z.astype(np.float32))), 1).detach().numpy()
-    return lambda z: np.array(CLASSES)[lin(torch.tensor(z.astype(np.float32))).argmax(1).numpy()]
+        f = lambda z: torch.softmax(lin(torch.tensor(z.astype(np.float32))), 1).detach().numpy()
+    else:
+        f = lambda z: np.array(CLASSES)[lin(torch.tensor(z.astype(np.float32))).argmax(1).numpy()]
+    f.lin = lin                                          # the fit itself, for frozen.py to keep
+    return f
 
 
 FEATURE_SETS = {
@@ -653,32 +664,28 @@ FEATURE_SETS = {
 }
 
 
-def gesture_feature(d):
+def gesture_feature(d, signal=None):
     """(P(strike signal), P(strike-three signal), found) per pitch from
     tools/umpire_gesture.py, from a gesture model that never saw the pitch's game;
     0.5 / 0 where there's no pose (highlight-video pitches)."""
-    from umpire_gesture import heldout_signal
-    g, p = heldout_signal()
+    """signal: (umpire_pose data, probabilities) in place of the held-out signal (frozen.py's)."""
+    if signal is None:
+        from umpire_gesture import heldout_signal
+        signal = heldout_signal()
+    g, p = signal
     at = {(s, round(float(t), 3)): v for s, t, v in zip(g["stem"], g["t"], p)}
     v = np.array([at.get((s, round(float(t), 3)), (np.nan, np.nan)) for s, t in zip(d["stem"], d["t"])], np.float32)
     found = np.isfinite(v[:, 0])
     return np.c_[np.where(found, v[:, 0], 0.5), np.where(found, v[:, 1], 0.0), found]
 
 
-def heldout(by="chapter", highlights="with", features="all", proba=False):
-    """Leave one chapter/game out: each raw-footage pitch is predicted by a model that
-    never saw its chapter/game. Highlight-derived pitches (game marked highlight_only)
-    are training data only. Returns (data, testable mask, predictions, highlight mask)."""
-    from sklearn.preprocessing import StandardScaler
-    d = np.load(os.path.join(DATA, "outcome_emb.npz"))
+def feature_blocks(d, features="all", signal=None, fill=None):
+    """Every pitch's feature blocks in outcome_emb.npz's order, [(name, block, weight)], and what stood in
+    where the plate umpire is out of view ({name: values}): fill's (frozen.py's) where given, else the
+    other pitches' average. signal: gesture_feature's."""
     e = np.load(os.path.join(DATA, "outcome_extra.npz"))
     assert (d["t"] == e["t"]).all(), "re-run embed and extra on the same labels"
     games = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"]
-    # a highlight-only game that is a raw game's highlight video is held out with it
-    same = {v["highlight_id"]: g for g, v in games.items() if v.get("highlight_id") and not v.get("highlight_only")}
-    y, group = d["y"], (np.array([same.get(g, g) for g in d["game"]]) if by == "game" else d["stem"])
-    hl = np.array([games[g].get("highlight_only", False) for g in d["game"]])
-    use_hl = highlights == "with"
     # zoom view only (the full-field clips added noise at this data size), the umpire's
     # arm signal, and just the contact-sound strength and timing (the full spectrogram overfit)
     available = {"video": (d["x"][:, :2 * EMB], 1.0), "umpire": (e["umpire"], 3.0),
@@ -715,18 +722,38 @@ def heldout(by="chapter", highlights="with", features="all", proba=False):
             assert (b["t"] == d["t"]).all(), f"re-run {n} on the same labels"
             available[n] = (b["x"], w)
     if os.path.exists(os.path.join(DATA, "umpire_pose.npz")):
-        available["gesture"] = (gesture_feature(d), GESTURE_W)
+        available["gesture"] = (gesture_feature(d, signal), GESTURE_W)
     # a camera that cuts the plate umpire off (games.yaml umpire_visible: false): his features say
     # nothing there, so they are set to the other games' average (and "no pose" for the gesture)
     hidden = np.array([games[g].get("umpire_visible", True) is False for g in d["game"]])
+    used = {}
     if hidden.any():
         for n in UMPIRE_BLOCKS:
             if n in available:
                 b, w = available[n]
                 b = b.astype(np.float32).copy()
-                b[hidden] = [0.5, 0.0, 0.0] if n == "gesture" else np.nanmean(b[~hidden], 0)
+                used[n] = np.array([0.5, 0.0, 0.0], np.float32) if n == "gesture" else \
+                    fill[n] if fill and n in fill else np.nanmean(b[~hidden], 0)
+                b[hidden] = used[n]
                 available[n] = (b, w)
-    blocks = [available[n] for n in FEATURE_SETS[features] if n in available or n not in ("ball", "contact", "swingnet")]
+    names = [n for n in FEATURE_SETS[features] if n in available or n not in ("ball", "contact", "swingnet")]
+    return [(n, *available[n]) for n in names], used
+
+
+def heldout(by="chapter", highlights="with", features="all", proba=False):
+    """Leave one chapter/game out: each raw-footage pitch is predicted by a model that
+    never saw its chapter/game. Highlight-derived pitches (game marked highlight_only)
+    are training data only. Returns (data, testable mask, predictions, highlight mask)."""
+    from sklearn.preprocessing import StandardScaler
+    d = np.load(os.path.join(DATA, "outcome_emb.npz"))
+    games = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"]
+    # a highlight-only game that is a raw game's highlight video is held out with it
+    same = {v["highlight_id"]: g for g, v in games.items() if v.get("highlight_id") and not v.get("highlight_only")}
+    y, group = d["y"], (np.array([same.get(g, g) for g in d["game"]]) if by == "game" else d["stem"])
+    hl = np.array([games[g].get("highlight_only", False) for g in d["game"]])
+    use_hl = highlights == "with"
+    named, _ = feature_blocks(d, features)
+    blocks = [(b, w) for _, b, w in named]
     testable = ~hl & np.isin(y, CLASSES)
     known = np.isin(y, CLASSES + list(PARTIAL))
     target = testable | (~hl & (y == UNKNOWN))          # unlabeled pitches are predicted, never trained on
@@ -747,7 +774,7 @@ def heldout(by="chapter", highlights="with", features="all", proba=False):
                   "Learning to call pitches (ball, strike, foul, in play) from every other game, and testing each "
                   "part on what it never saw.")
     if "gesture" in FEATURE_SETS[features]:
-        split_by_gesture(pred, available["gesture"][0], proba)
+        split_by_gesture(pred, dict((n, b) for n, b, _ in named)["gesture"], proba)
     return d, testable, target, pred, hl & use_hl
 
 

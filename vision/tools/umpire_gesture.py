@@ -162,11 +162,7 @@ def train(x, y, seeds=3, epochs=60):
     nets = []
     for seed in range(seeds):
         torch.manual_seed(seed)
-        net = torch.nn.Sequential(
-            torch.nn.Conv1d(x.shape[2], 32, 5, padding=2), torch.nn.ReLU(),
-            torch.nn.Conv1d(32, 32, 5, padding=4, dilation=2), torch.nn.ReLU(),
-            torch.nn.Conv1d(32, 32, 5, padding=8, dilation=4), torch.nn.ReLU(),
-            torch.nn.AdaptiveMaxPool1d(1), torch.nn.Flatten(), torch.nn.Dropout(0.3), torch.nn.Linear(32, 3))
+        net = make_net(x.shape[2])
         opt = torch.optim.AdamW(net.parameters(), 2e-3, weight_decay=1e-2)
         X, Y = torch.tensor(x).permute(0, 2, 1), torch.tensor(y, dtype=torch.long)
         freq = torch.bincount(Y, minlength=3).float().clamp(min=1)
@@ -185,10 +181,27 @@ def train(x, y, seeds=3, epochs=60):
                 opt.step()
         nets.append(net.eval())
 
+    return predictor(nets)
+
+
+def make_net(c):
+    import torch
+    return torch.nn.Sequential(
+        torch.nn.Conv1d(c, 32, 5, padding=2), torch.nn.ReLU(),
+        torch.nn.Conv1d(32, 32, 5, padding=4, dilation=2), torch.nn.ReLU(),
+        torch.nn.Conv1d(32, 32, 5, padding=8, dilation=4), torch.nn.ReLU(),
+        torch.nn.AdaptiveMaxPool1d(1), torch.nn.Flatten(), torch.nn.Dropout(0.3), torch.nn.Linear(32, 3))
+
+
+def predictor(nets):
+    """predict(x) -> class probabilities (N, 3), the nets' average; predict.nets the nets (frozen.py keeps them)."""
+    import torch
+
     def predict(z):
         with torch.no_grad():
             Z = torch.tensor(z).permute(0, 2, 1)
             return np.mean([torch.softmax(n(Z), 1).numpy() for n in nets], 0)
+    predict.nets = nets
     return predict
 
 

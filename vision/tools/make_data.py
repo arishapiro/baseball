@@ -1,6 +1,6 @@
 """Build the training data a fresh install downloads on its first run (run.py's DATA_URL): the past games'
-data the models learn from that git doesn't hold. Numbers only (features, tracks, poses, ball points) and the field model, no
-pictures, video or names.
+data the models learn from that git doesn't hold. Numbers only (features, tracks, poses, ball points), the models a new
+game is called with (tools/frozen.py build first) and the field model, no pictures, video or names.
 
     python tools/make_data.py [OUT.tar]        (default dist/vision-data-v2.tar)
 
@@ -17,7 +17,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 VISION = os.path.dirname(HERE)
 DATA = os.path.join(VISION, "data")
 
-FILES = [f"outcome_{n}.npz" for n in ("emb", "extra", "swing", "call", "umpview", "contact")] + [
+FILES = [f"outcome_{n}.npz" for n in ("emb", "extra", "swing", "call", "umpview", "contact", "tracks", "ball",
+                                     "swingnet")] + [
+    "models.npz",                             # the models a new game is called with, trained once (frozen.py)
     "umpire_pose.npz",
     "private/swingseq.npz",                   # each past pitch's swing motion, for the swing network
     "ball/points.json", "ball/points_other.json",
@@ -48,6 +50,9 @@ def main(out=os.path.join(VISION, "dist", "vision-data-v2.tar")):
     if dirty:
         print("data/labels has uncommitted changes; the outcome caches may not match the committed labels:\n"
               + dirty, file=sys.stderr)
+    import frozen
+    if os.path.exists(frozen.PATH) and frozen.saved() is None:
+        raise SystemExit("data/models.npz is older than the labels: python tools/frozen.py build")
     names = members()
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with tarfile.open(out, "w") as t:

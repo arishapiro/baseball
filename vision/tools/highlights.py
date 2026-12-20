@@ -20,6 +20,7 @@ import yaml
 
 import atbat
 import base_state
+import frozen
 import game_events
 from calibrate import field_points, load as load_cal
 
@@ -101,10 +102,15 @@ def pitches(game_id, source):
             order = [os.path.splitext(f)[0] for f in game["files"]]
             first = (order.index(os.path.splitext(game["start"]["file"])[0]), game["start"]["time"])
             ps = [p for p in ps if p["truth"] is not None or (order.index(p["stem"]), p["t"]) >= first]
-    probs = {} if source == "labels" else heldout_predictions(by="game", proba=True)
-    # the at-bat-end model learns from labeled pitches: in model mode only other games'
-    end_model, prior = atbat.train_end_model([(ps, tracks_by_stem) if g == game_id else load(g)
-                                              for g in tracked_games() if g != game_id or source != "model"])
+    # a new game: the models trained once on the past games (tools/frozen.py), else each held out of its own
+    saved = frozen.load(game_id) if source != "labels" else None
+    probs = {} if source == "labels" else saved.calls(game_id) if saved else heldout_predictions(by="game", proba=True)
+    if saved:
+        end_model, prior = saved.end
+    else:
+        # the at-bat-end model learns from labeled pitches: in model mode only other games'
+        end_model, prior = atbat.train_end_model([(ps, tracks_by_stem) if g == game_id else load(g)
+                                                  for g in tracked_games() if g != game_id or source != "model"])
     dec, rows = [], []
     for p in ps:
         q = probs.get((p["stem"], round(p["t"], 3)))

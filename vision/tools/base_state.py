@@ -373,6 +373,20 @@ def observation_model(exclude):
     other games fell from 1551 to about 1531 of 1633 base states right). None without training data."""
     if exclude in _MODELS:
         return _MODELS[exclude]
+    import frozen
+    saved = frozen.load(exclude)
+    if saved is not None:                       # a new game: the bases model trained once on every past game
+        _MODELS[exclude] = saved.bases
+        return saved.bases
+    fits = fit_bases(exclude)
+    model = None if fits is None else \
+        (lambda r: np.array([f.predict_proba(model_input(r, k)[None])[0, 1] for k, f in enumerate(fits)]))
+    _MODELS[exclude] = model
+    return model
+
+
+def fit_bases(exclude):
+    """observation_model's three regressions (first, second, third), or None with under 50 base states."""
     from sklearn.linear_model import LogisticRegression
     lab = labeled_bases()
     games = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"]
@@ -386,14 +400,11 @@ def observation_model(exclude):
             if y is not None:
                 X.append(r)
                 Y.append(y)
-    model = None
-    if len(Y) >= 50:
-        Y = np.array(Y)
-        fits = [LogisticRegression(C=C_FIT, max_iter=3000).fit(np.array([model_input(r, k) for r in X]), Y[:, k])
-                for k in range(3)]
-        model = lambda r: np.array([f.predict_proba(model_input(r, k)[None])[0, 1] for k, f in enumerate(fits)])
-    _MODELS[exclude] = model
-    return model
+    if len(Y) < 50:
+        return None
+    Y = np.array(Y)
+    return [LogisticRegression(C=C_FIT, max_iter=3000).fit(np.array([model_input(r, k) for r in X]), Y[:, k])
+            for k in range(3)]
 
 
 def observe(c):

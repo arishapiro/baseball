@@ -146,9 +146,14 @@ for the pitch calls):
     python tools/highlights.py G model
     python tools/game_metrics.py G model
 
-`highlights.py` and `game_metrics.py` take the pitch calls from a model fitted with each
-game held out; the fits take about 12 minutes and are kept in `data/cache/heldout_*.pkl`
-until a feature file, games.yaml or the model code changes, so later runs reuse them.
+For a new game, `highlights.py`, `game_metrics.py` and `swing_net.py fit` use the models
+trained once on the past games, in `data/models.npz` (`python tools/frozen.py build`, about
+16 minutes; the data download carries them): on game 0065 the outcome, highlights and metrics
+steps took 2 minutes instead of 28, with every call and the line score the same. A game the
+models learned from is held out as before: its pitch calls come from a model fitted with each
+game held out, about 12 minutes, kept in `data/cache/heldout_*.pkl` until a feature file,
+games.yaml or the model code changes. Once a label changes, `data/models.npz` is out of date
+and every game is held out until it is built again.
 
 **8. Optional:**
 

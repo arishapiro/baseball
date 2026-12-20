@@ -195,6 +195,10 @@ def _max_time():
 
 
 def fit_predict(xtr, ytr, xte, seed):
+    return predict(fit(xtr, ytr, seed), xte)
+
+
+def fit(xtr, ytr, seed):
     import torch
     torch.backends.cudnn.deterministic, torch.backends.cudnn.benchmark = True, False
     torch.use_deterministic_algorithms(True, warn_only=gpu.DEVICE == "mps")   # a Mac's GPU lacks some; close enough there
@@ -213,9 +217,13 @@ def fit_predict(xtr, ytr, xte, seed):
             opt.zero_grad()
             loss.backward()
             opt.step()
-    m.eval()
+    return m.eval()
+
+
+def predict(m, x):
+    import torch
     with torch.no_grad():
-        return torch.sigmoid(m(torch.tensor(xte).permute(0, 2, 1).to(gpu.DEVICE))[:, 0]).cpu().numpy()
+        return torch.sigmoid(m(torch.tensor(x).permute(0, 2, 1).to(gpu.DEVICE))[:, 0]).cpu().numpy()
 
 
 def fit_cmd():
@@ -233,8 +241,23 @@ def fit_cmd():
     known = found & (lab >= 0)
     p = np.full(len(y), 0.5, np.float32)
     scores = []                                       # each held-out game's score, for the live picture
+    # a new game: the networks trained once on the past games (tools/frozen.py); the past games keep theirs
+    import frozen
+    before = {}
+    if os.path.exists(OUT):
+        o = np.load(OUT)
+        before = {(s_, round(float(t), 3)): v for s_, t, v in zip(o["stem"].astype(str), o["t"], o["x"][:, 0])}
     for gname in np.unique(group[found]):
         test = found & (group == gname)
+        saved = frozen.saved()
+        if saved is not None and gname not in saved.games:
+            p[test] = saved.swing(s["x"][test])
+            continue
+        if saved is not None:                       # a game they learned from: its own held-out values
+            kept = [before.get((s_, round(float(t), 3))) for s_, t in zip(d["stem"][test].astype(str), d["t"][test])]
+            if all(v is not None for v in kept):
+                p[test] = kept
+                continue
         train = known & (group != gname)
         p[test] = np.mean([fit_predict(x[train], lab[train], x[test], seed) for seed in range(SEEDS)], 0)
         m = test & (lab >= 0)
