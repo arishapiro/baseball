@@ -54,6 +54,7 @@ import paths  # noqa: E402
 import reel  # noqa: E402
 import step_views  # noqa: E402
 import to_first  # noqa: E402
+import so_far  # noqa: E402
 import clips_app  # noqa: E402
 import highlight_clips  # noqa: E402
 from run import STEPS, running  # noqa: E402
@@ -170,6 +171,13 @@ def folders():
         known = games()
         out |= {f for f in os.listdir(RESULTS) if f in known and os.path.exists(os.path.join(RESULTS, f, "summary.json"))}
     return sorted(out)
+
+
+def found_pitches(game):
+    """Whether the game's pitches have been found yet (Find each pitch): its results page has something to show."""
+    g = games().get(game)
+    return bool(g) and any(os.path.exists(os.path.join(DATA, "detections", os.path.splitext(f)[0] + ".csv"))
+                           for f in g["files"])
 
 
 def chosen():
@@ -383,7 +391,7 @@ def status(game):
     return {"state": state, "bar": bar, "now": now, "detail": detail, "tail": lines[-40:], "cmd": cmd,
             "quiet": round(time.time() - os.path.getmtime(log)) if state == "running" and os.path.exists(log) else None,
             "frac": frac, "what": what, "left": round(left) if left is not None else None,
-            "setup": state == "running" and in_setup, "started": STARTED.get(game), "live": live, "pictures": pictures, "results": done, "logged": bool(lines),
+            "setup": state == "running" and in_setup, "started": STARTED.get(game), "live": live, "pictures": pictures, "partial": found_pitches(game), "results": done, "logged": bool(lines),
             "next": LABELS.get(names[now + 1], names[now + 1]) if state == "stepped" else None,
             "minutes": round((time.time() - since) / 60) if since and state == "running" else None,
             "phases": PHASES}
@@ -595,6 +603,8 @@ th { color: var(--muted); font-weight: 500; }
 #hlplayer, #halfplayer { width: 100%; max-width: 960px; display: none; background: #000; border-radius: 6px; margin-top: 12px;
   position: sticky; top: var(--head, 0); z-index: 1; }
 #halfplayer { position: static; max-height: 60vh; margin: 0 0 8px; }
+#pitchplayer { width: 100%; max-width: 960px; display: none; background: #000; border-radius: 6px; margin: 8px 0;
+  position: sticky; top: var(--head, 0); z-index: 1; }
 #tfplayer { width: 100%; max-width: 960px; display: none; background: #000; border-radius: 6px; margin: 8px 0;
   position: sticky; top: var(--head, 0); z-index: 1; }
 .tfs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 8px 0 16px; }
@@ -782,11 +792,11 @@ def home():
         q = quote(g)
         hint = ""
         if s["state"] == "running":
-            act = '<span class="state">running</span>' + (f'<a class="btn" href="/game/{q}/">Open results so far</a>'
-                                                          if s["results"] else "")
+            act = ('<span class="state">running</span>'            # the page fills in as the run finds things
+                   f'<a class="btn" href="/game/{q}/">Open results so far</a>')
         elif s["state"] == "stepped":
             act = (f'<button onclick="go(\'{q}\', true)">Run next step: {html.escape(s["next"])}</button>'
-                   + (f'<a class="btn quiet" href="/game/{q}/">Open results so far</a>' if s["results"] else "")
+                   + (f'<a class="btn quiet" href="/game/{q}/">Open results so far</a>' if s["results"] or s["partial"] else "")
                    + f'<button class="quiet" onclick="go(\'{q}\')" title="Every step left, one after another">Run the rest</button>')
             hint = (f'<b>Run next step</b> runs {html.escape(s["next"])} and stops again, so you can look at what it found. '
                     "<b>Run the rest</b> runs every step left without stopping.")
@@ -800,7 +810,8 @@ def home():
         else:
             act = (f'<button onclick="go(\'{q}\')" title="Every step, one after another">Get results</button>'
                    f'<button class="quiet" onclick="go(\'{q}\', true)" title="One step at a time: each stops so you can '
-                   f'look at its output">Step by step</button>')
+                   f'look at its output">Step by step</button>'
+                   + (f'<a class="btn quiet" href="/game/{q}/">Open results so far</a>' if s["partial"] else ""))
             mins = video_minutes(g)
             hint = ((f"{mins} min of video in {chapters(g)} files. " if mins else "")
                     + "<b>Get results</b> runs every step, one after another, and can be left alone: a full game takes "
@@ -1141,7 +1152,7 @@ def half_clip(game, i):
 def game_panel(game, names):
     path = os.path.join(RESULTS, game, "metrics.json")
     if not os.path.exists(path):
-        return '<p class="note">No line score yet: run the game part (Update on the games page).</p>'
+        return so_far_panel(game, names)
     m = json.load(open(path))
     hs = m["half_innings"]
     inns = sorted({h["inning"] for h in hs})
@@ -1238,6 +1249,61 @@ def highlights_panel(game, names):
     return out
 
 
+def so_far_panel(game, names):
+    """Before the line score: what the run has found so far (tools/so_far.py), and what comes next."""
+    st, ps = so_far.stage(game), so_far.pitches(game)
+    if not ps:
+        return not_yet(game, "line score", "the game part")
+    who = {"us": "Your team", "them": "Opponent"}
+    out = ('<h2>So far</h2><p class="note">The line score comes once the run has called each pitch and picked '
+           "the highlights. Until then, here is what it has found; the Pitches tab has each pitch on video.</p>")
+    rows = [["Pitches found", len(ps)]]
+    if not st.get("warmups_out"):
+        rows[0][1] = f"{len(ps)} (warm-ups between innings still among them, until the players are followed)"
+    if st.get("sides"):
+        for k in ("us", "them"):
+            rows.append([f"Pitches to {who[k].lower()}'s batters", sum(p["batting"] == k for p in ps)])
+    if st.get("speeds"):
+        for k in ("them", "us"):                  # the team batting is the other's pitchers
+            v = sorted(p["mph"] for p in ps if p["batting"] == k and p["mph"])
+            if v:
+                rows.append([f"{who['us' if k == 'them' else 'them']} pitching: median, top mph",
+                             f"{v[len(v) // 2]:.0f}, {v[int(len(v) * 0.9)]:.0f} ({len(v)} timed)"])
+    if st.get("calls"):
+        c = [p["call"] for p in ps if p["call"]]
+        for k, label in (("ball", "Balls"), ("called_strike", "Called strikes"), ("swinging_strike", "Swinging strikes"),
+                         ("foul", "Fouls"), ("ball_in_play", "Balls in play")):
+            rows.append([label, c.count(k)])
+    return out + table(["", ""], rows)
+
+
+def pitches_panel(game):
+    """Every pitch found so far, with what is known of it, each on video."""
+    ps = so_far.pitches(game)
+    if not ps:
+        return not_yet(game, "pitches", "the game part")
+    who = {"us": "your team", "them": "opponent"}
+    call = {"ball": "ball", "called_strike": "called strike", "swinging_strike": "swinging strike", "foul": "foul",
+            "ball_in_play": "in play", "unknown": ""}
+    out = '<video id="pitchplayer" controls playsinline></video>'
+    chapter = None
+    for p in ps:
+        if p["stem"] != chapter:
+            chapter = p["stem"]
+            out += f"<h2>{html.escape(p['file'])}</h2>"
+        bits = [f"{int(p['t'] // 60)}:{int(p['t'] % 60):02d}"]
+        if p["batting"]:
+            bits.append(f"{who[p['batting']]} batting")
+        if p["mph"]:
+            bits.append(f"{p['mph']:.0f} mph")
+        if p["call"] and call.get(p["call"], p["call"]):
+            bits.append(call.get(p["call"], p["call"]))
+        out += (f'<div class="hl"><button onclick="play(\'pitch/{p["i"]}.mp4\', this, \'pitchplayer\')">&#9654;</button>'
+                f'<span>{html.escape(" · ".join(bits))}</span></div>')
+    return out + ('<p class="note">Every pitch found so far, in order. The batting team, speed and call fill in as the '
+                  "run gets to them.</p>")
+
+
 def to_first_panel(game, names):
     """Every batter's run to first base with its speed: each team's average and fastest, then every run, with a
     picture of the runner's path and the run on video (tools/to_first.py)."""
@@ -1294,7 +1360,8 @@ def edit_panel(game):
 def game_page(game):
     names = team_names(game)
     tabs = [("game", "Game", game_panel(game, names)), ("highlights", "Highlights", highlights_panel(game, names)),
-            ("pitchers", "Pitchers", pitchers_panel(game)), ("to_first", "To first", to_first_panel(game, names))]
+            ("pitchers", "Pitchers", pitchers_panel(game)), ("to_first", "To first", to_first_panel(game, names)),
+            ("pitches", "Pitches", pitches_panel(game))]
     if store(game):
         tabs.append(("batters", "Batters", '<iframe src="batters/" title="Batters"></iframe>'))
     else:
@@ -1400,6 +1467,12 @@ class H(batters_app.Serve, clips_app.ClipServe):
                 return self.end_headers()
             if parts[2] == "edit":                   # the highlight editor (tools/clips_app.py)
                 return clips_app.get(self, editor(parts[1]), "/" + "/".join(parts[3:]), parse_qs(urlparse(self.path).query))
+            if parts[2] == "pitch" and len(parts) == 4:          # a pitch on video (the Pitches tab)
+                try:
+                    return self.send_file(so_far.clip(parts[1], so_far.pitches(parts[1])[int(parts[3].split(".")[0])]),
+                                          "video/mp4")
+                except (IndexError, ValueError, KeyError, OSError, subprocess.CalledProcessError):
+                    return self.send(b"not found", "text/plain", 404)
             if parts[2] == "to_first" and len(parts) == 5 and parts[3] in ("pic", "clip"):   # a run to first
                 try:
                     r = to_first.runs(parts[1], team_names(parts[1]), store(parts[1]))[int(parts[4].split(".")[0])]
