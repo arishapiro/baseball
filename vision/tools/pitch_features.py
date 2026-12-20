@@ -163,7 +163,7 @@ def extract(path, game, ref, det_model, pose_model):
         crops.clear()
         origins.clear()
 
-    for t, f in frames(path, game.get("end_s")):
+    for t, f in gpu.ahead(frames(path, game.get("end_s"))):     # decoding goes on while the networks work
         if len(t_all) % (game.get("shift_every_s", SHIFT_EVERY_S) * FPS) == 0:
             (dx, dy), _ = cv2.phaseCorrelate(ref, small_gray(f), win)
             shift = np.array([dx, dy]) * scale

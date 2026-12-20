@@ -55,3 +55,27 @@ def autocast():
     if device() == "mps":
         return torch.autocast("mps", dtype=torch.float16)
     return contextlib.nullcontext()
+
+
+def ahead(items, n=24):
+    """items (a generator of video frames) read up to n ahead in a thread of its own, so the decoding goes on
+    while the networks work on the frames already read; the same items, in the same order."""
+    import queue
+    import threading
+    q, end = queue.Queue(n), object()
+
+    def fill():
+        try:
+            for x in items:
+                q.put(x)
+        except BaseException as e:          # raised again where the items are used
+            q.put(("error", e))
+        q.put(end)
+    threading.Thread(target=fill, daemon=True).start()
+    while True:
+        x = q.get()
+        if x is end:
+            return
+        if isinstance(x, tuple) and len(x) == 2 and x[0] == "error" and isinstance(x[1], BaseException):
+            raise x[1]
+        yield x
