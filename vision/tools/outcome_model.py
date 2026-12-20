@@ -66,7 +66,7 @@ EMB = 768                      # MViT-v2-S embedding size per clip
 GESTURE_W = 10.0               # weight of the umpire's strike signal against the other feature blocks
 GESTURE_SPLIT = 0.7            # ... which then alone splits "no swing" into ball / called strike: the
                                # video features learned on other cameras call a new game's strikes balls
-                               # (blind Reds game: called strikes 15/35 -> 30/35, all games 75% either way)
+                               # (blind Team K game: called strikes 15/35 -> 30/35, all games 75% either way)
 UNKNOWN = "unknown"
 DETECTION_PROB = 0.5           # chapters without labels: detected pitches at least this likely
 UMPIRE_BLOCKS = ("umpire", "umpview", "gesture")   # features that need the plate umpire in view

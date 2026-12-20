@@ -1,6 +1,6 @@
 """Where a game's raw video is, on this machine.
 
-games.yaml names each game's folder relative to a raw-video root (raw_dir: RedSox_vs_Braves), or
+games.yaml names each game's folder relative to a raw-video root (raw_dir: 0044), or
 leaves raw_dir out when the chapters sit in a root itself. The roots are this machine's, so they
 are not in games.yaml:
   BASEBALL_RAW   the environment variable, folders separated by ":" (";" on Windows), or else

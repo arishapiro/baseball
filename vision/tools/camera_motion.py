@@ -1,7 +1,7 @@
 """How the camera has moved since the game's reference frame, as a full homography.
 
 pitch_features measures camera drift as a shift (phase correlation), which is right for a
-camera that slides but not for one that gets bumped and turns: after a bump in the Tides
+camera that slides but not for one that gets bumped and turns: after a bump in the Team B
 game (GX050056, ~330 s) the camera was rotated 2.4 deg, home and first dropped ~70 px and
 third only ~33 px, so one shift left players near the bags 6-12 ft off.
 

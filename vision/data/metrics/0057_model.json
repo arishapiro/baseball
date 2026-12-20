@@ -9,7 +9,7 @@
     {
       "inning": 1,
       "half": "top",
-      "batting": "Tin Caps",
+      "batting": "Team C",
       "from": "GX010057 688s",
       "to": "GX010057 1243s",
       "pitches": 19,
@@ -36,7 +36,7 @@
     {
       "inning": 1,
       "half": "bottom",
-      "batting": "Grizzlies",
+      "batting": "Team A",
       "from": "GX010057 1458s",
       "to": "GX020057 683s",
       "pitches": 28,
@@ -63,7 +63,7 @@
     {
       "inning": 2,
       "half": "top",
-      "batting": "Tin Caps",
+      "batting": "Team C",
       "from": "GX020057 811s",
       "to": "GX020057 1289s",
       "pitches": 28,
@@ -90,7 +90,7 @@
     {
       "inning": 2,
       "half": "bottom",
-      "batting": "Grizzlies",
+      "batting": "Team A",
       "from": "GX020057 1463s",
       "to": "GX030057 601s",
       "pitches": 34,
@@ -117,7 +117,7 @@
     {
       "inning": 3,
       "half": "top",
-      "batting": "Tin Caps",
+      "batting": "Team C",
       "from": "GX030057 760s",
       "to": "GX030057 1053s",
       "pitches": 15,
@@ -144,7 +144,7 @@
     {
       "inning": 3,
       "half": "bottom",
-      "batting": "Grizzlies",
+      "batting": "Team A",
       "from": "GX030057 1143s",
       "to": "GX040057 146s",
       "pitches": 27,
@@ -171,7 +171,7 @@
     {
       "inning": 4,
       "half": "top",
-      "batting": "Tin Caps",
+      "batting": "Team C",
       "from": "GX040057 284s",
       "to": "GX040057 712s",
       "pitches": 20,
@@ -198,7 +198,7 @@
     {
       "inning": 4,
       "half": "bottom",
-      "batting": "Grizzlies",
+      "batting": "Team A",
       "from": "GX040057 844s",
       "to": "GX040057 1490s",
       "pitches": 37,
@@ -225,7 +225,7 @@
     {
       "inning": 5,
       "half": "top",
-      "batting": "Tin Caps",
+      "batting": "Team C",
       "from": "GX050057 44s",
       "to": "GX050057 874s",
       "pitches": 33,
@@ -251,7 +251,7 @@
     }
   ],
   "teams": {
-    "Grizzlies": {
+    "Team A": {
       "batting": {
         "pitches": 126,
         "pitches_read": 105,
@@ -297,7 +297,7 @@
         "sprint_to_first_mph": 12.9
       }
     },
-    "Tin Caps": {
+    "Team C": {
       "batting": {
         "pitches": 115,
         "pitches_read": 103,

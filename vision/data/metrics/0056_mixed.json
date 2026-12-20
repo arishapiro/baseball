@@ -9,7 +9,7 @@
     {
       "inning": 1,
       "half": "top",
-      "batting": "Grizzlies",
+      "batting": "Team A",
       "from": "GX010056 420s",
       "to": "GX010056 819s",
       "pitches": 20,
@@ -36,7 +36,7 @@
     {
       "inning": 1,
       "half": "bottom",
-      "batting": "Tides",
+      "batting": "Team B",
       "from": "GX010056 1006s",
       "to": "GX010056 1427s",
       "pitches": 22,
@@ -63,7 +63,7 @@
     {
       "inning": 2,
       "half": "top",
-      "batting": "Grizzlies",
+      "batting": "Team A",
       "from": "GX020056 127s",
       "to": "GX020056 552s",
       "pitches": 14,
@@ -90,7 +90,7 @@
     {
       "inning": 2,
       "half": "bottom",
-      "batting": "Tides",
+      "batting": "Team B",
       "from": "GX020056 713s",
       "to": "GX020056 1121s",
       "pitches": 18,
@@ -117,7 +117,7 @@
     {
       "inning": 3,
       "half": "top",
-      "batting": "Grizzlies",
+      "batting": "Team A",
       "from": "GX020056 1234s",
       "to": "GX030056 56s",
       "pitches": 15,
@@ -144,7 +144,7 @@
     {
       "inning": 3,
       "half": "bottom",
-      "batting": "Tides",
+      "batting": "Team B",
       "from": "GX030056 278s",
       "to": "GX030056 974s",
       "pitches": 21,
@@ -171,7 +171,7 @@
     {
       "inning": 4,
       "half": "top",
-      "batting": "Grizzlies",
+      "batting": "Team A",
       "from": "GX030056 1025s",
       "to": "GX040056 336s",
       "pitches": 26,
@@ -198,7 +198,7 @@
     {
       "inning": 4,
       "half": "bottom",
-      "batting": "Tides",
+      "batting": "Team B",
       "from": "GX040056 504s",
       "to": "GX040056 802s",
       "pitches": 13,
@@ -225,7 +225,7 @@
     {
       "inning": 5,
       "half": "top",
-      "batting": "Grizzlies",
+      "batting": "Team A",
       "from": "GX040056 1001s",
       "to": "GX040056 1378s",
       "pitches": 18,
@@ -252,7 +252,7 @@
     {
       "inning": 5,
       "half": "bottom",
-      "batting": "Tides",
+      "batting": "Team B",
       "from": "GX040056 1542s",
       "to": "GX050056 775s",
       "pitches": 35,
@@ -278,7 +278,7 @@
     }
   ],
   "teams": {
-    "Grizzlies": {
+    "Team A": {
       "batting": {
         "pitches": 93,
         "pitches_read": 83,
@@ -324,7 +324,7 @@
         "sprint_to_first_mph": 10.9
       }
     },
-    "Tides": {
+    "Team B": {
       "batting": {
         "pitches": 109,
         "pitches_read": 101,

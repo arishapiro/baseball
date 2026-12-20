@@ -149,7 +149,7 @@ def page(store):
             starts, left = store.starts(g, team)
             n = 1 + len(starts)
             done = all(r["source"] == "reviewed" for r in rows)
-            out.append(f"<h3>{'Grizzlies' if team == 'us' else 'Other team'} pitching: {len(rows)} pitches, {n} pitcher{'s' * (n > 1)}"
+            out.append(f"<h3>{'Your team' if team == 'us' else 'Other team'} pitching: {len(rows)} pitches, {n} pitcher{'s' * (n > 1)}"
                        f"<button onclick=\"confirmTeam('{g}','{team}')\">Confirm</button>"
                        f"{'<span class=done>checked</span>' if done else ''}</h3>")
             dl, mph = store.dl.get(g, {}), store.mph.get(g, {})

@@ -9,7 +9,7 @@
     {
       "inning": 2,
       "half": "top",
-      "batting": "Grizzlies",
+      "batting": "Team A",
       "from": "GX010058 239s",
       "to": "GX010058 1235s",
       "pitches": 38,
@@ -36,7 +36,7 @@
     {
       "inning": 2,
       "half": "bottom",
-      "batting": "Lug Nuts",
+      "batting": "Team J",
       "from": "GX010058 1455s",
       "to": "GX020058 387s",
       "pitches": 18,
@@ -63,7 +63,7 @@
     {
       "inning": 3,
       "half": "top",
-      "batting": "Grizzlies",
+      "batting": "Team A",
       "from": "GX020058 620s",
       "to": "GX020058 1179s",
       "pitches": 17,
@@ -90,7 +90,7 @@
     {
       "inning": 3,
       "half": "bottom",
-      "batting": "Lug Nuts",
+      "batting": "Team J",
       "from": "GX020058 1340s",
       "to": "GX030058 176s",
       "pitches": 18,
@@ -117,7 +117,7 @@
     {
       "inning": 4,
       "half": "top",
-      "batting": "Grizzlies",
+      "batting": "Team A",
       "from": "GX030058 407s",
       "to": "GX030058 1232s",
       "pitches": 33,
@@ -144,7 +144,7 @@
     {
       "inning": 4,
       "half": "bottom",
-      "batting": "Lug Nuts",
+      "batting": "Team J",
       "from": "GX030058 1302s",
       "to": "GX040058 462s",
       "pitches": 24,
@@ -170,7 +170,7 @@
     }
   ],
   "teams": {
-    "Grizzlies": {
+    "Team A": {
       "batting": {
         "pitches": 88,
         "pitches_read": 78,
@@ -216,7 +216,7 @@
         "sprint_to_first_mph": 12.4
       }
     },
-    "Lug Nuts": {
+    "Team J": {
       "batting": {
         "pitches": 60,
         "pitches_read": 56,

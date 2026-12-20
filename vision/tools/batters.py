@@ -315,7 +315,7 @@ def fit(D, s):
 
 
 MOVE = 4.0                # a pitch changes at-bats when its batter looks this much more like the other one's
-                          # (on Lugnuts vs Grizzlies the three true moves are 5.2-8.0; no other pitch passes 2)
+                          # (on Team J vs Team A the three true moves are 5.2-8.0; no other pitch passes 2)
 
 
 def pitch_looks(ab):
@@ -487,7 +487,7 @@ SIDE_RUN = 3              # at-bats in a row that must say so before they change
 def sides_by_jersey(abs_):
     """Which team is batting, checked against the batters' own jerseys. batting_side.py reads the
     pitcher's shirt, and in the evening light that can read as the other team's for a whole chapter
-    (Grizzlies vs Space Cowboys, chapter 5). Each team's jersey color (a and b of Lab: lightness
+    (Team A vs Team D, chapter 5). Each team's jersey color (a and b of Lab: lightness
     changes most between sun and shade) is learned from its at-bats; a run of at least SIDE_RUN
     at-bats in a row whose batters all wear the other team's color, none their own, changes
     sides. One odd crop (a sleeve, the catcher) can't move an at-bat on its own."""
@@ -536,7 +536,7 @@ def find_missed(game_id, abs_, missed):
     there, or getting ready). A missing kid's stretch, the most like them of those given to them
     and more likely them than not, becomes their at-bat's clip: {file, stem, start, end, t, fit}.
     Only crops in the batting team's jersey count: the catcher and the umpire stand there too.
-    On Lugnuts vs Grizzlies this finds all three at-bats the detector missed (1.9-3.6 from the kid)."""
+    On Team J vs Team A this finds all three at-bats the detector missed (1.9-3.6 from the kid)."""
     if not missed:
         return
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
@@ -599,7 +599,7 @@ def find_missed(game_id, abs_, missed):
                       {k: round(v, 1) for k, v in d.items()})
             if unfinished:
                 # the kid waits in the box, out of the stance, while the play ends the inning: the look
-                # can't say who (Grizzlies vs Space Cowboys: 20 from the kid). Someone in the batting
+                # can't say who (Team A vs Team D: 20 from the kid). Someone in the batting
                 # team's jersey standing beside the plate soon after the last pitch; the other team's
                 # catcher, warming the pitcher up in the same jersey, stands behind it (0.4-1.1 ft out,
                 # batters 2.9)

@@ -62,7 +62,7 @@ ON_SECOND_FT = 8               # ... nor anyone this close to second just before
 def sizes(tracks, t, ppl):
     """{id: how tall each person stands for his place in the picture}: box height over the height
     expected at that image row (a line fit over everyone tracked in the chapter). Players 0.9-1.1,
-    umpires 1.15-1.3 (adults; ELL Juniors are 12-14)."""
+    umpires 1.15-1.3 (adults; Juniors are 12-14)."""
     h, y = tracks["box"][:, 3] - tracks["box"][:, 1], tracks["box"][:, 3]
     fit = np.polyfit(y, h, 1)
     m = (tracks["t"] > t + bs.SET[0]) & (tracks["t"] < t + bs.SET[1])

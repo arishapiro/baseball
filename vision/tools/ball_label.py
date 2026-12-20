@@ -3,7 +3,7 @@
     python tools/ball_label.py prepare [N]       # N labeled pitches from the home camera's games (200)
     python tools/ball_label.py serve [--port 8795]
 
-prepare picks N pitches with known outcomes, spread over the Grizzlies' home-camera games and the
+prepare picks N pitches with known outcomes, spread over Team A's home-camera games and the
 five outcomes, and cuts the pitch lane (release point to past the plate) from 0.1 s before each
 labeled pitch time to 1.2 s after: one JPEG per frame under data/ball_clips/ (the kids' pictures:
 not in git).
@@ -37,7 +37,7 @@ CLIPS = os.path.join(DATA, "ball_clips")
 PITCHES = os.path.join(DATA, "ball", "pitches.json")
 LABELS = os.path.join(DATA, "labels", "ball_plate.csv")
 FRAME_LABELS = os.path.join(DATA, "labels", "ball.csv")    # the first page's marks, frame by frame
-HOME = ["0052", "0056", "0057", "0058", "0059", "0063"]     # the Grizzlies' GoPro behind the plate
+HOME = ["0052", "0056", "0057", "0058", "0059", "0063"]     # Team A's GoPro behind the plate
 OUTCOMES = ["ball", "called_strike", "swinging_strike", "foul", "ball_in_play"]
 BEFORE, AFTER = 0.1, 1.2       # the ball shows 0.2-0.9 s after the labeled pitch time on this camera
 W, H = 1920, 1080

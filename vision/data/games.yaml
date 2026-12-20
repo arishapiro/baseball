@@ -9,7 +9,7 @@
 #     this machine's, in local.yaml); left out when the chapters sit in a root itself
 games:
   "0052":
-    name: Grizzlies vs Space Cowboys 2026-10-25
+    name: Team A vs Team D 2026-10-25
     highlight_id: "102526"
     files: [GX010052.MP4, GX020052.MP4, GX030052.MP4, GX040052.MP4, GX050052.MP4]
     ref: {file: GX050052.MP4, time: 4.0}
@@ -18,11 +18,11 @@ games:
     bases: {home: [1000, 900], first: [1438, 630], second: [943, 615], third: [447, 664]}
     pitcher_px: 53
     plate_px: 212
-    base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    base_ft: 80        # Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
-    jerseys: {us: [100, 28, 22], them: [43, 22, 28]}   # the pitcher's shirt on this camera: Grizzlies red, Space Cowboys dark
+    jerseys: {us: [100, 28, 22], them: [43, 22, 28]}   # the pitcher's shirt on this camera: Team A red, Team D dark
   "0056":
-    name: Grizzlies vs Tides 2026-11-08
+    name: Team A vs Team B 2026-11-08
     highlight_id: "110826"   # the same game's highlight video (another camera, a few feet away): also game 110826
     highlight_camera: other  # so its clips count when scoring highlights, though no frame matches ours
     files: [GX010056.MP4, GX020056.MP4, GX030056.MP4, GX040056.MP4, GX050056.MP4]
@@ -33,11 +33,11 @@ games:
     pitcher_px: 58
     plate_px: 332
     batter_px: 95      # the batter at the plate: the camera is low and close, so plate_px (the umpire) is 3x the batter
-    base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    base_ft: 80        # Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
-    jerseys: {us: [105, 36, 45], them: [50, 68, 64]}   # the pitcher's shirt on this camera: Grizzlies red, Tides teal
+    jerseys: {us: [105, 36, 45], them: [50, 68, 64]}   # the pitcher's shirt on this camera: Team A red, Team B teal
   "0057":
-    name: Grizzlies vs Tin Caps 2026-11-15
+    name: Team A vs Team C 2026-11-15
     highlight_id: "111526"
     files: [GX010057.MP4, GX020057.MP4, GX030057.MP4, GX040057.MP4, GX050057.MP4]
     ref: {file: GX040057.MP4, time: 45.6}
@@ -46,12 +46,12 @@ games:
     bases: {home: [962, 940], first: [1420, 614], second: [928, 569], third: [435, 612]}
     pitcher_px: 56
     plate_px: 221
-    base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    base_ft: 80        # Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
-    jerseys: {us: [81, 18, 18], them: [90, 80, 93]}   # the pitcher's shirt on this camera: Grizzlies red, Tin Caps gray
+    jerseys: {us: [81, 18, 18], them: [90, 80, 93]}   # the pitcher's shirt on this camera: Team A red, Team C gray
 
   "0058":
-    name: Grizzlies vs Lug Nuts 2026-11-22
+    name: Team A vs Team J 2026-11-22
     highlight_id: "112226"
     # 1st inning not recorded; its summary (first 14 s of the highlight) is dropped from the captions
     first_inning: 2    # the recording starts in the top of the 2nd
@@ -62,12 +62,12 @@ games:
     bases: {home: [930, 872], first: [1385, 572], second: [903, 530], third: [402, 566]}
     pitcher_px: 58
     plate_px: 235
-    base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    base_ft: 80        # Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
-    jerseys: {us: [104, 36, 41], them: [42, 27, 34]}   # the pitcher's shirt on this camera: Grizzlies red, Lug Nuts black
+    jerseys: {us: [104, 36, 41], them: [42, 27, 34]}   # the pitcher's shirt on this camera: Team A red, Team J black
 
   "0043":
-    name: Red Sox vs Dodgers 2026-05-09
+    name: Team E vs Team G 2026-05-09
     highlight_id: "050926"   # Playoff Game 1 highlight video: also game 050926
     highlight_camera: other  # your clips are from the other camera
     # filmed 4K 4:3 (3840x2880); data/raw has 1080p copies cropped to 16:9 (rows 640-2800, sky only lost)
@@ -78,16 +78,16 @@ games:
     bases: {home: [1020, 738], first: [1450, 432], second: [952, 404], third: [465, 448]}
     pitcher_px: 60
     plate_px: 261
-    base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    base_ft: 80        # Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
 
   "0044":
-    name: Red Sox vs Braves, Playoff Game 2
+    name: Team E vs Team I, Playoff Game 2
     team_colors: same    # both navy: the half-innings come from pauses, outs and captions (game_metrics.py)
     highlight_id: "031226"   # the Playoff Game 2 highlight video: also game 031226
     highlight_camera: other  # its clips are from another camera (matched by sound only)
     # GoPro, 1080p 30 fps fisheye from high behind the plate; added 2026-12-10
-    raw_dir: RedSox_vs_Braves
+    raw_dir: "0044"
     files: [GX010044.MP4, GX020044.MP4, GX030044.MP4, GX040044.MP4, GX050044.MP4, GX060044.MP4]
     ref: {file: GX020044.MP4, time: 300.0}
     mound: [947, 605]
@@ -95,16 +95,16 @@ games:
     bases: {home: [1003, 900], first: [1430, 597], second: [935, 561], third: [440, 594]}
     pitcher_px: 58
     plate_px: 201
-    base_ft: 80          # ELL Juniors: 54 ft mound, 80 ft bases
+    base_ft: 80          # Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
-    lens_lambda: -0.07   # the fisheye: 0 puts the mound at 52.3 ft, -0.19 (tides_tincaps) at 57.2
+    lens_lambda: -0.07   # the fisheye: 0 puts the mound at 52.3 ft, -0.19 (replay_bc) at 57.2
 
   "0045":
-    name: Red Sox vs Padres, Playoff Game 3
+    name: Team E vs Team H, Playoff Game 3
     highlight_id: "051626"   # the Playoff Game 3 highlight video: also game 051626
     highlight_camera: other  # its clips are from another camera (matched by sound only)
     # GoPro, 1080p 30 fps fisheye from behind the plate, lower than 0044's; added 2026-12-11
-    raw_dir: RedSox_vs_Padres_playoff_game_3
+    raw_dir: "0045"
     files: [GX010045.MP4, GX020045.MP4, GX030045.MP4, GX040045.MP4, GX050045.MP4, GX060045.MP4]
     ref: {file: GX020045.MP4, time: 300.0}
     start: {file: GX010045.MP4, time: 1180.0}   # the first pitch at 1186; warm-up throws before it, with people by the plate
@@ -113,33 +113,33 @@ games:
     bases: {home: [985, 890], first: [1396, 569], second: [901, 535], third: [408, 573]}   # second from GX010045 at 20 s (empty field, same aim)
     pitcher_px: 61
     plate_px: 273
-    base_ft: 80          # ELL Juniors: 54 ft mound, 80 ft bases
+    base_ft: 80          # Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
 
   "0307":
-    name: Red Sox vs Padres 2026-03-07
-    highlight_id: "030726"   # your highlight video (RedSox_Padres_030726.mp4)
+    name: Team E vs Team H 2026-03-07
+    highlight_id: "030726"   # your highlight video (TeamE_TeamH_030726.mp4)
     highlight_camera: other  # your clips are a screen recording of the field's elevated camera
     # fisheye behind the plate, 1080p 30 fps, HandBrake re-encodes in 10.4-min chapters
-    raw_dir: RedSox_vs_Padres_2026
-    files: [RedSox_Padres_1.mp4, RedSox_Padres_2.mp4, RedSox_Padres_3.mp4, RedSox_Padres_4.mp4,
-            RedSox_Padres_5.mp4, RedSox_Padres_6.mp4, RedSox_Padres_7.mp4]
-    ref: {file: RedSox_Padres_2.mp4, time: 300.0}
+    raw_dir: "0307"
+    files: [0307_01.mp4, 0307_02.mp4, 0307_03.mp4, 0307_04.mp4,
+            0307_05.mp4, 0307_06.mp4, 0307_07.mp4]
+    ref: {file: 0307_02.mp4, time: 300.0}
     mound: [970, 597]
     plate: [1045, 880]
     bases: {home: [1045, 895], first: [1451, 569], second: [958, 551], third: [472, 607]}
     pitcher_px: 63
     plate_px: 225
-    base_ft: 80        # ELL Juniors, like 0043 (checked by the mound distance)
+    base_ft: 80        # Juniors, like 0043 (checked by the mound distance)
     pitch_ft: 54
 
   "0034":
-    name: Reds vs Red Sox 2026-04-13
-    highlight_id: "041426"   # your highlight video (Reds_RedSox_041426_4.mp4): our camera, re-graded
+    name: Team K vs Team E 2026-04-13
+    highlight_id: "041426"   # your highlight video (TeamK_TeamE_041426_4.mp4): our camera, re-graded
     # (placed by picture, tools/align_video.py), except the last half-inning from a camera
     # behind the fence, after this camera stopped
     # GoPro chapters as .m4v exports, 1080p 30 fps
-    raw_dir: 041326_Reds_vs_Red_Sox
+    raw_dir: "0034"
     files: [Gx010034-1.m4v, Gx020034-1.m4v, Gx030034-1.m4v, Gx040034-1.m4v, Gx050034-1.m4v, Gx060034-1.m4v,
             Gx070034-1.m4v, Gx080034-1.m4v, Gx090034-1.m4v, Gx100034-1.m4v, Gx110034-1.m4v, Gx120034-1.m4v]
     ref: {file: Gx030034-1.m4v, time: 300.0}
@@ -150,17 +150,17 @@ games:
     plate_px: 234
     base_ft: 80        # the mound maps to 47 ft (fisheye; 0052 / 0058 give 50-52): bases are exact
     pitch_ft: 54
-    jerseys: {us: [58, 44, 60], them: [141, 31, 32]}   # the pitcher's shirt on this camera: Red Sox navy, Reds red
+    jerseys: {us: [58, 44, 60], them: [141, 31, 32]}   # the pitcher's shirt on this camera: Team E navy, Team K red
 
   "0228":
-    name: Dodgers vs Red Sox 2026-02-28, Game 1
-    highlight_id: "022826"   # your highlight video (Game1_Dodgers_RedSox_022826.mp4)
+    name: Team G vs Team E 2026-02-28, Game 1
+    highlight_id: "022826"   # your highlight video (Game1_TeamG_TeamE_022826.mp4)
     highlight_camera: other  # a screen recording of the field's elevated camera (tools/align_clock.py)
     # 1080p 30 fps re-encodes; chapter 1 is missing from the download
-    raw_dir: Dodgers_vs_RedSox_2026
-    files: [Dodgers_RedSox2.mp4, Dodgers_RedSox3.mp4, Dodgers_RedSox4.mp4, Dodgers_RedSox5.mp4, Dodgers_RedSox6.mp4,
-            Dodgers_RedSox7.mp4, Dodgers_RedSox8.mp4, Dodgers_RedSox9.mp4, Dodgers_RedSox10.mp4, Dodgers_RedSox11.mp4]
-    ref: {file: Dodgers_RedSox3.mp4, time: 120.0}
+    raw_dir: "0228"
+    files: [0228_02.mp4, 0228_03.mp4, 0228_04.mp4, 0228_05.mp4, 0228_06.mp4,
+            0228_07.mp4, 0228_08.mp4, 0228_09.mp4, 0228_10.mp4, 0228_11.mp4]
+    ref: {file: 0228_03.mp4, time: 120.0}
     mound: [877, 454]
     plate: [958, 640]
     bases: {home: [958, 655], first: [1355, 448], second: [860, 423], third: [372, 483]}
@@ -170,11 +170,11 @@ games:
     pitch_ft: 54
 
   "0037":
-    name: Orioles vs Red Sox 2026-04-25 (camera behind the plate)
+    name: Team L vs Team E 2026-04-25 (camera behind the plate)
     # the GoPro was moved 12:35 into chapter 3 to behind a fence, tilted up: home plate, batter,
     # catcher and umpire are below the frame from there on (Gx030037-1b, Gx04-06), so only this
     # part is a game here. data/raw/0037 has chapter 3 split at the move (-1a / -1b) and links
-    # to the other chapters in /home/ari/shared/042526_Orioles_vs_Red_Sox
+    # to the other chapters in /home/ari/shared/042526_TeamL_vs_TeamE
     raw_dir: "0037"
     files: [Gx010037-1.mp4, Gx020037-1.mp4, Gx030037-1a.mp4]
     ref: {file: Gx010037-1.mp4, time: 60.0}   # before the game: empty field
@@ -185,99 +185,99 @@ games:
     plate_px: 290
     base_ft: 80        # the mound maps to 61 ft (fisheye; others 47-68): bases are exact
     pitch_ft: 54
-    jerseys: {us: [72, 55, 62], them: [160, 57, 37]}   # the pitcher's shirt on this camera: Red Sox navy, Orioles orange
+    jerseys: {us: [72, 55, 62], them: [160, 57, 37]}   # the pitcher's shirt on this camera: Team E navy, Team L orange
 
   "0328":
-    name: Red Sox at Pirates 2026-03-28
-    highlight_id: "032826"   # your highlight video (ELL_Juniors_RedSox_Pirates_032826.mp4): the same camera
-    # the field's elevated camera, as one 2:15 replay (Red_Sox_@_Pirates_-_Replay.mp4 in
-    # /home/ari/shared/RedSox_vs_Pirates_Spring_2026), 1080p 30 fps; data/raw/0328 has it split
+    name: Team E at Team F 2026-03-28
+    highlight_id: "032826"   # your highlight video (Juniors_TeamE_TeamF_032826.mp4): the same camera
+    # the field's elevated camera, as one 2:15 replay (TeamE_@_TeamF_-_Replay.mp4 in
+    # /home/ari/shared/TeamE_vs_TeamF_Spring_2026), 1080p 30 fps; data/raw/0328 has it split
     # into 10-min chapters (stream copy). Third base sits at the left edge of the frame
     raw_dir: "0328"
-    files: [Pirates_01.mp4, Pirates_02.mp4, Pirates_03.mp4, Pirates_04.mp4, Pirates_05.mp4, Pirates_06.mp4,
-            Pirates_07.mp4, Pirates_08.mp4, Pirates_09.mp4, Pirates_10.mp4, Pirates_11.mp4, Pirates_12.mp4,
-            Pirates_13.mp4, Pirates_14.mp4]
-    ref: {file: Pirates_01.mp4, time: 300.0}   # before the game: empty infield
+    files: [0328_01.mp4, 0328_02.mp4, 0328_03.mp4, 0328_04.mp4, 0328_05.mp4, 0328_06.mp4,
+            0328_07.mp4, 0328_08.mp4, 0328_09.mp4, 0328_10.mp4, 0328_11.mp4, 0328_12.mp4,
+            0328_13.mp4, 0328_14.mp4]
+    ref: {file: 0328_01.mp4, time: 300.0}   # before the game: empty infield
     mound: [873, 416]
     plate: [833, 983]
     bases: {home: [835, 1005], first: [1747, 443], second: [882, 325], third: [27, 428]}
     pitcher_px: 108
     plate_px: 340
-    base_ft: 80        # ELL Juniors
+    base_ft: 80        # Juniors
     pitch_ft: 54
     lens_lambda: -0.2  # strong fisheye: straightens both chalk foul lines (traced: 4-5 px rms bow -> 2-3)
     bases_as_marked: true   # the straightened lines still meet 35 px left of the plate: use the marks
     third_coach_unseen: true   # third base at the frame's left edge: the coach's box is out of the picture
-    jerseys: {us: [26, 34, 54], them: [117, 82, 55]}   # the pitcher's shirt on this camera: Red Sox navy, Pirates yellow and black
+    jerseys: {us: [26, 34, 54], them: [117, 82, 55]}   # the pitcher's shirt on this camera: Team E navy, Team F yellow and black
 
   # Highlight-only games: the highlight video is the only footage. Coordinates are in
   # 1920x1080 (720p videos are upscaled on decode). Clips cut every few seconds, so
   # camera shift is re-measured every second.
   "110126":
-    name: Grizzlies vs Mighty Mussels 2026-11-01 (highlights)
+    name: Team A vs Team M 2026-11-01 (highlights)
     highlight_only: true
-    files: ["ELL Fall Ball 2026_ Grizzlies vs Mighty Mussels 110126.mp4"]
-    ref: {file: "ELL Fall Ball 2026_ Grizzlies vs Mighty Mussels 110126.mp4", time: 103.15}
+    files: ["110126_highlights.mp4"]
+    ref: {file: "110126_highlights.mp4", time: 103.15}
     mound: [835, 460]
     plate: [880, 860]
     pitcher_px: 70
     plate_px: 290
     shift_every_s: 1
   "110826":
-    name: Grizzlies vs Tides 2026-11-08 (highlights)
+    name: Team A vs Team B 2026-11-08 (highlights)
     highlight_only: true
-    files: ["ELL Juniors Fall 2026_ Grizzlies vs Tides 110826.mp4"]
-    ref: {file: "ELL Juniors Fall 2026_ Grizzlies vs Tides 110826.mp4", time: 114.4}
+    files: ["110826_highlights.mp4"]
+    ref: {file: "110826_highlights.mp4", time: 114.4}
     mound: [870, 420]
     plate: [846, 920]
     pitcher_px: 95
     plate_px: 330
     shift_every_s: 1
   "050926":
-    name: Red Sox vs Dodgers, Playoff Game 1, 2026-05-09 (highlights)
+    name: Team E vs Team G, Playoff Game 1, 2026-05-09 (highlights)
     highlight_only: true
-    files: ["ELL Juniors Playoff Game 1 Red Sox vs Dodgers 050926.mp4"]
-    ref: {file: "ELL Juniors Playoff Game 1 Red Sox vs Dodgers 050926.mp4", time: 28.65}
+    files: ["050926_highlights.mp4"]
+    ref: {file: "050926_highlights.mp4", time: 28.65}
     mound: [868, 458]
     plate: [835, 990]
     pitcher_px: 80
     plate_px: 335
     shift_every_s: 1
   "050626":
-    name: Red Sox vs Braves 2026-05-06 (highlights)
+    name: Team E vs Team I 2026-05-06 (highlights)
     highlight_only: true
-    files: ["ELLJuniors RedSox vs Braves 050626.mp4"]
-    ref: {file: "ELLJuniors RedSox vs Braves 050626.mp4", time: 26.9}
+    files: ["050626_highlights.mp4"]
+    ref: {file: "050626_highlights.mp4", time: 26.9}
     mound: [885, 665]
     plate: [900, 990]
     pitcher_px: 60
     plate_px: 245
     shift_every_s: 1
   "031226":
-    name: Red Sox vs Braves, Playoff Game 2 (highlights)
+    name: Team E vs Team I, Playoff Game 2 (highlights)
     highlight_only: true
-    files: ["ELLJuniors RedSox vs Braves Playoff Game2 031226.mp4"]
-    ref: {file: "ELLJuniors RedSox vs Braves Playoff Game2 031226.mp4", time: 60.4}
+    files: ["031226_highlights.mp4"]
+    ref: {file: "031226_highlights.mp4", time: 60.4}
     mound: [903, 460]
     plate: [875, 835]
     pitcher_px: 65
     plate_px: 201
     shift_every_s: 1
   "051626":
-    name: Red Sox vs Padres, Playoff Game 3, 2026-05-16 (highlights)
+    name: Team E vs Team H, Playoff Game 3, 2026-05-16 (highlights)
     highlight_only: true
-    files: ["PlayoffGame3 RedSox vs Padres 051626.mp4"]
-    ref: {file: "PlayoffGame3 RedSox vs Padres 051626.mp4", time: 40.15}
+    files: ["051626_highlights.mp4"]
+    ref: {file: "051626_highlights.mp4", time: 40.15}
     mound: [860, 395]
     plate: [835, 990]
     pitcher_px: 95
     plate_px: 405
     shift_every_s: 1
   "0059":
-    name: Grizzlies vs River Bandits 2026-11-29
+    name: Team A vs Team N 2026-11-29
     # GoPro chapters, 1080p 30 fps; the first half-inning wasn't filmed. A low camera close
     # behind the plate (the plate near the bottom of the frame); no highlight video
-    raw_dir: Grizzlies_vs_RiverBandits_112926
+    raw_dir: "0059"
     files: [GX010059.MP4, GX020059.MP4, GX030059.MP4, GX040059.MP4, GX050059.MP4]
     ref: {file: GX020059.MP4, time: 1300.0}   # the plate uncovered
     mound: [923, 618]
@@ -285,66 +285,66 @@ games:
     bases: {home: [936, 907], first: [1412, 613], second: [918, 569], third: [423, 602]}
     pitcher_px: 61     # tools/measure_scale.py on chapter 2
     plate_px: 219
-    base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    base_ft: 80        # Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
     lens_lambda: -0.2  # fisheye, as 0328: the mound maps to 51.6 ft (47.5 with no lens correction)
     bases_as_marked: true   # the foul-line chalk fit puts home 20-45 px left of the plate
-    jerseys: {us: [67, 16, 9], them: [26, 18, 45]}   # the pitcher's shirt on this camera: Grizzlies red, River Bandits navy
-  "tides_tincaps":
-    name: Tides vs Tin Caps (another field's camera)
+    jerseys: {us: [67, 16, 9], them: [26, 18, 45]}   # the pitcher's shirt on this camera: Team A red, Team N navy
+  "replay_bc":
+    name: Team B vs Team C (another field's camera)
     # a fixed camera high behind home plate, 720p 30 fps (upscaled to 1080p like every game);
-    # the game ends at 1:45:00, then an empty field (end_s). Not a Grizzlies game
-    files: ["Tides_@_Tin_Caps_-_Replay.mp4"]
+    # the game ends at 1:45:00, then an empty field (end_s). Not a Team A game
+    files: ["replay_bc_1.mp4"]
     end_s: 6300
-    ref: {file: "Tides_@_Tin_Caps_-_Replay.mp4", time: 1500.0}
+    ref: {file: "replay_bc_1.mp4", time: 1500.0}
     mound: [868, 425]   # the rubber
     plate: [832, 972]
     bases: {home: [832, 985], first: [1743, 446], second: [820, 323], third: [15, 432]}   # bags on the empty field after the game; third at the frame edge
     pitcher_px: 100    # by eye, used for the features; tools/measure_scale.py says 113
     plate_px: 260
-    base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    base_ft: 80        # Juniors: 54 ft mound, 80 ft bases
     lens_lambda: -0.19  # wide angle: the 54 ft mound and 80 ft bases agree at -0.19 (0 puts the mound at 61 ft); the chalk lines alone can't tell
     pitch_ft: 54
     umpire_visible: false   # the plate umpire is cut off at the bottom of the frame
-    jerseys: {us: [34, 72, 78], them: [125, 126, 146]}   # the pitcher's shirt on this camera: Tides green (us here), Tin Caps gray
-  "cowboys_tides":
-    name: Space Cowboys vs Tides (the Tides field's camera)
-    # the same field and fixed camera as tides_tincaps (720p, high behind home), aimed a little lower;
-    # the game ends around 1:31 (end_s). Not a Grizzlies game
-    files: ["Space_Cowboys_@_Tides_-_Replay.mp4"]
+    jerseys: {us: [34, 72, 78], them: [125, 126, 146]}   # the pitcher's shirt on this camera: Team B green (us here), Team C gray
+  "replay_db":
+    name: Team D vs Team B (the Team B field's camera)
+    # the same field and fixed camera as replay_bc (720p, high behind home), aimed a little lower;
+    # the game ends around 1:31 (end_s). Not a Team A game
+    files: ["replay_db_1.mp4"]
     end_s: 5520
-    ref: {file: "Space_Cowboys_@_Tides_-_Replay.mp4", time: 1260.0}
+    ref: {file: "replay_db_1.mp4", time: 1260.0}
     mound: [875, 418]   # the rubber
     plate: [840, 965]
     bases: {home: [840, 985], first: [1742, 452], second: [873, 320], third: [28, 431]}   # bags on the empty field after the game
-    pitcher_px: 110    # tides_tincaps measured 113
+    pitcher_px: 110    # replay_bc measured 113
     plate_px: 260
-    base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    base_ft: 80        # Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
-    lens_lambda: -0.19  # the camera's lens, from tides_tincaps; the marks then put the mound at 60.6 ft (a few px moves it feet from this angle: -0.35 would give 54 but bends the chalk lines)
-    umpire_visible: false   # the plate umpire is cut off at the bottom of the frame, as on tides_tincaps
-    jerseys: {us: [62, 105, 112], them: [28, 52, 77]}   # the pitcher's shirt on this camera: Tides green (us here), Space Cowboys navy
-  "grizzlies_tides":
-    name: Grizzlies at Tides (the Tides field's camera)
-    # the same field and fixed camera as tides_tincaps (720p, high behind home), aimed as there:
+    lens_lambda: -0.19  # the camera's lens, from replay_bc; the marks then put the mound at 60.6 ft (a few px moves it feet from this angle: -0.35 would give 54 but bends the chalk lines)
+    umpire_visible: false   # the plate umpire is cut off at the bottom of the frame, as on replay_bc
+    jerseys: {us: [62, 105, 112], them: [28, 52, 77]}   # the pitcher's shirt on this camera: Team B green (us here), Team D navy
+  "replay_ab":
+    name: Team A at Team B (the Team B field's camera)
+    # the same field and fixed camera as replay_bc (720p, high behind home), aimed as there:
     # its marks fit this game's empty field within a few px. The game ends around 1:50 (end_s)
-    files: ["Grizzlies_@_Tides_-_Replay.mp4"]
+    files: ["replay_ab_1.mp4"]
     end_s: 6600
-    ref: {file: "Grizzlies_@_Tides_-_Replay.mp4", time: 7150.0}
+    ref: {file: "replay_ab_1.mp4", time: 7150.0}
     mound: [868, 425]   # the rubber
     plate: [832, 972]
-    bases: {home: [832, 985], first: [1743, 446], second: [820, 323], third: [15, 432]}   # from tides_tincaps
-    pitcher_px: 100    # as tides_tincaps
+    bases: {home: [832, 985], first: [1743, 446], second: [820, 323], third: [15, 432]}   # from replay_bc
+    pitcher_px: 100    # as replay_bc
     plate_px: 260
-    base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    base_ft: 80        # Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
-    lens_lambda: -0.19  # the camera's lens, from tides_tincaps
-    umpire_visible: false   # the plate umpire is cut off at the bottom of the frame, as on tides_tincaps
-    jerseys: {us: [105, 61, 72], them: [50, 71, 84]}   # the pitcher's shirt on this camera: Grizzlies red, Tides teal
+    lens_lambda: -0.19  # the camera's lens, from replay_bc
+    umpire_visible: false   # the plate umpire is cut off at the bottom of the frame, as on replay_bc
+    jerseys: {us: [105, 61, 72], them: [50, 71, 84]}   # the pitcher's shirt on this camera: Team A red, Team B teal
   "0063":
-    name: Lugnuts vs Grizzlies 2026-12-06
-    # GoPro chapters, 1080p 30 fps; a low camera close behind the plate on the Lugnuts' field
-    raw_dir: Lugnuts_vs_Grizzlies_120626
+    name: Team J vs Team A 2026-12-06
+    # GoPro chapters, 1080p 30 fps; a low camera close behind the plate on the Team J's field
+    raw_dir: "0063"
     files: [GX010063.MP4, GX020063.MP4, GX030063.MP4, GX040063.MP4, GX050063.MP4]
     ref: {file: GX010063.MP4, time: 400.0}   # the plate uncovered
     mound: [873, 608]   # the rubber
@@ -352,16 +352,16 @@ games:
     bases: {home: [888, 897], first: [1360, 603], second: [868, 557], third: [370, 593]}
     pitcher_px: 58     # tools/measure_scale.py
     plate_px: 219      # as 0059 (measure_scale found no one at the plate)
-    base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    base_ft: 80        # Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
     lens_lambda: 0.0   # the mound maps to 53.9 ft (57.1 at 0059's -0.2), and the foul-line chalk is straighter uncorrected
-    jerseys: {us: [94, 25, 31], them: [26, 15, 21]}   # the pitcher's shirt on this camera: Grizzlies red, Lugnuts black
+    jerseys: {us: [94, 25, 31], them: [26, 15, 21]}   # the pitcher's shirt on this camera: Team A red, Team J black
   "0065":
-    name: TinCaps vs Grizzlies 2026-12-12
+    name: Team C vs Team A 2026-12-12
     # GoPro chapters, 1080p 30 fps; the camera in 0059's spot, tilted further down (the bases ~55 px
     # higher in the frame, within 10 px across); the sun low in the upper left (its flare crosses the
     # third-base line); no highlight video
-    raw_dir: TinCaps_vs_Grizzlies_121226
+    raw_dir: "0065"
     files: [GX010065.MP4, GX020065.MP4, GX030065.MP4, GX040065.MP4, GX050065.MP4, GX060065.MP4]
     ref: {file: GX010065.MP4, time: 400.0}   # the plate uncovered
     mound: [918, 556]
@@ -369,9 +369,9 @@ games:
     bases: {home: [936, 850], first: [1402, 543], second: [903, 511], third: [406, 568]}
     pitcher_px: 60     # tools/measure_scale.py on chapter 1
     plate_px: 229      # tools/measure_scale.py (the pitch features ran at 219, 0059/0063's)
-    base_ft: 80        # ELL Juniors: 54 ft mound, 80 ft bases
+    base_ft: 80        # Juniors: 54 ft mound, 80 ft bases
     pitch_ft: 54
     lens_lambda: -0.1  # fisheye: the chalk is straightest here (0: 6.5/5.8 px, -0.1: 6.4/5.8, -0.3: 6.4/6.5); the mound
                        # (54 ft), marked at the dirt circle's middle, maps to 56 ft: 3 px, the pitcher covering the rubber
     bases_as_marked: true   # the straight foul-line fit puts home 20 px below the plate
-    jerseys: {us: [107, 36, 39], them: [104, 92, 117]}   # the pitcher's shirt on this camera (chapter 1, two clusters): Grizzlies red, TinCaps gray
+    jerseys: {us: [107, 36, 39], them: [104, 92, 117]}   # the pitcher's shirt on this camera (chapter 1, two clusters): Team A red, Team C gray

@@ -9,7 +9,7 @@
     {
       "inning": 1,
       "half": "top",
-      "batting": "Red Sox",
+      "batting": "Team E",
       "from": "GX010045 1186s",
       "to": "GX020045 54s",
       "pitches": 18,
@@ -36,7 +36,7 @@
     {
       "inning": 1,
       "half": "bottom",
-      "batting": "Padres",
+      "batting": "Team H",
       "from": "GX020045 250s",
       "to": "GX020045 807s",
       "pitches": 27,
@@ -63,7 +63,7 @@
     {
       "inning": 2,
       "half": "top",
-      "batting": "Red Sox",
+      "batting": "Team E",
       "from": "GX020045 892s",
       "to": "GX030045 489s",
       "pitches": 48,
@@ -90,7 +90,7 @@
     {
       "inning": 2,
       "half": "bottom",
-      "batting": "Padres",
+      "batting": "Team H",
       "from": "GX030045 633s",
       "to": "GX030045 1014s",
       "pitches": 19,
@@ -117,7 +117,7 @@
     {
       "inning": 3,
       "half": "top",
-      "batting": "Red Sox",
+      "batting": "Team E",
       "from": "GX030045 1128s",
       "to": "GX040045 147s",
       "pitches": 19,
@@ -144,7 +144,7 @@
     {
       "inning": 3,
       "half": "bottom",
-      "batting": "Padres",
+      "batting": "Team H",
       "from": "GX040045 297s",
       "to": "GX040045 510s",
       "pitches": 8,
@@ -171,7 +171,7 @@
     {
       "inning": 4,
       "half": "top",
-      "batting": "Red Sox",
+      "batting": "Team E",
       "from": "GX040045 616s",
       "to": "GX040045 1050s",
       "pitches": 21,
@@ -198,7 +198,7 @@
     {
       "inning": 4,
       "half": "bottom",
-      "batting": "Padres",
+      "batting": "Team H",
       "from": "GX040045 1189s",
       "to": "GX040045 1457s",
       "pitches": 13,
@@ -225,7 +225,7 @@
     {
       "inning": 5,
       "half": "top",
-      "batting": "Red Sox",
+      "batting": "Team E",
       "from": "GX050045 94s",
       "to": "GX050045 358s",
       "pitches": 10,
@@ -252,7 +252,7 @@
     {
       "inning": 5,
       "half": "bottom",
-      "batting": "Padres",
+      "batting": "Team H",
       "from": "GX050045 506s",
       "to": "GX060045 244s",
       "pitches": 44,
@@ -279,7 +279,7 @@
     {
       "inning": 6,
       "half": "top",
-      "batting": "Red Sox",
+      "batting": "Team E",
       "from": "GX060045 389s",
       "to": "GX060045 657s",
       "pitches": 15,
@@ -306,7 +306,7 @@
     {
       "inning": 6,
       "half": "bottom",
-      "batting": "Padres",
+      "batting": "Team H",
       "from": "GX060045 808s",
       "to": "GX060045 1305s",
       "pitches": 28,
@@ -333,7 +333,7 @@
     {
       "inning": 7,
       "half": "top",
-      "batting": "Red Sox",
+      "batting": "Team E",
       "from": "GX060045 1392s",
       "to": "GX060045 1461s",
       "pitches": 3,
@@ -359,7 +359,7 @@
     }
   ],
   "teams": {
-    "Red Sox": {
+    "Team E": {
       "batting": {
         "pitches": 134,
         "pitches_read": 129,
@@ -405,7 +405,7 @@
         "sprint_to_first_mph": 13.3
       }
     },
-    "Padres": {
+    "Team H": {
       "batting": {
         "pitches": 139,
         "pitches_read": 129,

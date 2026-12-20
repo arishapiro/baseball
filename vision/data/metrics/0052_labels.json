@@ -9,7 +9,7 @@
     {
       "inning": 1,
       "half": "top",
-      "batting": "Grizzlies",
+      "batting": "Team A",
       "from": "GX010052 25s",
       "to": "GX010052 368s",
       "pitches": 15,
@@ -36,7 +36,7 @@
     {
       "inning": 1,
       "half": "bottom",
-      "batting": "Space Cowboys",
+      "batting": "Team D",
       "from": "GX010052 459s",
       "to": "GX020052 12s",
       "pitches": 19,
@@ -63,7 +63,7 @@
     {
       "inning": 2,
       "half": "top",
-      "batting": "Grizzlies",
+      "batting": "Team A",
       "from": "GX020052 67s",
       "to": "GX020052 1158s",
       "pitches": 38,
@@ -90,7 +90,7 @@
     {
       "inning": 2,
       "half": "bottom",
-      "batting": "Space Cowboys",
+      "batting": "Team D",
       "from": "GX020052 1307s",
       "to": "GX030052 237s",
       "pitches": 21,
@@ -117,7 +117,7 @@
     {
       "inning": 3,
       "half": "top",
-      "batting": "Grizzlies",
+      "batting": "Team A",
       "from": "GX030052 332s",
       "to": "GX030052 1258s",
       "pitches": 27,
@@ -144,7 +144,7 @@
     {
       "inning": 3,
       "half": "bottom",
-      "batting": "Space Cowboys",
+      "batting": "Team D",
       "from": "GX030052 1320s",
       "to": "GX040052 693s",
       "pitches": 32,
@@ -171,7 +171,7 @@
     {
       "inning": 4,
       "half": "top",
-      "batting": "Grizzlies",
+      "batting": "Team A",
       "from": "GX040052 796s",
       "to": "GX050052 157s",
       "pitches": 36,
@@ -198,7 +198,7 @@
     {
       "inning": 4,
       "half": "bottom",
-      "batting": "Space Cowboys",
+      "batting": "Team D",
       "from": "GX050052 194s",
       "to": "GX050052 992s",
       "pitches": 35,
@@ -224,7 +224,7 @@
     }
   ],
   "teams": {
-    "Grizzlies": {
+    "Team A": {
       "batting": {
         "pitches": 116,
         "pitches_read": 86,
@@ -270,7 +270,7 @@
         "sprint_to_first_mph": 13.9
       }
     },
-    "Space Cowboys": {
+    "Team D": {
       "batting": {
         "pitches": 107,
         "pitches_read": 98,

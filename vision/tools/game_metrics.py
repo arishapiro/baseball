@@ -59,7 +59,7 @@ def batter_box(tracks, t):
 def torso_color(img):
     """Share of the torso in each of 12 hues, muted and vivid (saturated pixels), plus white and dark.
     Muted and vivid apart: navy and royal blue are the same hue, royal far more saturated
-    (0043: Red Sox navy, saturation ~0.55; Dodgers royal, ~0.72)."""
+    (0043: Team E navy, saturation ~0.55; Team G royal, ~0.72)."""
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV).reshape(-1, 3).astype(float)
     hue, s, v = hsv[:, 0] * 2, hsv[:, 1] / 255, hsv[:, 2] / 255
     col = s > 0.35
@@ -235,7 +235,7 @@ def pause_halves(game, ps, raw_dir):
 
 
 def team_names(name):
-    """("Red Sox", "Braves") from "Red Sox vs Braves, Playoff Game 2" (or "at", a date, a note)."""
+    """("Team E", "Team I") from "Team E vs Team I, Playoff Game 2" (or "at", a date, a note)."""
     m = re.match(r"(.+?) (?:vs|at) (.+?)(?:,| \(| \d{4}-\d\d-\d\d|$)", name)
     return m.group(1), m.group(2)
 
@@ -298,7 +298,7 @@ def metrics(game_id, source="mixed", raw_dir=None):
     else:
         seen = color_clusters(ps, batter_colors(game_id, ps, tracks_by_stem, raw_dir))
         if (seen >= 0).any() and min(np.bincount(seen[seen >= 0], minlength=2)) < ONE_CLUSTER * (seen >= 0).sum():
-            # the batters' shirts make one cluster (0065: 262 of 263, Grizzlies red and TinCaps gray, the
+            # the batters' shirts make one cluster (0065: 262 of 263, Team A red and Team C gray, the
             # camera tilted further down than 0059's from the same spot): the pitcher's jersey instead (on the
             # labeled games it ties the shirts on 0057 and 0058, is a little behind on 0056, 98.5% against
             # 100%, and merges two halves on 0052, 83% against 98%)

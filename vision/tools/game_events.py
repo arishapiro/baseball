@@ -50,7 +50,7 @@ HOME_HIDDEN_FT = 9             # ... or this close after a ball in play: the ump
                                # at the plate, so they read a few feet short (0043, filmed closer: 7.5 ft);
                                # without a batted ball, a runner stopping that short is likelier
 LINK_GAP_S = (-0.8, 2.0)       # track fragments are joined across gaps this long (a new id
-                               # can appear up to 0.8 s before the old one is dropped: Reds 10 149 s) ...
+                               # can appear up to 0.8 s before the old one is dropped: Team K 10 149 s) ...
 LINK_FTS = 30                  # ... if the jump is no faster than this (plus 4 ft slack)
 MIN_PROB = 0.2                 # low: a missed pitch means its steal or run is missed too
 PITCH_GAP_S = 8                # pitches are never closer than this (a closer one is a stray detection)

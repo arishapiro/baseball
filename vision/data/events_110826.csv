@@ -25,4 +25,4 @@ id,game_time,raw_file,raw_start,raw_end,kind,side,player,events,main_camera,audi
 23,6530.2,GX050056.MP4,344.32,355.82,play,fielding,P23,putout double_play,False,0.322,True,263.0,274.5,"P23 throws out runner at 2nd to P09, almost double play from P09"
 24,6783.28,GX050056.MP4,597.4,603.15,play,fielding,P15,strikeout,False,0.409,True,274.5,280.25,P15 K #1
 25,6937.58,GX050056.MP4,751.7,776.68,play,,,called_ball,False,0.3,True,280.25,299.25,"Last batter of game, ump decides this is not a strike"
-26,,,,,play,batting,Next,walk,,,False,299.25,325.39,"Next pitch, ball 4, Tides walk off walk and beat Grizzlies 4 -3"
+26,,,,,play,batting,Next,walk,,,False,299.25,325.39,"Next pitch, ball 4, Team B walk off walk and beat Team A 4 -3"

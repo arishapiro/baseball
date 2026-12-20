@@ -31,4 +31,4 @@ id,game_time,raw_file,raw_start,raw_end,kind,side,player,events,main_camera,audi
 29,6865.68,GX050057.MP4,679.8,692.11,play,fielding,P01,line_drive putout,True,0.902,True,242.84,255.15,"P01 gloves hot shot to 2nd, tosses to P15 for force play, prevents tying run"
 30,7058.86,GX050057.MP4,872.98,893.31,play,fielding,P19,strikeout putout dropped_third_strike,True,0.923,True,255.15,275.48,"P19 K #2, 3rd out, but dropped third strike, P09 to P22 for out at first"
 31,,,,,unparsed,,,,,,False,275.48,296.8,"Last play of the game, a close one,.."
-32,,,,,note,,,,,,False,296.8,307.71,Grizzlies beat Tin Caps 4 - 3
+32,,,,,note,,,,,,False,296.8,307.71,Team A beat Team C 4 - 3

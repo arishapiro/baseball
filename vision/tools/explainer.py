@@ -489,7 +489,7 @@ def s08_runners():
     w.close()
     # the line score
     m = json.load(open(os.path.join(DATA, "metrics", f"{GAME}_labels.json")))
-    home = "Grizzlies"
+    home = "Team A"
     pil = Image.new("RGB", (W, H), BG[::-1])
     d = ImageDraw.Draw(pil)
     d.text((W // 2, 150), "A line score, from the video alone", font=font("Black", 56), fill=(255, 255, 255), anchor="ma")

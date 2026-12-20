@@ -225,14 +225,14 @@ def between_features(tracks, t, t_prev, fp):
 
 
 MAP_BINS = (8, 6)              # where everyone stands: cells over x -1.4..1.4, y 0.1..1.7 base paths
-# inputs per base (tried with one labeled game trained, the other tested, Reds / Dodgers):
+# inputs per base (tried with one labeled game trained, the other tested, Team K / Team G):
 #   first, second: bag cues + the rules' call + the map (first 98/87%, second 81/95%):
 #     the first baseman leaving his spot, the field umpire moving into the infield
-#   third: bag cues + the rules' call (92/83%; the map drops the Dodgers to 76%)
+#   third: bag cues + the rules' call (92/83%; the map drops Team G to 76%)
 #   with five games: + the zones (foul ground / line / fair around the bag: the coach, the
 #     fielder holding the runner on or playing off the bag) 89.6 -> 92.6% of base states right
 #   with six: + the patch around each bag (the coach beside third in foul ground vs a runner
-#     leading off down the line) 86.7 -> 89.2%; Space Cowboys 78 -> 85%, Tides 73 -> 80%
+#     leading off down the line) 86.7 -> 89.2%; Team D 78 -> 85%, Team B 73 -> 80%
 INPUTS = {"first": ("bag", "rule", "map", "zone", "patch"), "second": ("bag", "rule", "map", "zone", "patch", "between"),
           "third": ("bag", "rule", "zone", "patch", "corner")}
 #   with eleven: + at second, how often someone stood on the bag between the last pitch and this one
@@ -243,7 +243,7 @@ INPUTS = {"first": ("bag", "rule", "map", "zone", "patch"), "second": ("bag", "r
 #     first: with nobody on, first baseman, umpire and coach are three there too
 #   with nine: + people just foul of the third-base line (one coach; two means a runner), players
 #     placed by the camera's measured motion, the batting team decoded over the game: 93.1 -> 94.0%,
-#     Tides 81 -> 94% (a bumped camera; phantom runners at third 7 -> 0, missed 8 -> 1)
+#     Team B 81 -> 94% (a bumped camera; phantom runners at third 7 -> 0, missed 8 -> 1)
 #   tried: where the field umpire stands (never down the first-base line with a runner on first;
 #     roles.py): no help, even found reliably (77 -> 79 pitches wrong): the map already has him
 #   tried, against overlapping people at first (62 of 1410 pitches wrong): how wide the widest box
@@ -406,7 +406,7 @@ P_SEEN = (0.07, 0.8)           # P(runner seen | base empty), P(runner seen | oc
 P_STAY = 0.9                   # base state unchanged over a pitch without a ball in play
 P_WALK = 0.2                   # ... after a ball: the batter walked (forcing runners); 0.05 -> 0.2: 94.3 -> 94.7%
 P_HBP = 0.9                    # ... after a hit by pitch: the batter to first
-P_ANY = 0.1                    # any change at all (see transition): Padres 76 -> 88% of base states right
+P_ANY = 0.1                    # any change at all (see transition): Team H 76 -> 88% of base states right
 HALF_GAP_S = 100               # no pitch for this long (same chapter): between half-innings
 PITCH_OUTCOMES = {"ball", "called_strike", "swinging_strike", "foul", "ball_in_play", "hit_by_pitch"}
 STATES = [(a, b, c) for a in (0, 1) for b in (0, 1) for c in (0, 1)]   # (first, second, third)
@@ -503,7 +503,7 @@ PAUSE_S, PAUSE_SWITCH_P = 40, 0.25   # ... and after a pause this long (or a new
 def batting_sides(rows, centers):
     """Which team (color cluster 0 / 1) is batting at each pitch, decoded over the whole game:
     the batter's and pitcher's jerseys say, and the batting team changes almost only after a
-    pause (one misread jersey used to start a false half-inning, emptying the bases: Tides).
+    pause (one misread jersey used to start a false half-inning, emptying the bases: Team B).
     None everywhere when the teams can't be told apart."""
     if centers is None:
         return [None] * len(rows)

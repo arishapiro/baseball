@@ -141,7 +141,7 @@ for (const [g, ps] of Object.entries(DATA)) {
       s += `<path class="b" d="${d}" fill="var(--bar)"/><rect class="hit" x="${x0 - 1}" y="${PT}" width="${x1 - x0 + 2}" height="${H - PB - PT}" data-t="${t}"/>`;
     }
     s += `<line class="med" x1="${x(med)}" x2="${x(med)}" y1="${PT - 2}" y2="${H - PB}"/></svg>`;
-    const team = p.team === 'us' ? 'Grizzlies' : 'Other team';
+    const team = p.team === 'us' ? 'Your team' : 'Other team';
     const card = document.createElement('div'); card.className = 'card';
     card.innerHTML = `<h3>${team} pitcher ${p.pitcher}${p.checked ? '' : ' <span class="tag">(not checked)</span>'}</h3>
       <div class="meta">${n} pitch${n > 1 ? 'es' : ''} &middot; median ${med.toFixed(0)} mph &middot; ${speeds[0].toFixed(0)}&ndash;${speeds[n - 1].toFixed(0)}</div>

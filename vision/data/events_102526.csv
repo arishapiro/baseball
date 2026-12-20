@@ -34,4 +34,4 @@ id,game_time,raw_file,raw_start,raw_end,kind,side,player,events,main_camera,audi
 32,,,,,play,batting,P10,groundout ground_ball run_scored rbi,,,False,337.74,347.95,"P10 grounds to 2nd, scoring P15, RBI"
 33,,,,,play,batting,P13,reached_on_play ground_ball,,,False,347.95,360.56,P13 reaches on grounder to short
 34,,,,,play,batting,P23,walk,,,False,360.56,367.87,"P23 walks, again"
-35,,,,,note,,,,,,False,367.87,370.94,Space Cowboys beat Grizzlies 5 - 2
+35,,,,,note,,,,,,False,367.87,370.94,Team D beat Team A 5 - 2

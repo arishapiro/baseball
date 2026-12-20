@@ -35,7 +35,7 @@ W, H = 1920, 1080
 C = np.array([W / 2, H / 2])
 R_NORM = 1000.0                 # radius normalization for the lens parameter
 STANDARD = {60: 46, 70: 50, 80: 54, 90: 60.5}
-DEFAULT_BASE_FT = 80            # ELL Juniors (54 ft mound); used when the game doesn't say
+DEFAULT_BASE_FT = 80            # Juniors (54 ft mound); used when the game doesn't say
 
 
 def undistort(p, lam):

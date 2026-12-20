@@ -2,7 +2,7 @@
 
 Umpires signal a strike (called or swinging) with their own gesture: pointing to the
 right, a raised fist, both hands pulled apart on strike three. A ball gets no signal.
-Peak arm extensions don't carry over from one umpire to the next (the Reds umpire's
+Peak arm extensions don't carry over from one umpire to the next (the Team K umpire's
 fist separates his called strikes from balls at AUC 0.94, his point at 0.66; others
 are the other way round), so a small temporal model learns "strike signal" from the
 whole arm movement of every umpire at once:

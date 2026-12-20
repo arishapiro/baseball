@@ -9,7 +9,7 @@
     {
       "inning": 1,
       "half": "top",
-      "batting": "Red Sox",
+      "batting": "Team E",
       "from": "GX010044 897s",
       "to": "GX010044 1505s",
       "pitches": 28,
@@ -36,7 +36,7 @@
     {
       "inning": 1,
       "half": "bottom",
-      "batting": "Braves",
+      "batting": "Team I",
       "from": "GX020044 70s",
       "to": "GX020044 334s",
       "pitches": 14,
@@ -63,7 +63,7 @@
     {
       "inning": 2,
       "half": "top",
-      "batting": "Red Sox",
+      "batting": "Team E",
       "from": "GX020044 495s",
       "to": "GX020044 1222s",
       "pitches": 31,
@@ -90,7 +90,7 @@
     {
       "inning": 2,
       "half": "bottom",
-      "batting": "Braves",
+      "batting": "Team I",
       "from": "GX020044 1326s",
       "to": "GX030044 686s",
       "pitches": 38,
@@ -117,7 +117,7 @@
     {
       "inning": 3,
       "half": "top",
-      "batting": "Red Sox",
+      "batting": "Team E",
       "from": "GX030044 832s",
       "to": "GX030044 1180s",
       "pitches": 21,
@@ -144,7 +144,7 @@
     {
       "inning": 3,
       "half": "bottom",
-      "batting": "Braves",
+      "batting": "Team I",
       "from": "GX030044 1388s",
       "to": "GX040044 264s",
       "pitches": 24,
@@ -171,7 +171,7 @@
     {
       "inning": 4,
       "half": "top",
-      "batting": "Red Sox",
+      "batting": "Team E",
       "from": "GX040044 404s",
       "to": "GX040044 1362s",
       "pitches": 38,
@@ -198,7 +198,7 @@
     {
       "inning": 4,
       "half": "bottom",
-      "batting": "Braves",
+      "batting": "Team I",
       "from": "GX040044 1537s",
       "to": "GX050044 267s",
       "pitches": 13,
@@ -225,7 +225,7 @@
     {
       "inning": 5,
       "half": "top",
-      "batting": "Red Sox",
+      "batting": "Team E",
       "from": "GX050044 423s",
       "to": "GX050044 796s",
       "pitches": 19,
@@ -252,7 +252,7 @@
     {
       "inning": 5,
       "half": "bottom",
-      "batting": "Braves",
+      "batting": "Team I",
       "from": "GX050044 964s",
       "to": "GX050044 1407s",
       "pitches": 19,
@@ -279,7 +279,7 @@
     {
       "inning": 6,
       "half": "top",
-      "batting": "Red Sox",
+      "batting": "Team E",
       "from": "GX050044 1461s",
       "to": "GX060044 265s",
       "pitches": 13,
@@ -306,7 +306,7 @@
     {
       "inning": 6,
       "half": "bottom",
-      "batting": "Braves",
+      "batting": "Team I",
       "from": "GX060044 444s",
       "to": "GX060044 1408s",
       "pitches": 42,
@@ -332,7 +332,7 @@
     }
   ],
   "teams": {
-    "Red Sox": {
+    "Team E": {
       "batting": {
         "pitches": 150,
         "pitches_read": 132,
@@ -378,7 +378,7 @@
         "sprint_to_first_mph": 10.6
       }
     },
-    "Braves": {
+    "Team I": {
       "batting": {
         "pitches": 150,
         "pitches_read": 140,

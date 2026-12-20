@@ -125,7 +125,7 @@ If the camera was bumped during the game, measure its motion and re-place everyo
 game's pitches row for row, so always pass every game's id; pitches already done are
 reused. `IDS` is the full list, as of 0065:
 
-    IDS=0052,0056,0057,0058,0043,0307,0034,0228,0037,0328,110126,110826,050926,050626,031226,051626,0059,tides_tincaps,cowboys_tides,grizzlies_tides,0063,0044,0045,0065
+    IDS=0052,0056,0057,0058,0043,0307,0034,0228,0037,0328,110126,110826,050926,050626,031226,051626,0059,replay_bc,replay_db,replay_ab,0063,0044,0045,0065
     for c in embed extra swing call umpview; do python tools/outcome_model.py $c $IDS; done
     python tools/outcome_model.py tracks $IDS
     python tools/umpire_gesture.py pose $IDS
@@ -246,7 +246,7 @@ and where the ball network last saw the pitch. Its docstring has each block's ga
 - `tools/camera_motion.py` measures how the camera has turned and slid since the
   reference frame (every 10 s, matched on fences, trees and the outfield), into
   `data/camera/`. A bumped camera turns, which a plain shift can't follow: after a bump in
-  the Tides game players near the bags were placed 6-12 ft off.
+  the Team B game players near the bags were placed 6-12 ft off.
 - `tools/infield_detect.py` detects people again around each pitch (1.2 s before the
   release to 1.7 s after) on the infield band only, enlarged 2x, into `data/tracks_hr/`.
   On the whole shrunk frame infielders are 20-35 px tall and two people overlapping come
