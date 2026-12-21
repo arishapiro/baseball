@@ -8,8 +8,13 @@ Samples a raw game chapter at 15 fps and records, for every sampled frame:
   - motion energy (frame differencing) at the mound, along the pitch lane, and
     at the plate
 
-Usage: python tools/pitch_features.py GAME_ID [RAW_DIR] [FILE ...]
+Usage: python tools/pitch_features.py GAME_ID [--sample] [RAW_DIR] [FILE ...]
   writes data/features/<file>.npz (all of the game's files if none are given)
+  --sample: a video longer than half an hour is read only in SAMPLE_WINDOWS windows of SAMPLE_S seconds
+  spread evenly over it, to data/features/sample/<file>.npz: enough for measure_scale.py to measure the
+  pitcher's size (run.py does this on a new game's first file before reading it through at that size).
+  On the games here the sampled size is within 2% of the whole file's. A shorter video is read whole,
+  to data/features/<file>.npz, as without --sample
 """
 import os
 import subprocess
@@ -25,6 +30,7 @@ import paths
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
+SAMPLE_WINDOWS, SAMPLE_S = 20, 60      # --sample: 20 minutes read of a long video, a minute at a time
 FPS = 15
 W, H = 1920, 1080
 SMALL = (480, 270)              # for camera-shift tracking
@@ -50,14 +56,20 @@ def load_game(game_id):
     return games[game_id]
 
 
-def frames(path, end_s=None):
-    """Yield (t, bgr) at FPS using GPU decode, falling back to CPU; up to end_s if given. Says how far
-    it is every 10 s of video (for app.py's progress bar)."""
-    total = end_s or float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
-                                           path], capture_output=True, text=True).stdout or 0)
+def duration(path):
+    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                 path], capture_output=True, text=True).stdout or 0)
+
+
+def frames(path, end_s=None, start_s=0.0, progress=None):
+    """Yield (t, bgr) at FPS using GPU decode, falling back to CPU; from start_s, up to end_s if given. Says how
+    far it is every 10 s of video (for app.py's progress bar): with progress (seconds read before this, seconds
+    in all), of several windows read one after another."""
+    before, total = progress or (0, end_s or duration(path))
     for hw in ([gpu.DECODE] if gpu.NVIDIA else []) + [[]]:
         # highlight videos may be 720p: upscale so all pixel coordinates are in 1920x1080
-        cmd = ["ffmpeg", "-v", "error", *hw, "-i", path, *(["-t", str(end_s)] if end_s else []),
+        cmd = ["ffmpeg", "-v", "error", *hw, *(["-ss", f"{start_s:.3f}"] if start_s else []), "-i", path,
+               *(["-t", f"{end_s - start_s:.3f}"] if end_s else []),
                "-vf", f"fps={FPS},scale={W}:{H}",
                "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=W * H * 3 * 4)
@@ -66,10 +78,10 @@ def frames(path, end_s=None):
             buf = proc.stdout.read(W * H * 3)
             if len(buf) < W * H * 3:
                 break
-            yield n / FPS, np.frombuffer(buf, np.uint8).reshape(H, W, 3)
+            yield start_s + n / FPS, np.frombuffer(buf, np.uint8).reshape(H, W, 3)
             n += 1
             if n % (10 * FPS) == 0 and total:
-                print(f"\r{os.path.basename(path)}: {n // FPS}/{int(total)} s of video", end="", flush=True)
+                print(f"\r{os.path.basename(path)}: {before + n // FPS}/{int(total)} s of video", end="", flush=True)
         proc.wait()
         if n:
             print(flush=True)
@@ -108,7 +120,9 @@ def motion(prev, cur, boxes):
     return out
 
 
-def extract(path, game, ref, det_model, pose_model):
+def extract(path, game, ref, det_model, pose_model, window=None):
+    """The features of every frame of path, or with window (start_s, end_s, progress) of that stretch only
+    (see frames)."""
     k, kp = field_scale(game, "mound"), field_scale(game, "plate")
     crop = int(CROP * k) // 2 * 2
     max_feet = MAX_FEET_DIST * k
@@ -163,7 +177,8 @@ def extract(path, game, ref, det_model, pose_model):
         crops.clear()
         origins.clear()
 
-    for t, f in gpu.ahead(frames(path, game.get("end_s"))):     # decoding goes on while the networks work
+    start_s, end_s, progress = window or (0.0, game.get("end_s"), None)
+    for t, f in gpu.ahead(frames(path, end_s, start_s, progress)):     # decoding goes on while the networks work
         if len(t_all) % (game.get("shift_every_s", SHIFT_EVERY_S) * FPS) == 0:
             (dx, dy), _ = cv2.phaseCorrelate(ref, small_gray(f), win)
             shift = np.array([dx, dy]) * scale
@@ -198,16 +213,40 @@ def extract(path, game, ref, det_model, pose_model):
     }
 
 
+def sample(path, game, ref, det_model, pose_model):
+    """extract() of SAMPLE_WINDOWS windows of SAMPLE_S seconds spread evenly over the video, joined (their
+    times are the video's); None for a video short enough to read whole."""
+    length = game.get("end_s") or duration(path)
+    if length <= 1.5 * SAMPLE_WINDOWS * SAMPLE_S:
+        return None
+    parts = []
+    for i in range(SAMPLE_WINDOWS):
+        s = (i + 0.5) * length / SAMPLE_WINDOWS - SAMPLE_S / 2
+        parts.append(extract(path, game, ref, det_model, pose_model,
+                             (s, s + SAMPLE_S, (i * SAMPLE_S, SAMPLE_WINDOWS * SAMPLE_S))))
+    return {k: parts[0][k] if k in ("mound", "plate") else np.concatenate([p[k] for p in parts]) for k in parts[0]}
+
+
 def main(game_id, *args):
     game = load_game(game_id)
-    raw_dir, files = paths.split_raw(args)
+    sampled = "--sample" in args
+    raw_dir, files = paths.split_raw([a for a in args if a != "--sample"])
     raw_dir = paths.raw_dir(game, raw_dir)
     ref = reference(game, raw_dir)
     det_model, pose_model = gpu.yolo(DET_MODEL), gpu.yolo(POSE_MODEL)
     os.makedirs(os.path.join(DATA, "features"), exist_ok=True)
     for name in files or game["files"]:
         out = os.path.join(DATA, "features", os.path.splitext(name)[0] + ".npz")
-        feats = extract(os.path.join(raw_dir, name), game, ref, det_model, pose_model)
+        part = os.path.join(DATA, "features", "sample", os.path.basename(out))
+        path = os.path.join(raw_dir, name)
+        feats = sample(path, game, ref, det_model, pose_model) if sampled else None
+        if feats is not None:
+            out = part
+            os.makedirs(os.path.dirname(part), exist_ok=True)
+        else:
+            feats = extract(path, game, ref, det_model, pose_model)
+            if os.path.exists(part):           # a sample is outdated by the whole file
+                os.remove(part)
         np.savez_compressed(out, **feats)
         seen = np.isfinite(feats["box"][:, 0]).mean()
         posed = np.isfinite(feats["kp"][:, 0, 0]).mean()

@@ -62,7 +62,7 @@ STEPS = ["calibrate", "features", "detect", "tracks", "infield", "sides", "ball"
          "batters", "clips", "pitchers", "speeds"]
 # each part's own steps; every part needs the pitches first (calibrate .. highlights)
 PARTS = {"game": ["metrics"], "speeds": ["pitchers", "speeds"], "batters": ["batters", "clips"]}   # clips: highlights' too
-SCALE_REDO = 0.15              # redo chapter 1's pitch features when the measured pitcher size is this far off
+SCALE_REDO = 0.15              # redo chapter 1's pitch features when the measured pitcher size is this far off (or it was sampled)
 
 
 def games():
@@ -181,14 +181,20 @@ def run(game_id, redo, reel, skip=frozenset(), one=False):
     if do("features", all(has("features", s + ".npz") for s in ss)):
         todo = files if "features" in redo else [f for f, s in zip(files, ss) if not has("features", s + ".npz")]
         if "pitcher_px" not in game:          # the players' size at the mound and plate, from chapter 1
-            tool("pitch_features.py", game_id, files[0])
+            # (a long one only sampled: pitch_features --sample), then chapter 1 read through at that size
+            tool("pitch_features.py", game_id, "--sample", files[0])
             out = tool("measure_scale.py", game_id, out=True)
             px = {k: int(v) for k, v in re.findall(r"(pitcher_px|plate_px): (\d+)", out)}
             set_keys(game_id, px)
             game = games()[game_id]
             from pitch_features import REF_PITCHER_PX
-            if abs(px["pitcher_px"] / REF_PITCHER_PX - 1) < SCALE_REDO:
-                todo = [f for f in todo if f != files[0]]
+            part = os.path.join(DATA, "features", "sample", ss[0] + ".npz")
+            sampled = os.path.exists(part)
+            if sampled:
+                os.remove(part)
+            todo = [f for f in todo if f != files[0]]
+            if sampled or abs(px["pitcher_px"] / REF_PITCHER_PX - 1) >= SCALE_REDO:
+                todo = [files[0]] + todo
         for f in todo:
             tool("pitch_features.py", game_id, f)
 

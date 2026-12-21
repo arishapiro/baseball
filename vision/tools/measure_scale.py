@@ -3,7 +3,7 @@
 Camera height and distance change perspective, so the two areas scale
 differently (a camera hung low and close makes the plate area larger but barely
 changes the pitcher). Prints the two values to put in data/games.yaml:
-  pitcher_px:  median pitcher height (needs pitch features for a chapter)
+  pitcher_px:  median pitcher height (needs pitch features for a chapter, or pitch_features.py --sample's)
   plate_px:    median height of the tallest person near the plate before pitches
 
 Usage: python tools/measure_scale.py GAME_ID [RAW_DIR]
@@ -30,7 +30,10 @@ def main(game_id, raw_dir=None):
     for name in game["files"]:
         stem = os.path.splitext(name)[0]
         feats = os.path.join(DATA, "features", stem + ".npz")
-        if not os.path.exists(feats):
+        part = os.path.join(DATA, "features", "sample", stem + ".npz")   # pitch_features.py --sample's: newer
+        if os.path.exists(part):
+            feats = part
+        elif not os.path.exists(feats):
             continue
         d = np.load(feats)
         pitcher.append(np.nanmedian(d["box"][:, 3] - d["box"][:, 1]))
