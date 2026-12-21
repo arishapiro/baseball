@@ -197,9 +197,18 @@ def peaks(net, frames, p):
 
 
 def peaks_of(net, f, crop):
-    """peaks() for frames already cut and resized to the network's input (f), from the lane crop."""
+    """peaks() for frames already cut and resized to the network's input (f), from the lane crop.
+
+    On a Mac's GPU the network is made float16 through and through (net.half(), on net itself) in the plain
+    memory layout, not channels_last under autocast: 3x faster (0.8 s a pitch, not 2.3) and less GPU
+    memory (3.3-4.3 GB, not 5.8; two runs at 5.8 GB on a 16 GB Mac swap, and a pitch took 40-50 s). On 8 pitches
+    of 372 frames none crossed PEAK either way, and one peak of 68 moved one network pixel (a near tie;
+    full precision moves it the same way); confidences within 0.001. Elsewhere as before."""
     import torch
     net.eval()
+    half = gpu.DEVICE == "mps"
+    if half and next(net.parameters()).dtype != torch.float16:
+        net.half().to(memory_format=torch.contiguous_format)
     sx, sy = IN_W / (crop[2] - crop[0]), IN_H / (crop[3] - crop[1])
     x0, y0 = crop[:2]
     out = []
@@ -208,8 +217,11 @@ def peaks_of(net, f, crop):
         for k in range(0, len(js), 16):
             x = np.stack([np.ascontiguousarray(f[j - 1:j + 2].transpose(0, 3, 1, 2)).reshape(9, IN_H, IN_W) for j in js[k:k + 16]])
             x = torch.tensor(x.astype(np.float32) / 255).to(gpu.DEVICE)
-            with gpu.autocast():
-                hm = net(x.contiguous(memory_format=torch.channels_last)).float().cpu().numpy()
+            if half:
+                hm = net(x.half()).float().cpu().numpy()
+            else:
+                with gpu.autocast():
+                    hm = net(x.contiguous(memory_format=torch.channels_last)).float().cpu().numpy()
             for j, h in zip(js[k:k + 16], hm):
                 py, px = np.unravel_index(h.argmax(), h.shape)
                 out.append((j, px / sx + x0, py / sy + y0, float(h.max())))
