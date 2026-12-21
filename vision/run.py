@@ -225,6 +225,7 @@ def run(game_id, redo, reel, skip=frozenset(), one=False):
         tool("outcome_model.py", "ball")
         tool("contact_sound.py")
         tool("swing_net.py", "motion")
+        tool("frozen.py", "fresh")                     # the saved models again, once, if labels changed since
         tool("swing_net.py", "fit")
 
     if do("highlights", has("highlights", f"{game_id}_model.json")):
@@ -247,7 +248,7 @@ def run(game_id, redo, reel, skip=frozenset(), one=False):
     results()
 
     if do("pitchers", has("pitchers", f"{game_id}.json")):
-        for c in ("looks", "poses", "split"):          # who pitched; poses also find each release for the speeds
+        for c in ("looks", "split"):                   # who pitched; looks' poses also find each release for the speeds
             tool("pitchers.py", c, game_id)
 
     pops = os.path.join(DATA, "ball", "pops.json")

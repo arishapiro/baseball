@@ -1,7 +1,7 @@
 """Who pitched each pitch: each team's pitches split into its pitchers, by how the pitcher looks.
 
-    python tools/pitchers.py looks [GAME ...]    # data/pitchers/<game>_looks.npz (signatures; slow: one frame a pitch)
-    python tools/pitchers.py poses [GAME ...]    # data/pitchers/<game>_pose.npz (the pitcher's pose through each delivery, 30 fps)
+    python tools/pitchers.py looks [GAME ...]    # data/pitchers/<game>_looks.npz (signatures) and _pose.npz (as poses)
+    python tools/pitchers.py poses [GAME ...]    # data/pitchers/<game>_pose.npz alone (the pitcher's pose through each delivery, 30 fps)
     python tools/pitchers.py split [GAME ...]    # data/pitchers/<game>.json
     python tools/pitchers.py backs [GAME ...]    # the pitcher's back between pitches, for the review page (uniform number)
     python tools/pitchers.py sheet GAME OUT.jpg  # the pitchers' crops, to check by eye (scratch output, kids' pictures)
@@ -66,14 +66,8 @@ SET_WIN = (-2.5, -0.2)         # s before the pitch: the frames the set crop is 
 SET_STEP = 4                   # every 4th frame (7.5 a second)
 
 
-def set_view(game, stem, t, d, det):
-    """(t, crop RGB) of the pitcher set before the pitch at t, or None: of the frames in SET_WIN, the one where
-    nobody overlaps the pitcher, nearest SET_S. A runner leading off second, or the second baseman, stands
-    right behind the pitcher in the picture, and a crop of the two kids together is neither's look. Often
-    the kid behind stays there all through the set, the detector boxing the two as one: the crop is cut
-    at the top of the pitcher's box through the delivery, so the kid behind, standing higher in the
-    picture, is left above it.
-    The pitcher is the person found on the pitcher's usual box through the delivery (pitch_features')."""
+def set_square(t, d):
+    """(X0, Y0, side, median box) of the square set_view crops the pitcher from, or None (nobody on the mound)."""
     a, b = np.searchsorted(d["t"], [t + POSE_S[0], t + POSE_S[1]])
     bx = d["box"][a:b]
     bx = bx[np.isfinite(bx).all(1)]
@@ -86,10 +80,33 @@ def set_view(game, stem, t, d, det):
     side = int(4 * h) // 2 * 2
     X0 = int(np.clip((m[0] + m[2]) / 2 - side / 2, 0, 1920 - side))
     Y0 = int(np.clip((m[1] + m[3]) / 2 - side / 2, 0, 1080 - side))
+    return X0, Y0, side, m
+
+
+def set_filter(sq):
+    X0, Y0, side, _ = sq
+    return f"crop={side}:{side}:{X0}:{Y0},select='not(mod(n\\,{SET_STEP}))'"
+
+
+def set_view(game, stem, t, d, det, raw=None):
+    """(t, crop RGB) of the pitcher set before the pitch at t, or None: of the frames in SET_WIN, the one where
+    nobody overlaps the pitcher, nearest SET_S. A runner leading off second, or the second baseman, stands
+    right behind the pitcher in the picture, and a crop of the two kids together is neither's look. Often
+    the kid behind stays there all through the set, the detector boxing the two as one: the crop is cut
+    at the top of the pitcher's box through the delivery, so the kid behind, standing higher in the
+    picture, is left above it.
+    The pitcher is the person found on the pitcher's usual box through the delivery (pitch_features').
+    raw: the frames already cut (cut_both), else they're cut here."""
+    sq = set_square(t, d)
+    if sq is None:
+        return None
+    X0, Y0, side, m = sq
+    h = m[3] - m[1]
     t0 = max(t + SET_WIN[0], 0)
-    raw = subprocess.run(["ffmpeg", "-v", "error", *gpu.DECODE, "-ss", f"{t0:.3f}", "-t", f"{SET_WIN[1] - SET_WIN[0]:.2f}",
-                          "-i", raw_path(game, stem), "-vf", f"scale=1920:1080,crop={side}:{side}:{X0}:{Y0},select='not(mod(n\\,{SET_STEP}))'",
-                          "-vsync", "0", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+    if raw is None:
+        raw = subprocess.run(["ffmpeg", "-v", "error", *gpu.DECODE, "-ss", f"{t0:.3f}", "-t", f"{SET_WIN[1] - SET_WIN[0]:.2f}",
+                              "-i", raw_path(game, stem), "-vf", "scale=1920:1080," + set_filter(sq),
+                              "-vsync", "0", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
     fr = np.frombuffer(raw, np.uint8).reshape(-1, side, side, 3)
     if not len(fr):
         return None
@@ -131,14 +148,23 @@ def looks(game_id):
                for t, _ in game_events.pitches_for(os.path.splitext(f)[0])]
     embed = batters.signature_model()
     det = gpu.yolo(os.path.join(HERE, "yolo11s.pt"))
+    model = gpu.yolo(os.path.join(HERE, POSE_MODEL))
     feats, out = {}, dict(stem=[], t=[], team=[], h=[], sig=[])
+    pose_out = dict(stem=[], t=[], h=[], kp=[])
     seen = []                                         # the latest pitchers seen, for the live picture
-    for k, r in enumerate(pitches):
-        stem, t = r["stem"], float(r["t"])
-        if stem not in feats:
-            feats[stem] = np.load(os.path.join(DATA, "features", stem + ".npz"))
-        d = feats[stem]
-        view = set_view(game, stem, t, d, det)
+
+    def cuts():                                       # each pitch's video, cut while the networks work on the last
+        for r in pitches:
+            stem, t = r["stem"], float(r["t"])
+            if stem not in feats:
+                feats[stem] = np.load(os.path.join(DATA, "features", stem + ".npz"))
+            yield stem, t, feats[stem], cut_both(game, stem, t, feats[stem])
+    for k, (stem, t, d, (set_raw, pose_raw)) in enumerate(gpu.ahead(cuts(), 4)):
+        view = set_view(game, stem, t, d, det, set_raw)
+        pose = pose_of(game, stem, t, d, model, pose_raw)
+        if pose is not None:
+            for key, v in (("stem", stem), ("t", t), ("h", pose[0]), ("kp", pose[1])):
+                pose_out[key].append(v)
         sig = np.full(512, np.nan, np.float32)
         h = np.nan
         if view is not None and min(view[1].shape[:2]) > 4:
@@ -161,6 +187,7 @@ def looks(game_id):
     print()
     os.makedirs(OUT, exist_ok=True)
     np.savez(os.path.join(OUT, f"{game_id}_looks.npz"), **{k: np.array(v) for k, v in out.items()})
+    np.savez(os.path.join(OUT, f"{game_id}_pose.npz"), **{k: np.array(v) for k, v in pose_out.items()})
 
 
 POSE_S = (-3.0, 1.5)           # s around the pitch time: the pitch time can be a second or more off the release
@@ -170,49 +197,100 @@ REACH = 0.25                   # pitcher heights the cocked hand is out to one s
 DELIVERY = ["hand", "kick", "tempo", "stride", "drop", "cock_h"]
 
 
+def pose_square(t, d):
+    """(X0, Y0, side, h) of the square poses reads the pitcher's delivery from, or None."""
+    a, b = np.searchsorted(d["t"], [t + POSE_S[0], t + POSE_S[1]])
+    bx = d["box"][a:b]
+    bx = bx[np.isfinite(bx).all(1)]
+    if len(bx) < 5:
+        return None
+    h = np.median(bx[:, 3] - bx[:, 1])
+    x0, y0, x1, y1 = bx[:, 0].min() - 0.5 * h, bx[:, 1].min() - 0.4 * h, bx[:, 2].max() + 0.5 * h, bx[:, 3].max() + 0.2 * h
+    if max(x1 - x0, y1 - y0) > 3.5 * h:           # a box on someone else: around the pitcher's usual box
+        (cx, cy), r = np.median((bx[:, :2] + bx[:, 2:]) / 2, 0), 1.75 * h
+        x0, y0, x1, y1 = cx - r, cy - r, cx + r, cy + r
+    side = int(max(x1 - x0, y1 - y0)) // 2 * 2
+    X0 = int(np.clip((x0 + x1 - side) / 2, 0, 1920 - side))
+    Y0 = int(np.clip((y0 + y1 - side) / 2, 0, 1080 - side))
+    return X0, Y0, side, h
+
+
+def pose_filter(sq):
+    X0, Y0, side, _ = sq
+    return f"crop={side}:{side}:{X0}:{Y0},scale={POSE_PX}:{POSE_PX}:flags=bicubic"
+
+
+def pose_of(game, stem, t, d, model, raw=None):
+    """(h, keypoints (frames, 17, 3)) of the pitcher through the delivery at t, or None. raw: the frames already
+    cut (cut_both), else they're cut here."""
+    sq = pose_square(t, d)
+    if sq is None:
+        return None
+    X0, Y0, side, h = sq
+    if raw is None:
+        raw = subprocess.run(["ffmpeg", "-v", "error", *gpu.DECODE, "-ss", f"{max(t + POSE_S[0], 0):.3f}", "-t", f"{POSE_S[1] - POSE_S[0]:.2f}",
+                              "-i", raw_path(game, stem), "-vf", "scale=1920:1080," + pose_filter(sq),
+                              "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], capture_output=True).stdout
+    n_fr = int(round((POSE_S[1] - POSE_S[0]) * 30))
+    fr = np.frombuffer(raw, np.uint8).reshape(-1, POSE_PX, POSE_PX, 3)[:n_fr]
+    if len(fr) < 10:
+        return None
+    kk = np.full((n_fr, 17, 3), np.nan, np.float32)
+    for i, r in enumerate(model.predict(list(fr), imgsz=POSE_PX, conf=0.1, verbose=False)):
+        if r.keypoints is None or not len(r.boxes):
+            continue
+        bb = r.boxes.xyxy.cpu().numpy()       # the biggest person nearest the middle: the pitcher
+        j = int(np.argmin(np.hypot((bb[:, 0] + bb[:, 2] - POSE_PX) / 2, (bb[:, 1] + bb[:, 3] - POSE_PX) / 2) - (bb[:, 3] - bb[:, 1])))
+        k = r.keypoints.data[j].cpu().numpy()
+        kk[i, :, :2] = k[:, :2] * side / POSE_PX + [X0, Y0]
+        kk[i, :, 2] = k[:, 2]
+    return h, kk
+
+
+def cut_both(game, stem, t, d):
+    """The frames set_view and pose_of read for the pitch at t, (set raw, pose raw), from one cut of the video:
+    each cut starts at a keyframe up to a second back and costs about as much as the two together.
+    None for either square that isn't there (the step cuts its own then)."""
+    import tempfile
+    ss, ps = set_square(t, d), pose_square(t, d)
+    if ss is None or ps is None:
+        return None, None
+    t0 = max(t + POSE_S[0], 0)
+    s0 = max(t + SET_WIN[0], 0) - t0                      # where set_view's frames start in the cut
+    fd, tmp = tempfile.mkstemp(suffix=".rgb")
+    os.close(fd)
+    try:
+        pose = subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", *gpu.DECODE, "-ss", f"{t0:.3f}", "-t", f"{POSE_S[1] - POSE_S[0]:.2f}",
+             # two chains of the one decoded video, not split (that turns the picture to RGB before the crops,
+             # the poses' scaling then a little off), each frame for frame as set_view's and pose_of's own cut
+             "-i", raw_path(game, stem), "-filter_complex",
+             f"[0:v]scale=1920:1080,trim=start={s0:.4f}:duration={SET_WIN[1] - SET_WIN[0]:.2f},"
+             f"setpts=PTS-STARTPTS,{set_filter(ss)}[s];[0:v]scale=1920:1080,{pose_filter(ps)}[p]",
+             "-map", "[p]", "-f", "rawvideo", "-pix_fmt", "bgr24", "pipe:1",
+             "-map", "[s]", "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "rgb24", tmp],
+            capture_output=True).stdout
+        with open(tmp, "rb") as f:
+            return f.read(), pose
+    finally:
+        os.remove(tmp)
+
+
 def poses(game_id):
     import cv2  # noqa: F401  (ultralytics wants it loaded)
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
     lk = np.load(os.path.join(OUT, f"{game_id}_looks.npz"))
     model = gpu.yolo(os.path.join(HERE, POSE_MODEL))
-    n_fr = int(round((POSE_S[1] - POSE_S[0]) * 30))
     feats, out = {}, dict(stem=[], t=[], h=[], kp=[])
     for n, (stem, t) in enumerate(zip(lk["stem"], lk["t"])):
         stem, t = str(stem), float(t)
         print(f"\r{game_id}: pitch {n + 1}/{len(lk['t'])}", end="", flush=True)
         if stem not in feats:
             feats[stem] = np.load(os.path.join(DATA, "features", stem + ".npz"))
-        d = feats[stem]
-        a, b = np.searchsorted(d["t"], [t + POSE_S[0], t + POSE_S[1]])
-        bx = d["box"][a:b]
-        bx = bx[np.isfinite(bx).all(1)]
-        if len(bx) < 5:
-            continue
-        h = np.median(bx[:, 3] - bx[:, 1])
-        x0, y0, x1, y1 = bx[:, 0].min() - 0.5 * h, bx[:, 1].min() - 0.4 * h, bx[:, 2].max() + 0.5 * h, bx[:, 3].max() + 0.2 * h
-        if max(x1 - x0, y1 - y0) > 3.5 * h:           # a box on someone else: around the pitcher's usual box
-            (cx, cy), r = np.median((bx[:, :2] + bx[:, 2:]) / 2, 0), 1.75 * h
-            x0, y0, x1, y1 = cx - r, cy - r, cx + r, cy + r
-        side = int(max(x1 - x0, y1 - y0)) // 2 * 2
-        X0 = int(np.clip((x0 + x1 - side) / 2, 0, 1920 - side))
-        Y0 = int(np.clip((y0 + y1 - side) / 2, 0, 1080 - side))
-        raw = subprocess.run(["ffmpeg", "-v", "error", *gpu.DECODE, "-ss", f"{max(t + POSE_S[0], 0):.3f}", "-t", f"{POSE_S[1] - POSE_S[0]:.2f}",
-                              "-i", raw_path(game, stem), "-vf", f"scale=1920:1080,crop={side}:{side}:{X0}:{Y0},scale={POSE_PX}:{POSE_PX}:flags=bicubic",
-                              "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], capture_output=True).stdout
-        fr = np.frombuffer(raw, np.uint8).reshape(-1, POSE_PX, POSE_PX, 3)[:n_fr]
-        if len(fr) < 10:
-            continue
-        kk = np.full((n_fr, 17, 3), np.nan, np.float32)
-        for i, r in enumerate(model.predict(list(fr), imgsz=POSE_PX, conf=0.1, verbose=False)):
-            if r.keypoints is None or not len(r.boxes):
-                continue
-            bb = r.boxes.xyxy.cpu().numpy()       # the biggest person nearest the middle: the pitcher
-            j = int(np.argmin(np.hypot((bb[:, 0] + bb[:, 2] - POSE_PX) / 2, (bb[:, 1] + bb[:, 3] - POSE_PX) / 2) - (bb[:, 3] - bb[:, 1])))
-            k = r.keypoints.data[j].cpu().numpy()
-            kk[i, :, :2] = k[:, :2] * side / POSE_PX + [X0, Y0]
-            kk[i, :, 2] = k[:, 2]
-        for key, v in (("stem", stem), ("t", t), ("h", h), ("kp", kk)):
-            out[key].append(v)
+        pose = pose_of(game, stem, t, feats[stem], model)
+        if pose is not None:
+            for key, v in (("stem", stem), ("t", t), ("h", pose[0]), ("kp", pose[1])):
+                out[key].append(v)
     print()
     np.savez(os.path.join(OUT, f"{game_id}_pose.npz"), **{k: np.array(v) for k, v in out.items()})
 

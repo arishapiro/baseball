@@ -3,6 +3,9 @@ data download carries (make_data.py): a run then works on its own game only. Wit
 each model on every past game, once for each game held out, to call the one new game.
 
     python tools/frozen.py build      train them on the games here -> data/models.npz
+    python tools/frozen.py fresh      the same, only where a labeled pitch changed since (run.py, after the outcome
+                                      features take in the labels): 16 min once, not every game held out on
+                                      every run after (28 min more a game)
 
 For a game nobody labeled they are the models the held-out training fits for it anyway (it has no labels to
 keep out), so its calls come out the same. A game they learned from, run again, is held out as before, and so
@@ -133,6 +136,14 @@ def saved():
     return _loaded["z"]
 
 
+def stale():
+    """Whether data/models.npz learned from labels that have changed since (saved() then holds each game out)."""
+    if not os.path.exists(PATH):
+        return False
+    s = Saved(np.load(PATH, allow_pickle=False))
+    return s.meta.get("fingerprint") != fingerprint(s.games)
+
+
 def load(game_id):
     """The saved models where they call game_id (one they didn't learn from), else None."""
     s = saved()
@@ -219,5 +230,10 @@ def build():
 if __name__ == "__main__":
     if sys.argv[1:] == ["build"]:
         build()
+    elif sys.argv[1:] == ["fresh"]:
+        if stale():
+            print("You've labeled pitches since the saved models were made: making them again with your labels, "
+                  "once (about a quarter of an hour; the games after go quickly again)", flush=True)
+            build()
     else:
         raise SystemExit(__doc__)
