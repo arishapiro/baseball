@@ -184,6 +184,9 @@ class Store:
         return segs
 
     def render(self, segs, name):
+        """The clip of segs, cut once; None with none (a batter whose every at-bat was missed on video)."""
+        if not segs:
+            return None
         key = hashlib.sha1(json.dumps(segs, sort_keys=True).encode()).hexdigest()[:10]
         out = os.path.join(self.dir, f"{name}_{key}.mp4")
         if not os.path.exists(out):
@@ -323,10 +326,13 @@ def page(store):
                             f'{" (in two parts)" if a.get("joined") else ""}</span>'
                             f'<select data-n="{a["n"]}" onchange="move(this)" title="Move to another slot">{opts}</select></div>')
             key = f"{team}/{slot}"
+            seen = sum(not a.get("missed") or a.get("start") is not None and not a.get("unfinished") for a in abs_)
+            video = any(not a.get("missed") or a.get("start") is not None for a in abs_)   # the reel has something
             cards.append(f'<div class="card"><img src="crop/{team}/{slot}.jpg" alt="Batter {num[slot]}" loading="lazy">'
                          f'<div class="body"><input class="name" data-key="{key}" value="{html.escape(store.names.get(key, ""))}" '
                          f'placeholder="Batter {num[slot]}" onchange="rename(this)"><div class="line">{store.line(abs_)}</div>{"".join(rows)}'
-                         f'<button class="reel" onclick="play(\'reel/{team}/{slot}.mp4\', this)">&#9654; All {sum(not a.get("missed") or a.get("start") is not None and not a.get("unfinished") for a in abs_)} at-bats</button></div></div>')
+                         + (f'<button class="reel" onclick="play(\'reel/{team}/{slot}.mp4\', this)">&#9654; All {seen} at-bats</button>' if video else "")
+                         + '</div></div>')
         n_ab = sum(not a.get("unfinished") for v in slots.values() for a in v)
         label = "Our team" if team == "us" else "Their team"
         blocks.append(f'<h2>{label}: {len(slots)} in the order, {n_ab} at-bats</h2><div class="cards">{"".join(cards)}</div>')
@@ -380,9 +386,11 @@ def get(h, store, parts):
         if parts in ([], [""]):
             return h.send(page(store).encode(), "text/html; charset=utf-8")
         if parts[0] == "clip":
-            return h.send_file(store.at_bat_clip(int(parts[1].split(".")[0])), "video/mp4")
+            path = store.at_bat_clip(int(parts[1].split(".")[0]))
+            return h.send_file(path, "video/mp4") if path else h.send(b"", "text/plain", 404)
         if parts[0] == "reel":
-            return h.send_file(store.slot_reel(parts[1], int(parts[2].split(".")[0])), "video/mp4")
+            path = store.slot_reel(parts[1], int(parts[2].split(".")[0]))
+            return h.send_file(path, "video/mp4") if path else h.send(b"", "text/plain", 404)
         if parts[0] == "crop":
             path = store.crop(parts[1], int(parts[2].split(".")[0]))
             return h.send_file(path, "image/jpeg") if path else h.send(b"", "text/plain", 404)
