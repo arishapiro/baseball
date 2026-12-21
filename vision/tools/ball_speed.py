@@ -217,6 +217,17 @@ def cut(game, stem, t):
     return np.stack([cv2.resize(f, (ball_track.IN_W, ball_track.IN_H), interpolation=cv2.INTER_AREA) for f in fr])
 
 
+def write_so_far(game_id, speeds):
+    """The speeds measured so far this run, for the games page's tally while the step goes (tools/so_far.py):
+    results/<game>/so_far_speeds.json, {"stem|t": mph}. Only for a run the app started (live.py's game)."""
+    if os.environ.get("BASEBALL_GAME") != game_id:
+        return
+    p = os.path.join(live.RESULTS, game_id, "so_far_speeds.json")
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    json.dump(speeds, open(p + ".part", "w"))
+    os.replace(p + ".part", p)
+
+
 def run(game_ids):
     import torch
     games = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"]
@@ -229,7 +240,7 @@ def run(game_ids):
     for g in game_ids:
         game = games[g]
         crop = lane(game)
-        jobs = []
+        jobs, so_far = [], {}
         for f in game["files"]:
             stem = os.path.splitext(f)[0]
             tp = os.path.join(DATA, "tracks", stem + ".npz")       # a warm-up (no batter up) isn't measured
@@ -245,6 +256,10 @@ def run(game_ids):
                 if "mph" in m:
                     row.update(mph=f"{m['mph']:.1f}", frames=m["frames"], release=m["release"], mitt=m["mitt"], first=m["first"], last=m["last"], points=m["points"])
                 rows.append(row)
+                if "mph" in m and m["status"] == "ok":
+                    so_far[f"{stem}|{t:.3f}"] = round(m["mph"], 1)
+                if k % 10 == 9 or k == len(jobs) - 1:
+                    write_so_far(g, so_far)
                 print(f"\r{g}: pitch {k + 1}/{len(jobs)}", end="", flush=True)
                 if pts and live.due():               # the ball's path, the lane enlarged, and its speed
                     said = f"{m['mph']:.0f} mph" if m.get("status") == "ok" else m.get("status", "")

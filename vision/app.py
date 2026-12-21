@@ -63,6 +63,8 @@ VIDEO = (".mp4", ".m4v", ".mov")
 RUNS = {}                       # game -> the run.py process started from this page
 STARTED = {}                    # game -> when it started
 STOPPED = set()                 # games whose run was stopped with Stop
+QUEUE = []                      # [(game, start()'s arguments)]: runs asked for while another game ran, in order
+QUEUE_LOCK = threading.Lock()
 PY = sys.executable
 if os.name == "nt":             # the app's window has no console (pythonw), so every tool it starts (ffmpeg, run.py
     _Popen = subprocess.Popen   # and theirs) would open one of its own: they run with a hidden one
@@ -180,6 +182,31 @@ def found_pitches(game):
                            for f in g["files"])
 
 
+_TALLY = {}                     # game -> (when, its tally): the tally at most every TALLY_S
+TALLY_S = 5
+
+
+def tally(game):
+    """What the run has found so far, for the tally under its picture (tools/so_far.py): the pitches found, the
+    team batting each, each speed as Follow the ball measures it, the calls. Worked out at most every TALLY_S."""
+    at, t = _TALLY.get(game, (0, None))
+    if time.time() - at < TALLY_S:
+        return t
+    t = None
+    try:
+        st, ps = so_far.stage(game), so_far.pitches(game)
+        if ps:
+            t = {"found": len(ps), "warmups": not st.get("warmups_out"),
+                 "batting": {k: sum(p["batting"] == k for p in ps) for k in ("us", "them")} if st.get("sides") else None,
+                 "speeds": [[p["i"], p["mph"], p["batting"]] for p in ps if p["mph"]] if st.get("speeds") else None,
+                 "calls": {k: sum(p["call"] == k for p in ps) for k in
+                           ("ball", "called_strike", "swinging_strike", "foul", "ball_in_play")} if st.get("calls") else None}
+    except Exception:                    # a file half written: the tally is worth nothing a run should stop for
+        t = _TALLY.get(game, (0, None))[1]
+    _TALLY[game] = (time.time(), t)
+    return t
+
+
 def chosen():
     try:
         return json.load(open(CHOSEN))
@@ -221,7 +248,40 @@ def running_games():
     return [g for g in folders() if proc(g) and proc(g).poll() is None]
 
 
+def ask_run(game, *args):
+    """start() the game's run now, or (another game running) once that's done: one game at a time, since two
+    share the GPU's memory and on a Mac each goes many times slower (a pitch in 40-50 s, not 1). True if queued."""
+    with QUEUE_LOCK:
+        if not any(g != game for g in running_games()):
+            start(game, *args)
+            return False
+        QUEUE[:] = [q for q in QUEUE if q[0] != game] + [(game, args)]
+        return True
+
+
+def unqueue(game):
+    with QUEUE_LOCK:
+        QUEUE[:] = [q for q in QUEUE if q[0] != game]
+
+
+def queued(game):
+    """Where the game is in the queue (1: next), or None."""
+    return next((k + 1 for k, q in enumerate(QUEUE) if q[0] == game), None)
+
+
+def run_queue():
+    """The next game in the queue, once nothing is running (a thread of its own, as the page runs)."""
+    while True:
+        time.sleep(2)
+        with QUEUE_LOCK:
+            if QUEUE and not running_games():
+                game, args = QUEUE.pop(0)
+                start(game, *args)
+
+
 def stop_all():
+    with QUEUE_LOCK:
+        QUEUE.clear()
     for g in running_games():
         stop(g)
     for _, p in OPENED.values():
@@ -334,6 +394,9 @@ def status(game):
         state = "failed"
     else:
         state = "done" if done else "idle"
+    wait = queued(game) if state != "running" else None
+    if wait:
+        state = "queued"
     marks = [(k, l.split(": ", 1)[1].strip()) for k, l in enumerate(lines) if l.startswith("== step")]
     in_setup = any("mark the field" in l for l in lines) and not any(l.startswith("added ") for l in lines)
     loading = any(l.startswith("downloading the training data") for l in lines) and not any(
@@ -391,10 +454,12 @@ def status(game):
     return {"state": state, "bar": bar, "now": now, "detail": detail, "tail": lines[-40:], "cmd": cmd,
             "quiet": round(time.time() - os.path.getmtime(log)) if state == "running" and os.path.exists(log) else None,
             "frac": frac, "what": what, "left": round(left) if left is not None else None,
-            "setup": state == "running" and in_setup, "started": STARTED.get(game), "live": live, "pictures": pictures, "partial": found_pitches(game), "results": done, "logged": bool(lines),
+            "setup": state == "running" and in_setup, "started": STARTED.get(game), "live": live, "pictures": pictures, "partial": found_pitches(game), "results": done,
+            "tally": tally(game) if state in ("running", "stepped") else None, "logged": bool(lines),
             "next": LABELS.get(names[now + 1], names[now + 1]) if state == "stepped" else None,
             "minutes": round((time.time() - since) / 60) if since and state == "running" else None,
-            "phases": PHASES}
+            "phases": PHASES,
+            "queue": {"place": wait, "behind": [title(g) for g in running_games()]} if wait else None}
 
 
 def start(game, only=None, step=None, start_at=None, one=False):
@@ -656,6 +721,13 @@ VIEW_CSS = """
   border-radius: 6px; padding: 3px 8px; font-size: 12px; white-space: nowrap; pointer-events: none; display: none; z-index: 2; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin: 4px 0 0 120px; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.tally { margin: 0 0 12px; max-width: 960px; } .tally h3 { font-size: 15px; margin: 0 0 4px; }
+.tally .spd { display: flex; margin-top: 18px; } .tally svg.speeds { flex: 1; min-width: 0; display: block; overflow: visible; }
+.tally .ax { position: relative; width: 30px; flex: none; font-size: 11px; color: var(--muted); }
+.tally .ax span { position: absolute; right: 6px; } .tally .ax .unit { top: -16px; }
+.tally .ends { display: flex; justify-content: space-between; margin-left: 30px; font-size: 11px; color: var(--muted); }
+.tally .legend { margin: 2px 0 0 30px; }
+.stats i.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
 .peek { margin: 10px 0; } .peek img, .peek video { width: 100%; max-width: 720px; border-radius: 6px; display: block; background: #000; }
 .peek .acts { margin-top: 4px; }
 @media (max-width: 480px) { .tllab { width: 64px; } .tlaxis, .legend { margin-left: 72px; } }
@@ -791,7 +863,14 @@ def home():
         s = status(g)
         q = quote(g)
         hint = ""
-        if s["state"] == "running":
+        if s["state"] == "queued":
+            act = (f'<span class="state">waiting its turn</span><button class="quiet unqueue" onclick="fetch(\'/unqueue/{q}\', '
+                   '{method: \'POST\'}).then(() => location.reload())">Take it off the list</button>')
+            ahead = s["queue"]["place"] - 1
+            hint = (f"Starts by itself once <b>{html.escape(', '.join(s['queue']['behind']) or 'the game running now')}</b> is done"
+                    + (f" and {ahead} more waiting before it" if ahead else "") + ". One game runs at a time: two at once "
+                    "share the graphics card's memory and each goes many times slower.")
+        elif s["state"] == "running":
             act = ('<span class="state">running</span>'            # the page fills in as the run finds things
                    f'<a class="btn" href="/game/{q}/">Open results so far</a>')
         elif s["state"] == "stepped":
@@ -886,17 +965,17 @@ async function update(el) {{
     const r = await fetch("/status/" + g, {{cache: "no-store"}});
     if (!r.ok) throw new Error(r.status);
     const text = await r.text(), s = LAST[g] = JSON.parse(text);
-    if (was && was.state === "running" && s.state !== "running") {{ location.reload(); return true; }}
+    if (was && (was.state === "running" || was.state === "queued") && s.state !== was.state) {{ location.reload(); return true; }}
     if (SEEN_S[g] === text && s.state !== "running") return false;
     SEEN_S[g] = text;
-    el.querySelectorAll(".top button").forEach(b => b.hidden = s.state === "running");
+    el.querySelectorAll(".top button:not(.unqueue)").forEach(b => b.hidden = s.state === "running" || s.state === "queued");
     const p = el.querySelector(".prog");
-    const quiet = s.state === "done" || s.state === "idle";   // nothing going on: the steps folded away until asked for
+    const quiet = s.state === "done" || s.state === "idle" || s.state === "queued";   // nothing going on: the steps folded away until asked for
     if (quiet && SHOW[g] === undefined) SHOW[g] = false;
     const mode = quiet ? "fold" : "open";
     if (p.dataset.mode !== mode) {{                  // the steps on the left, on the right the run or the step clicked
       const panes = '<div class="now-label"></div><div class="panes"><div class="left"></div>'
-        + '<div class="right"><figure class="livepic" hidden><div class="frame"><img alt="" hidden><div class="wait"></div></div><figcaption></figcaption></figure><div class="live"></div><div class="steplog" hidden></div></div></div>';
+        + '<div class="right"><figure class="livepic" hidden><div class="frame"><img alt="" hidden><div class="wait"></div></div><figcaption></figcaption></figure><div class="tally" hidden></div><div class="live"></div><div class="steplog" hidden></div></div></div>';
       p.innerHTML = '<div class="setup"></div>' + (quiet ? '<details class="steps"><summary></summary>' + panes + "</details>" : panes);
       p.dataset.mode = mode;
       const fold = p.querySelector("details.steps");
@@ -920,7 +999,8 @@ async function update(el) {{
         + '" title="' + esc(step[n].about) + '"><i>' + ({{done: "&#10003;", failed: "!"}}[step[n].state] || "") + "</i><span>"
         + esc(step[n].label) + "</span>" + meter(n) + "</button>").join("")).join("") + "</div>";
     const ndone = s.bar.filter(b => b.state === "done").length;
-    const head = s.state === "failed" ? '<span class="state failed">Stopped at <b>' + esc(cur.label) + '</b>.</span>'
+    const head = s.state === "queued" ? ""
+      : s.state === "failed" ? '<span class="state failed">Stopped at <b>' + esc(cur.label) + '</b>.</span>'
       : s.state === "stopped" ? 'Stopped by you at <b>' + esc(cur.label) + '</b>. <span class="state">Get results or Update '
           + "picks up there, running that step again from its start.</span>"
       : s.state === "running" ? (s.now == null ? "<b>Starting</b>" : "Step " + (s.now + 1) + " of " + s.bar.length + ": <b>" + esc(cur.label) + "</b>")
@@ -958,6 +1038,9 @@ async function update(el) {{
     live.innerHTML = now || '<p class="state">Click a step on the left to see what it found and its output.</p>';
     live.hidden = !!PICK[g];
     showPic(el, s);
+    const tb = p.querySelector(".tally"), th = tallyHtml(s.tally);
+    if (tb.dataset.h !== th) {{ tb.innerHTML = th; tb.dataset.h = th; }}
+    tb.hidden = !th || !!PICK[g];
     const tail = live.querySelector("pre.tail");
     if (tail) {{ tail.textContent = s.tail.join("\\n"); if (at_end) tail.scrollTop = tail.scrollHeight; }}
     const halt = p.querySelector("button.stop");
@@ -968,7 +1051,45 @@ async function update(el) {{
     }};
     if (PICK[g] && s.state === "running") pick(el, PICK[g], true);   // the open step's output as it grows
     if (s.state === "stepped" && PICK[g] === undefined) pick(el, s.bar[s.now].name);   // the step just run
-    return s.state === "running";
+    return s.state === "running" || s.state === "queued";
+}}
+function tallyHtml(t) {{                       // under the picture: what the run has found so far, growing as it goes
+  if (!t) return "";
+  const who = {{us: "Your team", them: "Opponent"}}, pitching = {{us: "them", them: "us"}};
+  let h = '<h3>So far</h3><div class="stats"><span><b>' + t.found + "</b> pitches found"
+    + (t.warmups ? " (warm-ups still among them)" : "") + "</span>";
+  if (t.batting) h += "<span>" + who.us + " batting <b>" + t.batting.us + "</b></span><span>"
+    + who.them + " batting <b>" + t.batting.them + "</b></span>";
+  h += "</div>";
+  if (t.speeds && t.speeds.length) {{
+    const v = t.speeds.map(x => x[1]), lo = Math.floor(Math.min(...v) / 10) * 10, hi = Math.max(lo + 20, Math.ceil(Math.max(...v) / 10) * 10);
+    const H = 120, n = Math.max(t.found, 1);           // the plot stretches across, the labels keep their size
+    const X = i => (100 * (i + 0.5) / n).toFixed(2) + "%", Y = m => 6 + (H - 12) * (hi - m) / (hi - lo);
+    let g = "", ax = '<span class="unit">mph</span>';
+    for (let m = lo; m <= hi; m += 10) {{
+      g += '<line x1="0" x2="100%" y1="' + Y(m) + '" y2="' + Y(m) + '" stroke="var(--line)"/>';
+      ax += '<span style="top:' + (Y(m) - 7) + 'px">' + m + "</span>";
+    }}
+    const color = b => b === "them" ? "var(--c-us)" : b === "us" ? "var(--muted)" : "var(--accent)";
+    for (const [i, mph, b] of t.speeds) g += '<circle cx="' + X(i) + '" cy="' + Y(mph).toFixed(1)
+      + '" r="4" fill="' + color(b) + '" stroke="var(--card)" stroke-width="1.5"><title>Pitch ' + (i + 1) + ": " + mph.toFixed(0)
+      + " mph" + (b ? ", " + who[pitching[b]].toLowerCase() + " pitching" : "") + "</title></circle>";
+    const med = a => {{ a = a.slice().sort((x, y) => x - y); return a[a.length >> 1].toFixed(0); }};
+    const top = a => Math.max(...a).toFixed(0);
+    let st = "<span><b>" + v.length + "</b> pitches timed</span>";
+    for (const k of ["us", "them"]) {{
+      const a = t.speeds.filter(x => x[2] && pitching[x[2]] === k).map(x => x[1]);
+      if (a.length) st += "<span>" + who[k] + " pitching: median <b>" + med(a) + "</b>, top <b>" + top(a) + "</b> mph</span>";
+    }}
+    h += '<div class="stats">' + st + '</div><div class="spd"><div class="ax" style="height:' + H + 'px">' + ax
+      + '</div><svg class="speeds" height="' + H + '" role="img" aria-label="Pitch speeds so far, in mph, in game order">'
+      + g + '</svg></div><div class="ends"><span>first pitch</span><span>last</span></div>';
+    if (t.speeds.some(x => x[2])) h += '<div class="legend"><span><i style="background:var(--c-us)"></i>your team pitching</span>'
+      + '<span><i style="background:var(--muted)"></i>the opponent pitching</span></div>';
+  }}
+  if (t.calls) h += '<div class="stats">' + CALLS.map(([k, label, c]) => '<span><i class="sw" style="background:var(' + c
+    + ')"></i>' + label + " <b>" + (t.calls[k] || 0) + "</b></span>").join("") + "</div>";
+  return h;
 }}
 function showPic(el, s) {{                       // the picture box: the running step's latest picture, or the
   const g = el.dataset.game, fig = el.querySelector("figure.livepic");          // last one of the step clicked
@@ -1500,13 +1621,16 @@ class H(batters_app.Serve, clips_app.ClipServe):
             show_folder(GAMES)
         elif parts[0] == "stop" and len(parts) == 2 and parts[1] in folders():
             stop(parts[1])
+        elif parts[0] == "unqueue" and len(parts) == 2 and parts[1] in folders():
+            unqueue(parts[1])
         elif parts[0] == "run" and len(parts) == 2 and parts[1] in folders():
             if proc(parts[1]) and proc(parts[1]).poll() is None:
                 return self.send(json.dumps({"error": "This game is already running a step. Stop it first, "
                                              "then start the one you want."}).encode(), "application/json", 409)
             ok = set(STEPS)
-            start(parts[1], body.get("only"), body.get("step") if body.get("step") in ok else None,
-                  body.get("from") if body.get("from") in ok else None, bool(body.get("next")))
+            waits = ask_run(parts[1], body.get("only"), body.get("step") if body.get("step") in ok else None,
+                            body.get("from") if body.get("from") in ok else None, bool(body.get("next")))
+            return self.send(json.dumps({"queued": waits}).encode(), "application/json")
         elif parts[0] == "game" and len(parts) == 4 and parts[2] == "open" and parts[1] in folders():
             if not any(p[0] == parts[3] for p in PAGES):
                 return self.send(b"not found", "text/plain", 404)
@@ -1524,6 +1648,7 @@ def main(argv):
     port = int(argv[argv.index("--port") + 1]) if "--port" in argv else 8800
     os.makedirs(GAMES, exist_ok=True)
     threading.Thread(target=find_gpu, daemon=True).start()
+    threading.Thread(target=run_queue, daemon=True).start()
     url = f"http://localhost:{port}"
     try:
         server = ThreadingHTTPServer(("127.0.0.1", port), H)
