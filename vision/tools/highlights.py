@@ -156,6 +156,14 @@ def pitches(game_id, source):
             # steal of second; with it 0063 comes to 12-5, its real score, from 11-2)
             p["runs"].append({"kind": "run_scored", "from": "third", "to": "home", "t_start": p["t"],
                               "t_end": p["t"] + 4, "source": "bases"})
+        # the runner beats the call: on a foul he'd be sent back, so a runner from third followed all the way
+        # to the plate, with third empty after, scored on a pitch the model took for a foul tip (0045 at
+        # GX050045 1346 s: a wild pitch on a swing and miss, the ball off the catcher heard as the bat's tick)
+        if (3, 0) in r["moves"] and not any(x["kind"] == "run_scored" for x in p["runs"]):
+            for x in p["runs"]:
+                if x["kind"] == "runner_going_on_foul" and x["from"] == "third":
+                    x["kind"] = "run_scored"
+                    break
     for p, nxt in zip(dec, dec[1:] + [None]):
         # a strikeout that ends the half-inning is the third out: nobody scores or advances on it,
         # and whoever is moving then is a fielder coming off the field
