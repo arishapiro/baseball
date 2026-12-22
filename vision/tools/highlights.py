@@ -140,12 +140,22 @@ def pitches(game_id, source):
     # steals whose runner the tracker lost on the way (tools/base_state.py)
     rows = base_state.events(base_state.game_rows(game_id, [(p["stem"], p["t"], p["outcome"]) for p in dec]))
     for p, r in zip(dec, rows):
+        scored = any(x["kind"] == "run_scored" for x in p["runs"])
         if r["running"] == "steal_or_advance" and not any(x["kind"] in game_events.ADVANCES for x in p["runs"]):
             to = max([b for a, b in r["moves"] if a and b and b > a] or [4])   # 3 -> gone: scored
             # a steal if he was going on the pitch: how far he stepped toward the next base by 1.5 s
             going = r["x"][to - 2][4] >= BASES_STEAL_FT
             p["runs"].append({"kind": "stolen_base" if going else "advance_on_wp_pb", "from": BASE_NAMES[to - 1],
                               "to": BASE_NAMES[to], "t_start": p["t"], "t_end": p["t"] + 4, "source": "bases"})
+            scored |= to == 4
+        if not scored and p["outcome"] != "ball_in_play" and (
+                (r["running"] == "steal_or_advance" and (3, 0) in r["moves"])   # third emptied as others moved up
+                or (p["end"] in ("walk", "hit_by_pitch") and r["state"] == (1, 1, 1))):   # forced in
+            # the runner from third comes home toward the camera, into the catcher and the umpire, and is
+            # lost before the plate (0063 at GX010063 365 s: runners on first and third, the tracks see only the
+            # steal of second; with it 0063 comes to 12-5, its real score, from 11-2)
+            p["runs"].append({"kind": "run_scored", "from": "third", "to": "home", "t_start": p["t"],
+                              "t_end": p["t"] + 4, "source": "bases"})
     for p, nxt in zip(dec, dec[1:] + [None]):
         # a strikeout that ends the half-inning is the third out: nobody scores or advances on it,
         # and whoever is moving then is a fielder coming off the field

@@ -33,6 +33,10 @@ FAR_WIDTH_FT = 24              # round off the line, and 1st->2nd->3rd are far f
 START_FRAC, END_FRAC = 0.4, 0.7   # start within the first 40% of the path, reach 70% (75%: 1 steal and
                                   # 2 batters to first fewer on 9 games; 60%: a short span makes the speed noisy)
 WINDOW = (-1.0, 12.0)          # seconds around release in which runs are looked for
+LATE_S = 25.0                  # ... and a leg that carries on a runner's earlier one, up to this long after: the
+                               # batter on a home run is at third 14 s after the pitch (0063 at GX020063 488 s)
+CARRY_S = (2.0, 6.0)           # a leg carries on an earlier one if it starts this soon after that one ends (the
+                               # same track: a runner can stop at a base and go on, 3.5 s at second there)
 WALK_WINDOW = 20.0             # a walked batter can take this long to reach first
 SPEED_FTS = (8, 35)            # running: youth runners ~15-25 ft/s
 # a stolen base: the runner is going before the ball reaches the catcher (~0.8 s after release);
@@ -159,24 +163,53 @@ def runs_after(tracks, t0, fp, t_next=np.inf):
         if forced and not any(f["from"] == "home" and f["speed_fts"] < SPEED_FTS[0] for f in found):
             break
         found += [f for f in _runs(tracks, t0, fp, m, forced) if f["t_start"] < t_next]
+    # legs begun after WINDOW, from tracks joined over the longer stretch (kept below only carrying on a leg)
+    late = (tracks["t"] >= t0 + WINDOW[0]) & (tracks["t"] <= t0 + LATE_S + 5)
+    found += [dict(f, late=True) for f in _runs(tracks, t0, fp, late, False, LATE_S)
+              if t0 + WINDOW[1] < f["t_start"] < t_next]
     # one runner per base path per pitch (several fragments can cover the same run), except home:
     # the runner from second who comes in after the first runner has crossed the plate is another run,
     # their second -> third and third -> home one chain (0044's "P05 and P07 score" and "P14 and P11
     # score" each counted one; without the leg from second, the batter's chain on a walk scored too).
     # The two legs need not share a track: the runner's track can break while they hold at third (0052 at
-    # GX040052 339 s, the second runner in 3 s after the first); the batter's own track never counts
+    # GX040052 339 s, the second runner in 3 s after the first); the batter's own track counts only going
+    # all the way round. A leg after WINDOW counts only carrying on an earlier one, and so does a second
+    # runner on the same path: the batter's legs behind the runners' on a long hit
     best, more = {}, []
     from_second = [f for f in found if f["from"] == "second"]
     batter = {i for f in found if f["from"] == "home" for i in f["ids"]}
+
+    def carries(f, kept):
+        """f goes on from a leg kept into its base: the same track, or a track starting as that one stops."""
+        return any(g["to"] == f["from"] and g["t_end"] - 0.5 <= f["t_start"]
+                   and (f["t_start"] <= g["t_end"] + CARRY_S[1] if set(f["ids"]) & set(g["ids"]) else
+                        g["t_end"] - 0.2 <= f["t_start"] <= g["t_end"] + CARRY_S[0]) for g in kept)
+
+    def live(f, kept):
+        """The play is still on as f starts: a leg kept after WINDOW is still being run, or just was."""
+        return any(g["t_start"] > t0 + WINDOW[1] and g["t_start"] <= f["t_start"] <= g["t_end"] + CARRY_S[0]
+                   for g in kept)
+
+    def round_trip(f, kept):
+        """f into home finishes the batter's own trip round the bases."""
+        legs = {g["from"] for g in kept if set(g["ids"]) & batter}
+        return {"home", "first", "second"} <= legs and carries(f, [g for g in kept if g["from"] == "second"])
+
     for f in sorted(found, key=lambda f: f["t_start"]):
         key = (f["from"], f["to"])
+        kept = list(best.values()) + more
+        if f.get("late") and not (carries(f, kept) or live(f, kept)):
+            continue
         if key not in best:
             best[key] = f
-        elif (f["to"] == "home" and all(f["t_start"] > g["t_end"] and not set(f["ids"]) & set(g["ids"])
-                                        for g in [best[key]] + more)
-              and not set(f["ids"]) & batter
-              and any(s["t_end"] <= f["t_start"] + 0.5 for s in from_second)):
-            more.append(f)
+        elif all(f["t_start"] > g["t_end"] - 0.5 and not set(f["ids"]) & set(g["ids"])
+                 for g in kept if (g["from"], g["to"]) == key):
+            if f["to"] == "home":
+                if ((not set(f["ids"]) & batter and any(s["t_end"] <= f["t_start"] + 0.5 for s in from_second))
+                        or round_trip(f, kept)):
+                    more.append(f)
+            elif f["from"] != "home" and carries(f, kept):
+                more.append(f)
     for f in list(best.values()) + more:
         if f["from"] != "home":
             f["jump_ft"] = jump(tracks, t0, fp, f)
@@ -207,8 +240,8 @@ def stolen(run, t0):
     return run["t_start"] - t0 <= JUMP_START_S
 
 
-def _runs(tracks, t0, fp, m, forced):
-    """Runs at running speed (forced: also runners walking, pushed along by a walk)."""
+def _runs(tracks, t0, fp, m, forced, until=WINDOW[1]):
+    """Runs at running speed (forced: also runners walking, pushed along by a walk), begun by until s after t0."""
     found = []
     for chain in chains(tracks, m):
         k = m & np.isin(tracks["id"], chain)
@@ -219,14 +252,14 @@ def _runs(tracks, t0, fp, m, forced):
             continue
         for j in range(4):
             walk = j == 0
-            if not walk and ts[0] > t0 + WINDOW[1]:
+            if not walk and ts[0] > t0 + until:
                 continue
             a, b = np.array(fp[BASES[j]]), np.array(fp[BASES[(j + 1) % 4]])
             s, d = path_progress(xy, a, b)
             on = d < (FAR_WIDTH_FT if j in (1, 2) else PATH_WIDTH_FT)
             if not on.any():
                 continue
-            starts = np.nonzero(on & (s < START_FRAC) & (ts <= t0 + (WALK_WINDOW if walk else WINDOW[1])))[0]
+            starts = np.nonzero(on & (s < START_FRAC) & (ts <= t0 + (WALK_WINDOW if walk else until)))[0]
             if not len(starts):
                 continue
             i0 = starts[0]
