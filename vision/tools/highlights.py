@@ -28,6 +28,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 PRE_S = 3.0                     # clip starts this long before the release
 SAME_LEG_S = 1.0                # the same runner's leg seen from two pitches (a stray detection): starts this close
+CUT_S = game_events.LATE_S + 5  # a pitch this close to a GoPro chapter's end: its runners are looked for into the next
+TRACK_DT = 0.1                  # the tracks' frame spacing (track_players.FPS)
 LABEL_CONF = 0.95               # how sure a labeled outcome is when decoding the count
 BASES_STEAL_FT = 10            # base-state runs: a steal if the runner stepped this far on the pitch
 HALF_PAUSE_S = 100              # a pause in pitching this long (or a new chapter): the half-inning is over
@@ -46,22 +48,48 @@ CAPTION_KINDS = {
         "line_drive", "reached_on_play", "putout", "double_play", "error")}}
 
 
+def continues(stem, nxt):
+    """Whether nxt is the GoPro chapter recorded right after stem (GX030056 -> GX040056): one video cut in two."""
+    return (len(stem) == len(nxt) == 8 and stem[:2] == nxt[:2] == "GX" and stem[4:] == nxt[4:]
+            and stem[2:4].isdigit() and nxt[2:4].isdigit() and int(nxt[2:4]) == int(stem[2:4]) + 1)
+
+
+def across(tracks, nxt, cut):
+    """A chapter's tracks with the next chapter's first CUT_S seconds after them, from cut on (its ids
+    renumbered past this chapter's: the tracker starts afresh in each chapter)."""
+    k = nxt["t"] < CUT_S
+    shift = {"t": cut, "id": int(tracks["id"].max()) + 1}
+    return {key: np.concatenate([tracks[key], nxt[key][k] + shift.get(key, 0)]) for key in tracks}
+
+
 def load(game_id):
     """Pitches of a tracked game with their labels (if any) and runs, plus the tracks."""
     game = yaml.safe_load(open(os.path.join(DATA, "games.yaml")))["games"][game_id]
     fp = field_points(load_cal(game_id)["base_ft"])
-    ps, tracks_by_stem = [], {}
-    for name in game["files"]:
-        stem = os.path.splitext(name)[0]
+    ps, tracks_by_stem, pfs = [], {}, {}
+    stems = [os.path.splitext(name)[0] for name in game["files"]]
+    for stem in stems:
         tracks = tracks_by_stem[stem] = dict(np.load(os.path.join(DATA, "tracks", stem + ".npz")))
-        pf = game_events.pitches_for(stem, tracks, game.get("plate_px"))
+        pfs[stem] = game_events.pitches_for(stem, tracks, game.get("plate_px"))
+    for name, stem, nxt in zip(game["files"], stems, stems[1:] + [None]):
+        tracks, pf = tracks_by_stem[stem], pfs[stem]
+        joined = cut = None
+        if nxt and continues(stem, nxt):
+            # a play at the cut runs on into the next chapter (0056 at GX030056 1539 s: the runner from third
+            # scores on a wild pitch 9 s after it, 1 s into GX040056)
+            cut = float(tracks["t"].max()) + TRACK_DT
+            joined = across(tracks, tracks_by_stem[nxt], cut)
         for t, label in pf:
             truth = label["outcome"] if label else None
             if truth == "other":
                 continue
             t_next = game_events.next_pitch(pf, t)
-            ps.append({"file": name, "stem": stem, "t": t, "truth": truth, "t_next": t_next,
-                       "runs": game_events.runs_after(tracks, t, fp, t_next)})
+            if joined is not None and t > cut - CUT_S:
+                first = min((u for u, _ in pfs[nxt]), default=np.inf)     # the next chapter's first pitch
+                runs = game_events.runs_after(joined, t, fp, min(t_next, cut + first))
+            else:
+                runs = game_events.runs_after(tracks, t, fp, t_next)
+            ps.append({"file": name, "stem": stem, "t": t, "truth": truth, "t_next": t_next, "runs": runs})
     # a stray detection within PITCH_GAP_S of a pitch (a throw after the ball in play) sees the same
     # runners: each leg counts once, on the earlier pitch (0052: "P09 scores on overthrow" twice)
     seen = []

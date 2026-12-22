@@ -39,6 +39,7 @@ CARRY_S = (2.0, 6.0)           # a leg carries on an earlier one if it starts th
                                # same track: a runner can stop at a base and go on, 3.5 s at second there)
 WALK_WINDOW = 20.0             # a walked batter can take this long to reach first
 SPEED_FTS = (8, 35)            # running: youth runners ~15-25 ft/s
+STEP_BACK_FT = 4               # ... or from where he turned to go on, after stepping back this far
 # a stolen base: the runner is going before the ball reaches the catcher (~0.8 s after release);
 # on a wild pitch or passed ball he takes his secondary lead and goes only once it gets by.
 # By your flags: steals had gone 11-31 ft by 1.2 s, wild-pitch / passed-ball advances <= 9 ft
@@ -51,6 +52,9 @@ WALK_SPEED_FTS = 4             # home -> first may be a walk (ball four), and so
                                # play, someone walking down the line is the umpire going back)
 HOME_REACH_FT = 5              # a run scores only if the runner's track gets this close to home ...
 HOME_HIDDEN_FT = 9             # ... or this close after a ball in play: the umpire hides runners' feet
+FROM_THIRD_FT = 28             # ... and only one who was this close to third first, on the bag or leading off: on
+                               # the 8 games runners who scored came within 25 ft (a lead, and the field positions'
+                               # error), three false runs from 30-35 ft (a batter or coach walking in to the plate)
                                # at the plate, so they read a few feet short (0043, filmed closer: 7.5 ft);
                                # without a batted ball, a runner stopping that short is likelier
 LINK_GAP_S = (-0.8, 2.0)       # track fragments are joined across gaps this long (a new id
@@ -271,15 +275,29 @@ def _runs(tracks, t0, fp, m, forced, until=WINDOW[1]):
             # (the last time it's near the start, so a runner holding a lead counts from the break)
             i0 = i0 + np.nonzero(on[i0:i1] & (s[i0:i1] < START_FRAC))[0][-1]
             speed = (s[i1] - s[i0]) * np.linalg.norm(b - a) / max(ts[i1] - ts[i0], 0.1)
+            if speed <= SPEED_FTS[0] and not (walk or forced):
+                # too slow: a runner who stepped back on the way counts from where he turned to go on, the
+                # first point STEP_BACK_FT short of where he had been and no further along than he is after
+                # (0056 at GX030056 1539 s: halfway home, 6 ft back, then on to score; a catcher or coach
+                # walking to the plate never steps back, and stays too slow)
+                seg = np.where(on[i0:i1 + 1], s[i0:i1 + 1], np.inf)
+                low = seg[:-1] <= np.minimum.accumulate(seg[::-1])[::-1][1:]
+                back = np.maximum.accumulate(np.where(on[i0:i1], s[i0:i1], -np.inf)) - seg[:-1]
+                turn = np.nonzero(on[i0:i1] & low & (back * np.linalg.norm(b - a) >= STEP_BACK_FT))[0]
+                if len(turn):
+                    i0 += turn[0]
+                    speed = (s[i1] - s[i0]) * np.linalg.norm(b - a) / max(ts[i1] - ts[i0], 0.1)
             # and stay: a runner who goes on the pitch and is sent back (foul ball) comes back down
             # the path; one who isn't tracked afterwards gets the benefit of the doubt
             after = on & (ts > ts[i1]) & (ts < ts[i1] + 3)
             stays = not after.any() or np.median(s[after]) > 0.6
             # into home: the runner must reach the plate (a chain that stops short has
-            # picked up someone else on the way)
+            # picked up someone else on the way), and must have come from third, on the bag or leading
+            # off it (the next batter or a coach walks to the plate from 30 ft off it: 0057 at GX020057
+            # 1001 s with the bases empty, 0058 at GX010058 277 and 542 s on singles that scored nobody)
             if j == 3:
                 home_ft = np.linalg.norm(xy[i0:] - b, axis=1).min()
-                stays = home_ft < HOME_HIDDEN_FT
+                stays = home_ft < HOME_HIDDEN_FT and np.linalg.norm(xy[:i1 + 1] - a, axis=1).min() < FROM_THIRD_FT
             if stays and WALK_SPEED_FTS < speed < SPEED_FTS[1] and (walk or speed > SPEED_FTS[0] or forced):
                 found.append({"from": BASES[j], "to": BASES[(j + 1) % 4], "id": chain[0], "ids": chain,
                               "t_start": float(ts[i0]), "t_end": float(ts[i1]), "speed_fts": round(speed, 1),
